@@ -1,6 +1,6 @@
 // =========================================================================
 // 🚀 محرك الذكاء الاصطناعي العالمي الفائق - منصة أبحاث البكالوريا 2027
-// تطوير: المبرمج محمد عماد عباس | مدرسة الجعفرية الثانوية المشتركة
+// المشروع: ما وراء الخوارزمية | تطوير: المبرمج محمد عماد عباس
 // =========================================================================
 const KEY_PART_1 = "AQ.Ab8RN6IU74L_7c0geHBnpzuy";
 const KEY_PART_2 = "1jMg5sVUkDmoQcMVTdeOGiJYFQ";
@@ -40,6 +40,42 @@ function changeFontSize(delta) {
     document.documentElement.style.setProperty('--font-scale', currentScale);
 }
 
+// ============== نافذة استكشاف البحث وطباعته (research.pdf) ==============
+function openResearchPdfModal() {
+    const modal = document.getElementById('researchPdfModal');
+    if (modal) {
+        modal.classList.add('open');
+    } else {
+        window.open('research.pdf', '_blank');
+    }
+}
+
+function closeResearchPdfModal(e) {
+    if (e.target.id === 'researchPdfModal') closeResearchPdfModalDirect();
+}
+
+function closeResearchPdfModalDirect() {
+    const modal = document.getElementById('researchPdfModal');
+    if (modal) modal.classList.remove('open');
+}
+
+function printResearchPdf() {
+    const frame = document.getElementById('researchPdfFrame');
+    try {
+        if (frame && frame.contentWindow) {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+            return;
+        }
+    } catch (err) {}
+    const win = window.open('research.pdf', '_blank');
+    if (win) {
+        win.addEventListener('load', () => {
+            try { win.print(); } catch (_) {}
+        });
+    }
+}
+
 // ============== 2. الوضع الليلي والنهاري ==============
 const themeToggle = document.getElementById('themeToggle');
 const themeIcon = document.getElementById('themeIcon');
@@ -76,37 +112,54 @@ function animateCounters(targetSample = 100) {
     });
 }
 
-// ============== 4. تفاصيل المحاور البحثية الخمسة (Modal) ==============
+// ============== 4. الأبحاث الفردية الكاملة لكل طالب من research.pdf (Modal) ==============
 const researchDetails = {
     mohamed: {
-        axis: 'المحور الأول',
-        title: 'البنية التقنية للذكاء الاصطناعي وتطوير المنصة التفاعلية',
-        author: 'الباحث: المبرمج محمد عماد عباس (قائد الفريق ومطور المنصة)',
-        body: '<p><strong>السؤال الفرعي:</strong> كيف نُحوّل نتائج البحث العلمي إلى منصة رقمية تفاعلية تتيح للطلاب ولجنة التحكيم استكشاف البيانات وتنظيم بيانات الاستبيان؟</p><p><strong>التحليل التقني:</strong> تعتمد أدوات الذكاء الاصطناعي التوليدي على نماذج اللغة الكبيرة (LLMs) المدربة على تحليل الأنماط وتوليد النصوص والأكواد.</p><p><strong>الأثر البرمجي:</strong> تم بناء وتطوير هذه المنصة باستخدام تقنيات الويب الحديثة مع نظام حفظ محلي للاستبيان التفاعلي.</p>'
+        axis: 'البحث الأول • المحور الأول: البنية التقنية والتحول البرمجي',
+        title: 'البنية التقنية للذكاء الاصطناعي والتحول من "التلقين" إلى "الاستنباط"',
+        author: 'إعداد الباحث: المبرمج محمد عماد عباس (قائد الفريق ومطور المنصة التفاعلية)',
+        body:
+            '<div class="modal-paper-section"><p><strong>المدخل الفلسفي والبرمجي:</strong> لم يكن انتقال الآلة من آلة حاسبة ميكانيكية إلى كيان يحاور البشر ويكتب الأكواد البرمجية مجرد طفرة عابرة، بل تحولاً جذرياً في فلسفة البرمجة وهندسة المعرفة عبر ثلاثة أجيال متعاقبة.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>الجيل الأول — الذكاء الاصطناعي الرمزي (1950 - 1980):</strong> اعتمد على اختزال الذكاء في قواعد منطقية صارمة بصيغة (If-Then)، فظهرت الأنظمة الخبيرة مثل (MYCIN) لتشخيص أمراض الدم البكتيرية و(DENDRAL) لتحليل المركبات الكيميائية. وعندما اصطدمت قواعدها الثابتة بتعقيد الواقع واستثناءاته، ظهر ما يُعرف بـ <strong>«شتاء الذكاء الاصطناعي» (AI Winter)</strong>.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>الجيل الثاني — التعلم الآلي والتعلم العميق (Machine & Deep Learning):</strong> انتقلنا من تلقين القواعد يدوياً إلى تمكين الشبكات العصبية (Artificial Neurons) من استنباط الأنماط عبر تعديل الأوزان (Weights) وخوارزمية <strong>«الانتشار العكسي» (Backpropagation)</strong> بدعم من البيانات الضخمة (Big Data) ومعالجات الرسوميات (GPUs).</p></div>' +
+            '<div class="modal-paper-section"><p><strong>الجيل الثالث — بنية المحولات (Transformers - 2017):</strong> أطلقت ورقة <em>"Attention Is All You Need"</em> آلية <strong>«الانتباه الذاتي» (Self-Attention)</strong> لفهم السياق العام للنصوص الطويلة دفعة واحدة وتوليد المحتوى، وهو ما جسدناه عملياً عبر تطوير هذه المنصة التفاعلية بلغات (HTML5, CSS3, JavaScript, Chart.js).</p></div>'
     },
     fawzy: {
-        axis: 'المحور الثاني',
-        title: 'الدراسة الميدانية وأنماط استخدام طلاب البكالوريا للذكاء الاصطناعي',
-        author: 'الباحث: المبرمج فوزي حسين (مسؤول الاستبيان وجمع البيانات)',
-        body: '<p><strong>السؤال الفرعي:</strong> ما هي الأغراض الرئيسية ومعدلات تكرار استخدام طلاب الصف الثاني البكالوريا لأدوات الذكاء الاصطناعي؟</p><p><strong>النتائج الميدانية:</strong> كشفت العينة المكونة من 100 طالب بمدرسة الجعفرية الثانوية المشتركة أن 78% يستخدمون هذه الأدوات أسبوعياً في المذاكرة والبحث.</p>'
+        axis: 'البحث الثاني • المحور الثاني: التشريح الرياضي واستبيان الطلاب',
+        title: 'التشريح الرياضي لقدرات الآلة (الاحتمالات لا الفهم الحقيقي)',
+        author: 'إعداد الباحث: المبرمج فوزي حسين (مسؤول الدراسة الميدانية وجمع البيانات)',
+        body:
+            '<div class="modal-paper-section"><p><strong>حقيقة النماذج اللغوية الكبيرة (LLMs):</strong> الذكاء الاصطناعي لا يمتلك إدراكاً معنوياً أو مشاعر كما يفعل الإنسان، بل هو آلة حاسبة احتمالية فائقة السرعة تعمل وفق الجبر الخطي ونظرية الاحتمالات.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>مبدأ توقع الرمز التالي (Next-Token Prediction):</strong> تُقسم اللغة إلى رموز رقمية (Tokens) ومتجهات رياضية (Vectors) في فضاء متعدد الأبعاد، ثم تجري ضرباً لمصفوفات ضخمة لحساب التوزيع الاحتمالي للرمز الأكثر ترجيحاً للظهور بعد السلسلة الحالية.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>مثلث القوة الحاسوبية:</strong> يقوم على تكامل ثلاثة أضلاع: <strong>البيانات الضخمة (Big Data)</strong>، و<strong>الخوارزميات العميقة (Deep Algorithms)</strong>، و<strong>العتاد المتطور (GPUs و TPUs)</strong>.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>نتائج الاستبيان الميداني (100 طالب بالصف الثاني البكالوريا — مدرسة الجعفرية الثانوية المشتركة):</strong> أظهر <strong>78%</strong> استخدامهم لأدوات الذكاء الاصطناعي أسبوعياً (40% لحل الواجبات مباشرة، 35% لشرح الدروس الصعبة، 15% لتلخيص النصوص، 10% للترجمة)، بينما تبين أن <strong>74%</strong> يعتقدون خطأً أن الآلة "تفهم" مشاعرهم وسياق أسئلتهم كإنسان حقيقي.</p></div>'
     },
     abdelrahman: {
-        axis: 'المحور الثالث',
-        title: 'التحليل الإحصائي لأثر الاعتماد على الذكاء الاصطناعي على الدرجات والتفكير النقدي',
-        author: 'الباحث: المبرمج مازن أبو صابر (محلل البيانات والإحصائيات)',
-        body: '<p><strong>السؤال الفرعي:</strong> هل يوجد ارتباط إحصائي بين الاعتماد المفرط على الذكاء الاصطناعي وتراجع مستوى الفهم ومهارات التفكير النقدي؟</p><p><strong>النتائج الإحصائية:</strong> أظهرت البيانات أن 30% من الطلاب ينقلون الإجابات دون مراجعة مما يؤدي لانخفاض الأداء في الأسئلة الاستنتاجية.</p>'
+        axis: 'البحث الثالث • المحور الثالث: الحدود المعرفية',
+        title: 'مشكلة الصندوق الأسود والهلوسة الاصطناعية (الحدود المعرفية)',
+        author: 'إعداد الباحث: المبرمج مازن أبو صابر (محلل البيانات والترتيب الإحصائي)',
+        body:
+            '<div class="modal-paper-section"><p><strong>1. مشكلة الصندوق الأسود (Black Box Problem):</strong> في الشبكات العصبية العميقة تمر البيانات عبر طبقات مخفية ومئات المليارات من المعاملات (Parameters)، مما يصعّب تتبع «المسار السببي» الذي سلكته الخوارزمية للوصول إلى النتيجة (غياب القابلية للتفسير Explainability) في المجالات الحساسة كالطب والقضاء والأمن السيبراني.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>2. الهلوسة الاصطناعية (AI Hallucination):</strong> لأن النماذج التوليدية مصممة لإنتاج نصوص متماسكة ومقنعة إحصائياً ولا تمتلك آلية للاعتراف بالجهل، فقد تؤلف أحياناً حقائق أو تواريخ أو مراجع وهمية بأسلوب واثق يوقع غير المدقق في التضليل المعرفي.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>النتائج الإحصائية لسلوك الطلاب تجاه القيود المعرفية:</strong><br>• <strong>62%:</strong> واجهوا إجابات متناقضة أو معلومات غير دقيقة تحتاج للمراجعة.<br>• <strong>45%:</strong> يراجعون مخرجات الآلة أحياناً فقط وليس بصفة دائمة.<br>• <strong>30%:</strong> ينقلون الإجابات مباشرة دون تدقيق أو مقارنة بالكتاب مما يضعف التفكير النقدي.<br>• <strong>25%:</strong> يعتمدون التدقيق الكامل والمقارنة المصدرية الدقيقة.</p></div>'
     },
     mohamed_ahmed: {
-        axis: 'المحور الرابع',
-        title: 'الإطار النظري والمخاطر الأخلاقية وهلوسة المعلومات في البيئات التعليمية',
-        author: 'الباحث: المبرمج محمد أحمد (البحث النظري وتوثيق المراجع)',
-        body: '<p><strong>السؤال الفرعي:</strong> ما هي المخاطر الأكاديمية والأخلاقية المرتبطة بظاهرة هلوسة المعلومات والاعتماد الكلي؟</p><p><strong>النتائج البحثية:</strong> تؤكد الدراسات التربوية ضرورة التحقق من المخرجات عبر الكتاب المدرسي أو مراجع مختلفة لتجنب الأخطاء العلمية.</p>'
+        axis: 'البحث الرابع • المحور الرابع: الذكاء الضيق والعام وأزمة الطاقة',
+        title: 'الفجوة بين الذكاء الضيق والعام وأزمة الطاقة (الحدود الفيزيائية)',
+        author: 'إعداد الباحث: المبرمج محمد أحمد (البحث النظري وتوثيق المراجع والفيزياء)',
+        body:
+            '<div class="modal-paper-section"><p><strong>1. الذكاء الضيق (ANI) مقابل الذكاء العام (AGI):</strong> جميع تقنيات الذكاء الاصطناعي الحالية هي «ذكاء اصطناعي ضيق» مصمم لمهمة محددة بدقة، بينما يمتلك الإنسان «ذكاءً عاماً مرناً» يربط الخبرات ويستوعب القيم والوعي الذاتي دون الحاجة لمليارات الأمثلة التدريبية.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>2. أزمة الطاقة والمياه في مراكز البيانات:</strong> يتطلب تدريب النماذج العملاقة وتشغيلها في مراكز البيانات (Data Centers) طاقة كهربائية بالميجاوات تكفي مدناً كاملة وملايين اللترات من المياه العذبة للتبريد، مع استهلاك استعلامات الذكاء الاصطناعي التوليدي طاقة تفوق البحث التقليدي.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>3. مقارنة الكفاءة الفيزيائية والبيولوجية:</strong> ينجز الدماغ البشري أعقد عمليات التفكير المنطقي والإبداع والوعي بقدرة لا تتجاوز <strong>20 واط فقط</strong> (ما يعادل مصباحاً منزلياً موفراً)، مقابل حساب احتمالي ضيق يستهلك ميجاوات ضخمة، مما يبرز أهمية <strong>«الذكاء الاصطناعي الأخضر» (Green AI)</strong>.</p></div>'
     },
     mohamed_emad5: {
-        axis: 'المحور الخامس',
-        title: 'المقارنة الفئوية بين طلاب الشعبة العلمية والأدبية',
-        author: 'الباحث: المبرمج محمد عماد (منسق العرض والمقارنة الفئوية)',
-        body: '<p><strong>السؤال الفرعي:</strong> كيف تختلف طبيعة استخدام الذكاء الاصطناعي ومستوى الاستفادة بين طلاب الشعبة العلمية والأدبية؟</p><p><strong>نتائج المقارنة:</strong> يميل طلاب العلمي (68%) لحل المعادلات والبرمجة، بينما يتجه طلاب الأدبي (72%) نحو الترجمة وصياغة المقالات.</p>'
+        axis: 'البحث الخامس • المحور الخامس: المقارنة الفئوية ومستقبل الذكاء الهجين',
+        title: 'المقارنة الفئوية واستشراف مستقبل الذكاء الهجين (Human-in-the-Loop)',
+        author: 'إعداد الباحث: المبرمج محمد عماد (منسق العرض والمقارنة الفئوية)',
+        body:
+            '<div class="modal-paper-section"><p><strong>1. طلاب الشعبة العلمية:</strong> يوظف <strong>68%</strong> منهم الذكاء الاصطناعي في البرمجة وحل المعادلات الرياضية وتبسيط قوانين الفيزياء والكيمياء، ويرى 68% منهم أن أكبر قيوده هو «الأخطاء المنطقية والهلوسة في الخطوات الرياضية والأكواد البرمجية»، بينما أشار 22% لصعوبة تتبع خطوات الحل (الصندوق الأسود).</p></div>' +
+            '<div class="modal-paper-section"><p><strong>2. طلاب الشعبة الأدبية:</strong> يتجه <strong>72%</strong> منهم نحو التوظيف اللغوي في تلخيص النصوص التاريخية والفلسفية والترجمة وصياغة المقالات، ويرى 72% منهم أن القيد الجوهري هو «غياب الروح الإبداعية والمشاعر الإنسانية والوعي بالسياق الثقافي».</p></div>' +
+            '<div class="modal-paper-section"><p><strong>3. مستقبل الذكاء الهجين (Human-in-the-Loop):</strong> يقوم المستقبل على التكامل لا الصراع؛ حيث تتولى الآلة السرعة الحسابية ومعالجة البيانات الضخمة، بينما يحتفظ الإنسان بدور القائد والموجه وصاحب القرار النهائي بوعيه وحدسه وبوصلته الأخلاقية.</p></div>'
     }
 };
 
@@ -150,9 +203,9 @@ function filterResearch() {
 
 // ============== 5. المقارنة الفئوية والرسوم البيانية والاستبيان الحي ==============
 const streamData = {
-    all: { m1: '40%', l1: 'حل الواجبات والتمارين', m2: '35%', l2: 'شرح الدروس والمفاهيم', m3: '25%', l3: 'الترجمة والبحث' },
-    science: { m1: '68%', l1: 'البرمجة وحل المعادلات العلمية', m2: '22%', l2: 'تبسيط الفيزياء والكيمياء', m3: '10%', l3: 'المراجعة السريعة' },
-    arts: { m1: '72%', l1: 'التلخيص والترجمة وصياغة المقالات', m2: '18%', l2: 'تحليل النصوص والتاريخ', m3: '10%', l3: 'توليد الأفكار' }
+    all: { m1: '40%', l1: 'حل الواجبات والتمارين', m2: '35%', l2: 'شرح الدروس والمفاهيم', m3: '25%', l3: 'التلخيص (15%) والترجمة (10%)' },
+    science: { m1: '68%', l1: 'البرمجة والمعالجة الرياضية والفيزياء', m2: '68%', l2: 'يرون الخطر في الأخطاء المنطقية والهلوسة', m3: '22%', l3: 'يلاحظون صعوبة تتبع الخطوات (الصندوق الأسود)' },
+    arts: { m1: '72%', l1: 'تلخيص النصوص التاريخية والفلسفية والترجمة', m2: '72%', l2: 'يرون القيد في غياب الحس الإبداعي والسياق', m3: '100%', l3: 'التركيز على البلاغة والتعبير والتناسق المعنوي' }
 };
 
 function switchStream(type, btn) {
@@ -173,12 +226,12 @@ const DEFAULT_SURVEY = {
     reviewCounts: [25, 45, 30]
 };
 
-let surveyState = JSON.parse(localStorage.getItem('bac_ai_survey_2027')) || JSON.parse(JSON.stringify(DEFAULT_SURVEY));
+let surveyState = JSON.parse(localStorage.getItem('bac_ai_survey_2027_v2')) || JSON.parse(JSON.stringify(DEFAULT_SURVEY));
 let usageChart, reviewChart;
 
 function syncSurveyUI() {
     const badge = document.getElementById('liveSampleBadge');
-    if (badge) badge.textContent = 'عينة = ' + surveyState.total + ' طالب';
+    if (badge) badge.textContent = 'عينة ' + surveyState.total + ' طالب';
     const sampleEl = document.getElementById('sampleCountStat');
     if (sampleEl) {
         sampleEl.setAttribute('data-target', surveyState.total);
@@ -213,7 +266,7 @@ function initCharts() {
     reviewChart = new Chart(ctx2, {
         type: 'bar',
         data: {
-            labels: ['نعم، دائماً', 'أحياناً', 'لا، أنقلها مباشرة'],
+            labels: ['تدقيق كامل (25%)', 'مراجعة أحياناً (45%)', 'نقل مباشر بدون تدقيق (30%)'],
             datasets: [{
                 label: 'عدد الطلاب',
                 data: surveyState.reviewCounts,
@@ -256,7 +309,7 @@ function submitLiveSurvey(e) {
     surveyState.reviewCounts[rIdx]++;
     surveyState.total++;
 
-    localStorage.setItem('bac_ai_survey_2027', JSON.stringify(surveyState));
+    localStorage.setItem('bac_ai_survey_2027_v2', JSON.stringify(surveyState));
 
     if (usageChart && reviewChart) {
         usageChart.data.datasets[0].data = surveyState.purposeCounts;
@@ -271,7 +324,7 @@ function submitLiveSurvey(e) {
 
 function resetSurveyData() {
     surveyState = JSON.parse(JSON.stringify(DEFAULT_SURVEY));
-    localStorage.removeItem('bac_ai_survey_2027');
+    localStorage.removeItem('bac_ai_survey_2027_v2');
     if (usageChart && reviewChart) {
         usageChart.data.datasets[0].data = surveyState.purposeCounts;
         reviewChart.data.datasets[0].data = surveyState.reviewCounts;
@@ -282,7 +335,7 @@ function resetSurveyData() {
     document.getElementById('surveyFeedback').textContent = '🔄 تمت استعادة البيانات الأصلية (100 طالب).';
 }
 
-// ============== 6. محاكي التوازن المعرفي ==============
+// ============== 6. محاكي الذكاء الهجين (Human-in-the-Loop) ==============
 function calculateScore() {
     const hours = +document.getElementById('hoursInput').value;
     const verify = +document.getElementById('verifyInput').value;
@@ -293,14 +346,14 @@ function calculateScore() {
     const text = document.getElementById('resultText');
 
     if (verify >= 65 && hours <= 12) {
-        badge.textContent = '🌟 استخدام ذكي ومتوازن';
-        text.textContent = 'أنت توظف الذكاء الاصطناعي كمساعد للفهم مع الحفاظ على التدقيق النقدي للمعلومات.';
+        badge.textContent = '🌟 نموذج الذكاء الهجين المتوازن (Human-in-the-Loop)';
+        text.textContent = 'أنت تمنح الآلة مهام المساعدة السريعة وتحتفظ بدور القائد والموجه وصاحب القرار النهائي بتفكيرك النقدي.';
     } else if (verify < 40) {
-        badge.textContent = '⚠️ خطر الاعتماد الكلي';
-        text.textContent = 'نسبة التحقق منخفضة؛ الاعتماد المباشر يعرضك لهلوسة الذكاء الاصطناعي ويضعف مهارات الاستنتاج.';
+        badge.textContent = '⚠️ خطر الانزلاق وراء الهلوسة الاصطناعية';
+        text.textContent = 'نسبة التحقق منخفضة؛ الاعتماد المباشر يعرضك للمعلومات المهلوسة ويضعف مهارات التفكير النقدي والاستنتاج.';
     } else {
         badge.textContent = '⚖️ استخدام متوسط يحتاج لضبط';
-        text.textContent = 'ننصح برفع نسبة التحقق النقدي ومقارنة المخرجات بالكتاب المدرسي.';
+        text.textContent = 'ننصح برفع نسبة التدقيق النقدي ومقارنة مخرجات الآلة بالكتاب المدرسي لتجنب أخطاء الصندوق الأسود.';
     }
 }
 
@@ -599,7 +652,7 @@ function clearProChat() {
     aiChatHistory = [];
     const box = document.getElementById('aiChatMessages');
     if (box) {
-        box.innerHTML = '<div class="bot-msg">مرحباً بك في المساعد الذكي العالمي لمنصة بكالوريا 2027! 🚀\nاسألني عن أي شيء داخل المنصة (نتائج العينة، العلمي والأدبي، فريق العمل ورقم المبرمج محمد عماد: 01055212909) أو أي سؤال عام، برمجي، علمي، أو صوتي عبر الميكروفون 🎤.</div>';
+        box.innerHTML = '<div class="bot-msg">مرحباً بك في المساعد الذكي لبحث «ما وراء الخوارزمية» 2027! 🚀\nاسألني عن المحاور الخمسة (البنية التقنية، التشريح الرياضي، الصندوق الأسود والهلوسة، أزمة الطاقة 20 واط، أو الذكاء الهجين) أو عن فريق العمل.</div>';
     }
 }
 
@@ -608,7 +661,7 @@ function exportChatTranscript() {
         appendSystemNotice('ℹ️ ابدأ بطرح سؤال أولاً لتصدير المحادثة.');
         return;
     }
-    let content = 'تقرير محادثة المساعد البحثي الذكي — منصة بكالوريا 2027\n';
+    let content = 'تقرير محادثة المساعد البحثي الذكي — ما وراء الخوارزمية 2027\n';
     content += 'مدرسة الجعفرية الثانوية المشتركة | تطوير: المبرمج محمد عماد عباس (01055212909)\n';
     content += 'التاريخ: ' + new Date().toLocaleString('ar-EG') + '\n';
     content += '====================================================\n\n';
@@ -619,7 +672,7 @@ function exportChatTranscript() {
     const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = 'تقرير_المساعد_الذكي_2027.txt';
+    link.download = 'تقرير_ما_وراء_الخوارزمية_2027.txt';
     link.click();
 }
 
@@ -690,36 +743,27 @@ function getUniversalKnowledgeReply(q) {
     const text = q.trim().toLowerCase();
 
     if (text.includes('رقم') || text.includes('تليفون') || text.includes('هاتف') || text.includes('واتس') || text.includes('تواصل') || text.includes('موبايل')) {
-        return '📱 رقم التواصل والواتساب المباشر لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس:\n01055212909\nمتاح لأي استفسارات تقنية أو برمجية حول منصة أبحاث البكالوريا 2027 بمدرسة الجعفرية الثانوية المشتركة.';
+        return '📱 رقم التواصل والواتساب المباشر لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس:\n01055212909\nمتاح لأي استفسارات حول مشروع «ما وراء الخوارزمية» بمدرسة الجعفرية الثانوية المشتركة.';
     }
     if (text.includes('فريق') || text.includes('قائد') || text.includes('محمد عماد') || text.includes('فوزي') || text.includes('مازن') || text.includes('محمد أحمد') || text.includes('اعضاء') || text.includes('أعضاء')) {
-        return '👥 فريق البحث والبرمجة بمدرسة الجعفرية الثانوية المشتركة (2027):\n1. المبرمج محمد عماد عباس: قائد الفريق ومطور المنصة (المحور الأول والخامس) — للتواصل: 01055212909.\n2. المبرمج فوزي حسين: مسؤول الدراسة الميدانية والاستبيان (المحور الثاني).\n3. المبرمج مازن أبو صابر: محلل البيانات والإحصائيات (المحور الثالث).\n4. المبرمج محمد أحمد: البحث النظري والمخاطر الأخلاقية (المحور الرابع).';
+        return '👥 فريق بحث «ما وراء الخوارزمية» بمدرسة الجعفرية الثانوية المشتركة (2027):\n1. المبرمج محمد عماد عباس: قائد الفريق ومطور المنصة (المحور الأول والخامس) — 01055212909.\n2. المبرمج فوزي حسين: مسؤول الدراسة الميدانية والتشريح الرياضي (المحور الثاني).\n3. المبرمج مازن أبو صابر: محلل البيانات والحدود المعرفية (المحور الثالث).\n4. المبرمج محمد أحمد: البحث النظري والفيزيائي وأزمة الطاقة (المحور الرابع).';
+    }
+    if (text.includes('صندوق') || text.includes('هلوسة') || text.includes('معرفية')) {
+        return '🧠 الحدود المعرفية (بحث المبرمج مازن أبو صابر):\n• الصندوق الأسود (Black Box): تعقيد الطبقات المخفية يجعل تتبع المسار السببي لقرارات الشبكة العصبية مستحيلاً.\n• الهلوسة الاصطناعية: تؤلف النماذج أحياناً حقائق ومراجع وهمية بثقة عالية.\n• إحصائياً: 62% من الطلاب واجهوا معلومات غير دقيقة، و30% ينقلون دون تدقيق، مقابل 25% فقط يدققون بالكامل.';
+    }
+    if (text.includes('طاقة') || text.includes('واط') || text.includes('دماغ') || text.includes('ضيق') || text.includes('فيزيائية')) {
+        return '⚡ الحدود الفيزيائية والبيولوجية (بحث المبرمج محمد أحمد):\n• جميع الأنظمة الحالية هي «ذكاء اصطناعي ضيق» (ANI) بعيد عن الذكاء العام (AGI).\n• مراكز البيانات تستهلك طاقة بالميجاوات وملايين اللترات من المياه للتبريد، بينما يعمل الدماغ البشري بقدرة 20 واط فقط بإدراك ووعي وإبداع كاملين!';
     }
     if (text.includes('عينة') || text.includes('نتائج') || text.includes('نسب') || text.includes('إحصائ') || text.includes('احصائ') || text.includes('استبيان') || text.includes('أهم')) {
-        return '📊 أبرز نتائج الدراسة الميدانية (العينة الحالية: ' + surveyState.total + ' طالب بعد عينة استطلاعية من 20 طالباً):\n• 78% يستخدمون الذكاء الاصطناعي أسبوعياً.\n• 40% لحل الواجبات، 35% لشرح الدروس، 15% للتلخيص، و10% للترجمة.\n• 30% ينقلون الإجابات مباشرة دون مراجعة الكتاب المدرسي.';
+        return '📊 أبرز نتائج الدراسة الميدانية (العينة: ' + surveyState.total + ' طالب بمدرسة الجعفرية الثانوية المشتركة):\n• 78% يستخدمون الذكاء الاصطناعي أسبوعياً (40% واجبات، 35% شرح، 15% تلخيص، 10% ترجمة).\n• 74% يعتقدون خطأً أن الآلة "تفهم" مشاعرهم، بينما هي تعمل بـ «توقع الرمز التالي» (Next-Token Prediction).\n• 62% واجهوا معلومات مهلوسة أو متناقضة.';
     }
-    if (text.includes('علمي') || text.includes('أدبي') || text.includes('ادبي') || text.includes('مقارنة') || text.includes('فرق') || text.includes('شعبة')) {
-        return '⚖️ المقارنة الفئوية بين طلاب البكالوريا:\n• الشعبة العلمية: 68% في البرمجة وحل المعادلات، 22% في الفيزياء والكيمياء، و10% للمراجعة السريعة.\n• الشعبة الأدبية: 72% في التلخيص والترجمة وصياغة المقالات، 18% في تحليل النصوص والتاريخ، و10% لتوليد الأفكار.';
-    }
-    if (text.includes('محاكي') || text.includes('توازن') || text.includes('تحكيم') || text.includes('شهادة') || text.includes('عرض') || text.includes('منصة') || text.includes('اقسام') || text.includes('أقسام')) {
-        return '🧭 دليل أدوات المنصة التفاعلية:\n• الرئيسية والمحاور: استعراض المحاور الخمسة والبحث الفوري بداخلها.\n• النتائج والمحاكي: رسوم بيانية حية تتحدث فوراً مع الاستبيان + محاكي التوازن المعرفي لقياس نسبة التحقق النقدي.\n• الخلاصة والتحكيم: بوابة لجنة التحكيم لإصدار شهادة تقييم فورية + وضع العرض التقديمي السينمائي (6 شرائح).';
-    }
-    if (text.includes('خارج') || text.includes('مواقع') || text.includes('روابط') || text.includes('أدوات') || text.includes('ادوات') || text.includes('مصادر') || text.includes('مساعدات')) {
-        return '🌐 أهم الأدوات والمصادر الخارجية الموثوقة للطلاب والمبرمجين:\n• للبحث والمذاكرة: Google Gemini، NotebookLM، وPerplexity AI.\n• للمصادر التعليمية الرسمية: بنك المعرفة المصري (EKB).\n• للبرمجة وتطوير الويب: MDN Web Docs، W3Schools، ومنصة GitHub لاستضافة المشاريع.';
-    }
-    if (text.includes('برمجة') || text.includes('كود') || text.includes('html') || text.includes('css') || text.includes('javascript') || text.includes('جافا') || text.includes('api')) {
-        return '💻 في تطوير الويب والبرمجة:\n• HTML لبناء هيكل الصفحة، وCSS للتنسيق والألوان المتجاوبة، وJavaScript لإضافة التفاعل والاتصال بالـ API عبر دالة fetch().\n• لربط أي موقع بواجهة برمجية (API) بأمان، يُفضّل دائماً استخدام مؤقت زمني (AbortController) مع نظام هجين يضمن سرعة الاستجابة.';
-    }
-    if (text.includes('ذكاء') || text.includes('هلوسة') || text.includes('اوامر') || text.includes('أوامر') || text.includes('prompt') || text.includes('مذاكرة') || text.includes('توصيات') || text.includes('نصائح')) {
-        return '🤖 قواعد الاستخدام الذكي للذكاء الاصطناعي التوليدي:\n1. اكتب أمراً واضحاً ومحدداً (هندسة الأوامر) واطلب الشرح خطوة بخطوة بدل طلب الإجابة النهائية فقط.\n2. راجع المخرجات دائماً مع الكتاب المدرسي لتجنب «هلوسة المعلومات» (توليد معلومات غير دقيقة بثقة عالية).';
+    if (text.includes('علمي') || text.includes('أدبي') || text.includes('ادبي') || text.includes('مقارنة') || text.includes('فرق') || text.includes('هجين')) {
+        return '⚖️ المقارنة الفئوية ومستقبل الذكاء الهجين:\n• الشعبة العلمية: 68% في البرمجة والمعادلات والفيزياء، ويرون القيد في الأخطاء المنطقية والهلوسة البرمجية.\n• الشعبة الأدبية: 72% في تلخيص النصوص التاريخية والفلسفية والترجمة، ويرون القيد في غياب الحس الإبداعي.\n• الحل: نموذج «الذكاء الهجين» (Human-in-the-Loop) حيث يقود الإنسان الآلة.';
     }
     const mathAns = trySolveMath(q);
     if (mathAns) return mathAns;
 
-    if (text.includes('سلام') || text.includes('اهلا') || text.includes('أهلا') || text.includes('مرحبا') || text.includes('ازيك') || text.includes('مساعدة') || text.includes('تقدم')) {
-        return 'أهلاً بك! أنا المساعد الذكي العالمي لمنصة بكالوريا 2027 (مدرسة الجعفرية الثانوية المشتركة).\nاسألني عن أي تفصيلة داخل المنصة أو خارجها، أو جرب الميكروفون 🎤 للتحدث بصوتك!';
-    }
-    return 'بخصوص سؤالك عن «' + q.trim() + '»:\n• تؤكد دراستنا الميدانية بمدرسة الجعفرية الثانوية المشتركة (100 طالب) أن توظيف الذكاء الاصطناعي التوليدي يرفع التحصيل الدراسي بشرط التحقق النقدي من المعلومات وعدم الاعتماد الكلي.\n• وللتواصل المباشر مع مطور المنصة المبرمج محمد عماد عباس: 01055212909.';
+    return 'بخصوص سؤالك عن «' + q.trim() + '» ضمن بحث «ما وراء الخوارزمية»:\n• تخلص دراستنا بمدرسة الجعفرية الثانوية المشتركة إلى أن الذكاء الاصطناعي انتقل من التلقين الرمزي إلى الاستنباط الاحتمالي، لكنه يظل محكوماً بالصندوق الأسود والهلوسة وأزمة الطاقة، مما يجعل نموذج «الذكاء الهجين» بقيادة العقل البشري هو المستقبل.\n• يمكنك استعراض وطباعة البحث كاملاً من زر «📄 استكشاف البحث وطباعته» بالأعلى.';
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -746,13 +790,13 @@ function cleanAIOutput(raw) {
 
 function getSuggestedFollowups(q) {
     const t = q.toLowerCase();
-    if (t.includes('نتائج') || t.includes('عينة')) {
-        return ['الفرق بين العلمي والأدبي', 'توصيات الاستخدام الآمن', 'قائد الفريق'];
+    if (t.includes('صندوق') || t.includes('هلوسة')) {
+        return ['مقارنة الطاقة (20 واط)', 'أهم نتائج العينة', 'ما هو الذكاء الهجين؟'];
     }
-    if (t.includes('علمي') || t.includes('أدبي')) {
-        return ['أهم نتائج العينة', 'مخاطر هلوسة المعلومات', 'أدوات خارجية مفيدة'];
+    if (t.includes('طاقة') || t.includes('واط')) {
+        return ['الصندوق الأسود والهلوسة', 'الفرق بين العلمي والأدبي', 'قائد الفريق'];
     }
-    return ['أهم النتائج 📊', 'العلمي vs الأدبي ⚖️', 'رقم المبرمج محمد 📱'];
+    return ['أهم النتائج 📊', 'الصندوق الأسود 🧠', 'أزمة الطاقة ⚡'];
 }
 
 function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
@@ -864,60 +908,38 @@ async function askBot(question) {
         .join('\n');
 
     const systemPrompt =
-        'أنت المساعد البحثي الذكي العالمي لمنصة "أثر توظيف أدوات الذكاء الاصطناعي التوليدي على التحصيل الدراسي لطلاب البكالوريا" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (الصف الثاني البكالوريا). ' +
-        'قائد الفريق ومطور المنصة: المبرمج محمد عماد عباس (رقم الهاتف والواتساب: 01055212909)، ومعه المبرمج فوزي حسين، المبرمج مازن أبو صابر، والمبرمج محمد أحمد. ' +
-        'نتائج العينة (' + surveyState.total + ' طالب): 78% استخدام أسبوعي، 40% واجبات، 35% شرح، 15% تلخيص، 10% ترجمة، 30% نقل بدون مراجعة. العلمي: 68% برمجة ومعادلات. الأدبي: 72% تلخيص وترجمة. ' +
-        'أجب عن أي سؤال (داخل المنصة أو خارجها أو برمجة أو دراسة أو مصادر خارجية) بالعربية الفصحى المبسطة وبإيجاز ذكي ومنظم.';
+        'أنت المساعد البحثي الذكي لمشروع "ما وراء الخوارزمية: رحلة تطور تقنيات الذكاء الاصطناعي من محاكاة المنطق إلى حدود الإدراك البشري" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية - الصف الثاني البكالوريا). ' +
+        'قائد الفريق ومطور المنصة: المبرمج محمد عماد عباس (01055212909 - المحور الأول: البنية التقنية والتحول البرمجي، والمحور الخامس: المقارنة الفئوية والذكاء الهجين). ' +
+        'الأعضاء: المبرمج فوزي حسين (المحور الثاني: التشريح الرياضي وتوقع الرمز التالي واستبيان 100 طالب: 78% أسبوعياً، 74% يعتقدون خطأً أن الآلة تفهم)، ' +
+        'المبرمج مازن أبو صابر (المحور الثالث: الصندوق الأسود والهلوسة الاصطناعية: 62% واجهوا أخطاء، 30% نقل دون تدقيق، 25% تدقيق كامل)، ' +
+        'والمبرمج محمد أحمد (المحور الرابع: الذكاء الضيق ANI والعام AGI وأزمة الطاقة: الدماغ 20 واط مقابل ميجاوات مراكز البيانات). ' +
+        'أجب بالعربية الفصحى المبسطة وبإيجاز علمي منظم.';
 
     let liveReply = null;
     let sourceName = '🧠 AI Pro Engine';
 
     if (activeGeminiKey) {
-        const geminiModels = ['gemini-3.8-flash', 'gemini-flash-latest'];
-        const payload = JSON.stringify({
-            contents: [{ parts: [{ text: systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory }] }]
-        });
-
-        for (const modelName of geminiModels) {
-            for (let attempt = 1; attempt <= 2; attempt++) {
-                try {
-                    const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(activeGeminiKey)}`;
-                    const gemRes = await fetchWithTimeout(
-                        url,
-                        {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: payload
-                        },
-                        customSavedKey ? 15000 : 12000
-                    );
-
-                    if (gemRes.ok) {
-                        const gemData = await gemRes.json();
-                        liveReply = cleanAIOutput(gemData?.candidates?.[0]?.content?.parts?.[0]?.text);
-                        if (liveReply) {
-                            sourceName = `✨ Gemini (${modelName})`;
-                            break;
-                        }
-                    } else {
-                        const errText = await gemRes.text().catch(() => '');
-                        console.warn(`Gemini ${modelName} (محاولة ${attempt}) رجّع حالة ${gemRes.status}:`, errText);
-                        if (gemRes.status === 400 || gemRes.status === 401 || gemRes.status === 403 || gemRes.status === 404) {
-                            break;
-                        }
-                        if (attempt < 2) {
-                            await new Promise(r => setTimeout(r, 600));
-                        }
-                    }
-                } catch (e) {
-                    console.warn(`Gemini ${modelName} (محاولة ${attempt}) فشل الاتصال:`, e);
-                    if (attempt < 2) {
-                        await new Promise(r => setTimeout(r, 600));
-                    }
-                }
+        try {
+            const gemRes = await fetchWithTimeout(
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-goog-api-key': activeGeminiKey
+                    },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory }] }]
+                    })
+                },
+                customSavedKey ? 15000 : 12000
+            );
+            if (gemRes.ok) {
+                const gemData = await gemRes.json();
+                liveReply = cleanAIOutput(gemData?.candidates?.[0]?.content?.parts?.[0]?.text);
+                if (liveReply) sourceName = '✨ Gemini Live API';
             }
-            if (liveReply) break;
-        }
+        } catch (e) {}
     }
 
     if (!liveReply) {
@@ -948,6 +970,7 @@ async function askBot(question) {
     const finalAnswer = liveReply || getUniversalKnowledgeReply(question);
     renderStreamedBotResponse(botDiv, finalAnswer, sourceName, question);
 }
+
 function sendBotMessage() {
     const input = document.getElementById('botInput');
     const val = input.value.trim();
@@ -959,38 +982,38 @@ function sendBotMessage() {
 // ============== 9. وضع العرض التقديمي السينمائي ==============
 const slides = [
     {
-        tag: 'الشريحة 1 • العنوان والانتماء المؤسسي',
-        title: 'أثر توظيف أدوات الذكاء الاصطناعي التوليدي على التحصيل الدراسي لطلاب البكالوريا',
-        desc: 'الصف الثاني البكالوريا | مدرسة الجعفرية الثانوية المشتركة (2026 - 2027)'
+        tag: 'الشريحة 1 • عنوان المشروع والانتماء المؤسسي',
+        title: 'ما وراء الخوارزمية: رحلة تطور تقنيات الذكاء الاصطناعي من محاكاة المنطق إلى حدود الإدراك البشري',
+        desc: 'الصف الثاني البكالوريا | مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) 2026 - 2027'
     },
     {
-        tag: 'الشريحة 2 • إشكالية الدراسة والمنهجية',
-        title: 'كيف نحقق التوازن بين تعميق الفهم الرقمي ومخاطر الاعتماد الكلي؟',
-        desc: 'المنهج الوصفي التحليلي الميداني — بدأ بعينة استطلاعية (20 طالباً) ثم توسع ليشمل 100 طالب'
+        tag: 'الشريحة 2 • التحول التقني والتشريح الرياضي',
+        title: 'من التلقين الرمزي إلى بنية المحولات وتوقع الرمز التالي',
+        desc: 'الآلة لا "تفهم" المعاني بل تضرب المصفوفات لتوقع الرمز التالي (Next-Token Prediction) — بينما يعتقد 74% من الطلاب خطأً أنها تفهم كالإنسان!'
     },
     {
-        tag: 'الشريحة 3 • أبرز المؤشرات الإحصائية',
-        title: 'ماذا كشفت أرقام العينة الميدانية؟',
-        desc: 'تحليل أنماط الاستخدام ومستويات التحقق النقدي من المخرجات',
+        tag: 'الشريحة 3 • الحدود المعرفية (الصندوق الأسود والهلوسة)',
+        title: 'مؤشرات الاستبيان الميداني (عينة 100 طالب)',
+        desc: 'غياب القابلية للتفسير في الطبقات المخفية وظاهرة تأليف المعلومات غير الدقيقة',
         cards: [
-            { val: '78%', lbl: 'استخدام أسبوعي منتظم' },
-            { val: '40%', lbl: 'حل الواجبات مباشرة' },
-            { val: '30%', lbl: 'نقل الإجابة دون مراجعة' }
+            { val: '62%', lbl: 'واجهوا معلومات مهلوسة' },
+            { val: '30%', lbl: 'نقل مباشر بدون تدقيق' },
+            { val: '25%', lbl: 'تدقيق كامل ومقارنة بالكتاب' }
         ]
     },
     {
-        tag: 'الشريحة 4 • المقارنة الفئوية (العلمي vs الأدبي)',
-        title: 'اختلاف توظيف الذكاء الاصطناعي حسب التخصص الدراسي',
-        desc: 'مقارنة نوعية في طبيعة المهام التي يطلبها الطلاب من النماذج التوليدية',
+        tag: 'الشريحة 4 • الحدود الفيزيائية والبيولوجية',
+        title: 'الفجوة بين الذكاء الضيق (ANI) والعام (AGI) وأزمة الطاقة',
+        desc: 'مقارنة الكفاءة المعجزة للدماغ البشري مقابل مراكز البيانات العملاقة',
         cards: [
-            { val: '68%', lbl: 'طلاب العلمي: البرمجة والمعادلات' },
-            { val: '72%', lbl: 'طلاب الأدبي: التلخيص والترجمة' }
+            { val: '20 واط', lbl: 'الدماغ البشري: وعي وإدراك وإبداع' },
+            { val: 'ميجاوات', lbl: 'النماذج الذكية: حساب احتمالي ضيق' }
         ]
     },
     {
-        tag: 'الشريحة 5 • التوصيات العملية',
-        title: 'خارطة طريق للاستخدام الآمن والفعّال في التعليم',
-        desc: '1. توظيف الذكاء الاصطناعي كمعلم خصوصي للشرح لا للنسخ.\n2. التدريب على مهارات التحقق النقدي ومقارنة المخرجات بالكتاب المدرسي.'
+        tag: 'الشريحة 5 • المقارنة الفئوية والذكاء الهجين',
+        title: 'نموذج الذكاء الهجين (Human-in-the-Loop) هو المستقبل',
+        desc: 'الشعبة العلمية (68% برمجة ومعادلات) vs الشعبة الأدبية (72% تلخيص وترجمة)\nالآلة للسرعة الحسابية.. والإنسان للقيادة والوعي والقرار الأخلاقي.'
     },
     {
         tag: 'الشريحة 6 • فريق العمل البحثي والبرمجي',
@@ -1006,7 +1029,7 @@ function renderSlide() {
     document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + slides.length;
     let cardsHtml = '';
     if (s.cards) {
-        cardsHtml = '<div class="slide-cards">' + s.cards.map(c => '<div class="slide-card"><strong>' + c.val + '</strong><span>' + c.lbl + '</span></div>').join('') + '</div>';
+        cardsHtml = '<div class="slide-cards">' + s.cards.map(c => '<div class="slide-mini-card"><strong>' + c.val + '</strong><span>' + c.lbl + '</span></div>').join('') + '</div>';
     }
     document.getElementById('presStage').innerHTML =
         '<span class="slide-tag">' + s.tag + '</span>' +
@@ -1051,7 +1074,7 @@ function renderRealQRCode() {
     const isOnline = window.location.protocol.startsWith('http') && !window.location.hostname.includes('127.0.0.1');
     const qrPayload = isOnline
         ? window.location.href
-        : 'منصة أبحاث البكالوريا 2027 | مدرسة الجعفرية الثانوية المشتركة | إعداد: المبرمج محمد عماد عباس';
+        : 'ما وراء الخوارزمية 2027 | مدرسة الجعفرية الثانوية المشتركة | إعداد: المبرمج محمد عماد عباس';
 
     const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=0f2942&bgcolor=ffffff&data=' + encodeURIComponent(qrPayload);
 
@@ -1107,3 +1130,109 @@ window.addEventListener('DOMContentLoaded', () => {
         });
     }
 });
+// ============== 11. قائمة المراجع والمصادر التفاعلية ==============
+function injectInteractiveReferencesUI() {
+    if (document.getElementById('interactiveRefsStyle')) return;
+
+    const style = document.createElement('style');
+    style.id = 'interactiveRefsStyle';
+    style.textContent = `
+        .ref-filter-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .ref-filter-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--accent);
+            background: transparent;
+            color: var(--text-main);
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .ref-filter-btn.active,
+        .ref-filter-btn:hover {
+            background: var(--accent);
+            color: #0f2942;
+        }
+        .interactive-refs-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .ref-link-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 13px 16px;
+            border-radius: 14px;
+            text-decoration: none;
+            color: var(--text-main);
+            background: rgba(15, 41, 66, 0.04);
+            border: 1px solid rgba(212, 175, 55, 0.35);
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+        [data-theme="dark"] .ref-link-item {
+            background: rgba(255, 255, 255, 0.04);
+        }
+        .ref-link-item:hover {
+            transform: translateX(-4px);
+            border-color: var(--accent);
+            background: var(--accent-soft);
+        }
+        .ref-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: #fbbf24;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+        .ref-content {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            flex: 1;
+        }
+        .ref-content strong {
+            font-size: 0.96rem;
+            line-height: 1.5;
+        }
+        .ref-content span {
+            font-size: 0.84rem;
+            opacity: 0.82;
+        }
+        .ref-go-badge {
+            padding: 6px 12px;
+            border-radius: 10px;
+            background: var(--accent);
+            color: #0f2942;
+            font-weight: 800;
+            font-size: 0.82rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+    `;
+    document.head.appendChild(style);
+}
+
+function filterReferences(category, btn) {
+    document.querySelectorAll('.ref-filter-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+
+    document.querySelectorAll('#interactiveRefsList .ref-link-item').forEach(item => {
+        const matches = category === 'all' || item.dataset.refType === category;
+        item.style.display = matches ? 'flex' : 'none';
+    });
+}
+
+document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
