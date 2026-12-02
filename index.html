@@ -3,15 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title> منصة أبحاث البكالوريا 2027 | مدرسة الجعفرية الثانوية المشتركه</title>
-    <meta name="description" content="منصة بحثية تفاعلية لطلاب الصف الثاني البكالوريا بمدرسة جعفرية الثانوية المشتركة حول تأثير الذكاء الاصطناعي التوليدي على التحصيل الدراسي.">
+    <title>ما وراء الخوارزمية | منصة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة</title>
+    <meta name="description" content="ما وراء الخوارزمية: رحلة تطور تقنيات الذكاء الاصطناعي من محاكاة المنطق إلى حدود الإدراك البشري - دراسة فلسفية وتقنية وميدانية لطلاب الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة.">
     <meta property="og:site_name" content="منصة أبحاث البكالوريا 2027">
-    <meta property="og:title" content="منصة أبحاث البكالوريا 2027 | مدرسة الجعفرية الثانوية المشتركه">
+    <meta property="og:title" content="ما وراء الخوارزمية | مدرسة الجعفرية الثانوية المشتركة 2027">
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "منصة أبحاث البكالوريا 2027",
+      "name": "منصة أبحاث البكالوريا 2027 - ما وراء الخوارزمية",
       "alternateName": "أبحاث البكالوريا 2027",
       "url": "https://mohamed-emad-2027.github.io/pro-2027/"
     }
@@ -21,6 +21,124 @@
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link rel="stylesheet" href="style.css">
+    <style>
+        /* تنسيق زر استكشاف البحث وطباعته المربوط بـ research.pdf */
+        .pdf-explore-btn {
+            background: linear-gradient(135deg, #0f2942, #1e4976);
+            color: #fbbf24 !important;
+            border: 1.5px solid #d4af37 !important;
+            padding: 0 12px !important;
+            font-weight: 800 !important;
+            gap: 6px;
+        }
+        .pdf-explore-btn:hover {
+            background: linear-gradient(135deg, #d4af37, #b48a1e);
+            color: #0f2942 !important;
+        }
+        .pdf-viewer-box {
+            max-width: 960px !important;
+            width: 96vw !important;
+            padding: 1.4rem !important;
+        }
+        .pdf-viewer-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0.8rem 0 1rem;
+            padding: 0.7rem 1rem;
+            background: var(--accent-soft);
+            border-radius: 12px;
+            border: 1px solid var(--accent);
+        }
+        .pdf-toolbar-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .pdf-frame-wrapper {
+            width: 100%;
+            height: 68vh;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            background: #1e293b;
+        }
+        .pdf-frame-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* أزرار الأسماء التفاعلية لفتح البحث الفردي مباشرة */
+        .author-trigger-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin: 0 0 0.8rem 0;
+            font-family: inherit;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--primary);
+            cursor: pointer;
+            text-align: right;
+            text-decoration: underline;
+            text-decoration-color: rgba(212, 175, 55, 0.55);
+            text-underline-offset: 5px;
+            transition: color 0.2s ease, transform 0.2s ease;
+        }
+        .author-trigger-btn:hover {
+            color: #b48a1e;
+            transform: translateX(-3px);
+        }
+        .member-name-btn {
+            background: transparent;
+            border: none;
+            padding: 0;
+            margin-bottom: 0.25rem;
+            font-family: inherit;
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+        .member-name-btn:hover {
+            color: var(--primary);
+            text-decoration: underline;
+            text-decoration-color: var(--accent);
+            text-underline-offset: 4px;
+        }
+        .view-paper-mini-btn {
+            width: 100%;
+            margin-bottom: 0.55rem;
+            padding: 0.52rem 0.9rem;
+            border-radius: 11px;
+            border: 1px solid var(--accent);
+            background: var(--accent-soft);
+            color: var(--primary);
+            font-family: inherit;
+            font-weight: 800;
+            font-size: 0.86rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .view-paper-mini-btn:hover {
+            background: var(--accent);
+            color: #0f2942;
+        }
+        .modal-paper-section {
+            margin-bottom: 1rem;
+            padding: 0.9rem 1.1rem;
+            border-radius: 12px;
+            background: rgba(15, 41, 66, 0.04);
+            border-right: 3px solid var(--accent);
+        }
+        [data-theme="dark"] .modal-paper-section {
+            background: rgba(255, 255, 255, 0.04);
+        }
+    </style>
 </head>
 <body>
     <!-- شريط تقدم القراءة العلوي -->
@@ -56,7 +174,7 @@
                 <button class="action-icon-btn guide-btn" onclick="openGuideModal()" title="دليل المنصة ووظائف الأزرار">⚡</button>
                 <button class="action-icon-btn" onclick="changeFontSize(1)" title="تكبير الخط">A+</button>
                 <button class="action-icon-btn" onclick="changeFontSize(-1)" title="تصغير الخط">A-</button>
-                <button class="action-icon-btn" onclick="window.print()" title="طباعة التقرير / حفظ PDF">🖨️</button>
+                <button class="action-icon-btn pdf-explore-btn" onclick="openResearchPdfModal()" title="استكشاف البحث الكامل وطباعته (research.pdf)">📄 استكشاف البحث وطباعته</button>
                 <button class="action-icon-btn" id="themeToggle" title="تبديل الوضع الليلي والنهاري">
                     <span id="themeIcon">🌙</span>
                 </button>
@@ -69,13 +187,13 @@
         <div class="hero-container">
             <div class="hero-badge">
                 <span class="pulse-dot"></span>
-                <span>مدرسة الجعفرية الثانوية المشتركة | البكالوريا المصرية 2026 - 2027</span>
+                <span>إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة | البكالوريا 2026 - 2027</span>
             </div>
-            <h1 class="hero-title">تأثير أدوات الذكاء الاصطناعي التوليدي على <span class="gradient-text">التحصيل الدراسي</span> لطلاب البكالوريا</h1>
-            <p class="hero-desc">دراسة ميدانية وتحليلية متكاملة حول توازن توظيف تقنيات الذكاء الاصطناعي بين تعميق الفهم الرقمي ومخاطر الاعتماد الكلي — الصف الثاني البكالوريا.</p>
+            <h1 class="hero-title">ما وراء الخوارزمية: <span class="gradient-text">رحلة تطور تقنيات الذكاء الاصطناعي</span> من محاكاة المنطق إلى حدود الإدراك البشري</h1>
+            <p class="hero-desc">دراسة فلسفية وتقنية وميدانية في تطور تقنيات الذكاء الاصطناعي وحدود قدراتها — المشروع البحثي لمادة البرمجة والذكاء الاصطناعي للصف الثاني البكالوريا.</p>
             
             <div class="hero-cta">
-                <button class="btn-primary" onclick="switchTab('analytics')">استكشف الإحصاءات والمحاكي 📊</button>
+                <button class="btn-primary" onclick="openResearchPdfModal()">استكشاف البحث وطباعته 📄</button>
                 <button class="btn-secondary" onclick="switchTab('team')">تصفح الأبحاث الفردية (5) 📑</button>
                 <button class="btn-gold" onclick="openPresentation()">ابدأ العرض التقديمي 🎬</button>
             </div>
@@ -89,17 +207,17 @@
                 <div class="stat-divider"></div>
                 <div class="stat-box">
                     <span class="stat-number" data-target="5">0</span>
-                    <span class="stat-desc">محاور بحثية مستقلة</span>
+                    <span class="stat-desc">محاور بحثية متكاملة</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-box">
-                    <span class="stat-number" id="weeklyUsageStat" data-target="78" data-suffix="%">0%</span>
-                    <span class="stat-desc">نسبة الاستخدام الأسبوعي</span>
+                    <span class="stat-number" id="weeklyUsageStat" data-target="74" data-suffix="%">0%</span>
+                    <span class="stat-desc">يعتقدون خطأً أن الآلة "تفهم"</span>
                 </div>
                 <div class="stat-divider"></div>
                 <div class="stat-box">
-                    <span class="stat-number" data-target="15">0</span>
-                    <span class="stat-desc">معيار تقييم أكاديمي</span>
+                    <span class="stat-number" data-target="20" data-suffix="W">0W</span>
+                    <span class="stat-desc">قدرة الدماغ البشري الفائقة</span>
                 </div>
             </div>
         </div>
@@ -116,7 +234,7 @@
                         <span class="icon-badge">🎯</span>
                         <h2>مقدمة البحث وإشكالية الدراسة</h2>
                     </div>
-                    <p class="text-lead">يشهد قطاع التعليم تحولاً غير مسبوق مع الانتشار الواسع لأدوات الذكاء الاصطناعي التوليدي (مثل ChatGPT و Gemini). تنطلق مشكلة هذا البحث من التساؤل حول مدى توازن طلاب الصف الثاني البكالوريا بمدرسة جعفرية الثانوية المشتركة بين توظيف هذه التقنيات كوسيلة لتعميق الفهم وتنمية المهارات الرقمية، وبين الانزلاق نحو الاعتماد الكلي وإهمال الواجبات المدرسية دون تفكير نقدي.</p>
+                    <p class="text-lead">في منعطف تاريخي غير مسبوق، لم تعد التكنولوجيا مجرد أداة صماء تطوّع المادة لخدمة الإنسان، بل تحوّلت إلى كيانٍ رقمي يحاكي أعقد ما يملكه البشر: العقل والقدرة على الاستنباط. فمنذ تساؤل "آلان تورينج" الشهير: <em>"هل تستطيع الآلات أن تفكر؟"</em>، انتقلت البرمجة من عصر <strong>«التلقين الصارم»</strong> إلى عصر <strong>«التعلم الذاتي»</strong> وصولاً للذكاء الاصطناعي التوليدي. وتنطلق إشكالية بحثنا من التساؤل: <strong>أين ينتهي الحساب الرياضي الدقيق، وأين يبدأ الوعي الحقيقي؟</strong> وهل تملك الخوارزميات حدساً إنسانياً أم تظل حبيسة الاحتمالات الإحصائية؟</p>
                 </article>
 
                 <article class="glass-card">
@@ -124,28 +242,28 @@
                         <span class="icon-badge">🔬</span>
                         <h2>المنهجية العلمية</h2>
                     </div>
-                    <p>الاعتماد على <strong>المنهج الوصفي التحليلي الميداني</strong> عبر استبيان إلكتروني محكم يقيس أنماط الاستخدام ومستويات الفهم والتحقق من المعلومات.</p>
+                    <p>الدمج بين <strong>الدراسة الفلسفية والتقنية</strong> لتتبع أجيال الذكاء الاصطناعي (الرمزي، التعلم العميق، والمحولات) وبين <strong>المنهج الوصفي التحليلي الميداني</strong> لقياس وعي طلاب الصف الثاني البكالوريا بحدود الآلة.</p>
                 </article>
 
                 <article class="glass-card">
                     <div class="card-top">
                         <span class="icon-badge">📋</span>
-                        <h2>هندسة الاستبيان (4 مراحل)</h2>
+                        <h2>الأبعاد الأربعة للبحث</h2>
                     </div>
                     <ul class="styled-list">
-                        <li>تطبيق على عينة استطلاعية أولية (20 طالباً).</li>
-                        <li>توسيع العينة المكتملة لتشمل (100 طالب).</li>
-                        <li>تجميع وتنقيح البيانات الرقمية.</li>
-                        <li>التحليل الإحصائي واستخلاص المؤشرات.</li>
+                        <li><strong>البعد التقني:</strong> التحول من التلقين الرمزي إلى بنية المحولات (Transformers).</li>
+                        <li><strong>البعد الرياضي:</strong> التشريح الاحتمالي وتوقع الرمز التالي (Next-Token).</li>
+                        <li><strong>البعد المعرفي والفيزيائي:</strong> الصندوق الأسود، الهلوسة، وأزمة الطاقة (20 واط مقابل ميجاوات).</li>
+                        <li><strong>البعد التطبيقي:</strong> المقارنة بين العلمي والأدبي ونموذج الذكاء الهجين.</li>
                     </ul>
                 </article>
 
                 <article class="glass-card span-2 highlight-card">
                     <div class="card-top">
                         <span class="icon-badge">🧩</span>
-                        <h2>الحماية المؤسسية وتكامل رحلة الفريق (من الجزء إلى الكل)</h2>
+                        <h2>تكامل رحلة الفريق (من الجزء إلى الكل) — مدرسة الجعفرية الثانوية المشتركة</h2>
                     </div>
-                    <p>صُمم البحث بحيث يمتلك كل طالب من أعضاء الفريق الخمسة سؤالاً فرعياً مستقلاً يعالج زاوية محددة من المشكلة، وتتكامل الإجابات الخمس في النهاية لتشكل الإجابة الشاملة على السؤال المحوري للمشروع البحثي (3000 - 5000 كلمة).</p>
+                    <p>صُمم مشروع مادة البرمجة والذكاء الاصطناعي بحيث يعالج كل باحث زاوية مستقلة من رحلة الخوارزمية وحدودها المعرفية والفيزيائية، وتتكامل المحاور الخمسة لتصوغ رؤية <strong>«الذكاء الهجين» (Human-in-the-Loop)</strong> حيث تظل القيادة للعقل البشري الناقد.</p>
                 </article>
             </div>
         </section>
@@ -153,95 +271,95 @@
         <!-- 2. قسم الأبحاث الفردية للطلاب (5) -->
         <section id="team" class="section">
             <div class="section-header">
-                <h2>الأبحاث الفردية لأعضاء الفريق</h2>
-                <p>توزيع الأسئلة الفرعية والنتائج البحثية المستقلة لكل طالب — اضغط على أي بطاقة لعرض التفاصيل الكاملة</p>
+                <h2>الأبحاث الفردية لأعضاء الفريق (5 محاور متكاملة)</h2>
+                <p>اضغط على <strong>اسم أي باحث</strong> أو على بطاقته لفتح بحثه الفردي الكامل من ملف البحث</p>
             </div>
 
             <!-- شريط بحث فوري -->
             <div class="search-bar-box">
                 <span class="search-icon">🔍</span>
-                <input type="text" id="researchSearch" placeholder="ابحث في المحاور البحثية أو أسماء الطلاب أو النتائج..." oninput="filterResearch()">
+                <input type="text" id="researchSearch" placeholder="ابحث في المحاور البحثية (الصندوق الأسود، المحولات، الطاقة، الذكاء الهجين...) أو أسماء الباحثين..." oninput="filterResearch()">
             </div>
 
             <div class="research-grid" id="researchGrid">
-                <!-- 1. المبرمج محمد عماد -->
+                <!-- 1. المبرمج محمد عماد عباس -->
                 <article class="research-card featured" onclick="openModal('mohamed')">
                     <div>
                         <div class="card-meta">
-                            <span class="axis-tag">المحور الأول</span>
+                            <span class="axis-tag">البحث الأول • البنية التقنية</span>
                             <span class="role-pill">قائد الفريق ومطور المنصة</span>
                         </div>
-                        <h3>1. المبرمج محمد عماد عباس</h3>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed')">1. المبرمج محمد عماد عباس ↗</button>
                         <div class="q-box">
-                            <strong>السؤال الفرعي:</strong> كيف تعمل نماذج الذكاء الاصطناعي التوليدي وما أثر بناء منصة تفاعلية في عرض وتنظيم بيانات الاستبيان؟
+                            <strong>عنوان البحث:</strong> البنية التقنية للذكاء الاصطناعي والتحول من "التلقين" إلى "الاستنباط"
                         </div>
-                        <p class="summary"><strong>الخلاصة البحثية:</strong> تعتمد النماذج التوليدية على بنية المحولات (Transformers) وتتعلم الأنماط الإحصائية بالكلمات والرموز، وبناء نظام ويب تفاعلي باستخدام HTML5 و CSS3 و JavaScript مع دمج مكتبة Chart.js يسهل تحليل البيانات بصرياً ويرفع وضوح النتائج بنسبة 65%.</p>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يتتبع تطور الذكاء الاصطناعي عبر ثلاثة أجيال: من الذكاء الرمزي والأنظمة الخبيرة (MYCIN) وشتاء الذكاء الاصطناعي، إلى التعلم العميق والانتشار العكسي، وصولاً لبنية المحولات (Transformers) وآلية الانتباه الذاتي (2017)، مع ترجمة ذلك عملياً ببناء هذه المنصة التفاعلية بـ HTML5 و CSS3 و JS و Chart.js.</p>
                     </div>
-                    <span class="read-more-link">اقرأ التفاصيل الكاملة للمحور ⬅️</span>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح البحث الفردي الكامل ⬅️</span>
                 </article>
 
                 <!-- 2. المبرمج فوزي حسين -->
                 <article class="research-card" onclick="openModal('fawzy')">
                     <div>
                         <div class="card-meta">
-                            <span class="axis-tag">المحور الثاني</span>
-                            <span class="role-pill">مسؤول الاستبيان وجمع البيانات</span>
+                            <span class="axis-tag">البحث الثاني • التشريح الرياضي</span>
+                            <span class="role-pill">مسؤول الدراسة الميدانية وجمع البيانات</span>
                         </div>
-                        <h3>2. المبرمج فوزي حسين</h3>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('fawzy')">2. المبرمج فوزي حسين ↗</button>
                         <div class="q-box">
-                            <strong>السؤال الفرعي:</strong> ما هي أبرز المواد الدراسية والطرق التي يستخدمها طلاب الصف الثاني البكالوريا لأدوات الذكاء الاصطناعي؟
+                            <strong>عنوان البحث:</strong> التشريح الرياضي لقدرات الآلة (الاحتمالات لا الفهم الحقيقي)
                         </div>
-                        <p class="summary"><strong>الخلاصة البحثية:</strong> بعد اختبار العينة الأولية وتطبيق الاستبيان على 100 طالب، تبين أن 78% يستخدمون الذكاء الاصطناعي أسبوعياً، وتصدرت مواد البرمجة واللغات الأجنبية والفيزياء قائمة الاستخدام بنسبة 40% لحل الواجبات و35% لشرح الدروس.</p>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يثبت أن النماذج اللغوية الكبيرة (LLMs) لا تفهم المعاني بل تعمل بضرب المصفوفات وتوقع الرمز التالي (Next-Token Prediction) عبر مثلث القوة الحاسوبية (البيانات، الخوارزميات، العتاد). وكشف استبيان 100 طالب أن 78% يستخدمونها أسبوعياً، بينما يعتقد 74% خطأً أن الآلة "تفهم" مشاعرهم كإنسان.</p>
                     </div>
-                    <span class="read-more-link">اقرأ التفاصيل الكاملة للمحور ⬅️</span>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح البحث الفردي الكامل ⬅️</span>
                 </article>
 
                 <!-- 3. المبرمج مازن أبو صابر -->
                 <article class="research-card" onclick="openModal('abdelrahman')">
                     <div>
                         <div class="card-meta">
-                            <span class="axis-tag">المحور الثالث</span>
-                            <span class="role-pill">محلل البيانات والإحصائيات</span>
+                            <span class="axis-tag">البحث الثالث • الحدود المعرفية</span>
+                            <span class="role-pill">محلل البيانات والترتيب الإحصائي</span>
                         </div>
-                        <h3>3. المبرمج مازن أبو صابر</h3>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('abdelrahman')">3. المبرمج مازن أبو صابر ↗</button>
                         <div class="q-box">
-                            <strong>السؤال الفرعي:</strong> هل يؤدي الاعتماد على الذكاء الاصطناعي إلى تحسن درجات الطلاب أم يضعف مهارات التفكير النقدي؟
+                            <strong>عنوان البحث:</strong> مشكلة الصندوق الأسود والهلوسة الاصطناعية (الحدود المعرفية)
                         </div>
-                        <p class="summary"><strong>الخلاصة البحثية:</strong> كشفت البيانات أن 45% يراجعون المخرجات أحياناً، بينما ينقل 30% الإجابات دون مراجعة إطلاقاً مما يضعف التفكير النقدي والاستنتاج طويل المدى.</p>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يحلل ظاهرتي «الصندوق الأسود» (Black Box) وغياب القابلية للتفسير في الطبقات العصبية المخفية، وظاهرة «الهلوسة الاصطناعية» (AI Hallucination). وأظهر التحليل الإحصائي للعينة أن 62% واجهوا معلومات غير دقيقة، و45% يراجعون أحياناً، و30% ينقلون دون تدقيق، مقابل 25% فقط يدققون بالكامل.</p>
                     </div>
-                    <span class="read-more-link">اقرأ التفاصيل الكاملة للمحور ⬅️</span>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح البحث الفردي الكامل ⬅️</span>
                 </article>
 
                 <!-- 4. المبرمج محمد أحمد -->
                 <article class="research-card" onclick="openModal('mohamed_ahmed')">
                     <div>
                         <div class="card-meta">
-                            <span class="axis-tag">المحور الرابع</span>
-                            <span class="role-pill">البحث النظري وتوثيق المراجع</span>
+                            <span class="axis-tag">البحث الرابع • الحدود الفيزيائية</span>
+                            <span class="role-pill">البحث النظري وتوثيق المراجع والفيزياء</span>
                         </div>
-                        <h3>4. المبرمج محمد أحمد</h3>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed_ahmed')">4. المبرمج محمد أحمد ↗</button>
                         <div class="q-box">
-                            <strong>السؤال الفرعي:</strong> ما هي أبرز المخاطر الأخلاقية والأكاديمية مثل هلوسة المعلومات والاعتماد الكلي؟
+                            <strong>عنوان البحث:</strong> الفجوة بين الذكاء الضيق والعام وأزمة الطاقة (الحدود الفيزيائية)
                         </div>
-                        <p class="summary"><strong>الخلاصة البحثية:</strong> أظهرت الدراسة أن 62% من الطلاب يواجهون أحياناً معلومات غير دقيقة (هلوسة الذكاء الاصطناعي)، مما يفرض ضرورة التوثيق العلمي ومقارنة الإجابات بالكتاب المدرسي.</p>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يوضح أن جميع الأنظمة الحالية هي «ذكاء اصطناعي ضيق» (ANI) بعيد عن «الذكاء العام» (AGI)، ويكشف أزمة استهلاك مراكز البيانات للميجاوات وملايين اللترات من المياه للتبريد، مقابل الإعجاز البيولوجي للدماغ البشري الذي يعمل بقدرة 20 واط فقط بوعي وإبداع كاملين.</p>
                     </div>
-                    <span class="read-more-link">اقرأ التفاصيل الكاملة للمحور ⬅️</span>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح البحث الفردي الكامل ⬅️</span>
                 </article>
 
                 <!-- 5. المبرمج محمد عماد -->
                 <article class="research-card" onclick="openModal('mohamed_emad5')">
                     <div>
                         <div class="card-meta">
-                            <span class="axis-tag">المحور الخامس</span>
-                            <span class="role-pill">العرض والمقارنة الفئوية</span>
+                            <span class="axis-tag">البحث الخامس • المقارنة والذكاء الهجين</span>
+                            <span class="role-pill">منسق العرض والمقارنة الفئوية</span>
                         </div>
-                        <h3>5. المبرمج محمد عماد</h3>
+                        <button type="button" class="author-trigger-btn" onclick="event.stopPropagation(); openModal('mohamed_emad5')">5. المبرمج محمد عماد ↗</button>
                         <div class="q-box">
-                            <strong>السؤال الفرعي:</strong> هل يختلف نمط استخدام الذكاء الاصطناعي وتأثيره بين طلاب الشعبة العلمية والأدبية؟
+                            <strong>عنوان البحث:</strong> المقارنة الفئوية واستشراف مستقبل الذكاء الهجين (Human-in-the-Loop)
                         </div>
-                        <p class="summary"><strong>الخلاصة البحثية:</strong> أظهرت المقارنة أن طلاب العلمي يوظفون الذكاء الاصطناعي بنسبة 68% في البرمجة وحل المعادلات، بينما يوظفه طلاب الأدبي بنسبة 72% في التلخيص والترجمة وصياغة المقالات.</p>
+                        <p class="summary"><strong>الخلاصة البحثية:</strong> يقارن بين طلاب العلمي (68% برمجة ومعادلات، ويرون الخطر في الأخطاء المنطقية والهلوسة البرمجية) وطلاب الأدبي (72% تلخيص وترجمة، ويرون القيد في غياب الروح الإبداعية والسياق الثقافي)، ليخلص لنموذج «الذكاء الهجين» الذي يبقي الإنسان قائداً وصاحب قرار.</p>
                     </div>
-                    <span class="read-more-link">اقرأ التفاصيل الكاملة للمحور ⬅️</span>
+                    <span class="read-more-link">اضغط على الاسم أو هنا لفتح البحث الفردي الكامل ⬅️</span>
                 </article>
             </div>
         </section>
@@ -250,7 +368,7 @@
         <section id="analytics" class="section">
             <div class="section-header">
                 <h2>التحليل الإحصائي التفاعلي (<span id="liveSampleBadge">عينة 100 طالب</span>)</h2>
-                <p>قراءة بصرية تفاعلية لأنماط الاستخدام ومقارنة الشعب مع إمكانية إضافة استجابة جديدة مباشرة</p>
+                <p>قراءة بصرية تفاعلية لنتائج التشريح الرياضي والحدود المعرفية والمقارنة الفئوية</p>
             </div>
 
             <!-- أداة المقارنة التفاعلية بين الشعبة العلمية والأدبية -->
@@ -258,7 +376,7 @@
                 <div class="stream-header">
                     <div>
                         <h3>⚖️ مقارنة تفاعلية بين الشعبة العلمية والأدبية</h3>
-                        <p>اختر الشعبة لعرض مؤشرات الاستخدام التفصيلية لطلاب الصف الثاني البكالوريا:</p>
+                        <p>اختر الشعبة لعرض مؤشرات الاستخدام والقيود المعرفية لطلاب الصف الثاني البكالوريا:</p>
                     </div>
                     <div class="stream-buttons">
                         <button class="stream-btn active" onclick="switchStream('all', this)">العينة الكلية (100%)</button>
@@ -277,7 +395,7 @@
                     </div>
                     <div class="s-metric">
                         <span class="s-val" id="sMetric3">25%</span>
-                        <span class="s-lbl" id="sLabel3">التلخيص والترجمة والبحث</span>
+                        <span class="s-lbl" id="sLabel3">التلخيص (15%) والترجمة (10%)</span>
                     </div>
                 </div>
             </div>
@@ -291,7 +409,7 @@
                 </div>
 
                 <div class="glass-card chart-card">
-                    <h3>هل يراجع الطالب الإجابة قبل نقلها؟</h3>
+                    <h3>سلوك التحقق ومراجعة المخرجات (القيود المعرفية)</h3>
                     <div class="canvas-container">
                         <canvas id="reviewChart"></canvas>
                     </div>
@@ -322,7 +440,7 @@
                     <div class="form-group">
                         <label>2. هل تراجع الإجابة وتتحقق منها قبل الاعتماد عليها؟</label>
                         <select id="surveyReview" required>
-                            <option value="0">نعم، دائماً</option>
+                            <option value="0">نعم، دائماً (تدقيق كامل)</option>
                             <option value="1">أحياناً</option>
                             <option value="2">لا، أنقلها مباشرة</option>
                         </select>
@@ -335,15 +453,15 @@
             <!-- مؤشرات KPI -->
             <div class="kpi-grid">
                 <div class="glass-card kpi-card warning">
-                    <span class="kpi-value">40%</span>
-                    <h4>مؤشر الاستخدام السلبي</h4>
-                    <p>من العينة يستخدمون الأدوات لحل الواجبات مباشرة، و30% ينقلون الإجابة دون مراجعة إطلاقاً.</p>
+                    <span class="kpi-value">74% & 62%</span>
+                    <h4>فجوة الوعي والهلوسة</h4>
+                    <p>74% يعتقدون خطأً أن الآلة "تفهم" كالإنسان، و62% واجهوا معلومات متناقضة أو مهلوسة تحتاج للمراجعة.</p>
                 </div>
 
                 <div class="glass-card kpi-card info">
-                    <span class="kpi-value">68% vs 72%</span>
-                    <h4>مؤشر الفجوة الفئوية</h4>
-                    <p>68% من طلاب العلمي يركزون على البرمجة والمعادلات مقابل 72% لطلاب الأدبي في المهام اللغوية.</p>
+                    <span class="kpi-value">20W vs MW</span>
+                    <h4>الكفاءة البيولوجية والفيزيائية</h4>
+                    <p>الدماغ البشري يعمل بـ 20 واط فقط بإدراك ووعي كامل، بينما تستهلك النماذج ميجاوات ضخمة لحساب احتمالي ضيق.</p>
                 </div>
             </div>
 
@@ -351,9 +469,9 @@
             <div class="glass-card simulator-card">
                 <div class="card-top">
                     <span class="icon-badge">⚡</span>
-                    <h3>محاكي التوازن المعرفي (اختبر نمط استخدامك الشخصي للذكاء الاصطناعي)</h3>
+                    <h3>محاكي الذكاء الهجين (Human-in-the-Loop) — اختبر نمط استخدامك</h3>
                 </div>
-                <p class="sim-desc">حرّك المؤشرات التالية لتكتشف تصنيفك البحثي وفق معايير دراستنا:</p>
+                <p class="sim-desc">حرّك المؤشرات التالية لتكتشف موقعك بين الاعتماد الآلي وقيادة العقل البشري الناقد:</p>
                 
                 <div class="sim-controls">
                     <div class="control-group">
@@ -367,8 +485,8 @@
                 </div>
 
                 <div class="sim-result" id="simResult">
-                    <div class="result-badge" id="resultBadge">استخدام ذكي ومتوازن 🌟</div>
-                    <p id="resultText">أنت توظف الذكاء الاصطناعي كمعلم مساعد لتعميق الفهم مع الحفاظ على التدقيق النقدي للمعلومات.</p>
+                    <div class="result-badge" id="resultBadge">🌟 نموذج الذكاء الهجين المتوازن</div>
+                    <p id="resultText">أنت تمنح الآلة مهام المساعدة السريعة وتحتفظ بدور القائد والموجه وصاحب القرار النهائي بتفكيرك النقدي.</p>
                 </div>
             </div>
         </section>
@@ -379,26 +497,84 @@
                 <article class="glass-card">
                     <div class="card-top">
                         <span class="icon-badge">💡</span>
-                        <h2>التوصيات العملية للفريق</h2>
+                        <h2>خاتمة البحث وأبرز التوصيات</h2>
                     </div>
                     <ul class="styled-list">
-                        <li><strong>للطلاب:</strong> اعتماد الذكاء الاصطناعي كـ "معلم خصوصي" لشرح المفاهيم المعقدة وتجنب النسخ المباشر للواجبات.</li>
-                        <li><strong>للمعلمين:</strong> تطوير أساليب التقييم والاعتماد على المشاريع العملية والمناقشات الشفهية لقياس الفهم الحقيقي للطالب.</li>
-                        <li><strong>للتطوير التدريبي:</strong> عقد ورش عمل مدرسية لتدريب الطلاب على مهارات "هندسة الأوامر" (Prompt Engineering) والتحقق من المصادر.</li>
+                        <li><strong>للطلاب:</strong> توظيف الذكاء الاصطناعي كـ "معلم مساعد" لشرح المفاهيم المعقدة، مع الالتزام الدائم بالتحقق النقدي ومقارنة المعلومات بالكتاب المدرسي.</li>
+                        <li><strong>للمطورين والباحثين:</strong> توجيه الأبحاث نحو <strong>الذكاء الاصطناعي الأخضر (Green AI)</strong> لتقليل استهلاك الطاقة والمياه، وتطوير أنظمة قابلة للتفسير (Explainable AI).</li>
+                        <li><strong>للمؤسسات التعليمية:</strong> دمج مهارات التفكير النقدي وهندسة الأوامر (Prompt Engineering) في المناهج الدراسية لتعزيز التكامل الواعي بين الطالب والتكنولوجيا.</li>
                     </ul>
                 </article>
 
-                <article class="glass-card">
-                    <div class="card-top">
-                        <span class="icon-badge">📚</span>
-                        <h2>قائمة المراجع والمصادر العلمية</h2>
+              <article class="glass-card span-2 references-card">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">📚</span>
+                            <h2>قائمة المراجع والمصادر التفاعلية</h2>
+                        </div>
+                        <div class="ref-filter-group">
+                            <button type="button" class="ref-filter-btn active" onclick="filterReferences('all', this)">الكل (6)</button>
+                            <button type="button" class="ref-filter-btn" onclick="filterReferences('academic', this)">أوراق وبحوث علمية</button>
+                            <button type="button" class="ref-filter-btn" onclick="filterReferences('institutional', this)">مؤسسات ومناهج</button>
+                        </div>
                     </div>
-                    <ol class="styled-list numbered">
-                        <li>منظمة الأمم المتحدة للتربية والعلم والثقافة (UNESCO) - الدليل الإرشادي للذكاء الاصطناعي التوليدي في التعليم والبحث (2024).</li>
-                        <li>مدرسة جعفرية الثانوية المشتركة - خريطة طريق المشروع البحثي للبكالوريا المصرية (2026 - 2027).</li>
-                        <li>Vaswani, A., et al. (2017). <em>Attention Is All You Need</em>. الورقة البحثية المؤسسة لبنية المحولات (Transformers).</li>
-                        <li>توثيقات مطوري نماذج اللغة الكبيرة (Google AI & OpenAI Documentation) حول آليات التوليد والحد من الهلوسة الرقمية.</li>
-                    </ol>
+                    <p class="sim-desc">اضغط على أي مرجع أو مصدر للانتقال مباشرة إلى موقعه الرسمي أو صفحته المرجعية:</p>
+
+                    <div class="interactive-refs-list" id="interactiveRefsList">
+                        <a href="https://academic.oup.com/mind/article/LIX/236/433/986238" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="academic">
+                            <span class="ref-num">1</span>
+                            <div class="ref-content">
+                                <strong>Turing, A. M. (1950). Computing Machinery and Intelligence. Mind, 59(236), 433-460.</strong>
+                                <span>Oxford University Press — النص المرجعي التأسيسي لاختبار تورينج وفلسفة ذكاء الآلة</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+
+                        <a href="https://proceedings.neurips.cc/paper_files/paper/2017/hash/3f5ee243547dee91fbd053c1c4a845aa-Abstract.html" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="academic">
+                            <span class="ref-num">2</span>
+                            <div class="ref-content">
+                                <strong>Vaswani, A., et al. (2017). Attention Is All You Need. NeurIPS.</strong>
+                                <span>مؤتمر NeurIPS — الورقة البحثية الأصلية لبنية المحولات (Transformers) وآلية الانتباه</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+
+                        <a href="https://aima.cs.berkeley.edu/" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="academic">
+                            <span class="ref-num">3</span>
+                            <div class="ref-content">
+                                <strong>Russell, S., & Norvig, P. (2021). Artificial Intelligence: A Modern Approach (4th ed.).</strong>
+                                <span>البوابة الأكاديمية للكتاب المرجعي الأشهر في الذكاء الاصطناعي والوكلاء الأذكياء</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+
+                        <a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="institutional">
+                            <span class="ref-num">4</span>
+                            <div class="ref-content">
+                                <strong>منظمة الأمم المتحدة للتربية والعلم والثقافة (اليونسكو): توصية أخلاقيات الذكاء الاصطناعي.</strong>
+                                <span>الموقع الرسمي لليونسكو — المبادئ الأخلاقية والشفافية والحوكمة في الذكاء الاصطناعي</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+
+                        <a href="https://moe.gov.eg/" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="institutional">
+                            <span class="ref-num">5</span>
+                            <div class="ref-content">
+                                <strong>وزارة التربية والتعليم والتعليم الفني المصرية: البوابة الرسمية والمناهج الدراسية.</strong>
+                                <span>المرجع المؤسسي للنظام التعليمي ومنهج البرمجة والذكاء الاصطناعي للصف الثاني البكالوريا</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+
+                        <a href="https://www.facebook.com/profile.php?id=61553655967066&locale=ar_AR" target="_blank" rel="noopener noreferrer" class="ref-link-item" data-ref-type="institutional">
+                            <span class="ref-num">6</span>
+                            <div class="ref-content">
+                                <strong>مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) — الصفحة الرسمية.</strong>
+                                <span>الجهة التعليمية الحاضنة للمشروع البحثي لطلاب الصف الثاني البكالوريا (2026 - 2027)</span>
+                            </div>
+                            <span class="ref-go-badge">فتح الموقع ↗</span>
+                        </a>
+                    </div>
                 </article>
 
                 <!-- بوابة تقييم لجنة التحكيم وإصدار الشهادة -->
@@ -407,7 +583,7 @@
                         <span class="icon-badge">🏆</span>
                         <h2>بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية</h2>
                     </div>
-                    <p class="sim-desc">مخصصة للسادة المشرفين ولجنة التحكيم لتقييم المشروع البحثي والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:</p>
+                    <p class="sim-desc">مخصصة للسادة المشرفين ولجنة التحكيم لتقييم المشروع البحثي «ما وراء الخوارزمية» والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:</p>
 
                     <div class="jury-grid">
                         <div class="form-group">
@@ -416,7 +592,7 @@
                         </div>
                         <div class="form-group">
                             <label>الدقة العلمية والمنهجية (من 40):</label>
-                            <input type="number" id="scoreScience" min="0" max="40" value="39">
+                            <input type="number" id="scoreScience" min="0" max="40" value="40">
                         </div>
                         <div class="form-group">
                             <label>التصميم البرمجي وتجربة المستخدم (من 35):</label>
@@ -434,15 +610,15 @@
                     <div id="certificateBox" class="certificate-box" style="display: none;">
                         <div class="cert-border">
                             <div class="cert-header">
-                                <span>جمهورية مصر العربية • وزارة التربية والتعليم</span>
+                                <span>جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني • إدارة أبو حماد التعليمية</span>
                                 <h3>شهادة اعتماد وتقدير مشروع بحثي متميز</h3>
                                 <p>مدرسة الجعفرية الثانوية المشتركة — البكالوريا المصرية 2026 / 2027</p>
                             </div>
                             <div class="cert-body">
-                                <p>تشهد لجنة التقييم والتحكيم بأن البحث الميداني بعنوان:</p>
-                                <h4>«تأثير أدوات الذكاء الاصطناعي التوليدي على التحصيل الدراسي لطلاب البكالوريا»</h4>
+                                <p>تشهد لجنة التقييم والتحكيم بأن البحث الفلسفي والتقني والميداني بعنوان:</p>
+                                <h4>«ما وراء الخوارزمية: رحلة تطور تقنيات الذكاء الاصطناعي من محاكاة المنطق إلى حدود الإدراك البشري»</h4>
                                 <p>المُقدّم من فريق طلاب الصف الثاني البكالوريا بقيادة <strong>المبرمج محمد عماد عباس</strong>، قد استوفى كافة المعايير العلمية والبرمجية بتقدير عام:</p>
-                                <div class="cert-score" id="certFinalScore">99 / 100 (امتياز مع مرتبة الشرف)</div>
+                                <div class="cert-score" id="certFinalScore">100 / 100 (امتياز مع مرتبة الشرف)</div>
                             </div>
                             <div class="cert-footer">
                                 <div>
@@ -461,23 +637,24 @@
             </div>
         </section>
 
-        <!-- 5. قسم من نحن (فريق العمل) -->
+        <!-- 5. قسم من نحن (تعريف بسيط لكل طالب + زر لفتح بحثه الفردي) -->
         <section id="about" class="section">
             <div class="section-header">
-                <h2>فريق العمل البحثي والبرمجي</h2>
-                <p>طلاب الصف الثاني البكالوريا — مدرسة الجعفرية الثانوية المشتركة | العام الدراسي 2026 - 2027</p>
+                <h2>من نحن — فريق العمل</h2>
+                <p>تعريف مبسّط بأعضاء فريق الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (اضغط على اسم أي طالب لفتح بحثه الفردي)</p>
             </div>
 
             <div class="team-grid">
-                <!-- 1. المبرمج محمد عماد -->
+                <!-- 1. المبرمج محمد عماد عباس -->
                 <article class="member-card leader">
                     <div class="leader-crown">قائد الفريق</div>
                     <div class="avatar-frame">
-                        <img src="images/mohamed.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=0f2942&color=d4af37&size=180&bold=true'" alt="المبرمج محمد عماد">
+                        <img src="images/mohamed.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=0f2942&color=d4af37&size=180&bold=true'" alt="المبرمج محمد عماد عباس">
                     </div>
-                    <h3>1. المبرمج محمد عماد عباس</h3>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed')">1. المبرمج محمد عماد عباس</button>
                     <span class="member-role">قائد الفريق ومطور المنصة</span>
-                    <p class="member-bio">طالب بالصف الثاني البكالوريا، متخصص في تطوير الويب والذكاء الاصطناعي والأمن السيبراني، تولى تصميم وبرمجة المنصة التفاعلية للمشروع.</p>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، مهتم بالبرمجة وتطوير الويب والذكاء الاصطناعي، وقاد الفريق وبرمج المنصة وكتب بحث البنية التقنية.</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed')">📖 قراءة بحثه الفردي</button>
                     <a href="https://wa.me/201055212909" target="_blank" class="whatsapp-btn">
                         <span>💬</span> واتساب: 01055212909
                     </a>
@@ -488,9 +665,10 @@
                     <div class="avatar-frame">
                         <img src="images/fawzy.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=فوزي+حسين&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج فوزي حسين">
                     </div>
-                    <h3>2. المبرمج فوزي حسين</h3>
+                    <button type="button" class="member-name-btn" onclick="openModal('fawzy')">2. المبرمج فوزي حسين</button>
                     <span class="member-role">مسؤول الاستبيان وجمع البيانات</span>
-                    <p class="member-bio">طالب بالصف الثاني البكالوريا، مسؤول عن تصميم الاستبيان الإلكتروني وتطبيقه على العينة الميدانية وتصنيف استجابات الطلاب بدقة.</p>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يتولى جمع استبيان الطلاب وتنظيم بياناته، وكتب بحث التشريح الرياضي لقدرات الآلة.</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('fawzy')">📖 قراءة بحثه الفردي</button>
                     <a href="https://wa.me/201206091390" target="_blank" class="whatsapp-btn">
                         <span>💬</span> واتساب: 01206091390
                     </a>
@@ -501,9 +679,10 @@
                     <div class="avatar-frame">
                         <img src="images/mazen.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=مازن+ابو+صابر&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج مازن أبو صابر">
                     </div>
-                    <h3>3. المبرمج مازن أبو صابر</h3>
+                    <button type="button" class="member-name-btn" onclick="openModal('abdelrahman')">3. المبرمج مازن أبو صابر</button>
                     <span class="member-role">محلل البيانات والإحصائيات</span>
-                    <p class="member-bio">طالب بالصف الثاني البكالوريا، متخصص في قراءة المؤشرات الرقمية وتحويل نتائج الاستبيان إلى نسب مئوية تقيس تأثير الذكاء الاصطناعي.</p>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يهتم بتحليل النسب والإحصاءات، وكتب بحث الصندوق الأسود والهلوسة الاصطناعية.</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('abdelrahman')">📖 قراءة بحثه الفردي</button>
                     <a href="https://wa.me/201281399509" target="_blank" class="whatsapp-btn">
                         <span>💬</span> واتساب: 01281399509
                     </a>
@@ -514,9 +693,10 @@
                     <div class="avatar-frame">
                         <img src="images/mohamed_ahmed.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+أحمد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد أحمد">
                     </div>
-                    <h3>4. المبرمج محمد أحمد</h3>
-                    <span class="member-role">البحث النظري وتوثيق المراجع</span>
-                    <p class="member-bio">طالب بالصف الثاني البكالوريا، تولى صياغة الإطار النظري للبحث ودراسة أخلاقيات المعرفة وتوثيق المصادر الأكاديمية.</p>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed_ahmed')">4. المبرمج محمد أحمد</button>
+                    <span class="member-role">البحث النظري والمراجع</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يحب القراءة العلمية وتوثيق المصادر، وكتب بحث الذكاء الضيق والعام وأزمة الطاقة.</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed_ahmed')">📖 قراءة بحثه الفردي</button>
                     <a href="https://wa.me/201096996501" target="_blank" class="whatsapp-btn">
                         <span>💬</span> واتساب: 01096996501
                     </a>
@@ -527,9 +707,10 @@
                     <div class="avatar-frame">
                         <img src="images/mohamed_emad5.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد عماد">
                     </div>
-                    <h3>5. المبرمج محمد عماد</h3>
-                    <span class="member-role">منسق العرض والمقارنة الفئوية</span>
-                    <p class="member-bio">طالب بالصف الثاني البكالوريا، مسؤول عن المقارنة بين طلاب الشعبتين العلمية والأدبية وتنسيق العرض التقديمي النهائي أمام اللجنة.</p>
+                    <button type="button" class="member-name-btn" onclick="openModal('mohamed_emad5')">5. المبرمج محمد عماد</button>
+                    <span class="member-role">منسق العرض والمقارنة</span>
+                    <p class="member-bio">طالب بالصف الثاني البكالوريا، يشارك في تنسيق العرض ومقارنة الشُعب الدراسية، وكتب بحث المقارنة والذكاء الهجين.</p>
+                    <button type="button" class="view-paper-mini-btn" onclick="openModal('mohamed_emad5')">📖 قراءة بحثه الفردي</button>
                     <a href="https://wa.me/201553819259" target="_blank" class="whatsapp-btn">
                         <span>💬</span> واتساب: 01553819259
                     </a>
@@ -545,17 +726,17 @@
             <div class="ai-chat-header">
                 <div>
                     <strong>🤖 مساعد البحث الذكي</strong>
-                    <span>مدرّب على بيانات بحث البكالوريا 2027</span>
+                    <span>مدرّب على بحث «ما وراء الخوارزمية» 2027</span>
                 </div>
                 <button onclick="toggleChatBot()">✕</button>
             </div>
             <div class="ai-chat-messages" id="aiChatMessages">
-                <div class="bot-msg">مرحباً بك! أنا المساعد الذكي لمنصة أبحاث <strong>مدرسة الجعفرية الثانوية المشتركة</strong>. اسألني عن نتائج العينة، المقارنة بين العلمي والأدبي، التوصيات، أو فريق العمل!</div>
+                <div class="bot-msg">مرحباً بك! أنا المساعد الذكي لبحث <strong>«ما وراء الخوارزمية»</strong> بمدرسة الجعفرية الثانوية المشتركة. اسألني عن المحاور الخمسة، الصندوق الأسود والهلوسة، أزمة الطاقة (20 واط)، نتائج العينة، أو فريق العمل!</div>
             </div>
             <div class="ai-quick-chips">
                 <button onclick="askBot('ما هي أهم نتائج العينة؟')">أهم النتائج 📊</button>
-                <button onclick="askBot('الفرق بين العلمي والأدبي؟')">العلمي vs الأدبي ⚖️</button>
-                <button onclick="askBot('من هو قائد الفريق؟')">قائد الفريق 👨‍💻</button>
+                <button onclick="askBot('ما هو الصندوق الأسود والهلوسة؟')">الصندوق الأسود 🧠</button>
+                <button onclick="askBot('مقارنة الطاقة بين الدماغ والآلة؟')">أزمة الطاقة ⚡</button>
             </div>
             <div class="ai-chat-input">
                 <input type="text" id="botInput" placeholder="اكتب سؤالك هنا..." onkeypress="if(event.key==='Enter') sendBotMessage()">
@@ -567,7 +748,7 @@
     <!-- وضع العرض التقديمي السينمائي (Presentation Mode) -->
     <div class="presentation-overlay" id="presentationOverlay">
         <div class="pres-top-bar">
-            <span class="pres-brand">🎓 العرض التقديمي الرسمي | مدرسة الجعفرية الثانوية المشتركة 2027</span>
+            <span class="pres-brand">🎓 العرض التقديمي الرسمي: ما وراء الخوارزمية | مدرسة الجعفرية الثانوية المشتركة 2027</span>
             <div class="pres-controls">
                 <span id="slideCounter">1 / 6</span>
                 <button onclick="prevSlide()">السابق ➡️</button>
@@ -576,6 +757,29 @@
             </div>
         </div>
         <div class="pres-stage" id="presStage"></div>
+    </div>
+
+    <!-- نافذة استكشاف البحث وطباعته (research.pdf) -->
+    <div class="modal-overlay" id="researchPdfModal" onclick="closeResearchPdfModal(event)">
+        <div class="modal-box pdf-viewer-box">
+            <button class="modal-close" onclick="closeResearchPdfModalDirect()">✕</button>
+            <span class="axis-tag">📄 النسخة الرسمية الكاملة من البحث (research.pdf)</span>
+            <h2>ما وراء الخوارزمية: رحلة تطور تقنيات الذكاء الاصطناعي</h2>
+            <p class="modal-author">استعراض وطباعة وتحميل وثيقة المشروع البحثي المعتمدة — مدرسة الجعفرية الثانوية المشتركة</p>
+            
+            <div class="pdf-viewer-toolbar">
+                <span>ملف البحث المرتبط: <strong>research.pdf</strong></span>
+                <div class="pdf-toolbar-actions">
+                    <button type="button" class="btn-gold" onclick="printResearchPdf()" style="padding: 0.5rem 1.1rem; font-size: 0.9rem;">🖨️ طباعة البحث مباشرة</button>
+                    <a href="research.pdf" target="_blank" rel="noopener" class="btn-primary" style="padding: 0.5rem 1.1rem; font-size: 0.9rem; text-decoration: none;">↗️ فتح في نافذة مستقلة</a>
+                    <a href="research.pdf" download="ما_وراء_الخوارزمية_2027.pdf" class="btn-secondary" style="padding: 0.5rem 1.1rem; font-size: 0.9rem; text-decoration: none;">⬇️ تحميل PDF</a>
+                </div>
+            </div>
+
+            <div class="pdf-frame-wrapper">
+                <iframe id="researchPdfFrame" src="research.pdf" title="وثيقة البحث الكاملة research.pdf"></iframe>
+            </div>
+        </div>
     </div>
 
     <!-- نافذة منبثقة لتفاصيل المحاور البحثية (Modal) -->
@@ -599,14 +803,14 @@
             <div class="modal-body guide-list-container">
                 <div class="guide-item">
                     <strong>🎓 ما هي هذه المنصة؟</strong>
-                    <p>منصة رقمية تفاعلية صممها وبرمجها فريق طلاب الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة، لعرض وتحليل نتائج الدراسة الميدانية حول تأثير الذكاء الاصطناعي التوليدي على التحصيل الدراسي.</p>
+                    <p>منصة رقمية تفاعلية صممها وبرمجها فريق طلاب الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية)، لعرض وتحليل مشروع مادة البرمجة والذكاء الاصطناعي بعنوان «ما وراء الخوارزمية».</p>
                 </div>
                 <div class="guide-item">
                     <strong>✨ المزايا التفاعلية المتقدمة:</strong>
                     <ul>
+                        <li><strong>📄 استكشاف البحث وطباعته:</strong> يفتح ملف البحث الكامل (research.pdf) للمطالعة والطباعة الفورية أو التحميل.</li>
                         <li><strong>🎬 وضع العرض التقديمي:</strong> يحول المنصة إلى شرائح عرض ملء الشاشة لعرض المشروع أمام اللجنة بالأسهم.</li>
-                        <li><strong>🤖 مساعد البحث الذكي:</strong> أيقونة محادثة في زاوية الشاشة تجيب عن أسئلة الزوار حول نتائج البحث.</li>
-                        <li><strong>📝 الاستبيان الحي والمقارنة الفئوية:</strong> يتيح إضافة استجابات جديدة تحدث الرسوم البيانية فوراً ومقارنة العلمي بالأدبي.</li>
+                        <li><strong>🤖 مساعد البحث الذكي:</strong> أيقونة محادثة في زاوية الشاشة تجيب عن أسئلة الزوار حول المحاور الخمسة ونتائج البحث.</li>
                         <li><strong>🏆 بوابة لجنة التحكيم:</strong> تتيح للمشرف إدخال الدرجات وإصدار شهادة اعتماد رسمية قابلة للطباعة.</li>
                     </ul>
                 </div>
@@ -624,7 +828,7 @@
                     <span>امسح الرمز بكاميرا الهاتف لاستعراض ملخص البحث</span>
                 </div>
             </div>
-            <p class="footer-org">إعداد فريق طلاب الصف الثاني البكالوريا - مدرسة الجعفرية الثانوية المشتركة | العام الدراسي 2026 - 2027</p>
+            <p class="footer-org">إعداد فريق طلاب الصف الثاني البكالوريا - مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) | 2026 - 2027</p>
             <div class="copyright-badge">
                 ✨ جميع الحقوق محفوظة لدى المبرمج محمد عماد عباس 2027 ✨
             </div>
@@ -1107,7 +1311,7 @@
   }
 })();
 </script>
-<!-- السكريبت الثالث: مستعرض تحميل تفاعلي (مدة عرض 2.5 إلى 3 ثوانٍ) مرتبط بـ images/7795.jpeg -->
+<!-- السكريبت الثالث: مستعرض تحميل تفاعلي مرتبط بـ images/7795.jpeg -->
 <script>
 (function () {
   function initInteractiveResearchPreloader() {
@@ -1261,14 +1465,14 @@
 
     preloader.innerHTML = `
       <div class="jp-stage" id="jpInteractiveStage">
-        <button type="button" class="jp-paper-badge jp-paper-1" data-msg="تجهيز الأبحاث العلمية...">📄 أوراق الأبحاث</button>
+        <button type="button" class="jp-paper-badge jp-paper-1" data-msg="تجهيز بحث ما وراء الخوارزمية...">📄 أوراق الأبحاث</button>
         <button type="button" class="jp-paper-badge jp-paper-2" data-msg="مراجعة المصادر والمراجع...">📚 المراجع العلمية</button>
         <button type="button" class="jp-paper-badge jp-paper-3" data-msg="تشغيل المحرك الذكي للمنصة...">⚡ فهرسة المحتوى</button>
         <img class="jp-hero-art" src="images/7795.jpeg" alt="جاري تحميل منصة الأبحاث" />
       </div>
       <div class="jp-hud-box">
         <div class="jp-status-row">
-          <span id="jpStatusText">جاري تحميل منصة الأبحاث...</span>
+          <span id="jpStatusText">جاري تحميل بحث ما وراء الخوارزمية...</span>
           <span class="jp-percent" id="jpPercentText">0%</span>
         </div>
         <div class="jp-bar-track" aria-hidden="true">
@@ -1312,7 +1516,6 @@
       });
     });
 
-    // مدة العرض: من 2.5 ثانية إلى 3 ثوانٍ
     const displayDurationMs = 2750;
     const startTime = Date.now();
     let closed = false;
@@ -1337,7 +1540,6 @@
       if (closed) return;
       const elapsed = Date.now() - startTime;
       const ratio = Math.min(1, elapsed / displayDurationMs);
-      // منحنى ناعم يبدأ سريعاً ثم يهدأ قرب النهاية ليصل 100% عند انتهاء المدة
       const eased = 1 - Math.pow(1 - ratio, 2.2);
       const pct = Math.min(100, Math.round(eased * 100));
       barFill.style.width = pct + "%";
@@ -1362,7 +1564,7 @@
   }
 })();
 </script>
-<!-- السكريبت الخامس (توازن مثالي: كتابة واضحة 100% + شعار ذهبي بارز ومفرغ) -->
+<!-- السكريبت الخامس: الشعار الذهبي الخلفي المفرغ -->
 <script>
 (function () {
   const oldWatermark = document.getElementById("jaafariaGoldCenterWatermark");
@@ -1419,31 +1621,26 @@
         <path id="bottomArcPathRich" d="M 74,308 A 226,226 0 0,0 526,308" />
       </defs>
 
-      <!-- إطار ذهبي مفرغ بخطوط سميكة وواضحة بدون أي تعبئة غامقة تحجب الكلام -->
       <circle cx="300" cy="300" r="264" fill="none" stroke="url(#goldMetallicRich)" stroke-width="18"/>
       <circle cx="300" cy="300" r="246" fill="none" stroke="url(#goldMetallicRich)" stroke-width="3"/>
       <circle cx="300" cy="300" r="176" fill="none" stroke="url(#goldMetallicRich)" stroke-width="9"/>
       <circle cx="300" cy="300" r="165" fill="none" stroke="url(#goldMetallicRich)" stroke-width="2"/>
 
-      <!-- نجوم جانبية -->
       <polygon points="88,300 94,312 107,313 97,322 100,335 88,327 76,335 79,322 69,313 82,312" fill="url(#goldMetallicRich)"/>
       <polygon points="512,300 518,312 531,313 521,322 524,335 512,327 500,335 503,322 493,313 506,312" fill="url(#goldMetallicRich)"/>
 
-      <!-- النص الدائري العلوي المعتدل -->
       <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="32" font-weight="900">
         <textPath href="#topArcPathRich" startOffset="50%" text-anchor="middle">
           منصة أبحاث البكالوريا 2027
         </textPath>
       </text>
 
-      <!-- النص الدائري السفلي المعتدل 100% -->
       <text fill="url(#goldMetallicRich)" font-family="Cairo, Tajawal, sans-serif" font-size="28" font-weight="900">
         <textPath href="#bottomArcPathRich" startOffset="50%" text-anchor="middle">
           مدرسة الجعفرية الثانوية المشتركة
         </textPath>
       </text>
 
-      <!-- أيقونة الشعلة والكتاب المفتوح بخطوط بارزة -->
       <g transform="translate(300, 300)">
         <path d="M 0,-120 C 18,-96 24,-78 11,-61 C 6,-55 15,-46 17,-38 C 4,-42 -7,-51 -9,-63 C -18,-78 -13,-98 0,-120 Z" fill="url(#goldMetallicRich)"/>
         <rect x="-18" y="-35" width="36" height="9" rx="3" fill="url(#goldMetallicRich)"/>
@@ -1482,104 +1679,5 @@
   }, { passive: true });
 })();
 </script>
-    <!-- السكريبت السادس: قفل المنصة بكلمة مرور RORO12 بشاشة سوداء عاتمة بالكامل تحجب المشروع تماماً -->
-<script>
-(function () {
-  const prevLock = document.getElementById("jaafariaPreSubmitLock");
-  if (prevLock) prevLock.remove();
-
-  const PASS_KEY = "RORO12";
-  const SESSION_KEY = "jaafaria_2027_presubmit_auth";
-
-  if (sessionStorage.getItem(SESSION_KEY) === "ok") return;
-
-  const lockOverlay = document.createElement("div");
-  lockOverlay.id = "jaafariaPreSubmitLock";
-  lockOverlay.style.cssText = [
-    "position:fixed",
-    "inset:0",
-    "z-index:2147483647",
-    "display:flex",
-    "align-items:center",
-    "justify-content:center",
-    "padding:20px",
-    "background:#000000",
-    "font-family:'Cairo','Tajawal',sans-serif",
-    "direction:rtl",
-    "color:#f8fafc"
-  ].join(";");
-
-  lockOverlay.innerHTML = `
-    <div id="jaafariaLockBox" style="width:100%;max-width:380px;background:#0a0f1a;border:1px solid rgba(228,181,59,0.5);border-radius:18px;padding:24px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.85);">
-      <div style="font-size:0.78rem;color:#ffd154;font-weight:700;margin-bottom:8px;">وضع الحماية قبل التسليم • 2027</div>
-      <div style="font-size:1.15rem;font-weight:900;color:#fff6bd;margin-bottom:6px;">منصة أبحاث البكالوريا 2027</div>
-      <div style="font-size:0.85rem;color:#cbd5e1;margin-bottom:16px;">مدرسة الجعفرية الثانوية المشتركة — أدخل كلمة المرور</div>
-      <input
-        id="jaafariaLockPassInput"
-        type="password"
-        placeholder="كلمة المرور"
-        autocomplete="off"
-        style="width:100%;box-sizing:border-box;padding:11px 14px;border-radius:10px;border:1px solid rgba(228,181,59,0.45);background:#000000;color:#ffffff;font-size:0.95rem;font-weight:700;margin-bottom:12px;outline:none;"
-      />
-      <button
-        id="jaafariaLockSubmitBtn"
-        type="button"
-        style="width:100%;padding:11px;border:none;border-radius:10px;background:linear-gradient(135deg,#fff0a6,#e4b53b,#9c6d11);color:#081020;font-weight:900;font-size:0.95rem;cursor:pointer;"
-      >دخول إلى المنصة</button>
-      <div id="jaafariaLockStatus" style="min-height:20px;margin-top:10px;font-size:0.82rem;font-weight:700;color:#fca5a5;"></div>
-    </div>
-  `;
-
-  function mountLock() {
-    if (!document.body) return;
-    if (!document.getElementById("jaafariaPreSubmitLock")) {
-      document.body.appendChild(lockOverlay);
-    }
-
-    const passInput = document.getElementById("jaafariaLockPassInput");
-    const submitBtn = document.getElementById("jaafariaLockSubmitBtn");
-    const statusEl = document.getElementById("jaafariaLockStatus");
-
-    function checkPass() {
-      const val = (passInput.value || "").trim();
-      if (val === PASS_KEY) {
-        sessionStorage.setItem(SESSION_KEY, "ok");
-        lockOverlay.remove();
-      } else {
-        statusEl.textContent = "كلمة المرور غير صحيحة";
-        passInput.value = "";
-        passInput.focus();
-      }
-    }
-
-    if (submitBtn && !submitBtn.dataset.bound) {
-      submitBtn.dataset.bound = "true";
-      submitBtn.addEventListener("click", checkPass);
-    }
-    if (passInput && !passInput.dataset.bound) {
-      passInput.dataset.bound = "true";
-      passInput.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") checkPass();
-      });
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountLock);
-  } else {
-    mountLock();
-  }
-})();
-</script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
