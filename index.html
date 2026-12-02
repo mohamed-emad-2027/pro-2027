@@ -1679,173 +1679,132 @@
   }, { passive: true });
 })();
 </script>
-    <script>
+   <script>
 (function () {
   const PASS = "RORO12";
-  const STORAGE_KEY = "research_unlocked_2027";
+  const KEY = "site_unlocked_roro12";
 
-  function getResearchTargets() {
-    const elements = new Set();
+  if (sessionStorage.getItem(KEY) === "1") return;
 
-    document.querySelectorAll("a, button, iframe, embed, object").forEach((el) => {
-      const href = (el.getAttribute("href") || "").toLowerCase();
-      const src = (el.getAttribute("src") || el.getAttribute("data") || "").toLowerCase();
-      const onclick = (el.getAttribute("onclick") || "").toLowerCase();
-      const text = (el.textContent || "").trim();
-
-      if (
-        href.includes("research.pdf") ||
-        src.includes("research.pdf") ||
-        onclick.includes("research.pdf") ||
-        text.includes("استكشاف البحث") ||
-        text.includes("طباعة البحث") ||
-        text.includes("البحث")
-      ) {
-        elements.add(el);
-      }
-    });
-
-    document.querySelectorAll("[id*='research'], [class*='research'], [data-research]").forEach((el) => {
-      elements.add(el);
-    });
-
-    return Array.from(elements);
-  }
-
-  function setResearchVisible(visible) {
-    getResearchTargets().forEach((el) => {
-      if (visible) {
-        if (el.dataset.prevDisplay !== undefined) {
-          el.style.display = el.dataset.prevDisplay;
-        } else {
-          el.style.removeProperty("display");
-        }
-        el.removeAttribute("aria-hidden");
-      } else {
-        if (el.dataset.prevDisplay === undefined) {
-          el.dataset.prevDisplay = el.style.display || "";
-        }
-        el.style.display = "none";
-        el.setAttribute("aria-hidden", "true");
-      }
-    });
-  }
-
-  function createGateBox() {
-    if (document.getElementById("research-pass-gate")) return;
-
-    const box = document.createElement("div");
-    box.id = "research-pass-gate";
-    box.dir = "rtl";
-    box.style.cssText = `
-      margin: 20px auto;
-      max-width: 420px;
-      padding: 18px;
-      border-radius: 12px;
-      background: #0f2942;
+  const style = document.createElement("style");
+  style.id = "roro12-lock-style";
+  style.textContent = `
+    #roro12-screen {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      background: #05080f;
       color: #ffffff;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+      direction: rtl;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    #roro12-box {
+      width: 100%;
+      max-width: 380px;
+      background: #0d1320;
+      border: 1px solid #263248;
+      border-radius: 14px;
+      padding: 24px;
+      box-sizing: border-box;
       text-align: center;
-    `;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+    #roro12-box h2 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      color: #ffffff;
+    }
+    #roro12-box p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: #9fb0c7;
+    }
+    #roro12-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid #334155;
+      background: #05080f;
+      color: #ffffff;
+      font-size: 15px;
+      box-sizing: border-box;
+      margin-bottom: 12px;
+      outline: none;
+    }
+    #roro12-btn {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #d49b1a;
+      color: #05080f;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #roro12-err {
+      margin-top: 10px;
+      min-height: 18px;
+      font-size: 13px;
+      color: #f87171;
+    }
+  `;
 
-    box.innerHTML = `
-      <div style="font-size: 16px; font-weight: bold; margin-bottom: 8px;">
-        قسم البحث محمي بكلمة مرور
-      </div>
-      <div style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px;">
-        اكتب كلمة السر لإظهار البحث وفتحه
-      </div>
-      <div style="display: flex; gap: 8px; justify-content: center;">
-        <input
-          id="research-pass-input"
-          type="password"
-          placeholder="أدخل كلمة السر"
-          autocomplete="off"
-          style="
-            flex: 1;
-            padding: 9px 12px;
-            border-radius: 8px;
-            border: 1px solid #475569;
-            background: #081827;
-            color: #ffffff;
-            font-size: 14px;
-          "
-        />
-        <button
-          id="research-pass-btn"
-          type="button"
-          style="
-            padding: 9px 16px;
-            border-radius: 8px;
-            border: none;
-            background: #d49b1a;
-            color: #0a2540;
-            font-weight: bold;
-            cursor: pointer;
-          "
-        >تأكيد</button>
-      </div>
-      <div id="research-pass-msg" style="margin-top: 8px; font-size: 12px; color: #f87171; min-height: 18px;"></div>
-    `;
+  const screen = document.createElement("div");
+  screen.id = "roro12-screen";
+  screen.innerHTML = `
+    <div id="roro12-box">
+      <h2>دخول محمي</h2>
+      <p>أدخل كلمة المرور لفتح الموقع</p>
+      <input id="roro12-input" type="password" placeholder="كلمة المرور" autocomplete="off" />
+      <button id="roro12-btn" type="button">دخول</button>
+      <div id="roro12-err"></div>
+    </div>
+  `;
 
-    const anchor =
-      document.querySelector("[id*='research'], [class*='research']") ||
-      document.body.lastElementChild;
+  function unlock() {
+    const input = document.getElementById("roro12-input");
+    const err = document.getElementById("roro12-err");
+    if (!input) return;
 
-    if (anchor && anchor.parentNode) {
-      anchor.parentNode.insertBefore(box, anchor);
+    if (input.value.trim() === PASS) {
+      sessionStorage.setItem(KEY, "1");
+      screen.remove();
+      style.remove();
     } else {
-      document.body.appendChild(box);
+      if (err) err.textContent = "كلمة المرور غلط، حاول تاني.";
+      input.value = "";
+      input.focus();
     }
+  }
 
-    const input = document.getElementById("research-pass-input");
-    const btn = document.getElementById("research-pass-btn");
-    const msg = document.getElementById("research-pass-msg");
+  function mount() {
+    if (!document.head.contains(style)) document.head.appendChild(style);
+    if (!document.getElementById("roro12-screen")) document.body.appendChild(screen);
 
-    function checkPassword() {
-      if (!input) return;
-      if (input.value === PASS) {
-        sessionStorage.setItem(STORAGE_KEY, "1");
-        setResearchVisible(true);
-        box.remove();
-      } else {
-        if (msg) msg.textContent = "كلمة السر غير صحيحة.";
-        input.value = "";
-        input.focus();
-      }
-    }
+    const input = document.getElementById("roro12-input");
+    const btn = document.getElementById("roro12-btn");
 
-    if (btn) btn.addEventListener("click", checkPassword);
+    if (btn) btn.onclick = unlock;
     if (input) {
-      input.addEventListener("keydown", function (e) {
-        if (e.key === "Enter") checkPassword();
-      });
+      input.onkeydown = function (e) {
+        if (e.key === "Enter") unlock();
+      };
+      setTimeout(() => input.focus(), 50);
     }
   }
-
-  function initResearchLock() {
-    if (sessionStorage.getItem(STORAGE_KEY) === "1") {
-      setResearchVisible(true);
-      return;
-    }
-    setResearchVisible(false);
-    createGateBox();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initResearchLock);
-  } else {
-    initResearchLock();
-  }
-
-  const observer = new MutationObserver(function () {
-    if (sessionStorage.getItem(STORAGE_KEY) !== "1") {
-      setResearchVisible(false);
-    }
-  });
 
   if (document.body) {
-    observer.observe(document.body, { childList: true, subtree: true });
+    mount();
+  } else {
+    document.addEventListener("DOMContentLoaded", mount);
   }
 })();
 </script>
