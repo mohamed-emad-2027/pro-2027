@@ -51,7 +51,7 @@ function openResearchPdfModal() {
 }
 
 function closeResearchPdfModal(e) {
-    if (e.target.id === 'researchPdfModal') closeResearchPdfModalDirect();
+    if (e && e.target && e.target.id === 'researchPdfModal') closeResearchPdfModalDirect();
 }
 
 function closeResearchPdfModalDirect() {
@@ -67,7 +67,7 @@ function printResearchPdf() {
             frame.contentWindow.print();
             return;
         }
-    } catch (err) {}
+    } catch (_) {}
     const win = window.open('research.pdf', '_blank');
     if (win) {
         win.addEventListener('load', () => {
@@ -174,7 +174,7 @@ function openModal(key) {
 }
 
 function closeModal(e) {
-    if (e.target.id === 'researchModal') closeModalDirect();
+    if (e && e.target && e.target.id === 'researchModal') closeModalDirect();
 }
 
 function closeModalDirect() {
@@ -186,7 +186,7 @@ function openGuideModal() {
 }
 
 function closeGuideModal(e) {
-    if (e.target.id === 'guideModal') closeGuideModalDirect();
+    if (e && e.target && e.target.id === 'guideModal') closeGuideModalDirect();
 }
 
 function closeGuideModalDirect() {
@@ -210,8 +210,9 @@ const streamData = {
 
 function switchStream(type, btn) {
     document.querySelectorAll('.stream-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+    if (btn) btn.classList.add('active');
     const d = streamData[type];
+    if (!d) return;
     document.getElementById('sMetric1').textContent = d.m1;
     document.getElementById('sLabel1').textContent = d.l1;
     document.getElementById('sMetric2').textContent = d.m2;
@@ -244,8 +245,11 @@ function initCharts() {
     const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
     const textColor = isDark ? '#f1f5f9' : '#1e293b';
 
-    const ctx1 = document.getElementById('usageChart').getContext('2d');
-    usageChart = new Chart(ctx1, {
+    const canvas1 = document.getElementById('usageChart');
+    const canvas2 = document.getElementById('reviewChart');
+    if (!canvas1 || !canvas2) return;
+
+    usageChart = new Chart(canvas1.getContext('2d'), {
         type: 'doughnut',
         data: {
             labels: ['حل الواجبات مباشرة', 'شرح الدروس الصعبة', 'تلخيص النصوص', 'الترجمة وتعلم اللغات'],
@@ -262,8 +266,7 @@ function initCharts() {
         }
     });
 
-    const ctx2 = document.getElementById('reviewChart').getContext('2d');
-    reviewChart = new Chart(ctx2, {
+    reviewChart = new Chart(canvas2.getContext('2d'), {
         type: 'bar',
         data: {
             labels: ['تدقيق كامل (25%)', 'مراجعة أحياناً (45%)', 'نقل مباشر بدون تدقيق (30%)'],
@@ -590,7 +593,8 @@ function injectProChatbotUI() {
 
 function toggleChatBot() {
     injectProChatbotUI();
-    document.getElementById('aiChatWindow').classList.toggle('open');
+    const win = document.getElementById('aiChatWindow');
+    if (win) win.classList.toggle('open');
 }
 
 function toggleApiKeyPanel() {
@@ -734,7 +738,7 @@ function trySolveMath(q) {
             if (typeof result === 'number' && isFinite(result)) {
                 return '🧮 ناتج العملية الحسابية (' + cleanExpr + ') هو: ' + result;
             }
-        } catch (e) {}
+        } catch (_) {}
     }
     return null;
 }
@@ -858,10 +862,10 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
                 chipsRow.appendChild(chip);
             });
             botDiv.appendChild(chipsRow);
-            box.scrollTop = box.scrollHeight;
+            if (box) box.scrollTop = box.scrollHeight;
         } else {
             textSpan.textContent = fullText.slice(0, idx) + ' ▍';
-            box.scrollTop = box.scrollHeight;
+            if (box) box.scrollTop = box.scrollHeight;
         }
     }, 18);
 }
@@ -869,6 +873,7 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
 async function askBot(question) {
     injectProChatbotUI();
     const box = document.getElementById('aiChatMessages');
+    if (!box) return;
 
     const userDiv = document.createElement('div');
     userDiv.className = 'user-msg';
@@ -939,7 +944,7 @@ async function askBot(question) {
                 liveReply = cleanAIOutput(gemData?.candidates?.[0]?.content?.parts?.[0]?.text);
                 if (liveReply) sourceName = '✨ Gemini Live API';
             }
-        } catch (e) {}
+        } catch (_) {}
     }
 
     if (!liveReply) {
@@ -964,7 +969,7 @@ async function askBot(question) {
                 liveReply = cleanAIOutput(apiData?.choices?.[0]?.message?.content);
                 if (liveReply) sourceName = '🌐 Live Cloud AI';
             }
-        } catch (e) {}
+        } catch (_) {}
     }
 
     const finalAnswer = liveReply || getUniversalKnowledgeReply(question);
@@ -973,6 +978,7 @@ async function askBot(question) {
 
 function sendBotMessage() {
     const input = document.getElementById('botInput');
+    if (!input) return;
     const val = input.value.trim();
     if (!val) return;
     input.value = '';
@@ -1026,12 +1032,15 @@ let currentSlide = 0;
 
 function renderSlide() {
     const s = slides[currentSlide];
-    document.getElementById('slideCounter').textContent = (currentSlide + 1) + ' / ' + slides.length;
+    const counter = document.getElementById('slideCounter');
+    const stage = document.getElementById('presStage');
+    if (!s || !counter || !stage) return;
+    counter.textContent = (currentSlide + 1) + ' / ' + slides.length;
     let cardsHtml = '';
     if (s.cards) {
         cardsHtml = '<div class="slide-cards">' + s.cards.map(c => '<div class="slide-mini-card"><strong>' + c.val + '</strong><span>' + c.lbl + '</span></div>').join('') + '</div>';
     }
-    document.getElementById('presStage').innerHTML =
+    stage.innerHTML =
         '<span class="slide-tag">' + s.tag + '</span>' +
         '<h2>' + s.title + '</h2>' +
         '<p style="white-space: pre-line;">' + s.desc + '</p>' +
@@ -1041,11 +1050,13 @@ function renderSlide() {
 function openPresentation() {
     currentSlide = 0;
     renderSlide();
-    document.getElementById('presentationOverlay').classList.add('active');
+    const overlay = document.getElementById('presentationOverlay');
+    if (overlay) overlay.classList.add('active');
 }
 
 function closePresentation() {
-    document.getElementById('presentationOverlay').classList.remove('active');
+    const overlay = document.getElementById('presentationOverlay');
+    if (overlay) overlay.classList.remove('active');
 }
 
 function nextSlide() {
@@ -1113,23 +1124,6 @@ function renderRealQRCode() {
     container.appendChild(img);
 }
 
-// ============== التشغيل عند تحميل الصفحة ==============
-window.addEventListener('DOMContentLoaded', () => {
-    animateCounters(surveyState.total);
-    initCharts();
-    renderRealQRCode();
-    injectProChatbotUI();
-
-    const botInput = document.getElementById('botInput');
-    if (botInput) {
-        botInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && !e.shiftKey) {
-                e.preventDefault();
-                sendBotMessage();
-            }
-        });
-    }
-});
 // ============== 11. قائمة المراجع والمصادر التفاعلية ==============
 function injectInteractiveReferencesUI() {
     if (document.getElementById('interactiveRefsStyle')) return;
@@ -1235,391 +1229,412 @@ function filterReferences(category, btn) {
     });
 }
 
-document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
+// ============== 12. المزامنة السحابية الحية للاستبيان (Firebase) ==============
 (function () {
-  const FIREBASE_DB_URL = "https://jaafaria-bac-2027-default-rtdb.europe-west1.firebasedatabase.app";
-  const SURVEY_ENDPOINT = FIREBASE_DB_URL + "/survey_2027.json";
-  const VOTED_STORAGE_KEY = "jaafaria_2027_voted_v1";
+    const FIREBASE_DB_URL = "https://jaafaria-bac-2027-default-rtdb.europe-west1.firebasedatabase.app";
+    const SURVEY_ENDPOINT = FIREBASE_DB_URL + "/survey_2027.json";
+    const VOTED_STORAGE_KEY = "jaafaria_2027_voted_v1";
 
-  const BASE_SURVEY = {
-    total: 100,
-    purposeCounts: [40, 35, 15, 10],
-    reviewCounts: [25, 45, 30]
-  };
-
-  function hasAlreadyVoted() {
-    try {
-      return localStorage.getItem(VOTED_STORAGE_KEY) === "true";
-    } catch (_) {
-      return false;
-    }
-  }
-
-  function markAsVoted() {
-    try {
-      localStorage.setItem(VOTED_STORAGE_KEY, "true");
-    } catch (_) {}
-  }
-
-  function applySurveySnapshot(data) {
-    if (!data || typeof data.total !== "number") return;
-
-    surveyState = {
-      total: data.total,
-      purposeCounts: Array.isArray(data.purposeCounts) && data.purposeCounts.length === 4
-        ? data.purposeCounts.map(Number)
-        : BASE_SURVEY.purposeCounts.slice(),
-      reviewCounts: Array.isArray(data.reviewCounts) && data.reviewCounts.length === 3
-        ? data.reviewCounts.map(Number)
-        : BASE_SURVEY.reviewCounts.slice()
+    const BASE_SURVEY = {
+        total: 100,
+        purposeCounts: [40, 35, 15, 10],
+        reviewCounts: [25, 45, 30]
     };
 
-    try {
-      localStorage.setItem("bac_ai_survey_2027_v2", JSON.stringify(surveyState));
-    } catch (_) {}
-
-    if (typeof usageChart !== "undefined" && usageChart) {
-      usageChart.data.datasets[0].data = surveyState.purposeCounts.slice();
-      usageChart.update();
-    }
-
-    if (typeof reviewChart !== "undefined" && reviewChart) {
-      const sumReview = surveyState.reviewCounts.reduce((a, b) => a + b, 0) || 1;
-      const pct0 = Math.round((surveyState.reviewCounts[0] / sumReview) * 100);
-      const pct1 = Math.round((surveyState.reviewCounts[1] / sumReview) * 100);
-      const pct2 = Math.max(0, 100 - pct0 - pct1);
-
-      reviewChart.data.labels = [
-        `تدقيق كامل (${pct0}%)`,
-        `مراجعة أحياناً (${pct1}%)`,
-        `نقل مباشر بدون تدقيق (${pct2}%)`
-      ];
-      reviewChart.data.datasets[0].data = surveyState.reviewCounts.slice();
-      reviewChart.update();
-    }
-
-    if (typeof syncSurveyUI === "function") {
-      syncSurveyUI();
-    }
-  }
-
-  async function initCloudSurveySync() {
-    if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR-PROJECT-ID")) return;
-
-    try {
-      const res = await fetch(SURVEY_ENDPOINT);
-      const current = await res.json();
-
-      if (!current) {
-        await fetch(SURVEY_ENDPOINT, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(BASE_SURVEY)
-        });
-        applySurveySnapshot(BASE_SURVEY);
-      } else {
-        applySurveySnapshot(current);
-      }
-    } catch (_) {}
-
-    try {
-      const evSource = new EventSource(SURVEY_ENDPOINT);
-      evSource.addEventListener("put", async () => {
+    function hasAlreadyVoted() {
         try {
-          const r = await fetch(SURVEY_ENDPOINT);
-          const latest = await r.json();
-          if (latest) applySurveySnapshot(latest);
+            return localStorage.getItem(VOTED_STORAGE_KEY) === "true";
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function markAsVoted() {
+        try {
+            localStorage.setItem(VOTED_STORAGE_KEY, "true");
         } catch (_) {}
-      });
-    } catch (_) {}
-  }
-
-  window.submitLiveSurvey = async function (e) {
-    e.preventDefault();
-    const feedback = document.getElementById("surveyFeedback");
-
-    if (hasAlreadyVoted()) {
-      if (feedback) {
-        feedback.textContent = "⚠️ تم تسجيل مشاركتك مسبقاً من هذا المتصفح (مسموح بصوت واحد لكل متصفح).";
-      }
-      return;
     }
 
-    const pIdx = +document.getElementById("surveyPurpose").value;
-    const rIdx = +document.getElementById("surveyReview").value;
+    function applySurveySnapshot(data) {
+        if (!data || typeof data.total !== "number") return;
 
-    try {
-      const res = await fetch(SURVEY_ENDPOINT);
-      let latest = await res.json();
-      if (!latest || typeof latest.total !== "number") {
-        latest = JSON.parse(JSON.stringify(BASE_SURVEY));
-      }
+        surveyState = {
+            total: data.total,
+            purposeCounts: Array.isArray(data.purposeCounts) && data.purposeCounts.length === 4
+                ? data.purposeCounts.map(Number)
+                : BASE_SURVEY.purposeCounts.slice(),
+            reviewCounts: Array.isArray(data.reviewCounts) && data.reviewCounts.length === 3
+                ? data.reviewCounts.map(Number)
+                : BASE_SURVEY.reviewCounts.slice()
+        };
 
-      latest.purposeCounts[pIdx] = (latest.purposeCounts[pIdx] || 0) + 1;
-      latest.reviewCounts[rIdx] = (latest.reviewCounts[rIdx] || 0) + 1;
-      latest.total = (latest.total || 0) + 1;
+        try {
+            localStorage.setItem("bac_ai_survey_2027_v2", JSON.stringify(surveyState));
+        } catch (_) {}
 
-      await fetch(SURVEY_ENDPOINT, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(latest)
-      });
+        if (typeof usageChart !== "undefined" && usageChart) {
+            usageChart.data.datasets[0].data = surveyState.purposeCounts.slice();
+            usageChart.update();
+        }
 
-      markAsVoted();
-      applySurveySnapshot(latest);
-      if (feedback) {
-        feedback.textContent = "✅ تم تسجيل مشاركتك في قاعدة البيانات الحية وتحديث الإحصاءات للجميع!";
-      }
-    } catch (_) {
-      if (feedback) {
-        feedback.textContent = "⚠️ تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.";
-      }
+        if (typeof reviewChart !== "undefined" && reviewChart) {
+            const sumReview = surveyState.reviewCounts.reduce((a, b) => a + b, 0) || 1;
+            const pct0 = Math.round((surveyState.reviewCounts[0] / sumReview) * 100);
+            const pct1 = Math.round((surveyState.reviewCounts[1] / sumReview) * 100);
+            const pct2 = Math.max(0, 100 - pct0 - pct1);
+
+            reviewChart.data.labels = [
+                `تدقيق كامل (${pct0}%)`,
+                `مراجعة أحياناً (${pct1}%)`,
+                `نقل مباشر بدون تدقيق (${pct2}%)`
+            ];
+            reviewChart.data.datasets[0].data = surveyState.reviewCounts.slice();
+            reviewChart.update();
+        }
+
+        if (typeof syncSurveyUI === "function") {
+            syncSurveyUI();
+        }
     }
-  };
 
-  window.resetSurveyData = async function () {
-    const feedback = document.getElementById("surveyFeedback");
-    try {
-      localStorage.removeItem(VOTED_STORAGE_KEY);
-      localStorage.removeItem("bac_ai_survey_2027_v2");
-    } catch (_) {}
+    async function initCloudSurveySync() {
+        if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR-PROJECT-ID")) return;
 
-    try {
-      await fetch(SURVEY_ENDPOINT, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(BASE_SURVEY)
-      });
-      applySurveySnapshot(BASE_SURVEY);
-      if (feedback) {
-        feedback.textContent = "🔄 تمت إعادة ضبط العينة الحية في قاعدة البيانات إلى 100 طالب.";
-      }
-    } catch (_) {
-      if (feedback) {
-        feedback.textContent = "⚠️ تعذر إعادة الضبط في السحابة حالياً.";
-      }
+        try {
+            const res = await fetch(SURVEY_ENDPOINT);
+            const current = await res.json();
+
+            if (!current) {
+                await fetch(SURVEY_ENDPOINT, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(BASE_SURVEY)
+                });
+                applySurveySnapshot(BASE_SURVEY);
+            } else {
+                applySurveySnapshot(current);
+            }
+        } catch (_) {}
+
+        try {
+            const evSource = new EventSource(SURVEY_ENDPOINT);
+            evSource.addEventListener("put", async () => {
+                try {
+                    const r = await fetch(SURVEY_ENDPOINT);
+                    const latest = await r.json();
+                    if (latest) applySurveySnapshot(latest);
+                } catch (_) {}
+            });
+        } catch (_) {}
     }
-  };
 
-  window.addEventListener("DOMContentLoaded", () => {
-    setTimeout(initCloudSurveySync, 250);
-  });
+    window.submitLiveSurvey = async function (e) {
+        e.preventDefault();
+        const feedback = document.getElementById("surveyFeedback");
+
+        if (hasAlreadyVoted()) {
+            if (feedback) {
+                feedback.textContent = "⚠️ تم تسجيل مشاركتك مسبقاً من هذا المتصفح (مسموح بصوت واحد لكل متصفح).";
+            }
+            return;
+        }
+
+        const pIdx = +document.getElementById("surveyPurpose").value;
+        const rIdx = +document.getElementById("surveyReview").value;
+
+        try {
+            const res = await fetch(SURVEY_ENDPOINT);
+            let latest = await res.json();
+            if (!latest || typeof latest.total !== "number") {
+                latest = JSON.parse(JSON.stringify(BASE_SURVEY));
+            }
+
+            latest.purposeCounts[pIdx] = (latest.purposeCounts[pIdx] || 0) + 1;
+            latest.reviewCounts[rIdx] = (latest.reviewCounts[rIdx] || 0) + 1;
+            latest.total = (latest.total || 0) + 1;
+
+            await fetch(SURVEY_ENDPOINT, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(latest)
+            });
+
+            markAsVoted();
+            applySurveySnapshot(latest);
+            if (feedback) {
+                feedback.textContent = "✅ تم تسجيل مشاركتك في قاعدة البيانات الحية وتحديث الإحصاءات للجميع!";
+            }
+        } catch (_) {
+            if (feedback) {
+                feedback.textContent = "⚠️ تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.";
+            }
+        }
+    };
+
+    window.resetSurveyData = async function () {
+        const feedback = document.getElementById("surveyFeedback");
+        try {
+            localStorage.removeItem(VOTED_STORAGE_KEY);
+            localStorage.removeItem("bac_ai_survey_2027_v2");
+        } catch (_) {}
+
+        try {
+            await fetch(SURVEY_ENDPOINT, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(BASE_SURVEY)
+            });
+            applySurveySnapshot(BASE_SURVEY);
+            if (feedback) {
+                feedback.textContent = "🔄 تمت إعادة ضبط العينة الحية في قاعدة البيانات إلى 100 طالب.";
+            }
+        } catch (_) {
+            if (feedback) {
+                feedback.textContent = "⚠️ تعذر إعادة الضبط في السحابة حالياً.";
+            }
+        }
+    };
+
+    window.addEventListener("DOMContentLoaded", () => {
+        setTimeout(initCloudSurveySync, 250);
+    });
 })();
+
+// ============== 13. القائمة الجانبية الإضافية السريعة ==============
 (function () {
-  function buildOptionalSidebar() {
-    if (document.getElementById("jaafariaOptionalSidebar")) return;
+    function buildOptionalSidebar() {
+        if (document.getElementById("jaafariaOptionalSidebar")) return;
 
-    const style = document.createElement("style");
-    style.id = "jaafariaOptionalSidebarStyle";
-    style.textContent = `
-      .j-opt-fab {
-        position: fixed;
-        bottom: 22px;
-        right: 18px;
-        z-index: 9985;
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
-        border: 1.5px solid #d4af37;
-        background: linear-gradient(135deg, #0f2942, #1e4976);
-        color: #fbbf24;
-        font-size: 1.15rem;
-        font-weight: 800;
-        cursor: pointer;
-        box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
-      }
-      .j-opt-fab:hover {
-        transform: translateY(-2px);
-      }
-      .j-opt-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(3, 10, 22, 0.5);
-        backdrop-filter: blur(3px);
-        z-index: 9990;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.22s ease, visibility 0.22s ease;
-      }
-      .j-opt-backdrop.open {
-        opacity: 1;
-        visibility: visible;
-      }
-      .j-opt-drawer {
-        position: fixed;
-        top: 0;
-        right: -320px;
-        width: min(300px, 84vw);
-        height: 100vh;
-        background: #0b1f33;
-        color: #f8fafc;
-        z-index: 9995;
-        padding: 20px 16px;
-        box-shadow: -10px 0 32px rgba(0, 0, 0, 0.42);
-        border-left: 1.5px solid rgba(212, 175, 55, 0.45);
-        display: flex;
-        flex-direction: column;
-        gap: 12px;
-        overflow-y: auto;
-        transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-      .j-opt-drawer.open {
-        right: 0;
-      }
-      .j-opt-head {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding-bottom: 12px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      }
-      .j-opt-head strong {
-        color: #fbbf24;
-        font-size: 0.98rem;
-      }
-      .j-opt-close {
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        color: #fff;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        cursor: pointer;
-        font-size: 1rem;
-      }
-      .j-opt-label {
-        font-size: 0.78rem;
-        color: #94a3b8;
-        font-weight: 700;
-        margin-top: 4px;
-      }
-      .j-opt-btn {
-        width: 100%;
-        text-align: right;
-        padding: 10px 12px;
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        background: rgba(255, 255, 255, 0.05);
-        color: #f1f5f9;
-        font-family: inherit;
-        font-size: 0.88rem;
-        font-weight: 700;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-      }
-      .j-opt-btn:hover {
-        background: rgba(212, 175, 55, 0.18);
-        border-color: #d4af37;
-        color: #fde68a;
-      }
-      .j-opt-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
-      }
-    `;
-    document.head.appendChild(style);
+        const style = document.createElement("style");
+        style.id = "jaafariaOptionalSidebarStyle";
+        style.textContent = `
+            .j-opt-fab {
+                position: fixed;
+                bottom: 22px;
+                right: 18px;
+                z-index: 9985;
+                width: 44px;
+                height: 44px;
+                border-radius: 12px;
+                border: 1.5px solid #d4af37;
+                background: linear-gradient(135deg, #0f2942, #1e4976);
+                color: #fbbf24;
+                font-size: 1.15rem;
+                font-weight: 800;
+                cursor: pointer;
+                box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                transition: transform 0.2s ease, box-shadow 0.2s ease;
+            }
+            .j-opt-fab:hover {
+                transform: translateY(-2px);
+            }
+            .j-opt-backdrop {
+                position: fixed;
+                inset: 0;
+                background: rgba(3, 10, 22, 0.5);
+                backdrop-filter: blur(3px);
+                z-index: 9990;
+                opacity: 0;
+                visibility: hidden;
+                transition: opacity 0.22s ease, visibility 0.22s ease;
+            }
+            .j-opt-backdrop.open {
+                opacity: 1;
+                visibility: visible;
+            }
+            .j-opt-drawer {
+                position: fixed;
+                top: 0;
+                right: -320px;
+                width: min(300px, 84vw);
+                height: 100vh;
+                background: #0b1f33;
+                color: #f8fafc;
+                z-index: 9995;
+                padding: 20px 16px;
+                box-shadow: -10px 0 32px rgba(0, 0, 0, 0.42);
+                border-left: 1.5px solid rgba(212, 175, 55, 0.45);
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                overflow-y: auto;
+                transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+            }
+            .j-opt-drawer.open {
+                right: 0;
+            }
+            .j-opt-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding-bottom: 12px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            }
+            .j-opt-head strong {
+                color: #fbbf24;
+                font-size: 0.98rem;
+            }
+            .j-opt-close {
+                background: rgba(255, 255, 255, 0.08);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+                color: #fff;
+                width: 32px;
+                height: 32px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 1rem;
+            }
+            .j-opt-label {
+                font-size: 0.78rem;
+                color: #94a3b8;
+                font-weight: 700;
+                margin-top: 4px;
+            }
+            .j-opt-btn {
+                width: 100%;
+                text-align: right;
+                padding: 10px 12px;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                background: rgba(255, 255, 255, 0.05);
+                color: #f1f5f9;
+                font-family: inherit;
+                font-size: 0.88rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+            .j-opt-btn:hover {
+                background: rgba(212, 175, 55, 0.18);
+                border-color: #d4af37;
+                color: #fde68a;
+            }
+            .j-opt-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+        `;
+        document.head.appendChild(style);
 
-    const fab = document.createElement("button");
-    fab.type = "button";
-    fab.className = "j-opt-fab";
-    fab.id = "jOptFabBtn";
-    fab.title = "قائمة إضافية سريعة";
-    fab.setAttribute("aria-label", "فتح القائمة الجانبية الإضافية");
-    fab.textContent = "☰";
+        const fab = document.createElement("button");
+        fab.type = "button";
+        fab.className = "j-opt-fab";
+        fab.id = "jOptFabBtn";
+        fab.title = "قائمة إضافية سريعة";
+        fab.setAttribute("aria-label", "فتح القائمة الجانبية الإضافية");
+        fab.textContent = "☰";
 
-    const backdrop = document.createElement("div");
-    backdrop.className = "j-opt-backdrop";
-    backdrop.id = "jOptBackdrop";
+        const backdrop = document.createElement("div");
+        backdrop.className = "j-opt-backdrop";
+        backdrop.id = "jOptBackdrop";
 
-    const drawer = document.createElement("aside");
-    drawer.className = "j-opt-drawer";
-    drawer.id = "jaafariaOptionalSidebar";
-    drawer.setAttribute("aria-label", "القائمة الجانبية الإضافية");
+        const drawer = document.createElement("aside");
+        drawer.className = "j-opt-drawer";
+        drawer.id = "jaafariaOptionalSidebar";
+        drawer.setAttribute("aria-label", "القائمة الجانبية الإضافية");
 
-    drawer.innerHTML = `
-      <div class="j-opt-head">
-        <strong>قائمة سريعة • 2027</strong>
-        <button type="button" class="j-opt-close" id="jOptCloseBtn" aria-label="إغلاق القائمة">✕</button>
-      </div>
+        drawer.innerHTML = `
+            <div class="j-opt-head">
+                <strong>قائمة سريعة • 2027</strong>
+                <button type="button" class="j-opt-close" id="jOptCloseBtn" aria-label="إغلاق القائمة">✕</button>
+            </div>
 
-      <span class="j-opt-label">الأقسام</span>
-      <button type="button" class="j-opt-btn" data-tab="home"><span>المقدمة والخطة</span><span>←</span></button>
-      <button type="button" class="j-opt-btn" data-tab="team"><span>الأبحاث الفردية (5)</span><span>←</span></button>
-      <button type="button" class="j-opt-btn" data-tab="analytics"><span>النتائج والمحاكي</span><span>←</span></button>
-      <button type="button" class="j-opt-btn" data-tab="conclusion"><span>الخلاصة والتقييم</span><span>←</span></button>
-      <button type="button" class="j-opt-btn" data-tab="about"><span>من نحن</span><span>←</span></button>
+            <span class="j-opt-label">الأقسام</span>
+            <button type="button" class="j-opt-btn" data-tab="home"><span>المقدمة والخطة</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="team"><span>الأبحاث الفردية (5)</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="analytics"><span>النتائج والمحاكي</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="conclusion"><span>الخلاصة والتقييم</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="about"><span>من نحن</span><span>←</span></button>
 
-      <span class="j-opt-label">أدوات سريعة</span>
-      <div class="j-opt-grid">
-        <button type="button" class="j-opt-btn" id="jOptPdf">استكشاف / طباعة</button>
-        <button type="button" class="j-opt-btn" id="jOptPres">عرض</button>
-        <button type="button" class="j-opt-btn" id="jOptFontPlus">+A تكبير</button>
-        <button type="button" class="j-opt-btn" id="jOptFontMinus">-A تصغير</button>
-      </div>
-      <button type="button" class="j-opt-btn" id="jOptTheme">تبديل الوضع الليلي / النهاري</button>
-    `;
+            <span class="j-opt-label">أدوات سريعة</span>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jOptPdf">استكشاف / طباعة</button>
+                <button type="button" class="j-opt-btn" id="jOptPres">عرض</button>
+                <button type="button" class="j-opt-btn" id="jOptFontPlus">+A تكبير</button>
+                <button type="button" class="j-opt-btn" id="jOptFontMinus">-A تصغير</button>
+            </div>
+            <button type="button" class="j-opt-btn" id="jOptTheme">تبديل الوضع الليلي / النهاري</button>
+        `;
 
-    document.body.appendChild(backdrop);
-    document.body.appendChild(drawer);
-    document.body.appendChild(fab);
+        document.body.appendChild(backdrop);
+        document.body.appendChild(drawer);
+        document.body.appendChild(fab);
 
-    function openDrawer() {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
+        function openDrawer() {
+            drawer.classList.add("open");
+            backdrop.classList.add("open");
+        }
+
+        function closeDrawer() {
+            drawer.classList.remove("open");
+            backdrop.classList.remove("open");
+        }
+
+        fab.addEventListener("click", openDrawer);
+        backdrop.addEventListener("click", closeDrawer);
+        drawer.querySelector("#jOptCloseBtn").addEventListener("click", closeDrawer);
+
+        drawer.querySelectorAll(".j-opt-btn[data-tab]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const target = btn.getAttribute("data-tab");
+                if (typeof window.switchTab === "function") window.switchTab(target);
+                closeDrawer();
+            });
+        });
+
+        drawer.querySelector("#jOptPdf").addEventListener("click", () => {
+            closeDrawer();
+            if (typeof window.openResearchPdfModal === "function") window.openResearchPdfModal();
+        });
+
+        drawer.querySelector("#jOptPres").addEventListener("click", () => {
+            closeDrawer();
+            if (typeof window.openPresentation === "function") window.openPresentation();
+        });
+
+        drawer.querySelector("#jOptFontPlus").addEventListener("click", () => {
+            if (typeof window.changeFontSize === "function") window.changeFontSize(1);
+        });
+
+        drawer.querySelector("#jOptFontMinus").addEventListener("click", () => {
+            if (typeof window.changeFontSize === "function") window.changeFontSize(-1);
+        });
+
+        drawer.querySelector("#jOptTheme").addEventListener("click", () => {
+            const toggle = document.getElementById("themeToggle");
+            if (toggle) toggle.click();
+        });
     }
 
-    function closeDrawer() {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
+    if (document.body) {
+        buildOptionalSidebar();
+    } else {
+        document.addEventListener("DOMContentLoaded", buildOptionalSidebar, { once: true });
     }
-
-    fab.addEventListener("click", openDrawer);
-    backdrop.addEventListener("click", closeDrawer);
-    drawer.querySelector("#jOptCloseBtn").addEventListener("click", closeDrawer);
-
-    drawer.querySelectorAll(".j-opt-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.getAttribute("data-tab");
-        if (typeof window.switchTab === "function") window.switchTab(target);
-        closeDrawer();
-      });
-    });
-
-    drawer.querySelector("#jOptPdf").addEventListener("click", () => {
-      closeDrawer();
-      if (typeof window.openResearchPdfModal === "function") window.openResearchPdfModal();
-    });
-
-    drawer.querySelector("#jOptPres").addEventListener("click", () => {
-      closeDrawer();
-      if (typeof window.openPresentation === "function") window.openPresentation();
-    });
-
-    drawer.querySelector("#jOptFontPlus").addEventListener("click", () => {
-      if (typeof window.changeFontSize === "function") window.changeFontSize(1);
-    });
-
-    drawer.querySelector("#jOptFontMinus").addEventListener("click", () => {
-      if (typeof window.changeFontSize === "function") window.changeFontSize(-1);
-    });
-
-    drawer.querySelector("#jOptTheme").addEventListener("click", () => {
-      const toggle = document.getElementById("themeToggle");
-      if (toggle) toggle.click();
-    });
-  }
-
-  if (document.body) {
-    buildOptionalSidebar();
-  } else {
-    document.addEventListener("DOMContentLoaded", buildOptionalSidebar, { once: true });
-  }
 })();
+
+// ============== التشغيل عند تحميل الصفحة ==============
+window.addEventListener('DOMContentLoaded', () => {
+    animateCounters(surveyState.total);
+    initCharts();
+    renderRealQRCode();
+    injectProChatbotUI();
+    injectInteractiveReferencesUI();
+
+    const botInput = document.getElementById('botInput');
+    if (botInput) {
+        botInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendBotMessage();
+            }
+        });
+    }
+});
