@@ -1623,3 +1623,76 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
     document.addEventListener("DOMContentLoaded", buildOptionalSidebar, { once: true });
   }
 })();
+(function () {
+  function enhanceGoldPulseDot() {
+    if (!document.getElementById("jaafariaGoldPulseStyle")) {
+      const style = document.createElement("style");
+      style.id = "jaafariaGoldPulseStyle";
+      style.textContent = `
+        @keyframes jaafariaGoldGlow {
+          0%, 100% {
+            transform: scale(1);
+            background: radial-gradient(circle, #fff7cc 0%, #fbbf24 55%, #d97706 100%);
+            box-shadow:
+              0 0 0 2px #ffffff,
+              0 0 10px 3px rgba(251, 191, 36, 0.95),
+              0 0 22px 7px rgba(245, 158, 11, 0.75);
+          }
+          50% {
+            transform: scale(1.32);
+            background: radial-gradient(circle, #ffffff 0%, #fde047 50%, #f59e0b 100%);
+            box-shadow:
+              0 0 0 2.5px #ffffff,
+              0 0 16px 6px rgba(253, 224, 71, 1),
+              0 0 32px 12px rgba(217, 119, 6, 0.85);
+          }
+        }
+
+        .hero-badge .pulse-dot,
+        .hero-badge .dot,
+        .badge-dot,
+        [class*="badge"] .pulse-dot {
+          width: 10px !important;
+          height: 10px !important;
+          min-width: 10px !important;
+          min-height: 10px !important;
+          border-radius: 50% !important;
+          display: inline-block !important;
+          border: 1.5px solid #ffffff !important;
+          animation: jaafariaGoldGlow 1.6s ease-in-out infinite !important;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const badge = Array.from(document.querySelectorAll("div, span, p")).find((el) => {
+      const txt = (el.textContent || "").trim();
+      return (
+        txt.includes("إدارة أبو حماد التعليمية") &&
+        txt.includes("مدرسة الجعفرية") &&
+        el.children.length <= 5
+      );
+    });
+
+    if (badge) {
+      const dot =
+        badge.querySelector(".pulse-dot, .dot, span[class*='dot'], i") ||
+        badge.firstElementChild;
+
+      if (dot && dot !== badge) {
+        dot.classList.add("pulse-dot");
+        dot.style.width = "10px";
+        dot.style.height = "10px";
+        dot.style.borderRadius = "50%";
+        dot.style.flexShrink = "0";
+      }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", enhanceGoldPulseDot);
+  } else {
+    enhanceGoldPulseDot();
+  }
+  window.addEventListener("load", enhanceGoldPulseDot);
+})();
