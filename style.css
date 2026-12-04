@@ -1536,3 +1536,7 @@ body {
         box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.95), 0 0 18px rgba(251, 191, 36, 1);
     }
 }
+header, nav, .navbar, .topbar, .top-nav, .site-header {
+  position: relative !important;
+  top: auto !important;
+}
