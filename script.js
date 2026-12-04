@@ -1623,69 +1623,6 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
     document.addEventListener("DOMContentLoaded", buildOptionalSidebar, { once: true });
   }
 })();
-(function () {
-  function setupFixedRingLamp() {
-    if (!document.getElementById("jaafariaFixedRingLampStyle")) {
-      const style = document.createElement("style");
-      style.id = "jaafariaFixedRingLampStyle";
-      style.textContent = `
-        @keyframes jaafariaBulbOnOff {
-          0%, 100% {
-            opacity: 0.25;
-            transform: translate(-50%, -50%) scale(0.75);
-            box-shadow: 0 0 4px rgba(251, 191, 36, 0.35);
-          }
-          50% {
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-            box-shadow:
-              0 0 8px #fef08a,
-              0 0 16px rgba(251, 191, 36, 0.95),
-              0 0 26px rgba(245, 158, 11, 0.75);
-          }
-        }
-
-        .j-fixed-ring {
-          position: relative !important;
-          width: 14px !important;
-          height: 14px !important;
-          min-width: 14px !important;
-          min-height: 14px !important;
-          border-radius: 50% !important;
-          display: inline-flex !important;
-          align-items: center !important;
-          justify-content: center !important;
-          flex-shrink: 0 !important;
-          background: rgba(251, 191, 36, 0.16) !important;
-          border: 2px solid #fbbf24 !important;
-          box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
-          transform: none !important;
-          animation: none !important;
-        }
-
-        .j-fixed-ring::after {
-          content: "" !important;
-          position: absolute !important;
-          top: 50% !important;
-          left: 50% !important;
-          width: 7px !important;
-          height: 7px !important;
-          border-radius: 50% !important;
-          background: radial-gradient(circle, #ffffff 0%, #fde047 65%, #f59e0b 100%) !important;
-          animation: jaafariaBulbOnOff 1.4s ease-in-out infinite !important;
-        }
-      `;
-      document.head.appendChild(style);
-    }
-
-    const badge = Array.from(document.querySelectorAll("div, span, p")).find((el) => {
-      const txt = (el.textContent || "").trim();
-      return (
-        txt.includes("إدارة أبو حماد التعليمية") &&
-        txt.includes("مدرسة الجعفرية") &&
-        el.children.length <= 5
-      );
-    });
 
     if (badge) {
       const target =
@@ -1706,4 +1643,64 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
     setupFixedRingLamp();
   }
   window.addEventListener("load", setupFixedRingLamp);
+})();
+(function () {
+  function restoreAndAnimateLamp() {
+    if (!document.getElementById("jaafariaSafeLampStyle")) {
+      const style = document.createElement("style");
+      style.id = "jaafariaSafeLampStyle";
+      style.textContent = `
+        @keyframes jaafariaCoreBlink {
+          0%, 100% {
+            opacity: 0.35;
+            box-shadow: 0 0 4px rgba(251, 191, 36, 0.4);
+          }
+          50% {
+            opacity: 1;
+            box-shadow:
+              0 0 8px #fef08a,
+              0 0 16px rgba(251, 191, 36, 0.95),
+              0 0 26px rgba(245, 158, 11, 0.8);
+          }
+        }
+
+        .j-safe-ring {
+          position: relative !important;
+          border-radius: 50% !important;
+          border: 2px solid #fbbf24 !important;
+          box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
+          transform: none !important;
+          animation: none !important;
+        }
+
+        .j-safe-ring::after {
+          content: "" !important;
+          position: absolute !important;
+          top: 50% !important;
+          left: 50% !important;
+          width: 65% !important;
+          height: 65% !important;
+          border-radius: 50% !important;
+          transform: translate(-50%, -50%) !important;
+          background: radial-gradient(circle, #ffffff 0%, #fde047 65%, #f59e0b 100%) !important;
+          animation: jaafariaCoreBlink 1.4s ease-in-out infinite !important;
+          pointer-events: none !important;
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    const existingDots = document.querySelectorAll(".pulse-dot, .j-fixed-ring, .j-safe-ring");
+    existingDots.forEach((dot) => {
+      dot.classList.remove("pulse-dot", "j-fixed-ring");
+      dot.classList.add("j-safe-ring");
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", restoreAndAnimateLamp);
+  } else {
+    restoreAndAnimateLamp();
+  }
+  window.addEventListener("load", restoreAndAnimateLamp);
 })();
