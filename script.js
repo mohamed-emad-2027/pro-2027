@@ -1236,3 +1236,173 @@ function filterReferences(category, btn) {
 }
 
 document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
+(function () {
+  const FIREBASE_DB_URL = "https://jaafaria-bac-2027-default-rtdb.europe-west1.firebasedatabase.app";
+  const SURVEY_ENDPOINT = FIREBASE_DB_URL + "/survey_2027.json";
+  const VOTED_STORAGE_KEY = "jaafaria_2027_voted_v1";
+
+  const BASE_SURVEY = {
+    total: 100,
+    purposeCounts: [40, 35, 15, 10],
+    reviewCounts: [25, 45, 30]
+  };
+
+  function hasAlreadyVoted() {
+    try {
+      return localStorage.getItem(VOTED_STORAGE_KEY) === "true";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function markAsVoted() {
+    try {
+      localStorage.setItem(VOTED_STORAGE_KEY, "true");
+    } catch (_) {}
+  }
+
+  function applySurveySnapshot(data) {
+    if (!data || typeof data.total !== "number") return;
+
+    surveyState = {
+      total: data.total,
+      purposeCounts: Array.isArray(data.purposeCounts) && data.purposeCounts.length === 4
+        ? data.purposeCounts.map(Number)
+        : BASE_SURVEY.purposeCounts.slice(),
+      reviewCounts: Array.isArray(data.reviewCounts) && data.reviewCounts.length === 3
+        ? data.reviewCounts.map(Number)
+        : BASE_SURVEY.reviewCounts.slice()
+    };
+
+    try {
+      localStorage.setItem("bac_ai_survey_2027_v2", JSON.stringify(surveyState));
+    } catch (_) {}
+
+    if (typeof usageChart !== "undefined" && usageChart) {
+      usageChart.data.datasets[0].data = surveyState.purposeCounts.slice();
+      usageChart.update();
+    }
+
+    if (typeof reviewChart !== "undefined" && reviewChart) {
+      const sumReview = surveyState.reviewCounts.reduce((a, b) => a + b, 0) || 1;
+      const pct0 = Math.round((surveyState.reviewCounts[0] / sumReview) * 100);
+      const pct1 = Math.round((surveyState.reviewCounts[1] / sumReview) * 100);
+      const pct2 = Math.max(0, 100 - pct0 - pct1);
+
+      reviewChart.data.labels = [
+        `تدقيق كامل (${pct0}%)`,
+        `مراجعة أحياناً (${pct1}%)`,
+        `نقل مباشر بدون تدقيق (${pct2}%)`
+      ];
+      reviewChart.data.datasets[0].data = surveyState.reviewCounts.slice();
+      reviewChart.update();
+    }
+
+    if (typeof syncSurveyUI === "function") {
+      syncSurveyUI();
+    }
+  }
+
+  async function initCloudSurveySync() {
+    if (!FIREBASE_DB_URL || FIREBASE_DB_URL.includes("YOUR-PROJECT-ID")) return;
+
+    try {
+      const res = await fetch(SURVEY_ENDPOINT);
+      const current = await res.json();
+
+      if (!current) {
+        await fetch(SURVEY_ENDPOINT, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(BASE_SURVEY)
+        });
+        applySurveySnapshot(BASE_SURVEY);
+      } else {
+        applySurveySnapshot(current);
+      }
+    } catch (_) {}
+
+    try {
+      const evSource = new EventSource(SURVEY_ENDPOINT);
+      evSource.addEventListener("put", async () => {
+        try {
+          const r = await fetch(SURVEY_ENDPOINT);
+          const latest = await r.json();
+          if (latest) applySurveySnapshot(latest);
+        } catch (_) {}
+      });
+    } catch (_) {}
+  }
+
+  window.submitLiveSurvey = async function (e) {
+    e.preventDefault();
+    const feedback = document.getElementById("surveyFeedback");
+
+    if (hasAlreadyVoted()) {
+      if (feedback) {
+        feedback.textContent = "⚠️ تم تسجيل مشاركتك مسبقاً من هذا المتصفح (مسموح بصوت واحد لكل متصفح).";
+      }
+      return;
+    }
+
+    const pIdx = +document.getElementById("surveyPurpose").value;
+    const rIdx = +document.getElementById("surveyReview").value;
+
+    try {
+      const res = await fetch(SURVEY_ENDPOINT);
+      let latest = await res.json();
+      if (!latest || typeof latest.total !== "number") {
+        latest = JSON.parse(JSON.stringify(BASE_SURVEY));
+      }
+
+      latest.purposeCounts[pIdx] = (latest.purposeCounts[pIdx] || 0) + 1;
+      latest.reviewCounts[rIdx] = (latest.reviewCounts[rIdx] || 0) + 1;
+      latest.total = (latest.total || 0) + 1;
+
+      await fetch(SURVEY_ENDPOINT, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(latest)
+      });
+
+      markAsVoted();
+      applySurveySnapshot(latest);
+      if (feedback) {
+        feedback.textContent = "✅ تم تسجيل مشاركتك في قاعدة البيانات الحية وتحديث الإحصاءات للجميع!";
+      }
+    } catch (_) {
+      if (feedback) {
+        feedback.textContent = "⚠️ تعذر الاتصال بقاعدة البيانات حالياً، حاول مرة أخرى.";
+      }
+    }
+  };
+
+  window.resetSurveyData = async function () {
+    const feedback = document.getElementById("surveyFeedback");
+    try {
+      localStorage.removeItem(VOTED_STORAGE_KEY);
+      localStorage.removeItem("bac_ai_survey_2027_v2");
+    } catch (_) {}
+
+    try {
+      await fetch(SURVEY_ENDPOINT, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(BASE_SURVEY)
+      });
+      applySurveySnapshot(BASE_SURVEY);
+      if (feedback) {
+        feedback.textContent = "🔄 تمت إعادة ضبط العينة الحية في قاعدة البيانات إلى 100 طالب.";
+      }
+    } catch (_) {
+      if (feedback) {
+        feedback.textContent = "⚠️ تعذر إعادة الضبط في السحابة حالياً.";
+      }
+    }
+  };
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setTimeout(initCloudSurveySync, 250);
+  });
+})();
+
