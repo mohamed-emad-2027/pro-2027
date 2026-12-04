@@ -1520,22 +1520,19 @@ body {
     font-size: 16px;
   }
 }
-/* نبض نقطة ذهبية مع إطار أبيض واضح دون التأثير على العلامة المائية */
-.hero-badge > span:first-child,
-.hero-badge .dot,
-.hero-badge .badge-dot,
-.hero-badge .status-dot {
+/* نبض نقطة ذهبية بإطار أبيض مخصص لكلاس pulse-dot فقط */
+.hero-badge .pulse-dot {
   display: inline-block !important;
   width: 10px !important;
   height: 10px !important;
   background-color: #f59e0b !important;
-  border-radius: 2px !important; /* شكل مربع ناعم، ولو عايزها دايرة خليها 50% */
-  outline: 3px solid rgba(255, 255, 255, 0.95) !important;
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.7), 0 0 10px rgba(245, 158, 11, 0.8) !important;
-  animation: goldSquarePulse 1.6s infinite ease-in-out !important;
+  border-radius: 3px !important; /* مربع ناعم، ولو عايزها دايرة خليها 50% */
+  border: 2px solid #ffffff !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.8), 0 0 8px rgba(245, 158, 11, 0.75) !important;
+  animation: goldDotPulse 1.6s infinite ease-in-out !important;
 }
 
-@keyframes goldSquarePulse {
+@keyframes goldDotPulse {
   0%, 100% {
     transform: scale(1);
     opacity: 0.85;
@@ -1545,3 +1542,4 @@ body {
     opacity: 1;
   }
 }
+
