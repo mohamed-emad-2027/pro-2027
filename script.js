@@ -1405,3 +1405,221 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
     setTimeout(initCloudSurveySync, 250);
   });
 })();
+(function () {
+  function buildOptionalSidebar() {
+    if (document.getElementById("jaafariaOptionalSidebar")) return;
+
+    const style = document.createElement("style");
+    style.id = "jaafariaOptionalSidebarStyle";
+    style.textContent = `
+      .j-opt-fab {
+        position: fixed;
+        bottom: 22px;
+        right: 18px;
+        z-index: 9985;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 1.5px solid #d4af37;
+        background: linear-gradient(135deg, #0f2942, #1e4976);
+        color: #fbbf24;
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+      .j-opt-fab:hover {
+        transform: translateY(-2px);
+      }
+      .j-opt-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 10, 22, 0.5);
+        backdrop-filter: blur(3px);
+        z-index: 9990;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.22s ease, visibility 0.22s ease;
+      }
+      .j-opt-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      .j-opt-drawer {
+        position: fixed;
+        top: 0;
+        right: -320px;
+        width: min(300px, 84vw);
+        height: 100vh;
+        background: #0b1f33;
+        color: #f8fafc;
+        z-index: 9995;
+        padding: 20px 16px;
+        box-shadow: -10px 0 32px rgba(0, 0, 0, 0.42);
+        border-left: 1.5px solid rgba(212, 175, 55, 0.45);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        overflow-y: auto;
+        transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .j-opt-drawer.open {
+        right: 0;
+      }
+      .j-opt-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .j-opt-head strong {
+        color: #fbbf24;
+        font-size: 0.98rem;
+      }
+      .j-opt-close {
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-size: 1rem;
+      }
+      .j-opt-label {
+        font-size: 0.78rem;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-top: 4px;
+      }
+      .j-opt-btn {
+        width: 100%;
+        text-align: right;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f1f5f9;
+        font-family: inherit;
+        font-size: 0.88rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .j-opt-btn:hover {
+        background: rgba(212, 175, 55, 0.18);
+        border-color: #d4af37;
+        color: #fde68a;
+      }
+      .j-opt-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const fab = document.createElement("button");
+    fab.type = "button";
+    fab.className = "j-opt-fab";
+    fab.id = "jOptFabBtn";
+    fab.title = "قائمة إضافية سريعة";
+    fab.setAttribute("aria-label", "فتح القائمة الجانبية الإضافية");
+    fab.textContent = "☰";
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "j-opt-backdrop";
+    backdrop.id = "jOptBackdrop";
+
+    const drawer = document.createElement("aside");
+    drawer.className = "j-opt-drawer";
+    drawer.id = "jaafariaOptionalSidebar";
+    drawer.setAttribute("aria-label", "القائمة الجانبية الإضافية");
+
+    drawer.innerHTML = `
+      <div class="j-opt-head">
+        <strong>قائمة سريعة • 2027</strong>
+        <button type="button" class="j-opt-close" id="jOptCloseBtn" aria-label="إغلاق القائمة">✕</button>
+      </div>
+
+      <span class="j-opt-label">الأقسام</span>
+      <button type="button" class="j-opt-btn" data-tab="home"><span>المقدمة والخطة</span><span>←</span></button>
+      <button type="button" class="j-opt-btn" data-tab="team"><span>الأبحاث الفردية (5)</span><span>←</span></button>
+      <button type="button" class="j-opt-btn" data-tab="analytics"><span>النتائج والمحاكي</span><span>←</span></button>
+      <button type="button" class="j-opt-btn" data-tab="conclusion"><span>الخلاصة والتقييم</span><span>←</span></button>
+      <button type="button" class="j-opt-btn" data-tab="about"><span>من نحن</span><span>←</span></button>
+
+      <span class="j-opt-label">أدوات سريعة</span>
+      <div class="j-opt-grid">
+        <button type="button" class="j-opt-btn" id="jOptPdf">استكشاف / طباعة</button>
+        <button type="button" class="j-opt-btn" id="jOptPres">عرض</button>
+        <button type="button" class="j-opt-btn" id="jOptFontPlus">+A تكبير</button>
+        <button type="button" class="j-opt-btn" id="jOptFontMinus">-A تصغير</button>
+      </div>
+      <button type="button" class="j-opt-btn" id="jOptTheme">تبديل الوضع الليلي / النهاري</button>
+    `;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+    document.body.appendChild(fab);
+
+    function openDrawer() {
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
+
+    fab.addEventListener("click", openDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+    drawer.querySelector("#jOptCloseBtn").addEventListener("click", closeDrawer);
+
+    drawer.querySelectorAll(".j-opt-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.getAttribute("data-tab");
+        if (typeof window.switchTab === "function") window.switchTab(target);
+        closeDrawer();
+      });
+    });
+
+    drawer.querySelector("#jOptPdf").addEventListener("click", () => {
+      closeDrawer();
+      if (typeof window.openResearchPdfModal === "function") window.openResearchPdfModal();
+    });
+
+    drawer.querySelector("#jOptPres").addEventListener("click", () => {
+      closeDrawer();
+      if (typeof window.openPresentation === "function") window.openPresentation();
+    });
+
+    drawer.querySelector("#jOptFontPlus").addEventListener("click", () => {
+      if (typeof window.changeFontSize === "function") window.changeFontSize(1);
+    });
+
+    drawer.querySelector("#jOptFontMinus").addEventListener("click", () => {
+      if (typeof window.changeFontSize === "function") window.changeFontSize(-1);
+    });
+
+    drawer.querySelector("#jOptTheme").addEventListener("click", () => {
+      const toggle = document.getElementById("themeToggle");
+      if (toggle) toggle.click();
+    });
+  }
+
+  if (document.body) {
+    buildOptionalSidebar();
+  } else {
+    document.addEventListener("DOMContentLoaded", buildOptionalSidebar, { once: true });
+  }
+})();
