@@ -1,4 +1,4 @@
-/* ================= المتغيرات ونظام الألوان الأكاديمي الفاخر ================= */
+* ================= المتغيرات ونظام الألوان الأكاديمي الفاخر ================= */
 :root {
     --bg-main: #f4f7fb;
     --bg-card: rgba(255, 255, 255, 0.92);
@@ -1518,5 +1518,32 @@ body {
     width: 26px;
     height: 26px;
     font-size: 16px;
+  }
+}
+/* نبض وإضاءة النقطة بلون ذهبي متناسق مع هوية الصفحة */
+.hero-badge span:first-child,
+.badge-dot,
+.status-dot,
+.dot {
+  background-color: #f59e0b !important;
+  box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+  animation: livePulse 1.6s infinite ease-in-out !important;
+}
+
+@keyframes livePulse {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.75;
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.75);
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+    box-shadow: 0 0 0 8px rgba(245, 158, 11, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
   }
 }
