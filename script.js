@@ -1645,31 +1645,31 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
   window.addEventListener("load", setupFixedRingLamp);
 })();
 (function () {
-  function restoreAndAnimateLamp() {
-    if (!document.getElementById("jaafariaSafeLampStyle")) {
+  function calmGoldLamp() {
+    if (!document.getElementById("jaafariaCalmLampStyle")) {
       const style = document.createElement("style");
-      style.id = "jaafariaSafeLampStyle";
+      style.id = "jaafariaCalmLampStyle";
       style.textContent = `
-        @keyframes jaafariaCoreBlink {
+        @keyframes jaafariaSoftPulse {
           0%, 100% {
             opacity: 0.35;
-            box-shadow: 0 0 4px rgba(251, 191, 36, 0.4);
+            box-shadow: 0 0 3px rgba(251, 191, 36, 0.25);
           }
           50% {
-            opacity: 1;
+            opacity: 0.85;
             box-shadow:
-              0 0 8px #fef08a,
-              0 0 16px rgba(251, 191, 36, 0.95),
-              0 0 26px rgba(245, 158, 11, 0.8);
+              0 0 6px rgba(254, 240, 138, 0.75),
+              0 0 12px rgba(251, 191, 36, 0.55);
           }
         }
 
         .j-safe-ring {
           position: relative !important;
           border-radius: 50% !important;
-          border: 2px solid #fbbf24 !important;
-          box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
+          border: 2px solid rgba(251, 191, 36, 0.85) !important;
+          box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7) !important;
           transform: none !important;
+          scale: 1 !important;
           animation: none !important;
         }
 
@@ -1678,12 +1678,12 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
           position: absolute !important;
           top: 50% !important;
           left: 50% !important;
-          width: 65% !important;
-          height: 65% !important;
+          width: 60% !important;
+          height: 60% !important;
           border-radius: 50% !important;
           transform: translate(-50%, -50%) !important;
-          background: radial-gradient(circle, #ffffff 0%, #fde047 65%, #f59e0b 100%) !important;
-          animation: jaafariaCoreBlink 1.4s ease-in-out infinite !important;
+          background: radial-gradient(circle, #fef9c3 0%, #fbbf24 70%, #d97706 100%) !important;
+          animation: jaafariaSoftPulse 2s ease-in-out infinite !important;
           pointer-events: none !important;
         }
       `;
@@ -1698,9 +1698,9 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", restoreAndAnimateLamp);
+    document.addEventListener("DOMContentLoaded", calmGoldLamp);
   } else {
-    restoreAndAnimateLamp();
+    calmGoldLamp();
   }
-  window.addEventListener("load", restoreAndAnimateLamp);
+  window.addEventListener("load", calmGoldLamp);
 })();
