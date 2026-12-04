@@ -1645,45 +1645,48 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
   window.addEventListener("load", setupFixedRingLamp);
 })();
 (function () {
-  function calmGoldLamp() {
-    if (!document.getElementById("jaafariaCalmLampStyle")) {
+  function centerLampOnOffOnly() {
+    if (!document.getElementById("jaafariaCenterLampStyle")) {
       const style = document.createElement("style");
-      style.id = "jaafariaCalmLampStyle";
+      style.id = "jaafariaCenterLampStyle";
       style.textContent = `
-        @keyframes jaafariaSoftPulse {
+        @keyframes jaafariaCoreOnOff {
           0%, 100% {
-            opacity: 0.35;
-            box-shadow: 0 0 3px rgba(251, 191, 36, 0.25);
+            background: #92400e;
+            box-shadow: 0 0 0 rgba(251, 191, 36, 0);
+            opacity: 0.45;
           }
           50% {
-            opacity: 0.85;
+            background: radial-gradient(circle, #ffffff 0%, #fde047 55%, #f59e0b 100%);
             box-shadow:
-              0 0 6px rgba(254, 240, 138, 0.75),
-              0 0 12px rgba(251, 191, 36, 0.55);
+              0 0 6px #fef08a,
+              0 0 14px rgba(251, 191, 36, 0.95);
+            opacity: 1;
           }
         }
 
         .j-safe-ring {
           position: relative !important;
           border-radius: 50% !important;
-          border: 2px solid rgba(251, 191, 36, 0.85) !important;
-          box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7) !important;
+          border: 2px solid #fbbf24 !important;
+          background: transparent !important;
+          box-shadow: none !important;
           transform: none !important;
           scale: 1 !important;
           animation: none !important;
         }
 
+        .j-safe-ring::before,
         .j-safe-ring::after {
           content: "" !important;
           position: absolute !important;
           top: 50% !important;
           left: 50% !important;
-          width: 60% !important;
-          height: 60% !important;
+          width: 66% !important;
+          height: 66% !important;
           border-radius: 50% !important;
           transform: translate(-50%, -50%) !important;
-          background: radial-gradient(circle, #fef9c3 0%, #fbbf24 70%, #d97706 100%) !important;
-          animation: jaafariaSoftPulse 2s ease-in-out infinite !important;
+          animation: jaafariaCoreOnOff 1.3s ease-in-out infinite !important;
           pointer-events: none !important;
         }
       `;
@@ -1698,9 +1701,9 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", calmGoldLamp);
+    document.addEventListener("DOMContentLoaded", centerLampOnOffOnly);
   } else {
-    calmGoldLamp();
+    centerLampOnOffOnly();
   }
-  window.addEventListener("load", calmGoldLamp);
+  window.addEventListener("load", centerLampOnOffOnly);
 })();
