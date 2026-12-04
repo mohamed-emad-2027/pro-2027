@@ -1082,19 +1082,25 @@ function renderRealQRCode() {
     const container = document.getElementById('qrcode');
     if (!container) return;
 
-    const isOnline = window.location.protocol.startsWith('http') && !window.location.hostname.includes('127.0.0.1');
-    const qrPayload = isOnline
-        ? window.location.href
-        : 'ما وراء الخوارزمية 2027 | مدرسة الجعفرية الثانوية المشتركة | إعداد: المبرمج محمد عماد عباس';
+    const qrSummaryAndAnswer = [
+        'بحث: ما وراء الخوارزمية (2026-2027)',
+        'مدرسة الجعفرية الثانوية المشتركة - الصف الثاني البكالوريا',
+        'الفريق: م. محمد عماد عباس (قائد ومطور)، م. فوزي حسين، م. مازن أبو صابر، م. محمد أحمد.',
+        'الملخص الكامل: انتقل الذكاء الاصطناعي من التلقين الرمزي (If-Then) والتعلم الآلي/العميق إلى المحولات (Transformers) وتوقع الرمز التالي (Next-Token Prediction) عبر الجبر الخطي والاحتمالات.',
+        'النتائج (100 طالب): 78% استخدام أسبوعي (40% واجبات، 35% شرح، 15% تلخيص، 10% ترجمة)، 74% يعتقدون خطأً أن الآلة تفهم كالإنسان، 62% واجهوا هلوسة/أخطاء، 30% نقل دون تدقيق مقابل 25% تدقيق كامل. العلمي 68% برمجة/معادلات vs الأدبي 72% تلخيص/ترجمة. الطاقة: الدماغ 20 واط مقابل ميجاوات مراكز البيانات.',
+        'الإجابة الدقيقة: الآلة تحسب احتمالات ولا تملك وعياً حقيقياً؛ والحل هو الذكاء الهجين (Human-in-the-Loop) حيث يقود الإنسان الآلة ويدقق مخرجاتها.'
+    ].join('\n');
 
-    const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&color=0f2942&bgcolor=ffffff&data=' + encodeURIComponent(qrPayload);
+    const qrApiUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&ecc=M&color=0f2942&bgcolor=ffffff&data=' + encodeURIComponent(qrSummaryAndAnswer);
 
     const img = document.createElement('img');
     img.src = qrApiUrl;
-    img.alt = 'QR Code منصة أبحاث البكالوريا 2027';
+    img.alt = 'QR Code ملخص البحث الكامل والإجابة الدقيقة';
     img.style.width = '100%';
     img.style.height = '100%';
     img.style.borderRadius = '6px';
+    img.style.pointerEvents = 'none';
+    img.style.userSelect = 'none';
 
     img.onerror = function () {
         container.innerHTML =
@@ -1123,6 +1129,7 @@ function renderRealQRCode() {
     container.innerHTML = '';
     container.appendChild(img);
 }
+
 
 // ============== 11. قائمة المراجع والمصادر التفاعلية ==============
 function injectInteractiveReferencesUI() {
