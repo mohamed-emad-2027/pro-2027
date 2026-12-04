@@ -1624,42 +1624,55 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
   }
 })();
 (function () {
-  function enhanceGoldPulseDot() {
-    if (!document.getElementById("jaafariaGoldPulseStyle")) {
+  function setupFixedRingLamp() {
+    if (!document.getElementById("jaafariaFixedRingLampStyle")) {
       const style = document.createElement("style");
-      style.id = "jaafariaGoldPulseStyle";
+      style.id = "jaafariaFixedRingLampStyle";
       style.textContent = `
-        @keyframes jaafariaGoldGlow {
+        @keyframes jaafariaBulbOnOff {
           0%, 100% {
-            transform: scale(1);
-            background: radial-gradient(circle, #fff7cc 0%, #fbbf24 55%, #d97706 100%);
-            box-shadow:
-              0 0 0 2px #ffffff,
-              0 0 10px 3px rgba(251, 191, 36, 0.95),
-              0 0 22px 7px rgba(245, 158, 11, 0.75);
+            opacity: 0.25;
+            transform: translate(-50%, -50%) scale(0.75);
+            box-shadow: 0 0 4px rgba(251, 191, 36, 0.35);
           }
           50% {
-            transform: scale(1.32);
-            background: radial-gradient(circle, #ffffff 0%, #fde047 50%, #f59e0b 100%);
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
             box-shadow:
-              0 0 0 2.5px #ffffff,
-              0 0 16px 6px rgba(253, 224, 71, 1),
-              0 0 32px 12px rgba(217, 119, 6, 0.85);
+              0 0 8px #fef08a,
+              0 0 16px rgba(251, 191, 36, 0.95),
+              0 0 26px rgba(245, 158, 11, 0.75);
           }
         }
 
-        .hero-badge .pulse-dot,
-        .hero-badge .dot,
-        .badge-dot,
-        [class*="badge"] .pulse-dot {
-          width: 10px !important;
-          height: 10px !important;
-          min-width: 10px !important;
-          min-height: 10px !important;
+        .j-fixed-ring {
+          position: relative !important;
+          width: 14px !important;
+          height: 14px !important;
+          min-width: 14px !important;
+          min-height: 14px !important;
           border-radius: 50% !important;
-          display: inline-block !important;
-          border: 1.5px solid #ffffff !important;
-          animation: jaafariaGoldGlow 1.6s ease-in-out infinite !important;
+          display: inline-flex !important;
+          align-items: center !important;
+          justify-content: center !important;
+          flex-shrink: 0 !important;
+          background: rgba(251, 191, 36, 0.16) !important;
+          border: 2px solid #fbbf24 !important;
+          box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85) !important;
+          transform: none !important;
+          animation: none !important;
+        }
+
+        .j-fixed-ring::after {
+          content: "" !important;
+          position: absolute !important;
+          top: 50% !important;
+          left: 50% !important;
+          width: 7px !important;
+          height: 7px !important;
+          border-radius: 50% !important;
+          background: radial-gradient(circle, #ffffff 0%, #fde047 65%, #f59e0b 100%) !important;
+          animation: jaafariaBulbOnOff 1.4s ease-in-out infinite !important;
         }
       `;
       document.head.appendChild(style);
@@ -1675,24 +1688,22 @@ document.addEventListener('DOMContentLoaded', injectInteractiveReferencesUI);
     });
 
     if (badge) {
-      const dot =
+      const target =
         badge.querySelector(".pulse-dot, .dot, span[class*='dot'], i") ||
         badge.firstElementChild;
 
-      if (dot && dot !== badge) {
-        dot.classList.add("pulse-dot");
-        dot.style.width = "10px";
-        dot.style.height = "10px";
-        dot.style.borderRadius = "50%";
-        dot.style.flexShrink = "0";
+      if (target && target !== badge) {
+        target.classList.remove("pulse-dot");
+        target.classList.add("j-fixed-ring");
+        target.innerHTML = "";
       }
     }
   }
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", enhanceGoldPulseDot);
+    document.addEventListener("DOMContentLoaded", setupFixedRingLamp);
   } else {
-    enhanceGoldPulseDot();
+    setupFixedRingLamp();
   }
-  window.addEventListener("load", enhanceGoldPulseDot);
+  window.addEventListener("load", setupFixedRingLamp);
 })();
