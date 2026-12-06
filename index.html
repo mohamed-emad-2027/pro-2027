@@ -1648,5 +1648,21 @@
       }, { passive: true });
     })();
     </script>
+    <div class="modal-overlay" id="researchPdfModal" role="dialog" aria-modal="true" aria-labelledby="researchPdfModalTitle" hidden>
+  <div class="modal-box pdf-modal-box">
+    <div class="modal-header">
+      <h2 id="researchPdfModalTitle">المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)</h2>
+      <div class="modal-actions">
+        <a id="openResearchPdfLink" href="research.pdf" target="_blank" rel="noopener noreferrer">فتح في تبويب جديد</a>
+        <a id="downloadResearchPdfLink" href="research.pdf" download="research.pdf">تحميل PDF</a>
+        <button type="button" id="printResearchPdfBtn">طباعة</button>
+        <button type="button" id="closeResearchPdfModal" aria-label="إغلاق">✕</button>
+      </div>
+    </div>
+    <div class="modal-body pdf-modal-body">
+      <iframe id="researchPdfFrame" src="research.pdf" title="معاينة ملف البحث research.pdf" loading="lazy"></iframe>
+    </div>
+  </div>
+</div>
 </body>
 </html>
