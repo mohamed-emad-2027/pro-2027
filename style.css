@@ -1,4 +1,4 @@
-/* ================= المتغيرات ونظام الألوان الأكاديمي الفاخر ================= */
+/* ================= المتغيرات ونظام الألوان الأكاديمي الفاخر — المشروع الثالث (AI, ML, DL, GenAI) ================= */
 :root {
     --bg-main: #f4f7fb;
     --bg-card: rgba(255, 255, 255, 0.92);
@@ -1539,4 +1539,13 @@ body {
 header, nav, .navbar, .topbar, .top-nav, .site-header {
   position: relative !important;
   top: auto !important;
+}
+/* الخلاصة والتوصيات بالعرض الكامل */
+#conclusion .bento-grid {
+  grid-template-columns: 1fr !important;
+}
+
+#conclusion .bento-grid > .glass-card {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
 }
