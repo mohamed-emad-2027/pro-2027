@@ -43,6 +43,10 @@ function changeFontSize(delta) {
 // ============== نافذة استكشاف البحث وطباعته (research.pdf) ==============
 function openResearchPdfModal() {
     const modal = document.getElementById('researchPdfModal');
+    const frame = document.getElementById('researchPdfFrame');
+    if (frame) {
+        frame.src = 'research.pdf?v=' + Date.now();
+    }
     if (modal) {
         modal.classList.add('open');
     } else {
