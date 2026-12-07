@@ -1537,3 +1537,21 @@ header, nav, .navbar, .topbar, .top-nav, .site-header {
     max-height: 100% !important;
     border-radius: 14px;
 }
+
+/* تنسيق رأس القائمة الجانبية الإضافية: برمجتهالك + أوراق بحثية */
+#jaafariaOptionalSidebar .j-opt-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#jaafariaOptionalSidebar .j-brand-name {
+    color: #ffffff;
+    font-weight: 900;
+}
+
+#jaafariaOptionalSidebar .j-brand-badge {
+    color: #fbbf24;
+    font-weight: 800;
+}
