@@ -1668,5 +1668,128 @@
     </div>
   </div>
 </div>
+   <style id="project-delivery-lock-style">
+  #delivery-lock-icon-wrap {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    z-index: 999999;
+    direction: rtl;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  #delivery-lock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #111827;
+    color: #f8fafc;
+    border: 1px solid #d4af37;
+    border-radius: 999px;
+    padding: 10px 16px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  #delivery-lock-panel {
+    display: none;
+    margin-top: 10px;
+    width: 270px;
+    background: #111827;
+    color: #f8fafc;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 14px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+  #delivery-lock-panel.open {
+    display: block;
+  }
+  #delivery-lock-panel p {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    color: #e2e8f0;
+  }
+  #delivery-lock-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #0f172a;
+    color: #ffffff;
+    font-size: 0.9rem;
+    margin-bottom: 8px;
+  }
+  #delivery-lock-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: 8px;
+    background: #d4af37;
+    color: #0b1220;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  #delivery-lock-msg {
+    margin-top: 6px;
+    font-size: 0.8rem;
+    color: #f87171;
+    min-height: 16px;
+  }
+</style>
+
+<div id="delivery-lock-icon-wrap">
+  <button type="button" id="delivery-lock-badge" aria-label="كلمة المرور">
+    <span>🔒</span>
+    <span>مشروع سيفتح بعد التسليم</span>
+  </button>
+
+  <div id="delivery-lock-panel">
+    <p>مشروع سيفتح بعد التسليم — أدخل كلمة المرور:</p>
+    <input
+      type="password"
+      id="delivery-lock-input"
+      placeholder="كلمة المرور"
+      autocomplete="off"
+    />
+    <button type="button" id="delivery-lock-btn">فتح</button>
+    <div id="delivery-lock-msg"></div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const PASS = "RORO12";
+    const wrap = document.getElementById("delivery-lock-icon-wrap");
+    const badge = document.getElementById("delivery-lock-badge");
+    const panel = document.getElementById("delivery-lock-panel");
+    const input = document.getElementById("delivery-lock-input");
+    const btn = document.getElementById("delivery-lock-btn");
+    const msg = document.getElementById("delivery-lock-msg");
+
+    badge.addEventListener("click", function () {
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        input.focus();
+      }
+    });
+
+    function verify() {
+      if (input.value === PASS) {
+        wrap.remove();
+      } else {
+        msg.textContent = "كلمة المرور غير صحيحة";
+        input.value = "";
+        input.focus();
+      }
+    }
+
+    btn.addEventListener("click", verify);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") verify();
+    });
+  })();
+</script> 
 </body>
 </html>
