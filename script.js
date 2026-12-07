@@ -1471,7 +1471,7 @@ function selectReviewKeyword(kwKey, btn) {
     });
 })();
 
-// ============== 13. القائمة الجانبية الإضافية السريعة ==============
+// ============== 13. القائمة الجانبية الإضافية السريعة (برمجتهالك + أوراق بحثية) ==============
 (function () {
     function buildOptionalSidebar() {
         if (document.getElementById("jaafariaOptionalSidebar")) return;
@@ -1519,8 +1519,8 @@ function selectReviewKeyword(kwKey, btn) {
             .j-opt-drawer {
                 position: fixed;
                 top: 0;
-                right: -320px;
-                width: min(300px, 84vw);
+                right: -330px;
+                width: min(310px, 85vw);
                 height: 100vh;
                 background: #0b1f33;
                 color: #f8fafc;
@@ -1541,12 +1541,49 @@ function selectReviewKeyword(kwKey, btn) {
                 display: flex;
                 align-items: center;
                 justify-content: space-between;
-                padding-bottom: 12px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+                gap: 8px;
+                padding-bottom: 14px;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
             }
-            .j-opt-head strong {
+            .j-brand-banner {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 8px;
+                flex: 1;
+                min-width: 0;
+            }
+            .j-brand-title-wrap {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                min-width: 0;
+            }
+            .j-brand-name {
+                color: #ffffff;
+                font-size: 1.06rem;
+                font-weight: 900;
+                line-height: 1.2;
+                white-space: nowrap;
+            }
+            .j-brand-badge {
+                display: inline-flex;
+                align-items: center;
+                gap: 5px;
+                padding: 4px 9px;
+                border-radius: 999px;
+                background: rgba(212, 175, 55, 0.16);
+                border: 1px solid rgba(251, 191, 36, 0.45);
                 color: #fbbf24;
-                font-size: 0.98rem;
+                font-size: 0.74rem;
+                font-weight: 800;
+                white-space: nowrap;
+                flex-shrink: 0;
+            }
+            .j-brand-papers-svg {
+                width: 24px;
+                height: 24px;
+                flex-shrink: 0;
             }
             .j-opt-close {
                 background: rgba(255, 255, 255, 0.08);
@@ -1557,6 +1594,7 @@ function selectReviewKeyword(kwKey, btn) {
                 border-radius: 8px;
                 cursor: pointer;
                 font-size: 1rem;
+                flex-shrink: 0;
             }
             .j-opt-label {
                 font-size: 0.78rem;
@@ -1613,7 +1651,19 @@ function selectReviewKeyword(kwKey, btn) {
 
         drawer.innerHTML = `
             <div class="j-opt-head">
-                <strong>قائمة سريعة • 2027</strong>
+                <div class="j-brand-banner">
+                    <div class="j-brand-title-wrap">
+                        <svg class="j-brand-papers-svg" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <rect x="5" y="7" width="15" height="19" rx="2.5" fill="#1e4976" stroke="#fbbf24" stroke-width="1.8"/>
+                            <path d="M10 4H23C24.6569 4 26 5.34315 26 7V22" stroke="#fbbf24" stroke-width="1.8" stroke-linecap="round"/>
+                            <line x1="8.5" y1="12" x2="16.5" y2="12" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+                            <line x1="8.5" y1="16" x2="16.5" y2="16" stroke="#e2e8f0" stroke-width="1.6" stroke-linecap="round"/>
+                            <line x1="8.5" y1="20" x2="13.5" y2="20" stroke="#fbbf24" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <strong class="j-brand-name">برمجتهالك</strong>
+                    </div>
+                    <span class="j-brand-badge">📄 أوراق بحثية</span>
+                </div>
                 <button type="button" class="j-opt-close" id="jOptCloseBtn" aria-label="إغلاق القائمة">✕</button>
             </div>
 
