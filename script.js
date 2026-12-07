@@ -988,87 +988,183 @@ function sendBotMessage() {
     askBot(val);
 }
 
-// ============== 9. وضع العرض التقديمي السينمائي ==============
-const slides = [
-    {
-        tag: 'الشريحة 1 • عنوان المشروع والانتماء المؤسسي',
-        title: 'المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)',
-        desc: 'الصف الثاني البكالوريا | مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) 2026 - 2027'
-    },
-    {
-        tag: 'الشريحة 2 • التسلسل الهيكلي وتصنيف البريد المزعج',
-        title: 'AI • ML • DL • GenAI وتغير دور المبرمج',
-        desc: 'في البرمجة التقليدية يكتب المبرمج قواعد وشروطاً صريحة ويحدثها يدوياً، وفي التعلم الآلي يتعلم النموذج من البيانات وجودة البيانات المسماة تحدد الدقة.'
-    },
-    {
-        tag: 'الشريحة 3 • الشبكات العصبية في التعلم العميق (DL)',
-        title: 'طبقات الشبكة العصبية وحدود التشبيه بالدماغ',
-        desc: 'تدرج استخلاص السمات عبر الطبقات مع ضرورة مراعاة الفروق العلمية بين الشبكات العصبية الاصطناعية والدماغ البشري.',
-        cards: [
-            { val: 'AI → ML', lbl: 'من المظلة العامة إلى التعلم من البيانات' },
-            { val: 'DL → GenAI', lbl: 'من الطبقات العميقة إلى التوليد والتحقق' }
-        ]
-    },
-    {
-        tag: 'الشريحة 4 • مقارنة النهجين واستطلاع GenAI',
-        title: 'الجهد والبيانات والدقة وقابلية التفسير',
-        desc: 'مقارنة دور المبرمج في تصنيف البريد المزعج بين البرمجة التقليدية والتعلم الآلي واستطلاع رأي الطلاب حول أدوات GenAI.',
-        cards: [
-            { val: 'قواعد صريحة', lbl: 'وضوح مباشر وتحديث يدوي عند تغير الأنماط' },
-            { val: 'تعلم من البيانات', lbl: 'تدريب واختبار وجودة بيانات مسماة' }
-        ]
-    },
-    {
-        tag: 'الشريحة 5 • GenAI والهلوسة والتحقق والخلاصة',
-        title: 'فحص المخرجات ومواجهة الهلوسة والتكامل عبر الصفحات الخمس',
-        desc: 'يتسع دور المبرمج مع GenAI لفحص المخرجات واختبارها والتحقق من المصادر الموثوقة، ويتكامل عمل الفريق عبر ربط الصفحات الخمس في موقع موحد.'
-    },
-    {
-        tag: 'الشريحة 6 • فريق العمل البحثي والبرمجي',
-        title: 'مدرسة الجعفرية الثانوية المشتركة — 2027',
-        desc: 'قائد الفريق ومطور المنصة: المبرمج محمد عماد عباس (01055212909)\nالأعضاء: المبرمج فوزي حسين، المبرمج مازن أبو صابر، المبرمج محمد أحمد، والمبرمج محمد عماد'
+// ============== 9. وضع العرض التقديمي (PDF 12 شريحة • تقليب تلقائي كل 5 ثواني • صوت song.mp4) ==============
+const PRESENTATION_PDF_URL = 'ai-hierarchy-presentation.pdf';
+const PRESENTATION_AUDIO_URL = 'song.mp4';
+const AUTO_SLIDE_INTERVAL_MS = 5000;
+
+let pdfDocInstance = null;
+let currentSlide = 1;
+let totalPdfSlides = 12;
+let autoSlideTimer = null;
+let presentationAudioEl = null;
+let isRenderingSlide = false;
+
+function getPresentationAudio() {
+    if (!presentationAudioEl) {
+        const existing = document.querySelector('audio[src*="song.mp4"], video[src*="song.mp4"]');
+        if (existing) {
+            presentationAudioEl = existing;
+        } else {
+            const audio = document.createElement('audio');
+            audio.id = 'presentationSongAudio';
+            audio.src = PRESENTATION_AUDIO_URL;
+            audio.loop = true;
+            audio.preload = 'auto';
+            audio.style.display = 'none';
+            document.body.appendChild(audio);
+            presentationAudioEl = audio;
+        }
     }
-];
+    return presentationAudioEl;
+}
 
-let currentSlide = 0;
+function playPresentationAudio() {
+    const audio = getPresentationAudio();
+    if (!audio) return;
+    try {
+        audio.currentTime = 0;
+        audio.muted = false;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+            playPromise.catch(() => {});
+        }
+    } catch (_) {}
+}
 
-function renderSlide() {
-    const s = slides[currentSlide];
+function stopPresentationAudio() {
+    const audio = getPresentationAudio();
+    if (!audio) return;
+    try {
+        audio.pause();
+        audio.currentTime = 0;
+    } catch (_) {}
+}
+
+function stopAutoSlideTimer() {
+    if (autoSlideTimer) {
+        clearInterval(autoSlideTimer);
+        autoSlideTimer = null;
+    }
+}
+
+function startAutoSlideTimer() {
+    stopAutoSlideTimer();
+    autoSlideTimer = setInterval(() => {
+        const overlay = document.getElementById('presentationOverlay');
+        if (!overlay || !overlay.classList.contains('active')) {
+            stopAutoSlideTimer();
+            return;
+        }
+        nextSlide();
+    }, AUTO_SLIDE_INTERVAL_MS);
+}
+
+async function ensurePdfJsLoaded() {
+    if (window.pdfjsLib) return window.pdfjsLib;
+    await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
+    });
+    if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+    return window.pdfjsLib;
+}
+
+async function loadPresentationPdf() {
+    if (pdfDocInstance) return pdfDocInstance;
+    const pdfjsLib = await ensurePdfJsLoaded();
+    if (!pdfjsLib) throw new Error('PDF.js unavailable');
+    const loadingTask = pdfjsLib.getDocument(PRESENTATION_PDF_URL);
+    pdfDocInstance = await loadingTask.promise;
+    totalPdfSlides = pdfDocInstance.numPages || 12;
+    return pdfDocInstance;
+}
+
+async function renderSlide() {
     const counter = document.getElementById('slideCounter');
     const stage = document.getElementById('presStage');
-    if (!s || !counter || !stage) return;
-    counter.textContent = (currentSlide + 1) + ' / ' + slides.length;
-    let cardsHtml = '';
-    if (s.cards) {
-        cardsHtml = '<div class="slide-cards">' + s.cards.map(c => '<div class="slide-mini-card"><strong>' + c.val + '</strong><span>' + c.lbl + '</span></div>').join('') + '</div>';
+    if (!stage) return;
+
+    if (counter) {
+        counter.textContent = currentSlide + ' / ' + totalPdfSlides;
     }
-    stage.innerHTML =
-        '<span class="slide-tag">' + s.tag + '</span>' +
-        '<h2>' + s.title + '</h2>' +
-        '<p style="white-space: pre-line;">' + s.desc + '</p>' +
-        cardsHtml;
+
+    if (isRenderingSlide) return;
+    isRenderingSlide = true;
+
+    try {
+        const pdf = await loadPresentationPdf();
+        totalPdfSlides = pdf.numPages || 12;
+        if (currentSlide < 1) currentSlide = totalPdfSlides;
+        if (currentSlide > totalPdfSlides) currentSlide = 1;
+        if (counter) counter.textContent = currentSlide + ' / ' + totalPdfSlides;
+
+        const page = await pdf.getPage(currentSlide);
+        const stageRect = stage.getBoundingClientRect();
+        const maxW = Math.max(320, (stageRect.width || window.innerWidth) - 48);
+        const maxH = Math.max(240, (stageRect.height || window.innerHeight) - 48);
+
+        const baseViewport = page.getViewport({ scale: 1 });
+        const fitScale = Math.min(maxW / baseViewport.width, maxH / baseViewport.height);
+        const renderScale = Math.max(1, fitScale * (window.devicePixelRatio || 1.5));
+        const viewport = page.getViewport({ scale: renderScale });
+
+        stage.innerHTML =
+            '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;padding:12px;">' +
+            '<canvas id="pdfSlideCanvas" style="max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,0.55);background:#ffffff;"></canvas>' +
+            '</div>';
+
+        const canvas = document.getElementById('pdfSlideCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            canvas.width = Math.floor(viewport.width);
+            canvas.height = Math.floor(viewport.height);
+            canvas.style.width = Math.floor(viewport.width / (window.devicePixelRatio || 1.5)) + 'px';
+            canvas.style.height = Math.floor(viewport.height / (window.devicePixelRatio || 1.5)) + 'px';
+            await page.render({ canvasContext: ctx, viewport }).promise;
+        }
+    } catch (_) {
+        stage.innerHTML =
+            '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;">' +
+            '<iframe src="' + PRESENTATION_PDF_URL + '#page=' + currentSlide + '&toolbar=0&navpanes=0" style="width:100%;height:100%;min-height:72vh;border:none;border-radius:14px;background:#fff;" title="العرض التقديمي"></iframe>' +
+            '</div>';
+    } finally {
+        isRenderingSlide = false;
+    }
 }
 
 function openPresentation() {
-    currentSlide = 0;
-    renderSlide();
+    currentSlide = 1;
     const overlay = document.getElementById('presentationOverlay');
     if (overlay) overlay.classList.add('active');
+    playPresentationAudio();
+    renderSlide();
+    startAutoSlideTimer();
 }
 
 function closePresentation() {
+    stopAutoSlideTimer();
+    stopPresentationAudio();
     const overlay = document.getElementById('presentationOverlay');
     if (overlay) overlay.classList.remove('active');
 }
 
 function nextSlide() {
-    currentSlide = (currentSlide + 1) % slides.length;
+    currentSlide = (currentSlide % totalPdfSlides) + 1;
     renderSlide();
+    startAutoSlideTimer();
 }
 
 function prevSlide() {
-    currentSlide = (currentSlide - 1 + slides.length) % slides.length;
+    currentSlide = ((currentSlide - 2 + totalPdfSlides) % totalPdfSlides) + 1;
     renderSlide();
+    startAutoSlideTimer();
 }
 
 document.addEventListener('keydown', (e) => {
