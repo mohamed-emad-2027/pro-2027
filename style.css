@@ -1525,3 +1525,15 @@ header, nav, .navbar, .topbar, .top-nav, .site-header {
   grid-column: 1 / -1 !important;
   width: 100% !important;
 }
+#presStage {
+    width: 100%;
+    height: calc(100vh - 76px);
+    padding: 1rem;
+    overflow: hidden;
+}
+
+#pdfSlideCanvas {
+    max-width: 100% !important;
+    max-height: 100% !important;
+    border-radius: 14px;
+}
