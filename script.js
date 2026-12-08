@@ -2186,3 +2186,40 @@ window.addEventListener('DOMContentLoaded', () => {
     updateReadingProgressUI();
     renderQuickQuiz();
 });
+
+
+// ============== 18. تحويل المنصة إلى تطبيق ويب تقدمي (PWA) ==============
+let deferredInstallPrompt = null;
+
+if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'flex';
+});
+
+window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const btn = document.getElementById('pwaInstallBtn');
+    if (btn) btn.style.display = 'none';
+    showProToast('✅ تم تثبيت منصة أبحاث البكالوريا كتطبيق بنجاح!');
+});
+
+async function installPwaApp() {
+    if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice && choice.outcome === 'accepted') {
+            showProToast('📲 جاري تثبيت التطبيق...');
+        }
+        deferredInstallPrompt = null;
+        return;
+    }
+    showProToast('📲 من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق"');
+}
