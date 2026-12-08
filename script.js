@@ -40,6 +40,7 @@ function switchTab(targetId) {
         setTimeout(() => {
             if (typeof usageChart !== 'undefined' && usageChart) usageChart.resize();
             if (typeof reviewChart !== 'undefined' && reviewChart) reviewChart.resize();
+            if (typeof radarChart !== 'undefined' && radarChart) radarChart.resize();
         }, 60);
     }
 
@@ -215,6 +216,7 @@ const RESEARCH_KEYS = ['mohamed', 'fawzy', 'abdelrahman', 'mohamed_ahmed', 'moha
 function openModal(key) {
     const data = researchDetails[key];
     if (!data) return;
+    markResearchRead(key);
     document.getElementById('modalAxis').textContent = data.axis;
     document.getElementById('modalTitle').textContent = data.title;
     document.getElementById('modalAuthor').textContent = data.author;
@@ -325,7 +327,7 @@ try {
     if (savedSurvey) surveyState = JSON.parse(savedSurvey);
 } catch (_) {}
 
-let usageChart, reviewChart;
+let usageChart, reviewChart, radarChart;
 
 function syncSurveyUI() {
     const badge = document.getElementById('liveSampleBadge');
@@ -385,6 +387,63 @@ function initCharts() {
         }
     });
 
+    const canvas3 = document.getElementById('radarChart');
+    if (canvas3) {
+        radarChart = new Chart(canvas3.getContext('2d'), {
+            type: 'radar',
+            data: {
+                labels: ['التعامل مع الأنماط المعقدة', 'الاعتماد على البيانات', 'مرونة التحديث', 'قابلية التفسير'],
+                datasets: [
+                    {
+                        label: 'البرمجة التقليدية',
+                        data: [30, 15, 25, 95],
+                        borderColor: '#d4af37',
+                        backgroundColor: 'rgba(212, 175, 55, 0.18)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'التعلم الآلي (ML)',
+                        data: [75, 75, 70, 65],
+                        borderColor: '#0284c7',
+                        backgroundColor: 'rgba(2, 132, 199, 0.18)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'التعلم العميق (DL)',
+                        data: [92, 95, 80, 30],
+                        borderColor: '#38e8ff',
+                        backgroundColor: 'rgba(56, 232, 255, 0.16)',
+                        borderWidth: 2
+                    },
+                    {
+                        label: 'التوليدي (GenAI)',
+                        data: [90, 85, 95, 45],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.16)',
+                        borderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'bottom', labels: { color: textColor, font: { family: 'Cairo' } } }
+                },
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        ticks: { display: false },
+                        pointLabels: { color: textColor, font: { family: 'Cairo', size: 12, weight: '700' } },
+                        grid: { color: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,41,66,0.12)' },
+                        angleLines: { color: isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,41,66,0.12)' }
+                    }
+                }
+            }
+        });
+    }
+
     syncSurveyUI();
 }
 
@@ -397,6 +456,14 @@ function updateChartsTheme() {
         reviewChart.options.scales.x.ticks.color = textColor;
         usageChart.update();
         reviewChart.update();
+    }
+    if (radarChart) {
+        const gridClr = isDark ? 'rgba(255,255,255,0.12)' : 'rgba(15,41,66,0.12)';
+        radarChart.options.plugins.legend.labels.color = textColor;
+        radarChart.options.scales.r.pointLabels.color = textColor;
+        radarChart.options.scales.r.grid.color = gridClr;
+        radarChart.options.scales.r.angleLines.color = gridClr;
+        radarChart.update();
     }
 }
 
@@ -1037,7 +1104,7 @@ async function askBot(question) {
     if (activeGeminiKey) {
         try {
             const gemRes = await fetchWithTimeout(
-                'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent',
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
                 {
                     method: 'POST',
                     headers: {
@@ -1147,6 +1214,20 @@ function stopPresentationAudio() {
         audio.pause();
         audio.currentTime = 0;
     } catch (_) {}
+}
+
+function togglePresentationAudio() {
+    const audio = getPresentationAudio();
+    const btn = document.getElementById('insidePresentationAudioBtn');
+    if (!audio) return;
+    if (!audio.paused) {
+        audio.pause();
+        if (btn) btn.textContent = '🎵 تشغيل الفيديو';
+    } else {
+        audio.muted = false;
+        audio.play().catch(() => {});
+        if (btn) btn.textContent = '🔊 إيقاف الفيديو';
+    }
 }
 
 function stopAutoSlideTimer() {
@@ -1896,4 +1977,212 @@ window.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
+});
+
+
+// ============== 15. مختبر مقارنة الكود الحي (AI -> ML -> DL -> GenAI) ==============
+const CODE_LAB_DATA = {
+    trad: {
+        badge: 'النهج التقليدي (قواعد صريحة If-Else)',
+        code: `function isSpam(emailText) {
+  const banned = ["اربح", "جائزة", "اضغط على الرابط", "مليون"];
+  for (const word of banned) {
+    if (emailText.includes(word)) return true;
+  }
+  return false;
+}`,
+        note: 'دور المبرمج: يكتب كل قاعدة شرطية بيده، وإذا غيّر المرسلون صيغة الرسالة يجب تعديل الكود يدوياً.'
+    },
+    ml: {
+        badge: 'التعلم الآلي (Supervised ML Classifier)',
+        code: `# تدريب النموذج على بيانات مصنفة (Spam / Ham)
+vectorizer = TfidfVectorizer()
+X_train = vectorizer.fit_transform(emails)
+model = MultinomialNB().fit(X_train, labels)
+prediction = model.predict(vectorizer.transform([new_email]))`,
+        note: 'دور المبرمج: يجهّز البيانات المسماة وينظفها ويقسمها لتدريب واختبار النموذج بدلاً من كتابة شروط يدوية.'
+    },
+    dl: {
+        badge: 'التعلم العميق (Deep Neural Network)',
+        code: `model = Sequential([
+  Embedding(vocab_size, 64),
+  GlobalAveragePooling1D(),
+  Dense(32, activation="relu"),
+  Dense(1, activation="sigmoid")
+])
+model.fit(train_sequences, train_labels, epochs=10)`,
+        note: 'دور المبرمج: يصمم طبقات الشبكة العصبية ويضبط المعاملات؛ والشبكة تستخلص السمات اللغوية تدريجياً.'
+    },
+    genai: {
+        badge: 'الذكاء التوليدي (GenAI Prompt + Verification)',
+        code: `const prompt = \`صنف الرسالة التالية إلى (مزعجة / عادية)
+مع ذكر السبب في سطر واحد، وتحقق من وجود روابط احتيالية:
+"\${emailText}"\`;
+// ثم يفحص المبرمج المخرج ضد الهلوسة قبل الاعتماد`,
+        note: 'دور المبرمج: يصوغ التوجيهات والقيود، يدمج النموذج بالنظام، ويتحقق من المخرجات لمنع الهلوسة.'
+    }
+};
+
+let activeCodeLabKey = 'trad';
+
+function switchCodeLab(key, btn) {
+    if (!CODE_LAB_DATA[key]) return;
+    activeCodeLabKey = key;
+    document.querySelectorAll('#codeLabTabs .lab-tab-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const info = CODE_LAB_DATA[key];
+    const badge = document.getElementById('labTitleBadge');
+    const pre = document.getElementById('labCodePre');
+    const note = document.getElementById('labRoleNote');
+    if (badge) badge.textContent = info.badge;
+    if (pre) pre.textContent = info.code;
+    if (note) note.textContent = info.note;
+    runLabClassifier();
+}
+
+function copyLabCode() {
+    const pre = document.getElementById('labCodePre');
+    if (!pre) return;
+    const text = pre.textContent;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showProToast('✅ تم نسخ كود المختبر')).catch(() => {});
+    }
+}
+
+function setLabSample(sampleText) {
+    const inp = document.getElementById('labEmailInput');
+    if (inp) {
+        inp.value = sampleText;
+        runLabClassifier();
+    }
+}
+
+function runLabClassifier() {
+    const inp = document.getElementById('labEmailInput');
+    const out = document.getElementById('labClassifierOutput');
+    if (!inp || !out) return;
+    const text = inp.value.trim();
+    if (!text) {
+        out.innerHTML = '⚠️ اكتب نص رسالة أولاً لاختبار التصنيف.';
+        return;
+    }
+    const spamSignals = ['اربح', 'جائزة', 'الرابط', 'مجاناً', 'مليون', 'تأكيد حسابك', '50000', 'عرض حصري'];
+    const hits = spamSignals.filter(w => text.includes(w));
+    const isSpam = hits.length > 0;
+    const paradigmNames = {
+        trad: 'البرمجة التقليدية',
+        ml: 'التعلم الآلي (ML)',
+        dl: 'التعلم العميق (DL)',
+        genai: 'الذكاء التوليدي (GenAI)'
+    };
+    const reasonMap = {
+        trad: isSpam ? `تطابقت كلمات شرطية صريحة: (${hits.join('، ')})` : 'لم تنطبق أي كلمة من القائمة المحظورة.',
+        ml: isSpam ? `احتمالية Spam مرتفعة (94%) بناءً على أوزان الكلمات المتعلمة.` : 'احتمالية رسالة عادية (96%) وفق التوزيع الإحصائي للتدريب.',
+        dl: isSpam ? 'رصدت الطبقات العصبية سياق إغراء واستعجال مالي.' : 'السياق اللغوي متماسك ويشير لمراسلة مدرسية اعتيادية.',
+        genai: isSpam ? 'تحليل سياقي: رسالة تصيّد محتملة تتطلب حظر الرابط والتحقق.' : 'تحليل سياقي: رسالة تواصل أكاديمي سليمة (مع توصية المراجعة الدورية).'
+    };
+    out.innerHTML = `<strong>النتيجة (${paradigmNames[activeCodeLabKey]}):</strong> ${isSpam ? '🚨 رسالة مزعجة (Spam)' : '✅ رسالة عادية (Ham)'}<br><span style="color:var(--text-muted);">${reasonMap[activeCodeLabKey]}</span>`;
+}
+
+// ============== 16. مؤشر تقدم قراءة الأبحاث الفردية ==============
+const READ_AXES_KEY = 'bac_read_axes_2027';
+function getReadAxes() {
+    try {
+        const arr = JSON.parse(localStorage.getItem(READ_AXES_KEY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+    } catch (_) {
+        return [];
+    }
+}
+
+function markResearchRead(key) {
+    const read = getReadAxes();
+    if (!read.includes(key)) {
+        read.push(key);
+        try { localStorage.setItem(READ_AXES_KEY, JSON.stringify(read)); } catch (_) {}
+    }
+    updateReadingProgressUI();
+}
+
+function updateReadingProgressUI() {
+    const read = getReadAxes();
+    const count = read.length;
+    const pct = Math.round((count / 5) * 100);
+    const label = document.getElementById('readingProgressLabel');
+    const fill = document.getElementById('readingProgressFill');
+    if (label) label.textContent = `تمت قراءة ${count} من 5 محاور (${pct}%)`;
+    if (fill) fill.style.width = pct + '%';
+    document.querySelectorAll('.research-card[data-key]').forEach(card => {
+        if (read.includes(card.getAttribute('data-key'))) {
+            card.classList.add('is-read');
+        }
+    });
+}
+
+// ============== 17. اختبار الفهم السريع (4 أسئلة) ==============
+const QUICK_QUIZ_DATA = [
+    {
+        q: '1. ما الدور الأساسي للمبرمج في حل مشكلة تصنيف البريد المزعج بالبرمجة التقليدية؟',
+        opts: ['جمع بيانات مسماة فقط', 'كتابة قواعد وشروط صريحة وتحديثها يدوياً', 'ترك النموذج بلا قواعد'],
+        ans: 1
+    },
+    {
+        q: '2. ما العامل الأكثر تأثيراً في دقة نموذج التعلم الآلي (ML)؟',
+        opts: ['جودة البيانات المسماة وتنوعها', 'لون واجهة الموقع', 'عدد أسطر If-Else'],
+        ans: 0
+    },
+    {
+        q: '3. أي العبارات أدق حول الشبكات العصبية الاصطناعية في التعلم العميق (DL)؟',
+        opts: ['تطابق الدماغ البشري في الوعي تماماً', 'تبسيط حسابي متعدد الطبقات ولا تماثل وعي الدماغ', 'لا تحتاج لتدريب'],
+        ans: 1
+    },
+    {
+        q: '4. كيف نواجه ظاهرة «الهلوسة» في مخرجات الذكاء الاصطناعي التوليدي (GenAI)؟',
+        opts: ['النسخ المباشر دون قراءة', 'الفحص والاختبار العملي والتحقق من المصادر الموثوقة', 'إخفاء المخرجات'],
+        ans: 1
+    }
+];
+let quickQuizState = {};
+
+function renderQuickQuiz() {
+    const container = document.getElementById('quickQuizBody');
+    const scoreEl = document.getElementById('quickQuizScore');
+    if (!container) return;
+
+    let score = 0;
+    QUICK_QUIZ_DATA.forEach((item, idx) => {
+        if (quickQuizState[idx] === item.ans) score++;
+    });
+    if (scoreEl) scoreEl.textContent = `النتيجة: ${score} / ${QUICK_QUIZ_DATA.length}`;
+
+    container.innerHTML = QUICK_QUIZ_DATA.map((item, qIdx) => `
+        <div class="quiz-q-card">
+            <div class="quiz-q-title">${item.q}</div>
+            ${item.opts.map((opt, oIdx) => {
+                let cls = 'quiz-opt-btn';
+                if (quickQuizState[qIdx] !== undefined) {
+                    if (oIdx === item.ans) cls += ' is-correct';
+                    else if (quickQuizState[qIdx] === oIdx) cls += ' is-wrong';
+                }
+                return `<button type="button" class="${cls}" onclick="answerQuickQuiz(${qIdx}, ${oIdx})">${opt}</button>`;
+            }).join('')}
+        </div>
+    `).join('');
+}
+
+function answerQuickQuiz(qIdx, oIdx) {
+    quickQuizState[qIdx] = oIdx;
+    renderQuickQuiz();
+}
+
+function resetQuickQuiz() {
+    quickQuizState = {};
+    renderQuickQuiz();
+    showProToast('🔄 تمت إعادة ضبط الاختبار السريع');
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+    switchCodeLab('trad');
+    updateReadingProgressUI();
+    renderQuickQuiz();
 });

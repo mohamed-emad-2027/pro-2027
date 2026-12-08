@@ -1787,3 +1787,228 @@ body {
         font-size: 16px;
     }
 }
+
+/* === مختبر مقارنة الكود الحي + مؤشر التقدم + الاختبار السريع === */
+.lab-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lab-tab-btn {
+    padding: 0.48rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.22s var(--ease-spring);
+}
+
+.lab-tab-btn:hover {
+    color: var(--primary);
+    border-color: var(--accent);
+}
+
+.lab-tab-btn.active {
+    background: linear-gradient(135deg, #0f2942, #1e4976);
+    color: #fff;
+    border-color: var(--accent);
+    box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .lab-tab-btn.active {
+    background: linear-gradient(135deg, #3be8ff, #19c2e6);
+    color: #05121f;
+    font-weight: 800;
+}
+
+.code-lab-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 1.25rem;
+    margin-top: 0.5rem;
+}
+
+.code-panel, .lab-tester-panel {
+    background: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.code-panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.lab-code-pre {
+    background: #07111f;
+    color: #e2e8f0;
+    border: 1px solid rgba(56, 232, 255, 0.25);
+    border-radius: 12px;
+    padding: 0.95rem 1rem;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    text-align: left;
+    margin: 0;
+}
+
+.lab-role-note {
+    font-size: 0.88rem;
+    color: var(--text-main);
+    background: var(--accent-soft);
+    border-right: 3px solid var(--accent);
+    padding: 0.65rem 0.9rem;
+    border-radius: 10px;
+}
+
+.lab-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.lab-preset-btn {
+    padding: 0.35rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.lab-preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--primary);
+}
+
+.lab-tester-panel textarea {
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.9rem;
+    resize: vertical;
+}
+
+.lab-output-box {
+    padding: 0.8rem 1rem;
+    border-radius: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    font-size: 0.88rem;
+    line-height: 1.6;
+    min-height: 70px;
+}
+
+.reading-progress-card {
+    margin-bottom: 1.5rem;
+    padding: 1.15rem 1.5rem;
+}
+
+.reading-progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 0.65rem;
+}
+
+.reading-track {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    overflow: hidden;
+}
+
+.reading-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), #0284c7, #38e8ff);
+    transition: width 0.35s var(--ease-spring);
+}
+
+.research-card.is-read {
+    border-left: 4px solid #10b981;
+}
+
+.quick-quiz-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 0.6rem;
+}
+
+.quiz-q-card {
+    background: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.quiz-q-title {
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: var(--text-main);
+}
+
+.quiz-opt-btn {
+    text-align: right;
+    padding: 0.55rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.quiz-opt-btn:hover {
+    border-color: var(--accent);
+}
+
+.quiz-opt-btn.is-correct {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    color: #10b981;
+    font-weight: 800;
+}
+
+.quiz-opt-btn.is-wrong {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: #ef4444;
+    color: #ef4444;
+}
+
+@media (max-width: 900px) {
+    .code-lab-grid {
+        grid-template-columns: 1fr;
+    }
+}

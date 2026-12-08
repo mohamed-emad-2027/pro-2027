@@ -278,6 +278,47 @@
                     </ul>
                 </article>
 
+                <!-- مختبر مقارنة الكود الحي (ميزة مضافة) -->
+                <article class="glass-card span-2 code-lab-card" id="codeLabCard">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">💻</span>
+                            <div>
+                                <h2 style="margin:0;">مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)</h2>
+                                <p class="sim-desc" style="margin:0;">شاهد كيف يتغير الكود ودور المبرمج عملياً عبر الطبقات الأربع واختبر رسالة بريدية مباشرة</p>
+                            </div>
+                        </div>
+                        <div class="lab-tabs" id="codeLabTabs">
+                            <button type="button" class="lab-tab-btn active" data-lab="trad" onclick="switchCodeLab('trad', this)">البرمجة التقليدية</button>
+                            <button type="button" class="lab-tab-btn" data-lab="ml" onclick="switchCodeLab('ml', this)">التعلم الآلي ML</button>
+                            <button type="button" class="lab-tab-btn" data-lab="dl" onclick="switchCodeLab('dl', this)">التعلم العميق DL</button>
+                            <button type="button" class="lab-tab-btn" data-lab="genai" onclick="switchCodeLab('genai', this)">التوليدي GenAI</button>
+                        </div>
+                    </div>
+
+                    <div class="code-lab-grid">
+                        <div class="code-panel">
+                            <div class="code-panel-head">
+                                <span id="labTitleBadge" class="role-pill">النهج التقليدي (If-Else)</span>
+                                <button type="button" class="modal-nav-btn" onclick="copyLabCode()">📋 نسخ الكود</button>
+                            </div>
+                            <pre id="labCodePre" class="lab-code-pre" dir="ltr"></pre>
+                            <div id="labRoleNote" class="lab-role-note"></div>
+                        </div>
+
+                        <div class="lab-tester-panel">
+                            <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">🧪 اختبر رسالة بريدية الآن:</h3>
+                            <div class="lab-presets">
+                                <button type="button" class="lab-preset-btn" onclick="setLabSample('اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك')">رسالة مزعجة (Spam)</button>
+                                <button type="button" class="lab-preset-btn" onclick="setLabSample('تحية طيبة، نذكركم بموعد تسليم بحث البرمجة والذكاء الاصطناعي غداً بالمدرسة')">رسالة عادية (Ham)</button>
+                            </div>
+                            <textarea id="labEmailInput" rows="3" placeholder="اكتب نص رسالة بريدية لاختبار تصنيفها...">اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك</textarea>
+                            <button type="button" class="btn-primary" style="width:100%; margin-top:0.65rem; padding:0.7rem;" onclick="runLabClassifier()">تشغيل المصنّف التفاعلي ⚡</button>
+                            <div id="labClassifierOutput" class="lab-output-box"></div>
+                        </div>
+                    </div>
+                </article>
+
                 <article class="glass-card span-2 highlight-card">
                     <div class="card-top">
                         <span class="icon-badge">🧩</span>
@@ -295,13 +336,24 @@
                 <p>اضغط على <strong>اسم أي باحث</strong> أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث</p>
             </div>
 
+            <!-- مؤشر تقدم القراءة (ميزة مضافة) -->
+            <div class="glass-card reading-progress-card" id="readingProgressCard">
+                <div class="reading-progress-head">
+                    <strong>📖 مؤشر إنجاز قراءة الأبحاث الفردية</strong>
+                    <span id="readingProgressLabel" class="role-pill">تمت قراءة 0 من 5 محاور</span>
+                </div>
+                <div class="reading-track">
+                    <div class="reading-fill" id="readingProgressFill" style="width: 0%;"></div>
+                </div>
+            </div>
+
             <div class="search-bar-box">
                 <span class="search-icon">🔍</span>
                 <input type="text" id="researchSearch" placeholder="ابحث في المحاور الخمسة (البريد المزعج، القواعد الصريحة، التعلم الآلي، الشبكات العصبية، الهلوسة...) أو أسماء الطلاب..." oninput="filterResearch()">
             </div>
 
             <div class="research-grid" id="researchGrid">
-                <article class="research-card featured" onclick="openModal('mohamed')">
+                <article class="research-card featured" data-key="mohamed" onclick="openModal('mohamed')">
                     <div>
                         <div class="card-meta">
                             <span class="axis-tag">المحور الأول • AI والبرمجة التقليدية</span>
@@ -316,7 +368,7 @@
                     <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الأول الكامل ⬅️</span>
                 </article>
 
-                <article class="research-card" onclick="openModal('fawzy')">
+                <article class="research-card" data-key="fawzy" onclick="openModal('fawzy')">
                     <div>
                         <div class="card-meta">
                             <span class="axis-tag">المحور الثاني • التعلم الآلي (ML)</span>
@@ -331,7 +383,7 @@
                     <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الثاني الكامل ⬅️</span>
                 </article>
 
-                <article class="research-card" onclick="openModal('abdelrahman')">
+                <article class="research-card" data-key="abdelrahman" onclick="openModal('abdelrahman')">
                     <div>
                         <div class="card-meta">
                             <span class="axis-tag">المحور الثالث • التعلم العميق (DL)</span>
@@ -346,7 +398,7 @@
                     <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الثالث الكامل ⬅️</span>
                 </article>
 
-                <article class="research-card" onclick="openModal('mohamed_ahmed')">
+                <article class="research-card" data-key="mohamed_ahmed" onclick="openModal('mohamed_ahmed')">
                     <div>
                         <div class="card-meta">
                             <span class="axis-tag">المحور الرابع • المقارنة واستطلاع GenAI</span>
@@ -361,7 +413,7 @@
                     <span class="read-more-link">اضغط على الاسم أو هنا لفتح المحور الرابع الكامل ⬅️</span>
                 </article>
 
-                <article class="research-card" onclick="openModal('mohamed_emad5')">
+                <article class="research-card" data-key="mohamed_emad5" onclick="openModal('mohamed_emad5')">
                     <div>
                         <div class="card-meta">
                             <span class="axis-tag">المحور الخامس • GenAI والهلوسة والخلاصة</span>
@@ -426,6 +478,15 @@
                     <div class="canvas-container">
                         <canvas id="reviewChart"></canvas>
                     </div>
+                </div>
+            </div>
+
+            <!-- الرسم البياني الراداري لمقارنة التقنيات الأربع -->
+            <div class="glass-card chart-card" style="margin-bottom: 1.8rem;">
+                <h3>🕸️ مقارنة رادارية بين النهج التقليدي والتعلم الآلي والعميق والتوليدي</h3>
+                <p class="sim-desc" style="text-align:center; margin-bottom:0.8rem;">مقارنة بصرية عبر 4 معايير: الدقة في الأنماط المعقدة، الاعتماد على البيانات، سرعة التطوير، وقابلية التفسير</p>
+                <div class="canvas-container" style="height: 320px;">
+                    <canvas id="radarChart"></canvas>
                 </div>
             </div>
 
@@ -514,6 +575,24 @@
                         <li><strong>للطلاب والمطورين:</strong> الموازنة بين وضوح القواعد الصريحة وقدرة النماذج المتعلمة، والالتزام بفحص مخرجات GenAI والتحقق منها عملياً ومن المصادر الموثوقة.</li>
                         <li><strong>للمؤسسات التعليمية:</strong> ترسيخ فهم التسلسل الهيكلي (AI, ML, DL, GenAI) ومهارات التحقق النقدي من المخرجات الرقمية.</li>
                     </ul>
+                </article>
+
+                <!-- اختبار الفهم السريع التفاعلي (ميزة مضافة) -->
+                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard">
+                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">🧠</span>
+                            <div>
+                                <h2 style="margin:0;">اختبار الفهم السريع (تحدي البكالوريا 2027)</h2>
+                                <p class="sim-desc" style="margin:0;">اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية</p>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span id="quickQuizScore" class="role-pill">النتيجة: 0 / 4</span>
+                            <button type="button" class="reset-mini-btn" onclick="resetQuickQuiz()">↺ إعادة المحاولة</button>
+                        </div>
+                    </div>
+                    <div id="quickQuizBody" class="quick-quiz-grid"></div>
                 </article>
 
                 <article class="glass-card span-2 references-card">
@@ -782,6 +861,7 @@
             <span class="pres-brand">🎓 العرض التقديمي الرسمي: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي | مدرسة الجعفرية الثانوية المشتركة 2027</span>
             <div class="pres-controls">
                 <span id="slideCounter">1 / 12</span>
+                <button type="button" id="insidePresentationAudioBtn" onclick="togglePresentationAudio()">🔊 إيقاف الفيديو</button>
                 <button onclick="prevSlide()">السابق ➡️</button>
                 <button onclick="nextSlide()">⬅️ التالي</button>
                 <button class="pres-close" onclick="closePresentation()">✕ إنهاء العرض</button>
@@ -837,6 +917,7 @@
                 <div class="guide-item">
                     <strong>⚡ أبرز المزايا والأزرار المحدّثة:</strong>
                     <ul>
+                        <li><strong>💻 مختبر مقارنة الكود الحي:</strong> لمقارنة كود البرمجة التقليدية مع التعلم الآلي والتعلم العميق وGenAI واختبار رسائل البريد المزعج عملياً.</li>
                         <li><strong>📚 قائمة المراجع والفلترة:</strong> تصفية المصادر حسب المحاور (الكل أو 1–5) والضغط على اسم المرجع لفتح رابطه مباشرة، مع صندوق كلمات المراجعة المحدثة.</li>
                         <li><strong>🎬 دليل المنصة وفيديو الشرح:</strong> يضم فيديو الشرح (<code>MBC4.mp4</code>) وشرحاً تفصيلياً لأقسام المنصة وأزرارها.</li>
                         <li><strong>📄 استكشاف البحث وطباعته:</strong> يفتح ملف البحث الكامل (<code>research.pdf</code>) للعرض والطباعة الفورية أو التحميل.</li>
@@ -864,318 +945,6 @@
     </footer>
 
     <script src="script.js"></script>
-    <script>
-    (function () {
-      const SLIDE_DURATION_MS = 5000;
-      const SONG_FILE_SRC = 'song.mp4';
-
-      let autoTimer = null;
-      let exitWatcherTimer = null;
-      let isPresentationActive = false;
-      let isAudioPlaying = false;
-      let songMediaEl = null;
-
-      function scrubAssistantMediaButtons() {
-        const candidates = document.querySelectorAll(
-          '.ai-chat-window *, .ai-chat-header *, .ai-assistant-widget *, button, a, span, div, [role="button"]'
-        );
-        candidates.forEach((el) => {
-          if (!el || el.id === 'insidePresentationAudioBtn') return;
-          if (el.closest && el.closest('#presentationOverlay, .pres-top-bar, .pres-controls')) return;
-          if (el.querySelector && el.querySelector('button, a, span, div')) {
-            const ownText = Array.from(el.childNodes)
-              .filter((n) => n.nodeType === Node.TEXT_NODE)
-              .map((n) => (n.textContent || '').trim())
-              .join(' ');
-            if (!/تشغيل الفيديو|إيقاف الفيديو|إلغاء الفيديو|أغنية|الأغنية|موسيقى|فيديو|🎵|🎶|🔊/i.test(ownText)) {
-              return;
-            }
-          }
-          const txt = (el.textContent || '').trim();
-          if (
-            txt.length <= 35 &&
-            /تشغيل الفيديو|إيقاف الفيديو|إلغاء الفيديو|أغنية|الأغنية|موسيقى|فيديو|🎵|🎶|🔊/i.test(txt)
-          ) {
-            el.remove();
-          }
-        });
-      }
-
-      function getSongMediaElement() {
-        if (songMediaEl) return songMediaEl;
-        const existingMedia = document.querySelector(
-          'video[src*="song.mp4"], audio[src*="song.mp4"], source[src*="song.mp4"]'
-        );
-        if (existingMedia) {
-          songMediaEl = existingMedia.tagName === 'SOURCE' ? existingMedia.parentElement : existingMedia;
-          songMediaEl.autoplay = false;
-          songMediaEl.pause();
-          try { songMediaEl.currentTime = 0; } catch (_) {}
-          return songMediaEl;
-        }
-        const media = document.createElement('video');
-        media.id = 'jaafariaSongMp4';
-        media.src = SONG_FILE_SRC;
-        media.loop = true;
-        media.autoplay = false;
-        media.preload = 'none';
-        media.playsInline = true;
-        media.hidden = true;
-        document.body.appendChild(media);
-        songMediaEl = media;
-        return songMediaEl;
-      }
-
-      function forceSilentOnPageLoad() {
-        isPresentationActive = false;
-        isAudioPlaying = false;
-        const media = getSongMediaElement();
-        if (media) {
-          media.autoplay = false;
-          media.pause();
-          try { media.currentTime = 0; } catch (_) {}
-        }
-        document.querySelectorAll('video, audio').forEach((m) => {
-          if (m.id === 'platformGuideVideo') return;
-          m.autoplay = false;
-          m.pause();
-          try { m.currentTime = 0; } catch (_) {}
-        });
-      }
-
-      function updateAudioBtnText(btn) {
-        if (!btn) return;
-        btn.textContent = isAudioPlaying ? '🔊 إيقاف الفيديو' : '🎵 تشغيل الفيديو';
-      }
-
-      function startSongMp4() {
-        if (!isPresentationActive) return;
-        const media = getSongMediaElement();
-        if (!media) return;
-        media.muted = false;
-        media.play().then(() => {
-          if (!isPresentationActive) {
-            stopSongMp4(true);
-            return;
-          }
-          isAudioPlaying = true;
-          updateAudioBtnText(document.getElementById('insidePresentationAudioBtn'));
-        }).catch(() => {});
-      }
-
-      function stopSongMp4(resetTime = true) {
-        const media = getSongMediaElement();
-        if (media) {
-          media.pause();
-          if (resetTime) {
-            try { media.currentTime = 0; } catch (err) {}
-          }
-        }
-        isAudioPlaying = false;
-        updateAudioBtnText(document.getElementById('insidePresentationAudioBtn'));
-      }
-
-      function findNextButton() {
-        const buttons = Array.from(document.querySelectorAll('button, a, [role="button"]'));
-        return buttons.find((el) => {
-          const txt = (el.textContent || '').trim();
-          return txt.includes('التالي') && !txt.includes('إنهاء') && !txt.includes('إلغاء');
-        });
-      }
-
-      function findStopButton() {
-        const buttons = Array.from(document.querySelectorAll('button, a, [role="button"]'));
-        return buttons.find((el) => {
-          const txt = (el.textContent || '').trim();
-          if (
-            !txt.includes('إنهاء العرض') &&
-            !txt.includes('إغلاق العرض') &&
-            !txt.includes('إلغاء العرض') &&
-            txt !== '×' &&
-            txt !== '✕'
-          ) {
-            return false;
-          }
-          const rect = el.getBoundingClientRect();
-          return rect.width > 0 && rect.height > 0;
-        });
-      }
-
-      function isPresentationOpenInDOM() {
-        const overlay = document.getElementById('presentationOverlay');
-        if (overlay) {
-          const st = window.getComputedStyle(overlay);
-          if (st.display !== 'none' && st.visibility !== 'hidden' && Number(st.opacity) !== 0) {
-            return true;
-          }
-        }
-        return Boolean(findStopButton());
-      }
-
-      function isPresentationTriggerElement(target) {
-        if (!target || !target.closest) return false;
-        const trigger = target.closest('button, a, [role="button"]');
-        if (!trigger) return false;
-        if (trigger.id === 'openPresBtn') return true;
-        const txt = (trigger.textContent || '').trim();
-        return txt === 'عرض' || txt === '🎬 عرض' || txt.includes('بدء العرض');
-      }
-
-      function isPresentationCancelElement(target) {
-        if (!target || !target.closest) return false;
-        const btn = target.closest('button, a, [role="button"]');
-        if (!btn) return false;
-        const txt = (btn.textContent || '').trim();
-        return (
-          btn.id === 'closePresBtn' ||
-          txt.includes('إنهاء العرض') ||
-          txt.includes('إغلاق العرض') ||
-          txt.includes('إلغاء العرض')
-        );
-      }
-
-      function exitPresentationAndStopMedia() {
-        isPresentationActive = false;
-        clearInterval(autoTimer);
-        autoTimer = null;
-        clearInterval(exitWatcherTimer);
-        exitWatcherTimer = null;
-        stopSongMp4(true);
-      }
-
-      function startExitWatcher() {
-        clearInterval(exitWatcherTimer);
-        exitWatcherTimer = setInterval(() => {
-          if (!isPresentationActive) {
-            clearInterval(exitWatcherTimer);
-            exitWatcherTimer = null;
-            return;
-          }
-          if (!isPresentationOpenInDOM()) {
-            exitPresentationAndStopMedia();
-          }
-        }, 250);
-      }
-
-      function startAutoSlides() {
-        clearInterval(autoTimer);
-        autoTimer = setInterval(() => {
-          if (!isPresentationActive || !isPresentationOpenInDOM()) {
-            exitPresentationAndStopMedia();
-            return;
-          }
-          const nextBtn = findNextButton();
-          if (nextBtn) nextBtn.click();
-        }, SLIDE_DURATION_MS);
-      }
-
-      function enterPresentationMode(shouldStartSong) {
-        isPresentationActive = true;
-        attachInsidePresentationControls(shouldStartSong);
-        startAutoSlides();
-        startExitWatcher();
-        if (shouldStartSong) {
-          startSongMp4();
-        }
-      }
-
-      function attachInsidePresentationControls(shouldStartSongFromClick) {
-        const stopBtn = findStopButton();
-        if (!stopBtn || !stopBtn.parentElement) return;
-        const bar = stopBtn.parentElement;
-
-        if (!document.getElementById('insidePresentationAudioBtn')) {
-          const audioBtn = document.createElement('button');
-          audioBtn.type = 'button';
-          audioBtn.id = 'insidePresentationAudioBtn';
-          updateAudioBtnText(audioBtn);
-          audioBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (isAudioPlaying) {
-              stopSongMp4(false);
-            } else {
-              isPresentationActive = true;
-              startSongMp4();
-            }
-          });
-          bar.insertBefore(audioBtn, stopBtn);
-        }
-
-        if (!stopBtn.dataset.exitBound) {
-          stopBtn.dataset.exitBound = 'true';
-          stopBtn.addEventListener('click', () => {
-            exitPresentationAndStopMedia();
-          });
-        }
-
-        if (shouldStartSongFromClick && !isAudioPlaying) {
-          startSongMp4();
-        }
-      }
-
-      const origOpen = window.openPresentation;
-      window.openPresentation = function () {
-        if (typeof origOpen === 'function') origOpen.apply(this, arguments);
-        setTimeout(() => enterPresentationMode(true), 60);
-      };
-
-      const origClose = window.closePresentation;
-      window.closePresentation = function () {
-        if (typeof origClose === 'function') origClose.apply(this, arguments);
-        exitPresentationAndStopMedia();
-      };
-
-      document.addEventListener('click', (event) => {
-        if (isPresentationCancelElement(event.target)) {
-          exitPresentationAndStopMedia();
-          setTimeout(exitPresentationAndStopMedia, 60);
-          return;
-        }
-        if (isPresentationTriggerElement(event.target)) {
-          isPresentationActive = true;
-          startSongMp4();
-          setTimeout(() => {
-            enterPresentationMode(true);
-            scrubAssistantMediaButtons();
-          }, 120);
-          return;
-        }
-        setTimeout(scrubAssistantMediaButtons, 80);
-      });
-
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && (isPresentationActive || isPresentationOpenInDOM())) {
-          exitPresentationAndStopMedia();
-          setTimeout(exitPresentationAndStopMedia, 60);
-        }
-      });
-
-      const observer = new MutationObserver(() => {
-        scrubAssistantMediaButtons();
-        const openNow = isPresentationOpenInDOM();
-        if (openNow && isPresentationActive && !document.getElementById('insidePresentationAudioBtn')) {
-          attachInsidePresentationControls(false);
-        } else if (!openNow && isPresentationActive) {
-          exitPresentationAndStopMedia();
-        }
-      });
-
-      forceSilentOnPageLoad();
-      document.addEventListener('DOMContentLoaded', () => {
-        forceSilentOnPageLoad();
-        scrubAssistantMediaButtons();
-        if (document.body) {
-          observer.observe(document.body, { childList: true, subtree: true });
-        }
-      });
-      window.addEventListener('load', () => {
-        forceSilentOnPageLoad();
-        scrubAssistantMediaButtons();
-      });
-
-      setInterval(scrubAssistantMediaButtons, 400);
-    })();
-    </script>
 
     <script>
     (function () {
