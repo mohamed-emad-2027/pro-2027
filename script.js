@@ -2188,8 +2188,9 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 
 
-// ============== 18. تحويل المنصة إلى تطبيق ويب تقدمي (PWA) ==============
+// ============== 18. إشعار تثبيت التطبيق التلقائي (PWA) ==============
 let deferredInstallPrompt = null;
+const PWA_DISMISS_KEY = 'bac_pwa_banner_dismissed_2027';
 
 if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
     window.addEventListener('load', () => {
@@ -2197,17 +2198,39 @@ if ('serviceWorker' in navigator && window.location.protocol.startsWith('http'))
     });
 }
 
+function showPwaInstallBanner() {
+    try {
+        if (sessionStorage.getItem(PWA_DISMISS_KEY) === '1') return;
+    } catch (_) {}
+    if (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) return;
+    const banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.style.display = 'flex';
+}
+
+function dismissPwaBanner() {
+    const banner = document.getElementById('pwaInstallBanner');
+    if (banner) banner.style.display = 'none';
+    try { sessionStorage.setItem(PWA_DISMISS_KEY, '1'); } catch (_) {}
+}
+
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredInstallPrompt = e;
-    const btn = document.getElementById('pwaInstallBtn');
-    if (btn) btn.style.display = 'flex';
+    setTimeout(showPwaInstallBanner, 3200);
+});
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        const isMobileOrTouch = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '');
+        if (deferredInstallPrompt || isMobileOrTouch) {
+            showPwaInstallBanner();
+        }
+    }, 3600);
 });
 
 window.addEventListener('appinstalled', () => {
     deferredInstallPrompt = null;
-    const btn = document.getElementById('pwaInstallBtn');
-    if (btn) btn.style.display = 'none';
+    dismissPwaBanner();
     showProToast('✅ تم تثبيت منصة أبحاث البكالوريا كتطبيق بنجاح!');
 });
 
@@ -2217,9 +2240,11 @@ async function installPwaApp() {
         const choice = await deferredInstallPrompt.userChoice;
         if (choice && choice.outcome === 'accepted') {
             showProToast('📲 جاري تثبيت التطبيق...');
+            dismissPwaBanner();
         }
         deferredInstallPrompt = null;
         return;
     }
+    dismissPwaBanner();
     showProToast('📲 من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق"');
 }

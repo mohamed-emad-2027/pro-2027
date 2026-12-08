@@ -214,7 +214,6 @@
                 <button class="action-icon-btn" onclick="changeFontSize(1)" title="تكبير الخط" aria-label="تكبير الخط">A+</button>
                 <button class="action-icon-btn" onclick="changeFontSize(-1)" title="تصغير الخط" aria-label="تصغير الخط">A-</button>
                 <button class="action-icon-btn pdf-explore-btn" onclick="openResearchPdfModal()" title="استكشاف البحث الكامل وطباعته (research.pdf)" aria-label="استكشاف البحث وطباعته">📄 استكشاف البحث وطباعته</button>
-                <button class="action-icon-btn" id="pwaInstallBtn" onclick="installPwaApp()" title="تثبيت المنصة كتطبيق على جهازك" aria-label="تثبيت التطبيق" style="display:none;">📲 تثبيت</button>
                 <button class="action-icon-btn" id="themeToggle" title="تبديل الوضع الليلي والنهاري" aria-label="تبديل المظهر">
                     <span id="themeIcon">🌙</span>
                 </button>
@@ -969,6 +968,22 @@
             </div>
         </div>
     </footer>
+
+    
+    <!-- إشعار تثبيت التطبيق التلقائي (بدلاً من أيقونة الشريط العلوي) -->
+    <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت منصة أبحاث البكالوريا" style="display:none;">
+        <div class="pwa-banner-content">
+            <img src="./icon-192.jpeg" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
+            <div class="pwa-banner-text">
+                <strong>📲 ثبّت منصة أبحاث البكالوريا 2027</strong>
+                <span>احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك</span>
+            </div>
+        </div>
+        <div class="pwa-banner-actions">
+            <button type="button" class="btn-gold pwa-accept-btn" onclick="installPwaApp()">تثبيت الآن</button>
+            <button type="button" class="btn-secondary pwa-later-btn" onclick="dismissPwaBanner()">لاحقاً</button>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 
