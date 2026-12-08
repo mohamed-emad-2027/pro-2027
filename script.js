@@ -8,6 +8,22 @@ const DEFAULT_GEMINI_KEY = (KEY_PART_1 + KEY_PART_2).replace(/\s+/g, '');
 const API_PANEL_PASSCODE = "Mohmmed@2030#.";
 // =========================================================================
 
+// ============== أداة الإشعارات السريعة (Pro Toast) ==============
+function showProToast(message) {
+    const container = document.getElementById('proToastContainer');
+    if (!container || !message) return;
+    const toast = document.createElement('div');
+    toast.className = 'pro-toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-8px)';
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+    }, 2600);
+}
+
 // ============== 1. إدارة التبويبات وشريط التقدم وحجم الخط ==============
 const navBtns = document.querySelectorAll('.nav-btn');
 const sections = document.querySelectorAll('.section');
@@ -19,6 +35,14 @@ function switchTab(targetId) {
     sections.forEach(sec => {
         sec.classList.toggle('active', sec.id === targetId);
     });
+
+    if (targetId === 'analytics') {
+        setTimeout(() => {
+            if (typeof usageChart !== 'undefined' && usageChart) usageChart.resize();
+            if (typeof reviewChart !== 'undefined' && reviewChart) reviewChart.resize();
+        }, 60);
+    }
+
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
@@ -32,12 +56,22 @@ window.addEventListener('scroll', () => {
     const progress = scrollHeight > 0 ? (scrollTop / scrollHeight) * 100 : 0;
     const bar = document.getElementById('scrollProgress');
     if (bar) bar.style.width = progress + '%';
-});
+}, { passive: true });
 
 let currentScale = 1;
+try {
+    const savedScale = parseFloat(localStorage.getItem('bac_font_scale_2027'));
+    if (!isNaN(savedScale) && savedScale >= 0.85 && savedScale <= 1.2) {
+        currentScale = savedScale;
+        document.documentElement.style.setProperty('--font-scale', currentScale);
+    }
+} catch (_) {}
+
 function changeFontSize(delta) {
-    currentScale = Math.min(1.2, Math.max(0.85, currentScale + delta * 0.05));
+    currentScale = Math.min(1.2, Math.max(0.85, Number((currentScale + delta * 0.05).toFixed(2))));
     document.documentElement.style.setProperty('--font-scale', currentScale);
+    try { localStorage.setItem('bac_font_scale_2027', String(currentScale)); } catch (_) {}
+    showProToast(delta > 0 ? '🔍 تم تكبير حجم الخط' : '🔎 تم تصغير حجم الخط');
 }
 
 // ============== نافذة استكشاف البحث وطباعته (research.pdf) ==============
@@ -84,13 +118,24 @@ function printResearchPdf() {
 const themeToggle = document.getElementById('themeToggle');
 const themeIcon = document.getElementById('themeIcon');
 
+try {
+    const savedTheme = localStorage.getItem('bac_theme_2027');
+    if (savedTheme === 'dark' || savedTheme === 'light') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        if (themeIcon) themeIcon.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    }
+} catch (_) {}
+
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
         const html = document.documentElement;
         const isDark = html.getAttribute('data-theme') === 'dark';
-        html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        const nextTheme = isDark ? 'light' : 'dark';
+        html.setAttribute('data-theme', nextTheme);
         if (themeIcon) themeIcon.textContent = isDark ? '🌙' : '☀️';
+        try { localStorage.setItem('bac_theme_2027', nextTheme); } catch (_) {}
         updateChartsTheme();
+        showProToast(nextTheme === 'dark' ? '🌙 تم تفعيل الوضع الليلي' : '☀️ تم تفعيل الوضع النهاري');
     });
 }
 
@@ -165,6 +210,8 @@ const researchDetails = {
     }
 };
 
+const RESEARCH_KEYS = ['mohamed', 'fawzy', 'abdelrahman', 'mohamed_ahmed', 'mohamed_emad5'];
+
 function openModal(key) {
     const data = researchDetails[key];
     if (!data) return;
@@ -172,6 +219,49 @@ function openModal(key) {
     document.getElementById('modalTitle').textContent = data.title;
     document.getElementById('modalAuthor').textContent = data.author;
     document.getElementById('modalBody').innerHTML = data.body;
+
+    const footer = document.getElementById('modalNavFooter');
+    if (footer) {
+        const idx = RESEARCH_KEYS.indexOf(key);
+        const prevKey = RESEARCH_KEYS[(idx - 1 + RESEARCH_KEYS.length) % RESEARCH_KEYS.length];
+        const nextKey = RESEARCH_KEYS[(idx + 1) % RESEARCH_KEYS.length];
+        footer.innerHTML = '';
+
+        const prevBtn = document.createElement('button');
+        prevBtn.type = 'button';
+        prevBtn.className = 'modal-nav-btn';
+        prevBtn.textContent = '➡️ المحور السابق';
+        prevBtn.onclick = () => openModal(prevKey);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'modal-nav-btn';
+        copyBtn.textContent = '📋 نسخ نص المحور';
+        copyBtn.onclick = () => {
+            const plain = data.title + '\n' + data.author + '\n\n' + document.getElementById('modalBody').innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(plain).then(() => showProToast('✅ تم نسخ نص المحور بنجاح')).catch(() => {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = plain;
+                document.body.appendChild(ta);
+                ta.select();
+                try { document.execCommand('copy'); showProToast('✅ تم نسخ نص المحور بنجاح'); } catch (_) {}
+                ta.remove();
+            }
+        };
+
+        const nextBtn = document.createElement('button');
+        nextBtn.type = 'button';
+        nextBtn.className = 'modal-nav-btn';
+        nextBtn.textContent = 'المحور التالي ⬅️';
+        nextBtn.onclick = () => openModal(nextKey);
+
+        footer.appendChild(prevBtn);
+        footer.appendChild(copyBtn);
+        footer.appendChild(nextBtn);
+    }
+
     document.getElementById('researchModal').classList.add('open');
 }
 
@@ -229,7 +319,12 @@ const DEFAULT_SURVEY = {
     reviewCounts: [25, 45, 30]
 };
 
-let surveyState = JSON.parse(localStorage.getItem('bac_ai_survey_2027_v2')) || JSON.parse(JSON.stringify(DEFAULT_SURVEY));
+let surveyState = JSON.parse(JSON.stringify(DEFAULT_SURVEY));
+try {
+    const savedSurvey = localStorage.getItem('bac_ai_survey_2027_v2');
+    if (savedSurvey) surveyState = JSON.parse(savedSurvey);
+} catch (_) {}
+
 let usageChart, reviewChart;
 
 function syncSurveyUI() {
@@ -314,7 +409,7 @@ function submitLiveSurvey(e) {
     surveyState.reviewCounts[rIdx]++;
     surveyState.total++;
 
-    localStorage.setItem('bac_ai_survey_2027_v2', JSON.stringify(surveyState));
+    try { localStorage.setItem('bac_ai_survey_2027_v2', JSON.stringify(surveyState)); } catch (_) {}
 
     if (usageChart && reviewChart) {
         usageChart.data.datasets[0].data = surveyState.purposeCounts;
@@ -329,7 +424,7 @@ function submitLiveSurvey(e) {
 
 function resetSurveyData() {
     surveyState = JSON.parse(JSON.stringify(DEFAULT_SURVEY));
-    localStorage.removeItem('bac_ai_survey_2027_v2');
+    try { localStorage.removeItem('bac_ai_survey_2027_v2'); } catch (_) {}
     if (usageChart && reviewChart) {
         usageChart.data.datasets[0].data = surveyState.purposeCounts;
         reviewChart.data.datasets[0].data = surveyState.reviewCounts;
@@ -381,6 +476,7 @@ function generateCertificate() {
     const certBox = document.getElementById('certificateBox');
     certBox.style.display = 'block';
     certBox.scrollIntoView({ behavior: 'smooth' });
+    showProToast('🏆 تم إصدار شهادة الاعتماد الرسمية');
 }
 
 // =========================================================================
@@ -618,7 +714,9 @@ function toggleApiKeyPanel() {
 
     panel.classList.add('open');
     const inp = document.getElementById('proApiKeyInput');
-    if (inp) inp.value = localStorage.getItem('custom_gemini_key_2027') || '';
+    if (inp) {
+        try { inp.value = localStorage.getItem('custom_gemini_key_2027') || ''; } catch (_) {}
+    }
 }
 
 function lockApiPanel() {
@@ -632,11 +730,11 @@ function saveProApiKey() {
     if (!inp) return;
     const val = inp.value.trim();
     if (val.length > 15) {
-        localStorage.setItem('custom_gemini_key_2027', val);
+        try { localStorage.setItem('custom_gemini_key_2027', val); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
         appendSystemNotice('✅ تم تفعيل مفتاح Google Gemini API الشخصي بنجاح وتم قفل اللوحة!');
     } else if (!val) {
-        localStorage.removeItem('custom_gemini_key_2027');
+        try { localStorage.removeItem('custom_gemini_key_2027'); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
         appendSystemNotice('🔄 تمت العودة للوضع التلقائي الهجين وتم قفل اللوحة.');
     }
@@ -839,7 +937,16 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
             copyBtn.className = 'pro-mini-action';
             copyBtn.textContent = '📋 نسخ';
             copyBtn.onclick = () => {
-                navigator.clipboard?.writeText(fullText);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(fullText);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = fullText;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    try { document.execCommand('copy'); } catch (_) {}
+                    ta.remove();
+                }
                 copyBtn.textContent = '✅ تم النسخ';
                 setTimeout(() => (copyBtn.textContent = '📋 نسخ'), 1500);
             };
@@ -906,7 +1013,8 @@ async function askBot(question) {
         return;
     }
 
-    const customSavedKey = (localStorage.getItem('custom_gemini_key_2027') || '').trim();
+    let customSavedKey = '';
+    try { customSavedKey = (localStorage.getItem('custom_gemini_key_2027') || '').trim(); } catch (_) {}
     const activeGeminiKey = customSavedKey || DEFAULT_GEMINI_KEY;
 
     const recentMemory = aiChatHistory
@@ -1169,10 +1277,19 @@ function prevSlide() {
 
 document.addEventListener('keydown', (e) => {
     const pres = document.getElementById('presentationOverlay');
-    if (!pres || !pres.classList.contains('active')) return;
-    if (e.key === 'ArrowLeft') nextSlide();
-    if (e.key === 'ArrowRight') prevSlide();
-    if (e.key === 'Escape') closePresentation();
+    if (pres && pres.classList.contains('active')) {
+        if (e.key === 'ArrowLeft') nextSlide();
+        if (e.key === 'ArrowRight') prevSlide();
+        if (e.key === 'Escape') closePresentation();
+        return;
+    }
+    if (e.key === 'Escape') {
+        closeModalDirect();
+        closeGuideModalDirect();
+        closeResearchPdfModalDirect();
+        const chatWin = document.getElementById('aiChatWindow');
+        if (chatWin) chatWin.classList.remove('open');
+    }
 });
 
 // ============== 10. الباركود الذكي القابل للمسح الفعلي بالكاميرا ==============
@@ -1741,6 +1858,26 @@ function selectReviewKeyword(kwKey, btn) {
     }
 })();
 
+// ============== 14. حركات الظهور التدريجي عند التمرير (Scroll Reveal) ==============
+function initScrollReveal() {
+    if (!('IntersectionObserver' in window)) return;
+    const targets = document.querySelectorAll('.glass-card, .research-card, .member-card');
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('reveal-visible');
+                entry.target.classList.remove('reveal-ready');
+                observer.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.08 });
+
+    targets.forEach(el => {
+        el.classList.add('reveal-ready');
+        observer.observe(el);
+    });
+}
+
 // ============== التشغيل عند تحميل الصفحة ==============
 window.addEventListener('DOMContentLoaded', () => {
     animateCounters(surveyState.total);
@@ -1748,6 +1885,7 @@ window.addEventListener('DOMContentLoaded', () => {
     renderRealQRCode();
     injectProChatbotUI();
     injectInteractiveReferencesUI();
+    initScrollReveal();
 
     const botInput = document.getElementById('botInput');
     if (botInput) {
