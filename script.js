@@ -806,6 +806,7 @@ function injectProChatbotUI() {
         apiPanel.innerHTML = `
             <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini API هنا">
             <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
+            <button type="button" onclick="testGeminiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر جوجل">🔍 فحص</button>
             <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
         `;
         chatWin.insertBefore(apiPanel, messagesBox);
@@ -1078,6 +1079,51 @@ function lockApiPanel() {
     appendSystemNotice('🔒 تم قفل لوحة API بنجاح.');
 }
 
+async function testGeminiApiKey() {
+    const inp = document.getElementById('proApiKeyInput');
+    const typed = inp ? inp.value.trim() : '';
+    let saved = '';
+    try { saved = (localStorage.getItem('custom_gemini_key_2027') || '').trim(); } catch (_) {}
+    const keyToTest = typed || saved || DEFAULT_GEMINI_KEY;
+
+    if (!keyToTest) {
+        appendSystemNotice('⚠️ لا يوجد مفتاح API للفحص. الصق المفتاح أولاً.');
+        return;
+    }
+
+    appendSystemNotice('🔍 جاري فحص الاتصال بسيرفر Google Gemini...');
+    try {
+        const res = await fetchWithTimeout(
+            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-goog-api-key': keyToTest
+                },
+                body: JSON.stringify({
+                    contents: [{ parts: [{ text: 'قل مرحباً بكلمتين فقط' }] }],
+                    generationConfig: { maxOutputTokens: 20, thinkingConfig: { thinkingBudget: 0 } }
+                })
+            },
+            8000
+        );
+        if (res.ok) {
+            appendSystemNotice('✅ الاتصال بسيرفر جوجل Gemini سليم 100% والمفتاح يعمل بنجاح!');
+        } else if (res.status === 400) {
+            appendSystemNotice('⛔ خطأ 400: المفتاح غير صالح أو صيغته غير صحيحة. تأكد من نسخه كاملاً بدون مسافات.');
+        } else if (res.status === 401 || res.status === 403) {
+            appendSystemNotice('⛔ خطأ ' + res.status + ': المفتاح مرفوض أو مقيد بدومين آخر. تأكد من تفعيل Generative Language API ومنح صلاحية رابط موقعك.');
+        } else if (res.status === 429) {
+            appendSystemNotice('⚠️ خطأ 429: تم تجاوز حد الطلبات المجاني في الدقيقة، انتظر قليلاً ثم أعد المحاولة.');
+        } else {
+            appendSystemNotice('⚠️ استجابة غير متوقعة من الخادم: HTTP ' + res.status);
+        }
+    } catch (e) {
+        appendSystemNotice('⚠️ تعذر الوصول لسيرفر جوجل (تأكد من الاتصال بالإنترنت).');
+    }
+}
+
 function saveProApiKey() {
     const inp = document.getElementById('proApiKeyInput');
     if (!inp) return;
@@ -1257,6 +1303,8 @@ function formatProBotHtml(text) {
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
     return escaped
+        .replace(/^###\s+(.+)$/gm, '<strong style="display:block;font-size:0.96rem;margin:6px 0 2px;color:var(--primary);">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.12);padding:1px 5px;border-radius:5px;font-family:monospace;font-size:0.84em;">$1</code>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/^\s*[-*]\s+/gm, '• ')
         .replace(/\n/g, '<br>');
@@ -1316,8 +1364,18 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     badge.className = 'pro-source-tag';
     badge.textContent = sourceLabel;
 
+    const regenBtn = document.createElement('button');
+    regenBtn.type = 'button';
+    regenBtn.className = 'pro-mini-action';
+    regenBtn.textContent = '🔄 إعادة';
+    regenBtn.onclick = () => {
+        aiResponseCache.delete(question.trim().toLowerCase());
+        askBot(question);
+    };
+
     actionsBar.appendChild(speakBtn);
     actionsBar.appendChild(copyBtn);
+    actionsBar.appendChild(regenBtn);
     actionsBar.appendChild(badge);
     botDiv.appendChild(actionsBar);
 
@@ -1380,11 +1438,9 @@ async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, 
         },
         body: JSON.stringify({
             contents: [{ parts }],
-            generationConfig: {
-                temperature: 0.5,
-                maxOutputTokens: 700,
-                thinkingConfig: { thinkingBudget: 0 }
-            }
+            generationConfig: modelName === 'gemini-2.5-flash'
+                ? { temperature: 0.5, maxOutputTokens: 750, thinkingConfig: { thinkingBudget: 0 } }
+                : { temperature: 0.5, maxOutputTokens: 750 }
         })
     });
 
@@ -1587,7 +1643,8 @@ async function askBot(question, imageAttachment) {
     if (activeGeminiKey) {
         const geminiModels = [
             { id: 'gemini-2.5-flash', label: '⚡ Gemini 2.5 Flash (Google)' },
-            { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Lite (Google)' }
+            { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Lite (Google)' },
+            { id: 'gemini-2.0-flash', label: '⚡ Gemini 2.0 Flash (Google)' }
         ];
         const streamTextEl = document.createElement('div');
 
@@ -2171,8 +2228,166 @@ function selectReviewKeyword(kwKey, btn) {
     });
 })();
 
-// ============== 13. القائمة الجانبية الإضافية السريعة (برمجتهالك + أوراق بحثية) ==============
+// ============== 13. القائمة الجانبية الإضافية السريعة + أدوات المبرمجين (برمجتهالك) ==============
 (function () {
+    function openDevToolModal(toolType) {
+        let modal = document.getElementById("proDevToolModal");
+        if (!modal) {
+            modal = document.createElement("div");
+            modal.id = "proDevToolModal";
+            modal.className = "modal-overlay";
+            modal.innerHTML = `
+                <div class="modal-box" style="max-width:760px;">
+                    <button type="button" class="modal-close" onclick="document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                    <span class="axis-tag" id="devToolTag">💻 أداة برمجية</span>
+                    <h2 id="devToolTitle">أداة المبرمج</h2>
+                    <div class="modal-body" id="devToolBody" style="margin-top:12px;"></div>
+                </div>
+            `;
+            modal.addEventListener("click", (ev) => {
+                if (ev.target === modal) modal.classList.remove("open");
+            });
+            document.body.appendChild(modal);
+        }
+
+        const tag = document.getElementById("devToolTag");
+        const title = document.getElementById("devToolTitle");
+        const body = document.getElementById("devToolBody");
+
+        if (toolType === "sandbox") {
+            tag.textContent = "🧪 محرر الويب الحي";
+            title.textContent = "محرر ومُشغّل أكواد HTML / CSS / JS الفوري";
+            body.innerHTML = `
+                <p style="font-size:0.86rem;color:var(--text-muted);margin-bottom:8px;">اكتب كود HTML أو CSS أو JavaScript وشاهد النتيجة مباشرة:</p>
+                <textarea id="devSandboxCode" dir="ltr" rows="8" style="width:100%;font-family:monospace;font-size:0.86rem;padding:10px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#e2e8f0;"><div style="font-family:sans-serif;text-align:center;padding:20px;background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border-radius:14px;">
+  <h2>أهلاً بك في مختبر برمجتهالك 🚀</h2>
+  <p>عدّل هذا الكود وجرّب بنفسك!</p>
+  <button onclick="alert('الكود يعمل بنجاح!')" style="padding:8px 16px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;">اضغط هنا</button>
+</div></textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('devSandboxFrame').srcdoc = document.getElementById('devSandboxCode').value">▶ تشغيل الكود</button>
+                    <button type="button" class="btn btn-outline" onclick="navigator.clipboard?.writeText(document.getElementById('devSandboxCode').value); showProToast('✅ تم نسخ الكود')">📋 نسخ الكود</button>
+                </div>
+                <iframe id="devSandboxFrame" title="معاينة الكود" style="width:100%;height:200px;border:1px solid var(--border-color);border-radius:12px;background:#fff;"></iframe>
+            `;
+            setTimeout(() => {
+                const f = document.getElementById("devSandboxFrame");
+                const c = document.getElementById("devSandboxCode");
+                if (f && c) f.srcdoc = c.value;
+            }, 30);
+        } else if (toolType === "json") {
+            tag.textContent = "📦 أداة البيانات";
+            title.textContent = "منسق وفاحص أكواد JSON";
+            body.innerHTML = `
+                <textarea id="devJsonInput" dir="ltr" rows="6" placeholder='{"project":"AI 2027","axes":5,"status":"active"}' style="width:100%;font-family:monospace;font-size:0.86rem;padding:10px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);">{"project":"AI Hierarchy 2027","school":"El-Gaafaria","axes":["AI","ML","DL","GenAI"],"ready":true}</textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnFmtJson">✨ تنسيق وفحص</button>
+                    <button type="button" class="btn btn-outline" id="btnMinJson">🗜️ ضغط (Minify)</button>
+                </div>
+                <pre id="devJsonOut" dir="ltr" style="background:#0f172a;color:#38bdf8;padding:12px;border-radius:12px;overflow:auto;max-height:220px;font-size:0.84rem;"></pre>
+            `;
+            document.getElementById("btnFmtJson").onclick = () => {
+                const out = document.getElementById("devJsonOut");
+                try {
+                    const obj = JSON.parse(document.getElementById("devJsonInput").value);
+                    out.style.color = "#34d399";
+                    out.textContent = JSON.stringify(obj, null, 2);
+                } catch (e) {
+                    out.style.color = "#f87171";
+                    out.textContent = "❌ خطأ في صيغة JSON:\n" + e.message;
+                }
+            };
+            document.getElementById("btnMinJson").onclick = () => {
+                const out = document.getElementById("devJsonOut");
+                try {
+                    const obj = JSON.parse(document.getElementById("devJsonInput").value);
+                    out.style.color = "#38bdf8";
+                    out.textContent = JSON.stringify(obj);
+                } catch (e) {
+                    out.style.color = "#f87171";
+                    out.textContent = "❌ خطأ في صيغة JSON:\n" + e.message;
+                }
+            };
+        } else if (toolType === "security") {
+            tag.textContent = "🔐 أداة الأمان والتشفير";
+            title.textContent = "مولّد كلمات السر القوية + التشفير (SHA-256 / Base64)";
+            body.innerHTML = `
+                <div style="padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);margin-bottom:12px;">
+                    <strong>🔑 توليد كلمة سر عشوائية آمنة:</strong>
+                    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+                        <input type="text" id="devGenPassOut" readonly dir="ltr" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-family:monospace;">
+                        <button type="button" class="btn btn-primary" id="btnGenPass">⚡ توليد</button>
+                        <button type="button" class="btn btn-outline" onclick="navigator.clipboard?.writeText(document.getElementById('devGenPassOut').value); showProToast('✅ تم نسخ كلمة السر')">📋 نسخ</button>
+                    </div>
+                </div>
+                <div style="padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);">
+                    <strong>🧬 تشفير نص (Base64 & SHA-256):</strong>
+                    <input type="text" id="devHashInput" placeholder="اكتب أي نص لتشفيره..." style="width:100%;margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);">
+                    <div id="devHashOut" dir="ltr" style="margin-top:8px;font-family:monospace;font-size:0.78rem;word-break:break-all;color:var(--primary);"></div>
+                </div>
+            `;
+            const genPass = () => {
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
+                let p = "";
+                for (let i = 0; i < 16; i++) p += chars[Math.floor(Math.random() * chars.length)];
+                document.getElementById("devGenPassOut").value = p;
+            };
+            document.getElementById("btnGenPass").onclick = genPass;
+            genPass();
+            document.getElementById("devHashInput").addEventListener("input", async (ev) => {
+                const val = ev.target.value;
+                const out = document.getElementById("devHashOut");
+                if (!val) { out.textContent = ""; return; }
+                const b64 = btoa(unescape(encodeURIComponent(val)));
+                let sha = "";
+                if (window.crypto?.subtle) {
+                    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
+                    sha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+                }
+                out.innerHTML = "<b>Base64:</b> " + b64 + (sha ? "<br><b>SHA-256:</b> " + sha : "");
+            });
+        } else if (toolType === "colors") {
+            tag.textContent = "🎨 أداة التصميم";
+            title.textContent = "منتقي الألوان البرمجي (HEX / RGB)";
+            body.innerHTML = `
+                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px;background:var(--bg-subcard);border-radius:14px;border:1px solid var(--border-color);">
+                    <input type="color" id="devColorPicker" value="#2563eb" style="width:76px;height:76px;border:none;border-radius:12px;cursor:pointer;background:none;">
+                    <div style="flex:1;min-width:180px;">
+                        <div style="font-weight:800;margin-bottom:6px;">كود اللون للمبرمجين:</div>
+                        <div id="devColorCodes" dir="ltr" style="font-family:monospace;font-size:0.9rem;line-height:1.8;"></div>
+                        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="navigator.clipboard?.writeText(document.getElementById('devColorPicker').value); showProToast('✅ تم نسخ كود HEX')">📋 نسخ كود HEX</button>
+                    </div>
+                </div>
+            `;
+            const updateColor = () => {
+                const hex = document.getElementById("devColorPicker").value;
+                const r = parseInt(hex.slice(1, 3), 16);
+                const g = parseInt(hex.slice(3, 5), 16);
+                const b = parseInt(hex.slice(5, 7), 16);
+                document.getElementById("devColorCodes").innerHTML =
+                    `HEX: <b>${hex.toUpperCase()}</b><br>RGB: <b>rgb(${r}, ${g}, ${b})</b><br>CSS: <b>color: ${hex};</b>`;
+            };
+            document.getElementById("devColorPicker").addEventListener("input", updateColor);
+            updateColor();
+        } else if (toolType === "glossary") {
+            tag.textContent = "📚 مزيد من المعلومات";
+            title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div class="guide-item"><strong>🤖 AI (الذكاء الاصطناعي):</strong> المظلة الشاملة لبناء أنظمة تحاكي القدرات الذهنية البشرية في الاستدلال والتصنيف واتخاذ القرار.</div>
+                    <div class="guide-item"><strong>📊 ML (التعلم الآلي):</strong> فرع من AI تتعلم فيه الخوارزميات الأنماط من البيانات المسماة دون برمجة كل قاعدة يدوياً.</div>
+                    <div class="guide-item"><strong>🧠 DL (التعلم العميق):</strong> فرع من ML يعتمد على الشبكات العصبية متعددة الطبقات لاستخلاص السمات المعقدة تلقائياً.</div>
+                    <div class="guide-item"><strong>✨ GenAI (الذكاء الاصطناعي التوليدي):</strong> نماذج قادرة على إنتاج نصوص وأكواد وصور جديدة مثل نماذج Gemini.</div>
+                    <div class="guide-item"><strong>🔌 API (واجهة برمجة التطبيقات):</strong> جسر برمجي يربط موقعك بسيرفرات عالمية مثل Google Gemini لإرسال الأسئلة واستقبال الإجابات.</div>
+                    <div class="guide-item"><strong>⚠️ Hallucination (الهلوسة):</strong> إنتاج النموذج لمعلومة غير دقيقة بثقة عالية، مما يتطلب مراجعة المبرمج وتحققاً مستمراً.</div>
+                </div>
+            `;
+        }
+
+        modal.classList.add("open");
+    }
+    window.openDevToolModal = openDevToolModal;
+
     function buildOptionalSidebar() {
         if (document.getElementById("jaafariaOptionalSidebar")) return;
 
@@ -2180,154 +2395,62 @@ function selectReviewKeyword(kwKey, btn) {
         style.id = "jaafariaOptionalSidebarStyle";
         style.textContent = `
             .j-opt-fab {
-                position: fixed;
-                bottom: 22px;
-                right: 18px;
-                z-index: 9985;
-                width: 44px;
-                height: 44px;
-                border-radius: 12px;
-                border: 1.5px solid #d4af37;
-                background: linear-gradient(135deg, #0f2942, #1e4976);
-                color: #fbbf24;
-                font-size: 1.15rem;
-                font-weight: 800;
-                cursor: pointer;
-                box-shadow: 0 8px 20px rgba(15, 41, 66, 0.25);
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                transition: transform 0.2s ease, box-shadow 0.2s ease;
+                position: fixed; right: 16px; bottom: 20px; z-index: 9970;
+                display: inline-flex; align-items: center; gap: 7px;
+                padding: 10px 14px; border-radius: 999px; border: 1.5px solid #fbbf24;
+                background: linear-gradient(135deg, #0f2942, #1e4976); color: #fff;
+                font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+                box-shadow: 0 10px 26px rgba(15, 41, 66, 0.35); transition: transform 0.2s;
             }
-            .j-opt-fab:hover {
-                transform: translateY(-2px);
-            }
+            .j-opt-fab:hover { transform: translateY(-2px); }
             .j-opt-backdrop {
-                position: fixed;
-                inset: 0;
-                background: rgba(3, 10, 22, 0.5);
-                backdrop-filter: blur(3px);
-                z-index: 9990;
-                opacity: 0;
-                visibility: hidden;
-                transition: opacity 0.22s ease, visibility 0.22s ease;
+                display: none; position: fixed; inset: 0; z-index: 99980;
+                background: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px);
             }
-            .j-opt-backdrop.open {
-                opacity: 1;
-                visibility: visible;
-            }
+            .j-opt-backdrop.open { display: block; }
             .j-opt-drawer {
-                position: fixed;
-                top: 0;
-                right: -330px;
-                width: min(310px, 85vw);
-                height: 100vh;
-                background: #0b1f33;
-                color: #f8fafc;
-                z-index: 9995;
-                padding: 20px 16px;
-                box-shadow: -10px 0 32px rgba(0, 0, 0, 0.42);
-                border-left: 1.5px solid rgba(212, 175, 55, 0.45);
-                display: flex;
-                flex-direction: column;
-                gap: 12px;
-                overflow-y: auto;
-                transition: right 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+                position: fixed; top: 0; right: -340px; width: min(320px, 88vw); height: 100dvh;
+                z-index: 99990; background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a);
+                border-left: 1px solid var(--border-color, #cbd5e1);
+                box-shadow: -12px 0 36px rgba(0, 0, 0, 0.25);
+                padding: 16px 14px 28px; display: flex; flex-direction: column; gap: 8px;
+                overflow-y: auto; -webkit-overflow-scrolling: touch;
+                transition: right 0.28s cubic-bezier(0.22, 1, 0.36, 1);
             }
-            .j-opt-drawer.open {
-                right: 0;
-            }
-            .j-opt-head {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 8px;
-                padding-bottom: 14px;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            }
-            .j-brand-banner {
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
-                gap: 8px;
-                flex: 1;
-                min-width: 0;
-            }
-            .j-brand-title-wrap {
-                display: flex;
-                align-items: center;
-                gap: 8px;
-                min-width: 0;
-            }
-            .j-brand-name {
-                color: #ffffff;
-                font-size: 1.06rem;
-                font-weight: 900;
-                line-height: 1.2;
-                white-space: nowrap;
-            }
-            .j-brand-badge {
-                display: inline-flex;
-                align-items: center;
-                gap: 5px;
-                padding: 4px 9px;
-                border-radius: 999px;
-                background: rgba(212, 175, 55, 0.16);
-                border: 1px solid rgba(251, 191, 36, 0.45);
-                color: #fbbf24;
-                font-size: 0.74rem;
-                font-weight: 800;
-                white-space: nowrap;
-                flex-shrink: 0;
-            }
-            .j-brand-papers-svg {
-                width: 24px;
-                height: 24px;
-                flex-shrink: 0;
-            }
+            .j-opt-drawer.open { right: 0; }
             .j-opt-close {
-                background: rgba(255, 255, 255, 0.08);
-                border: 1px solid rgba(255, 255, 255, 0.18);
-                color: #fff;
-                width: 32px;
-                height: 32px;
-                border-radius: 8px;
-                cursor: pointer;
-                font-size: 1rem;
-                flex-shrink: 0;
+                background: var(--bg-subcard, #f1f5f9); border: 1px solid var(--border-color, #cbd5e1);
+                color: var(--text-main, #0f172a); border-radius: 10px; width: 34px; height: 34px;
+                cursor: pointer; font-weight: 800; flex-shrink: 0;
             }
             .j-opt-label {
-                font-size: 0.78rem;
-                color: #94a3b8;
-                font-weight: 700;
-                margin-top: 4px;
+                font-size: 0.74rem; font-weight: 800; color: var(--text-muted, #64748b);
+                margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-color, rgba(148,163,184,0.25));
+                letter-spacing: 0.2px;
             }
             .j-opt-btn {
-                width: 100%;
-                text-align: right;
-                padding: 10px 12px;
-                border-radius: 10px;
-                border: 1px solid rgba(255, 255, 255, 0.1);
-                background: rgba(255, 255, 255, 0.05);
-                color: #f1f5f9;
-                font-family: inherit;
-                font-size: 0.88rem;
-                font-weight: 700;
-                cursor: pointer;
-                transition: all 0.2s ease;
-                display: flex;
-                align-items: center;
-                justify-content: space-between;
+                width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 9px 11px; border-radius: 11px; border: 1px solid var(--border-color, #e2e8f0);
+                background: var(--bg-subcard, #f8fafc); color: var(--text-main, #0f172a);
+                font-family: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+                text-align: right; transition: all 0.18s ease;
             }
             .j-opt-btn:hover {
-                background: rgba(212, 175, 55, 0.18);
-                border-color: #d4af37;
-                color: #fde68a;
+                border-color: var(--accent, #2563eb); background: var(--accent-soft, rgba(37,99,235,0.08));
+                transform: translateX(-2px);
             }
             .j-opt-grid {
-                display: grid;
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
+                display: grid; grid-template-columns: 1fr 1fr; gap: 7px;
+            }
+            .j-opt-grid .j-opt-btn { justify-content: center; text-align: center; font-size: 0.78rem; padding: 8px 6px; }
+            .j-opt-stat-bar {
+                display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+                background: var(--bg-main, #f1f5f9); padding: 8px; border-radius: 12px;
+                border: 1px solid var(--border-color, #e2e8f0); text-align: center; font-size: 0.72rem;
+            }
+            .j-opt-stat-bar strong { display: block; font-size: 0.95rem; color: var(--primary, #2563eb); }
+            @media (max-width: 768px) {
+                .j-opt-fab { bottom: 14px; right: 12px; padding: 8px 12px; font-size: 0.78rem; }
             }
         `;
         document.head.appendChild(style);
@@ -2335,10 +2458,8 @@ function selectReviewKeyword(kwKey, btn) {
         const fab = document.createElement("button");
         fab.type = "button";
         fab.className = "j-opt-fab";
-        fab.id = "jOptFabBtn";
-        fab.title = "قائمة إضافية سريعة";
-        fab.setAttribute("aria-label", "فتح القائمة الجانبية الإضافية");
-        fab.textContent = "☰";
+        fab.id = "jOptSidebarFab";
+        fab.innerHTML = `<span>💻</span><span>برمجتهالك • أدوات</span>`;
 
         const backdrop = document.createElement("div");
         backdrop.className = "j-opt-backdrop";
@@ -2362,26 +2483,48 @@ function selectReviewKeyword(kwKey, btn) {
                         </svg>
                         <strong class="j-brand-name">برمجتهالك</strong>
                     </div>
-                    <span class="j-brand-badge">📄 أوراق بحثية</span>
+                    <span class="j-brand-badge">💻 منصة + أدوات</span>
                 </div>
                 <button type="button" class="j-opt-close" id="jOptCloseBtn" aria-label="إغلاق القائمة">✕</button>
             </div>
 
-            <span class="j-opt-label">الأقسام</span>
-            <button type="button" class="j-opt-btn" data-tab="home"><span>المقدمة والخطة</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="team"><span>الأبحاث الفردية (5)</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="analytics"><span>النتائج والمحاكي</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="conclusion"><span>الخلاصة والتقييم</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="about"><span>من نحن</span><span>←</span></button>
+            <div class="j-opt-stat-bar">
+                <div><strong>5</strong>محاور</div>
+                <div><strong>7</strong>مراجع</div>
+                <div><strong>2027</strong>البكالوريا</div>
+            </div>
 
-            <span class="j-opt-label">أدوات سريعة</span>
+            <span class="j-opt-label">🧭 أقسام المنصة</span>
+            <button type="button" class="j-opt-btn" data-tab="home"><span>🏠 المقدمة والخطة</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="team"><span>📚 الأبحاث الفردية (5)</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="analytics"><span>📊 النتائج والمحاكي</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="conclusion"><span>🎯 الخلاصة والتقييم</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" data-tab="about"><span>👥 من نحن</span><span>←</span></button>
+
+            <span class="j-opt-label">💻 أدوات برمجية تفاعلية</span>
             <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jOptPdf">استكشاف / طباعة</button>
-                <button type="button" class="j-opt-btn" id="jOptPres">عرض</button>
+                <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 محرر HTML/JS</button>
+                <button type="button" class="j-opt-btn" id="jDevJson">📦 فاحص JSON</button>
+                <button type="button" class="j-opt-btn" id="jDevSec">🔐 تشفير وباسورد</button>
+                <button type="button" class="j-opt-btn" id="jDevColors">🎨 ألوان HEX/RGB</button>
+            </div>
+            <button type="button" class="j-opt-btn" id="jDevCodeLab"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
+
+            <span class="j-opt-label">🤖 المساعد والمحتوى</span>
+            <button type="button" class="j-opt-btn" id="jOptAiChat"><span>🤖 فتح المساعد الذكي المتطور</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" id="jOptGlossary"><span>📖 قاموس مصطلحات AI والبرمجة</span><span>←</span></button>
+            <button type="button" class="j-opt-btn" id="jOptGuide"><span>⚡ دليل المنصة وفيديو الشرح</span><span>←</span></button>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jOptPdf">📄 ملف البحث</button>
+                <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
+            </div>
+
+            <span class="j-opt-label">⚙️ المظهر والخط</span>
+            <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jOptFontPlus">+A تكبير</button>
                 <button type="button" class="j-opt-btn" id="jOptFontMinus">-A تصغير</button>
             </div>
-            <button type="button" class="j-opt-btn" id="jOptTheme">تبديل الوضع الليلي / النهاري</button>
+            <button type="button" class="j-opt-btn" id="jOptTheme"><span>🌙 تبديل الوضع الليلي / النهاري</span><span>✨</span></button>
         `;
 
         document.body.appendChild(backdrop);
@@ -2408,6 +2551,34 @@ function selectReviewKeyword(kwKey, btn) {
                 if (typeof window.switchTab === "function") window.switchTab(target);
                 closeDrawer();
             });
+        });
+
+        drawer.querySelector("#jDevSandbox").addEventListener("click", () => { closeDrawer(); openDevToolModal("sandbox"); });
+        drawer.querySelector("#jDevJson").addEventListener("click", () => { closeDrawer(); openDevToolModal("json"); });
+        drawer.querySelector("#jDevSec").addEventListener("click", () => { closeDrawer(); openDevToolModal("security"); });
+        drawer.querySelector("#jDevColors").addEventListener("click", () => { closeDrawer(); openDevToolModal("colors"); });
+        drawer.querySelector("#jOptGlossary").addEventListener("click", () => { closeDrawer(); openDevToolModal("glossary"); });
+
+        drawer.querySelector("#jDevCodeLab").addEventListener("click", () => {
+            closeDrawer();
+            if (typeof window.switchTab === "function") window.switchTab("home");
+            setTimeout(() => {
+                const lab = document.getElementById("codeLabCard");
+                if (lab) lab.scrollIntoView({ behavior: "smooth", block: "start" });
+            }, 120);
+        });
+
+        drawer.querySelector("#jOptAiChat").addEventListener("click", () => {
+            closeDrawer();
+            const win = document.getElementById("aiChatWindow");
+            if (typeof window.toggleChatBot === "function" && (!win || !win.classList.contains("open"))) {
+                window.toggleChatBot();
+            }
+        });
+
+        drawer.querySelector("#jOptGuide").addEventListener("click", () => {
+            closeDrawer();
+            if (typeof window.openGuideModal === "function") window.openGuideModal();
         });
 
         drawer.querySelector("#jOptPdf").addEventListener("click", () => {
