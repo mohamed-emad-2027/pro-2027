@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jaafaria-bac-2027-v4';
+const CACHE_NAME = 'jaafaria-bac-2027-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -31,7 +31,9 @@ self.addEventListener('fetch', (event) => {
     url.includes('firebasedatabase.app') ||
     url.includes('api.openai.com') ||
     url.includes('workers.dev') ||
-    url.includes('pollinations.ai')
+    url.includes('pollinations.ai') ||
+    url.includes('ai.hackclub.com') ||
+    url.includes('api.duckduckgo.com')
   ) {
     return;
   }

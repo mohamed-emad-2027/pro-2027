@@ -1573,7 +1573,7 @@ async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages
 async function queryGlobalCloudRace(systemPrompt, question, historyMessages, imageAttachment, signal) {
     const messages = buildOpenAiMessages(systemPrompt, historyMessages, question, imageAttachment);
 
-    const fetchPollinationsModel = async (modelId, label) => {
+    const fetchPollinationsPost = async (modelId, label) => {
         const res = await fetchWithTimeout(
             'https://text.pollinations.ai/openai',
             {
@@ -1586,28 +1586,79 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     temperature: 0.65
                 })
             },
-            imageAttachment ? 12000 : 7500
+            imageAttachment ? 14000 : 10000
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const rawText = await res.text();
+        let extracted = '';
+        try {
+            const data = JSON.parse(rawText);
+            extracted = data?.choices?.[0]?.message?.content || '';
+        } catch (_) {
+            extracted = rawText;
+        }
+        const cleaned = cleanAIOutput(extracted);
+        if (!cleaned) throw new Error('Empty output');
+        return { text: cleaned, source: label };
+    };
+
+    const fetchPollinationsGet = async (modelId, label) => {
+        const shortSys = 'أنت مساعد ذكي لمشروع أبحاث البكالوريا 2027 (AI, ML, DL, GenAI) بمدرسة الجعفرية الثانوية. أجب بالعربية بوضوح وإيجاز مفيد.';
+        const fullPrompt = shortSys + '\nالسؤال: ' + question;
+        const url = 'https://text.pollinations.ai/' + encodeURIComponent(fullPrompt) + '?model=' + encodeURIComponent(modelId);
+        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 10000);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const raw = await res.text();
+        const cleaned = cleanAIOutput(raw);
+        if (!cleaned) throw new Error('Empty output');
+        return { text: cleaned, source: label };
+    };
+
+    const fetchHackClubAi = async () => {
+        const res = await fetchWithTimeout(
+            'https://ai.hackclub.com/chat/completions',
+            {
+                method: 'POST',
+                signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ messages })
+            },
+            10000
         );
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
-        const text = cleanAIOutput(data?.choices?.[0]?.message?.content);
-        if (!text) throw new Error('Empty output');
-        return { text, source: label };
+        const cleaned = cleanAIOutput(data?.choices?.[0]?.message?.content);
+        if (!cleaned) throw new Error('Empty output');
+        return { text: cleaned, source: '🌐 Live Cloud AI' };
+    };
+
+    const fetchDuckDuckGoInstant = async () => {
+        const url = 'https://api.duckduckgo.com/?q=' + encodeURIComponent(question) + '&format=json&no_html=1&skip_disambig=1';
+        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 6000);
+        if (!res.ok) throw new Error('DDG failed');
+        const data = await res.json();
+        const abs = (data?.AbstractText || data?.Answer || '').trim();
+        if (!abs || abs.length < 15) throw new Error('No DDG abstract');
+        return { text: abs, source: '🌐 DuckDuckGo Live' };
     };
 
     if (imageAttachment && imageAttachment.dataUrl) {
         return await Promise.any([
-            fetchPollinationsModel('openai', '⚡ OpenAI Vision (تلقائي)'),
-            fetchPollinationsModel('openai-large', '🧠 OpenAI Pro Vision (تلقائي)')
+            fetchPollinationsPost('openai', '⚡ OpenAI Vision (تلقائي)'),
+            fetchPollinationsPost('openai-large', '🧠 OpenAI Pro Vision (تلقائي)')
         ]);
     }
 
-    return await Promise.any([
-        fetchPollinationsModel('openai', '⚡ OpenAI Cloud (تلقائي)'),
-        fetchPollinationsModel('openai-large', '🧠 OpenAI Pro (تلقائي)'),
-        fetchPollinationsModel('openai-fast', '⚡ OpenAI Fast (تلقائي)'),
-        fetchPollinationsModel('mistral', '🌐 Cloud AI (تلقائي)')
-    ]);
+    try {
+        return await Promise.any([
+            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر)'),
+            fetchPollinationsPost('openai', '⚡ OpenAI Cloud (مباشر)'),
+            fetchHackClubAi(),
+            fetchPollinationsGet('mistral', '🌐 Cloud AI (مباشر)')
+        ]);
+    } catch (_) {
+        return await fetchDuckDuckGoInstant();
+    }
 }
 
 async function askBot(question, imageAttachment) {
@@ -1752,7 +1803,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 13000 : 9000);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 15000 : 12000);
             const raced = await queryGlobalCloudRace(
                 systemPrompt,
                 effectiveQuestion,
