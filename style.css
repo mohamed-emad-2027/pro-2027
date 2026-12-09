@@ -2017,7 +2017,8 @@ body {
 /* === إشعار تثبيت التطبيق الأنيق + تنظيم المسافات === */
 .pwa-install-banner {
     position: fixed;
-    bottom: 24px;
+    top: 20px;
+    bottom: auto;
     left: 50%;
     transform: translateX(-50%);
     z-index: 9980;
@@ -2034,11 +2035,11 @@ body {
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
-    animation: bannerSlideUp 0.4s var(--ease-spring);
+    animation: bannerSlideDown 0.4s var(--ease-spring);
 }
 
-@keyframes bannerSlideUp {
-    from { opacity: 0; transform: translate(-50%, 24px); }
+@keyframes bannerSlideDown {
+    from { opacity: 0; transform: translate(-50%, -24px); }
     to { opacity: 1; transform: translate(-50%, 0); }
 }
 
@@ -2103,7 +2104,8 @@ body {
 
 @media (max-width: 540px) {
     .pwa-install-banner {
-        bottom: 16px;
+        top: 14px;
+        bottom: auto;
         padding: 12px 14px;
     }
     .pwa-banner-actions {
