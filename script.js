@@ -2,10 +2,14 @@
 // 🚀 محرك الذكاء الاصطناعي العالمي الفائق - منصة أبحاث البكالوريا 2027
 // المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) | تطوير: المبرمج محمد عماد عباس
 // =========================================================================
-const KEY_PART_1 = "AQ.Ab8RN6IU74L_7c0geHBnpzuy";
-const KEY_PART_2 = "1jMg5sVUkDmoQcMVTdeOGiJYFQ";
-const DEFAULT_GEMINI_KEY = (KEY_PART_1 + KEY_PART_2).replace(/\s+/g, '');
 const API_PANEL_PASSCODE = "Mohmmed@2030#.";
+const AI_PROXY_URL = ""; // ضع رابط Cloudflare Worker هنا لتشغيل OpenAI بأمان بدون كشف المفتاح
+const USER_OPENAI_KEY_STORAGE = "custom_openai_key_2027";
+const OPENAI_MODELS = [
+    { id: 'gpt-4o-mini', label: '⚡ GPT-4o Mini (OpenAI)' },
+    { id: 'gpt-4o', label: '🧠 GPT-4o (OpenAI)' },
+    { id: 'gpt-4.1-mini', label: '⚡ GPT-4.1 Mini (OpenAI)' }
+];
 // =========================================================================
 
 // ============== أداة الإشعارات السريعة (Pro Toast) ==============
@@ -778,10 +782,10 @@ function injectProChatbotUI() {
         toolbar.id = 'proAiToolbar';
         toolbar.className = 'pro-ai-toolbar';
         toolbar.innerHTML = `
-            <span class="pro-ai-status"><span class="pro-ai-dot"></span> AI Pro 2027 متصل</span>
+            <span class="pro-ai-status"><span class="pro-ai-dot"></span> OpenAI متصل تلقائياً</span>
             <div class="pro-ai-tools-btns">
                 <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()" title="تغيير صورة المساعد الذكي">🖼️ صورة</button>
-                <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح Gemini API">🔒 API</button>
+                <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح OpenAI API">🔒 API</button>
                 <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()" title="تحميل المحادثة كملف">📄 تصدير</button>
                 <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="مسح المحادثة">🗑️</button>
             </div>
@@ -804,9 +808,9 @@ function injectProChatbotUI() {
         apiPanel.id = 'proApiPanel';
         apiPanel.className = 'pro-api-panel';
         apiPanel.innerHTML = `
-            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini API هنا">
+            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح OpenAI API هنا (sk-...)">
             <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
-            <button type="button" onclick="testGeminiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر جوجل">🔍 فحص</button>
+            <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر OpenAI">🔍 فحص</button>
             <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
         `;
         chatWin.insertBefore(apiPanel, messagesBox);
@@ -1069,7 +1073,7 @@ function toggleApiKeyPanel() {
     panel.classList.add('open');
     const inp = document.getElementById('proApiKeyInput');
     if (inp) {
-        try { inp.value = localStorage.getItem('custom_gemini_key_2027') || ''; } catch (_) {}
+        try { inp.value = localStorage.getItem(USER_OPENAI_KEY_STORAGE) || ''; } catch (_) {}
     }
 }
 
@@ -1079,48 +1083,61 @@ function lockApiPanel() {
     appendSystemNotice('🔒 تم قفل لوحة API بنجاح.');
 }
 
-async function testGeminiApiKey() {
+async function testOpenAiApiKey() {
     const inp = document.getElementById('proApiKeyInput');
     const typed = inp ? inp.value.trim() : '';
     let saved = '';
-    try { saved = (localStorage.getItem('custom_gemini_key_2027') || '').trim(); } catch (_) {}
-    const keyToTest = typed || saved || DEFAULT_GEMINI_KEY;
+    try { saved = (localStorage.getItem(USER_OPENAI_KEY_STORAGE) || '').trim(); } catch (_) {}
+    const keyToTest = typed || saved;
 
-    if (!keyToTest) {
-        appendSystemNotice('⚠️ لا يوجد مفتاح API للفحص. الصق المفتاح أولاً.');
+    if (!keyToTest && !AI_PROXY_URL) {
+        appendSystemNotice('⚠️ لا يوجد مفتاح OpenAI API للفحص. الصق المفتاح (sk-...) أو أضف رابط Cloudflare Worker في AI_PROXY_URL.');
         return;
     }
 
-    appendSystemNotice('🔍 جاري فحص الاتصال بسيرفر Google Gemini...');
+    appendSystemNotice(keyToTest ? '🔍 جاري فحص الاتصال بسيرفر OpenAI...' : '🔍 جاري فحص الاتصال عبر Cloudflare Worker...');
     try {
-        const res = await fetchWithTimeout(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-            {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-goog-api-key': keyToTest
+        const testPayload = {
+            model: 'gpt-4o-mini',
+            messages: [{ role: 'user', content: 'قل مرحباً بكلمتين فقط' }],
+            max_tokens: 20
+        };
+        const res = keyToTest
+            ? await fetchWithTimeout(
+                'https://api.openai.com/v1/chat/completions',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + keyToTest
+                    },
+                    body: JSON.stringify(testPayload)
                 },
-                body: JSON.stringify({
-                    contents: [{ parts: [{ text: 'قل مرحباً بكلمتين فقط' }] }],
-                    generationConfig: { maxOutputTokens: 20, thinkingConfig: { thinkingBudget: 0 } }
-                })
-            },
-            8000
-        );
+                8000
+            )
+            : await fetchWithTimeout(
+                AI_PROXY_URL,
+                {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ model: 'gpt-4o-mini', stream: false, payload: testPayload })
+                },
+                8000
+            );
+
         if (res.ok) {
-            appendSystemNotice('✅ الاتصال بسيرفر جوجل Gemini سليم 100% والمفتاح يعمل بنجاح!');
+            appendSystemNotice('✅ الاتصال بسيرفر OpenAI سليم 100% ويعمل بنجاح!');
         } else if (res.status === 400) {
-            appendSystemNotice('⛔ خطأ 400: المفتاح غير صالح أو صيغته غير صحيحة. تأكد من نسخه كاملاً بدون مسافات.');
+            appendSystemNotice('⛔ خطأ 400: صيغة الطلب أو المفتاح غير صحيحة. تأكد من نسخ المفتاح كاملاً بدون مسافات.');
         } else if (res.status === 401 || res.status === 403) {
-            appendSystemNotice('⛔ خطأ ' + res.status + ': المفتاح مرفوض أو مقيد بدومين آخر. تأكد من تفعيل Generative Language API ومنح صلاحية رابط موقعك.');
+            appendSystemNotice('⛔ خطأ ' + res.status + ': مفتاح OpenAI مرفوض أو منتهي الصلاحية.');
         } else if (res.status === 429) {
-            appendSystemNotice('⚠️ خطأ 429: تم تجاوز حد الطلبات المجاني في الدقيقة، انتظر قليلاً ثم أعد المحاولة.');
+            appendSystemNotice('⚠️ خطأ 429: تم تجاوز حد الطلبات أو نفد رصيد الحساب على OpenAI.');
         } else {
             appendSystemNotice('⚠️ استجابة غير متوقعة من الخادم: HTTP ' + res.status);
         }
     } catch (e) {
-        appendSystemNotice('⚠️ تعذر الوصول لسيرفر جوجل (تأكد من الاتصال بالإنترنت).');
+        appendSystemNotice('⚠️ تعذر الوصول لسيرفر OpenAI (تأكد من الاتصال بالإنترنت).');
     }
 }
 
@@ -1129,13 +1146,13 @@ function saveProApiKey() {
     if (!inp) return;
     const val = inp.value.trim();
     if (val.length > 15) {
-        try { localStorage.setItem('custom_gemini_key_2027', val); } catch (_) {}
+        try { localStorage.setItem(USER_OPENAI_KEY_STORAGE, val); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
-        appendSystemNotice('✅ تم تفعيل مفتاح Google Gemini API الشخصي بنجاح وتم قفل اللوحة!');
+        appendSystemNotice('✅ تم تفعيل مفتاح OpenAI API الشخصي بنجاح وتم قفل اللوحة!');
     } else if (!val) {
-        try { localStorage.removeItem('custom_gemini_key_2027'); } catch (_) {}
+        try { localStorage.removeItem(USER_OPENAI_KEY_STORAGE); } catch (_) {}
         document.getElementById('proApiPanel').classList.remove('open');
-        appendSystemNotice('🔄 تمت العودة للوضع التلقائي الهجين وتم قفل اللوحة.');
+        appendSystemNotice('🔄 تمت العودة للوضع التلقائي السحابي وتم قفل اللوحة.');
     }
 }
 
@@ -1417,59 +1434,76 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
     }, 12);
 }
 
-async function callGeminiNonStream(modelName, apiKey, parts, signal) {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
-    const res = await fetch(url, {
-        method: 'POST',
-        signal,
-        headers: {
-            'Content-Type': 'application/json',
-            'X-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: modelName === 'gemini-2.5-flash'
-                ? { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
-                : { temperature: 0.65, maxOutputTokens: 2048 }
-        })
-    });
+function buildOpenAiMessages(systemPrompt, historyMessages, userQuestion, imageAttachment) {
+    const msgs = [{ role: 'system', content: systemPrompt }];
+    if (Array.isArray(historyMessages)) {
+        historyMessages.forEach(m => {
+            if (m && m.role && m.content) {
+                msgs.push({
+                    role: m.role === 'assistant' ? 'assistant' : 'user',
+                    content: String(m.content)
+                });
+            }
+        });
+    }
+    if (imageAttachment && imageAttachment.dataUrl) {
+        msgs.push({
+            role: 'user',
+            content: [
+                { type: 'text', text: userQuestion },
+                { type: 'image_url', image_url: { url: imageAttachment.dataUrl } }
+            ]
+        });
+    } else {
+        msgs.push({ role: 'user', content: userQuestion });
+    }
+    return msgs;
+}
+
+async function sendOpenAiRequest(modelName, apiKey, payload, stream, signal) {
+    const useProxy = Boolean(AI_PROXY_URL && !apiKey);
+    const url = useProxy ? AI_PROXY_URL : 'https://api.openai.com/v1/chat/completions';
+    const headers = { 'Content-Type': 'application/json' };
+    if (!useProxy) {
+        headers['Authorization'] = 'Bearer ' + apiKey;
+    }
+    const body = useProxy
+        ? JSON.stringify({ model: modelName, stream: Boolean(stream), payload })
+        : JSON.stringify(payload);
+
+    return await fetch(url, { method: 'POST', signal, headers, body });
+}
+
+async function callOpenAiNonStream(modelName, apiKey, messages, signal) {
+    const payload = {
+        model: modelName,
+        messages,
+        temperature: 0.65,
+        max_tokens: 2048,
+        stream: false
+    };
+    const res = await sendOpenAiRequest(modelName, apiKey, payload, false, signal);
     if (!res.ok) {
         const err = new Error('HTTP ' + res.status);
         err.status = res.status;
         throw err;
     }
     const data = await res.json();
-    return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    return (data?.choices?.[0]?.message?.content || '').trim();
 }
 
-async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, onChunk, signal) {
-    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':streamGenerateContent?alt=sse';
-    const parts = [{ text: promptText }];
-    if (imageAttachment && imageAttachment.base64) {
-        parts.push({
-            inlineData: {
-                mimeType: imageAttachment.mimeType || 'image/jpeg',
-                data: imageAttachment.base64
-            }
-        });
-    }
+async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages, userQuestion, imageAttachment, onChunk, signal) {
+    const messages = buildOpenAiMessages(systemPrompt, historyMessages, userQuestion, imageAttachment);
+    const payload = {
+        model: modelName,
+        messages,
+        temperature: 0.65,
+        max_tokens: 2048,
+        stream: true
+    };
 
     try {
-        const res = await fetch(url, {
-            method: 'POST',
-            signal,
-            headers: {
-                'Content-Type': 'application/json',
-                'X-goog-api-key': apiKey
-            },
-            body: JSON.stringify({
-                contents: [{ parts }],
-                generationConfig: modelName === 'gemini-2.5-flash'
-                    ? { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
-                    : { temperature: 0.65, maxOutputTokens: 2048 }
-            })
-        });
-
+        const res = await sendOpenAiRequest(modelName, apiKey, payload, true, signal);
         if (!res.ok) {
             const err = new Error('HTTP ' + res.status);
             err.status = res.status;
@@ -1480,19 +1514,22 @@ async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, 
             const rawText = await res.text();
             let combined = '';
             rawText.split('\n').forEach(line => {
-                if (line.startsWith('data:')) {
-                    try {
-                        const obj = JSON.parse(line.slice(5).trim());
-                        const part = obj?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                        combined += part;
-                    } catch (_) {}
+                const trimmed = line.trim();
+                if (trimmed.startsWith('data:')) {
+                    const jsonStr = trimmed.slice(5).trim();
+                    if (jsonStr && jsonStr !== '[DONE]') {
+                        try {
+                            const obj = JSON.parse(jsonStr);
+                            combined += obj?.choices?.[0]?.delta?.content || '';
+                        } catch (_) {}
+                    }
                 }
             });
             if (combined.trim()) {
                 onChunk(combined);
                 return combined.trim();
             }
-            return await callGeminiNonStream(modelName, apiKey, parts, signal);
+            return await callOpenAiNonStream(modelName, apiKey, messages, signal);
         }
 
         const reader = res.body.getReader();
@@ -1514,7 +1551,7 @@ async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, 
                 if (!jsonStr || jsonStr === '[DONE]') continue;
                 try {
                     const parsed = JSON.parse(jsonStr);
-                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const chunkText = parsed?.choices?.[0]?.delta?.content || '';
                     if (chunkText) {
                         fullText += chunkText;
                         onChunk(fullText);
@@ -1524,16 +1561,18 @@ async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, 
         }
 
         if (fullText.trim()) return fullText.trim();
-        return await callGeminiNonStream(modelName, apiKey, parts, signal);
+        return await callOpenAiNonStream(modelName, apiKey, messages, signal);
     } catch (streamErr) {
         if (streamErr && (streamErr.status === 400 || streamErr.status === 401 || streamErr.status === 403 || streamErr.status === 429)) {
             throw streamErr;
         }
-        return await callGeminiNonStream(modelName, apiKey, parts, signal);
+        return await callOpenAiNonStream(modelName, apiKey, messages, signal);
     }
 }
 
-async function queryGlobalCloudRace(systemPrompt, question, historyMessages, signal) {
+async function queryGlobalCloudRace(systemPrompt, question, historyMessages, imageAttachment, signal) {
+    const messages = buildOpenAiMessages(systemPrompt, historyMessages, question, imageAttachment);
+
     const fetchPollinationsModel = async (modelId, label) => {
         const res = await fetchWithTimeout(
             'https://text.pollinations.ai/openai',
@@ -1543,13 +1582,11 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, sig
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     model: modelId,
-                    messages: [
-                        { role: 'system', content: systemPrompt },
-                        ...historyMessages
-                    ]
+                    messages,
+                    temperature: 0.65
                 })
             },
-            5500
+            imageAttachment ? 12000 : 7500
         );
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const data = await res.json();
@@ -1558,36 +1595,19 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, sig
         return { text, source: label };
     };
 
-    const fetchWikipediaAr = async () => {
-        const cleanQ = question.replace(/[؟?!.,،"«»]/g, '').trim();
-        if (cleanQ.length < 3) throw new Error('Too short');
-        const searchUrl = 'https://ar.wikipedia.org/w/api.php?action=opensearch&search=' +
-            encodeURIComponent(cleanQ) + '&limit=1&namespace=0&format=json&origin=*';
-        const sRes = await fetchWithTimeout(searchUrl, { signal }, 4000);
-        if (!sRes.ok) throw new Error('Wiki search failed');
-        const sData = await sRes.json();
-        const title = sData?.[1]?.[0];
-        if (!title) throw new Error('No wiki title');
-        const sumUrl = 'https://ar.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title);
-        const sumRes = await fetchWithTimeout(sumUrl, { signal }, 4000);
-        if (!sumRes.ok) throw new Error('Wiki summary failed');
-        const sumData = await sumRes.json();
-        if (!sumData?.extract || sumData.extract.length < 25) throw new Error('No extract');
-        return {
-            text: '📚 **' + title + '**\n' + sumData.extract,
-            source: '📚 Wikipedia Global'
-        };
-    };
-
-    try {
+    if (imageAttachment && imageAttachment.dataUrl) {
         return await Promise.any([
-            fetchPollinationsModel('openai', '🌐 Live Cloud AI (OpenAI)'),
-            fetchPollinationsModel('openai-large', '🌐 Live Cloud AI (Pro)'),
-            fetchPollinationsModel('mistral', '🌐 Live Cloud AI (Mistral)')
+            fetchPollinationsModel('openai', '⚡ OpenAI Vision (تلقائي)'),
+            fetchPollinationsModel('openai-large', '🧠 OpenAI Pro Vision (تلقائي)')
         ]);
-    } catch (_) {
-        return await fetchWikipediaAr();
     }
+
+    return await Promise.any([
+        fetchPollinationsModel('openai', '⚡ OpenAI Cloud (تلقائي)'),
+        fetchPollinationsModel('openai-large', '🧠 OpenAI Pro (تلقائي)'),
+        fetchPollinationsModel('openai-fast', '⚡ OpenAI Fast (تلقائي)'),
+        fetchPollinationsModel('mistral', '🌐 Cloud AI (تلقائي)')
+    ]);
 }
 
 async function askBot(question, imageAttachment) {
@@ -1642,13 +1662,12 @@ async function askBot(question, imageAttachment) {
     }
 
     let customSavedKey = '';
-    try { customSavedKey = (localStorage.getItem('custom_gemini_key_2027') || '').trim(); } catch (_) {}
-    const activeGeminiKey = customSavedKey || DEFAULT_GEMINI_KEY;
+    try { customSavedKey = (localStorage.getItem(USER_OPENAI_KEY_STORAGE) || '').trim(); } catch (_) {}
+    const hasOpenAiAccess = Boolean(customSavedKey || AI_PROXY_URL);
 
-    const recentMemory = aiChatHistory
-        .slice(-4)
-        .map(m => (m.role === 'user' ? 'المستخدم: ' : 'المساعد: ') + m.text)
-        .join('\n');
+    const priorHistoryMessages = aiChatHistory
+        .slice(-5, -1)
+        .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
 
     const systemPrompt =
         'أنت المساعد البحثي الذكي السريع للمشروع الثالث "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية - الصف الثاني البكالوريا). ' +
@@ -1679,22 +1698,19 @@ async function askBot(question, imageAttachment) {
     let liveReply = null;
     let sourceName = '🧠 AI Pro Engine';
 
-    // 1) Try Google Gemini Global Models (supports both Text & External Images!)
-    if (activeGeminiKey) {
-        const geminiModels = [
-            { id: 'gemini-2.5-flash', label: '⚡ Gemini 2.5 Flash (Google)' },
-            { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Lite (Google)' },
-            { id: 'gemini-2.0-flash', label: '⚡ Gemini 2.0 Flash (Google)' }
-        ];
+    // 1) Try OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
+    if (hasOpenAiAccess) {
         const streamTextEl = document.createElement('div');
 
-        for (const gm of geminiModels) {
+        for (const om of OPENAI_MODELS) {
             try {
                 let startedStreaming = false;
-                const fullStreamed = await streamGeminiLive(
-                    gm.id,
-                    activeGeminiKey,
-                    systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory,
+                const fullStreamed = await streamOpenAiLive(
+                    om.id,
+                    customSavedKey,
+                    systemPrompt,
+                    priorHistoryMessages,
+                    effectiveQuestion,
                     imageAttachment,
                     (partial) => {
                         if (!startedStreaming) {
@@ -1711,7 +1727,7 @@ async function askBot(question, imageAttachment) {
                 if (cleaned) {
                     clearTimeout(timeoutId);
                     liveReply = cleaned;
-                    sourceName = gm.label;
+                    sourceName = om.label;
                     streamTextEl.innerHTML = formatProBotHtml(liveReply);
                     if (!imageAttachment) {
                         aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
@@ -1732,18 +1748,25 @@ async function askBot(question, imageAttachment) {
         }
     }
 
-    // 2) Parallel Race across Global Cloud AI Servers (for text queries, fresh 8s budget so Gemini errors never block Cloud AI!)
-    if (!liveReply && !imageAttachment && activeAiAbortController) {
+    // 2) Keyless Automatic OpenAI Cloud Engine (works out-of-the-box for BOTH text & images with zero keys!)
+    if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), 8000);
-            const historyMsgs = aiChatHistory.slice(-4).map(m => ({ role: m.role, content: m.text }));
-            const raced = await queryGlobalCloudRace(systemPrompt, effectiveQuestion, historyMsgs, cloudController.signal);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 13000 : 9000);
+            const raced = await queryGlobalCloudRace(
+                systemPrompt,
+                effectiveQuestion,
+                priorHistoryMessages,
+                imageAttachment,
+                cloudController.signal
+            );
             clearTimeout(cloudTimer);
             if (raced && raced.text) {
                 liveReply = raced.text;
                 sourceName = raced.source;
-                aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
+                if (!imageAttachment) {
+                    aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
+                }
             }
         } catch (_) {}
     }
@@ -1751,7 +1774,7 @@ async function askBot(question, imageAttachment) {
     clearTimeout(timeoutId);
     activeAiAbortController = null;
     const finalAnswer = liveReply || (imageAttachment
-        ? '⚠️ تعذر تحليل الصورة حالياً. تأكد من الاتصال بالإنترنت وصلاحية مفتاح Gemini API ثم حاول مرة أخرى.'
+        ? '⚠️ تعذر تحليل الصورة حالياً بسبب ضعف الاتصال بالإنترنت. حاول مرة أخرى خلال لحظات أو صغّر حجم الصورة.'
         : getUniversalKnowledgeReply(effectiveQuestion));
     renderStreamedBotResponse(botDiv, finalAnswer, sourceName, effectiveQuestion);
 }
@@ -3004,7 +3027,7 @@ function renderAuthUserChip(session) {
     if (existing) existing.remove();
     if (!session || !session.email) return;
 
-    const navControls = document.querySelector('.nav-controls') || document.querySelector('header .container') || document.querySelector('nav');
+    const navControls = document.querySelector('.nav-actions') || document.querySelector('.nav-container') || document.querySelector('nav');
     if (!navControls) return;
 
     const chip = document.createElement('div');
@@ -3260,4 +3283,63 @@ function initSiteAuthGate() {
         openSiteAuthGate();
     }
 }
+
+// ============== المستكشف التفاعلي للتسلسل الهيكلي (AI <- ML <- DL <- GenAI) ==============
+const HIERARCHY_LAYERS = {
+    ai: {
+        tag: 'الطبقة 1 • المظلة الشاملة (AI)',
+        title: 'الذكاء الاصطناعي (Artificial Intelligence)',
+        desc: 'المجال الأوسع الذي يشمل أي نظام برمجي يحاكي قدرات بشرية مثل الاستدلال والتصنيف واتخاذ القرار، سواء عبر قواعد صريحة يكتبها المبرمج أو عبر التعلم من البيانات.',
+        role: 'في النهج التقليدي داخل AI يكتب المبرمج شروط If-Else بوضوح، وعليه تحديثها يدوياً كلما تغيرت حيل الرسائل المزعجة.',
+        example: 'مثال: فلتر بريد يعتمد على قائمة كلمات محظورة'
+    },
+    ml: {
+        tag: 'الطبقة 2 • فرع من AI (ML)',
+        title: 'التعلم الآلي (Machine Learning)',
+        desc: 'فرع من الذكاء الاصطناعي تتعلم فيه الخوارزميات الأنماط تلقائياً من أمثلة وبيانات سابقة بدلاً من برمجة كل قاعدة يدوياً، وينقسم إلى تعلم بإشراف وبدون إشراف.',
+        role: 'يتحول دور المبرمج إلى جمع البيانات المسماة وتنظيفها، وتقسيمها إلى تدريب واختبار، وقياس دقة النموذج.',
+        example: 'مثال: نموذج Naive Bayes لتصنيف Spam / Ham'
+    },
+    dl: {
+        tag: 'الطبقة 3 • فرع من ML (DL)',
+        title: 'التعلم العميق (Deep Learning)',
+        desc: 'تخصص داخل التعلم الآلي يعتمد على الشبكات العصبية الاصطناعية متعددة الطبقات لاستخلاص السمات المتدرجة من النصوص والصور والصوت، مع حدود علمية واضحة لتشبيهه بالدماغ البشري.',
+        role: 'يصمم المبرمج بنية الطبقات ويضبط معاملات التدريب ويهيئ البيانات الكبيرة دون هندسة كل سمة يدوياً.',
+        example: 'مثال: شبكة عصبية تفهم سياق الجملة الاحتيالية'
+    },
+    genai: {
+        tag: 'الطبقة 4 • التطبيق التوليدي (GenAI)',
+        title: 'الذكاء الاصطناعي التوليدي (Generative AI)',
+        desc: 'نماذج عميقة قادرة على إنتاج محتوى جديد (نصوص، أكواد، صور) استناداً للتدريب على كميات هائلة من البيانات، لكنها قد تتعرض لظاهرة «الهلوسة» فتنتج خطأً بصياغة مقنعة.',
+        role: 'يتسع دور المبرمج إلى صياغة التوجيهات (Prompting)، ومراجعة المخرجات واختبارها عملياً والتحقق من المصادر الموثوقة.',
+        example: 'مثال: Gemini لمساعدة المبرمج مع مراجعة الكود'
+    }
+};
+let currentHierarchyKey = 'ai';
+function selectHierarchyLayer(key, btn) {
+    const data = HIERARCHY_LAYERS[key];
+    if (!data) return;
+    currentHierarchyKey = key;
+    document.querySelectorAll('.h-ring').forEach(el => el.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    else document.querySelector(`.h-ring[data-layer="${key}"]`)?.classList.add('active');
+    const tagEl = document.getElementById('hLayerTag');
+    const titleEl = document.getElementById('hLayerTitle');
+    const descEl = document.getElementById('hLayerDesc');
+    const roleEl = document.getElementById('hLayerRole');
+    const exEl = document.getElementById('hLayerExample');
+    if (tagEl) tagEl.textContent = data.tag;
+    if (titleEl) titleEl.textContent = data.title;
+    if (descEl) descEl.textContent = data.desc;
+    if (roleEl) roleEl.textContent = data.role;
+    if (exEl) exEl.textContent = data.example;
+}
+function askAiCurrentHierarchy() {
+    const data = HIERARCHY_LAYERS[currentHierarchyKey];
+    if (!data) return;
+    const win = document.getElementById('aiChatWindow');
+    if (!win || !win.classList.contains('open')) toggleChatBot();
+    askBot(`اشرح لي "${data.title}" وعلاقتها بالتسلسل الهيكلي ودور المبرمج مع مثال عملي.`);
+}
+document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai'); });
 

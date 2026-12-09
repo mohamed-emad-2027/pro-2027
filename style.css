@@ -2484,3 +2484,16 @@ html, body {
         height: 50px !important;
     }
 }
+
+.hierarchy-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 1.4rem; align-items: center; margin-top: 0.5rem; }
+.hierarchy-rings { display: flex; flex-direction: column; gap: 10px; }
+.h-ring { width: 100%; text-align: right; padding: 0.95rem 1.15rem; border-radius: 15px; border: 1.5px solid var(--border-color); background: var(--bg-subcard); color: var(--text-main); font-family: inherit; font-weight: 800; font-size: 0.94rem; cursor: pointer; transition: all 0.24s var(--ease-spring); }
+.h-ring-ml { width: 94%; margin-right: auto; }
+.h-ring-dl { width: 88%; margin-right: auto; }
+.h-ring-genai { width: 82%; margin-right: auto; }
+.h-ring:hover { border-color: var(--accent); transform: translateX(-4px); }
+.h-ring.active { background: linear-gradient(135deg, #0f2942, #1e4976); color: #fff; border-color: var(--accent); box-shadow: var(--shadow-md); }
+[data-theme="dark"] .h-ring.active { background: linear-gradient(135deg, #0284c7, #0ea5e9); color: #fff; }
+.hierarchy-detail-box { background: var(--bg-subcard); border: 1px solid var(--border-glow); border-radius: 18px; padding: 1.25rem; }
+.hierarchy-detail-box h3 { margin: 0.65rem 0 0.4rem; color: var(--primary); font-size: 1.18rem; }
+@media (max-width: 900px) { .hierarchy-grid { grid-template-columns: 1fr; } .h-ring, .h-ring-ml, .h-ring-dl, .h-ring-genai { width: 100%; } }

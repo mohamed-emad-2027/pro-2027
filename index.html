@@ -293,6 +293,46 @@
                     </ul>
                 </article>
 
+                <!-- المستكشف التفاعلي للتسلسل الهيكلي -->
+                <article class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard">
+                    <div class="card-top">
+                        <span class="icon-badge">🧬</span>
+                        <div>
+                            <h2 style="margin:0;">المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)</h2>
+                            <p class="sim-desc" style="margin:0;">اضغط على أي طبقة لاستعراض تعريفها العلمي وتغير دور المبرمج ومثالها التطبيقي</p>
+                        </div>
+                    </div>
+                    <div class="hierarchy-grid">
+                        <div class="hierarchy-rings" role="group" aria-label="طبقات الذكاء الاصطناعي">
+                            <button type="button" class="h-ring h-ring-ai active" data-layer="ai" onclick="selectHierarchyLayer('ai', this)">
+                                <span class="h-ring-label">AI — الذكاء الاصطناعي (المظلة الشاملة)</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-ml" data-layer="ml" onclick="selectHierarchyLayer('ml', this)">
+                                <span class="h-ring-label">ML — التعلم الآلي</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-dl" data-layer="dl" onclick="selectHierarchyLayer('dl', this)">
+                                <span class="h-ring-label">DL — التعلم العميق</span>
+                            </button>
+                            <button type="button" class="h-ring h-ring-genai" data-layer="genai" onclick="selectHierarchyLayer('genai', this)">
+                                <span class="h-ring-label">GenAI — الذكاء الاصطناعي التوليدي</span>
+                            </button>
+                        </div>
+                        <div class="hierarchy-detail-box" id="hierarchyDetailBox">
+                            <span class="axis-tag" id="hLayerTag">الطبقة 1 • المظلة الشاملة (AI)</span>
+                            <h3 id="hLayerTitle">الذكاء الاصطناعي (Artificial Intelligence)</h3>
+                            <p id="hLayerDesc"></p>
+                            <div class="modal-paper-section" style="margin:0.8rem 0;">
+                                <strong>👨‍💻 دور المبرمج في هذه الطبقة:</strong>
+                                <p id="hLayerRole" style="margin-top:4px;"></p>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between;">
+                                <span id="hLayerExample" class="role-pill"></span>
+                                <button type="button" class="modal-nav-btn" onclick="askAiCurrentHierarchy()">🤖 اسأل المساعد الذكي عن هذه الطبقة</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
                 <!-- مختبر مقارنة الكود الحي (ميزة مضافة) -->
                 <article class="glass-card span-2 code-lab-card" id="codeLabCard">
                     <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
