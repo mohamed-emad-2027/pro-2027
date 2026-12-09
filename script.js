@@ -771,6 +771,63 @@ function injectProChatbotUI() {
             }
             .pro-mic-btn:hover, .pro-img-btn:hover { border-color: var(--primary); color: var(--primary); }
             .pro-mic-btn.listening { background: #ef4444; color: #fff; border-color: #ef4444; animation: proPulse 0.8s infinite; }
+            .ai-chat-window.pro-fullscreen {
+                position: fixed !important; inset: 14px !important; width: auto !important;
+                height: auto !important; max-width: none !important; max-height: none !important;
+                z-index: 99999 !important; border-radius: 20px !important;
+            }
+            .pro-quick-modes {
+                display: flex; gap: 6px; padding: 6px 10px; overflow-x: auto;
+                background: rgba(15, 23, 42, 0.03); border-top: 1px solid var(--border);
+                scrollbar-width: none;
+            }
+            .pro-quick-modes::-webkit-scrollbar { display: none; }
+            .pro-mode-pill {
+                flex-shrink: 0; background: var(--bg-card); border: 1px solid var(--border);
+                color: var(--text-main); border-radius: 999px; padding: 4px 10px;
+                font-size: 0.72rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: 0.2s;
+            }
+            .pro-mode-pill:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+            .pro-code-wrap {
+                margin: 8px 0; border-radius: 10px; overflow: hidden;
+                border: 1px solid rgba(148, 163, 184, 0.25); background: #0f172a; color: #e2e8f0;
+                direction: ltr; text-align: left;
+            }
+            .pro-code-head {
+                display: flex; align-items: center; justify-content: space-between;
+                padding: 5px 10px; background: #1e293b; font-size: 0.72rem; color: #94a3b8;
+                font-family: monospace;
+            }
+            .pro-code-copy {
+                background: rgba(255,255,255,0.1); color: #f8fafc; border: none;
+                border-radius: 5px; padding: 2px 8px; font-size: 0.7rem; cursor: pointer;
+                font-family: inherit;
+            }
+            .pro-code-copy:hover { background: #38bdf8; color: #0f172a; }
+            .pro-code-wrap pre {
+                margin: 0; padding: 10px 12px; overflow-x: auto; font-size: 0.8rem;
+                line-height: 1.5; font-family: 'Fira Code', Consolas, monospace;
+            }
+            .pro-md-table-wrap {
+                overflow-x: auto; margin: 8px 0; border-radius: 10px;
+                border: 1px solid var(--border);
+            }
+            .pro-md-table {
+                width: 100%; border-collapse: collapse; font-size: 0.78rem;
+            }
+            .pro-md-table th, .pro-md-table td {
+                padding: 6px 8px; border-bottom: 1px solid var(--border); text-align: right;
+            }
+            .pro-md-table th {
+                background: rgba(15, 41, 66, 0.08); font-weight: 800; color: var(--primary);
+            }
+            .pro-md-link {
+                color: #0284c7; font-weight: 700; text-decoration: underline;
+            }
+            .pro-md-quote {
+                margin: 6px 0; padding: 6px 10px; border-right: 3px solid var(--accent, #d4af37);
+                background: rgba(212, 175, 55, 0.08); border-radius: 6px; font-size: 0.84rem;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -784,6 +841,7 @@ function injectProChatbotUI() {
         toolbar.innerHTML = `
             <span class="pro-ai-status"><span class="pro-ai-dot"></span> OpenAI متصل تلقائياً</span>
             <div class="pro-ai-tools-btns">
+                <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="تكبير أو تصغير نافذة المساعد">⛶ تكبير</button>
                 <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()" title="تغيير صورة المساعد الذكي">🖼️ صورة</button>
                 <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح OpenAI API">🔒 API</button>
                 <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()" title="تحميل المحادثة كملف">📄 تصدير</button>
@@ -829,6 +887,19 @@ function injectProChatbotUI() {
     const botInput = document.getElementById('botInput');
     if (botInput && botInput.parentElement) {
         const inputWrap = botInput.parentElement;
+
+        if (!document.getElementById('proQuickModesBar')) {
+            const qm = document.createElement('div');
+            qm.id = 'proQuickModesBar';
+            qm.className = 'pro-quick-modes';
+            qm.innerHTML = `
+                <button type="button" class="pro-mode-pill" onclick="askBot('اشرح لي الفرق بين AI و ML و DL و GenAI مع جدول مقارنة ومثال عملي')">📊 مقارنة شاملة</button>
+                <button type="button" class="pro-mode-pill" onclick="askBot('اكتب لي كود بايثون عملي ومشروح لتصنيف البريد المزعج بالتعلم الآلي')">💻 كود بايثون</button>
+                <button type="button" class="pro-mode-pill" onclick="askBot('ما هي أحدث تطورات الذكاء الاصطناعي التوليدي في 2026 ومخاطر الهلوسة؟')">🌐 بحث حي</button>
+                <button type="button" class="pro-mode-pill" onclick="askBot('لخص لي المحاور الخمسة لبحث مدرسة الجعفرية الثانوية بشكل منظم')">📝 ملخص البحث</button>
+            `;
+            inputWrap.parentElement.insertBefore(qm, inputWrap);
+        }
 
         if (!document.getElementById('proChatImgPreviewBar')) {
             const previewBar = document.createElement('div');
@@ -937,6 +1008,24 @@ function appendUserMessageRow(text, imageDataUrl) {
     row.appendChild(bubble);
     box.appendChild(row);
     box.scrollTop = box.scrollHeight;
+}
+
+function toggleChatFullscreen() {
+    const win = document.getElementById('aiChatWindow');
+    if (!win) return;
+    win.classList.toggle('pro-fullscreen');
+}
+
+function copyProCodeBlock(btn) {
+    const codeEl = btn?.closest('.pro-code-wrap')?.querySelector('code');
+    if (!codeEl) return;
+    const raw = codeEl.textContent || '';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(raw);
+    }
+    const orig = btn.textContent;
+    btn.textContent = '✅ نُسخ';
+    setTimeout(() => (btn.textContent = orig), 1500);
 }
 
 function toggleAvatarPanel() {
@@ -1296,8 +1385,15 @@ async function fetchWithTimeout(url, options, timeoutMs) {
 
 function cleanAIOutput(raw) {
     if (!raw) return null;
-    const cleaned = raw.split(/\n---|\*\*Sponsor|Support Pollinations/i)[0].trim();
-    if (!cleaned || cleaned.length < 3 || cleaned.startsWith('<!DOCTYPE') || cleaned.startsWith('{')) {
+    let cleaned = String(raw)
+        .replace(/\n---\s*\n\*\*Sponsor[\s\S]*$/i, '')
+        .replace(/\*\*Sponsor[\s\S]*$/i, '')
+        .replace(/Support Pollinations[\s\S]*$/i, '')
+        .trim();
+    if (!cleaned || cleaned.length < 2 || cleaned.startsWith('<!DOCTYPE') || cleaned.startsWith('<html')) {
+        return null;
+    }
+    if (cleaned.startsWith('{') && cleaned.includes('"error"')) {
         return null;
     }
     return cleaned;
@@ -1315,16 +1411,56 @@ function getSuggestedFollowups(q) {
 }
 
 function formatProBotHtml(text) {
-    const escaped = String(text || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    return escaped
-        .replace(/^###\s+(.+)$/gm, '<strong style="display:block;font-size:0.96rem;margin:6px 0 2px;color:var(--primary);">$1</strong>')
+    const codeBlocks = [];
+    let src = String(text || '').replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        const safeCode = code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').trim();
+        const label = (lang || 'code').toUpperCase();
+        codeBlocks.push(
+            '<div class="pro-code-wrap"><div class="pro-code-head"><span>' + label +
+            '</span><button type="button" class="pro-code-copy" onclick="copyProCodeBlock(this)">📋 نسخ</button></div><pre><code>' +
+            safeCode + '</code></pre></div>'
+        );
+        return '%%CODEBLOCK_' + idx + '%%';
+    });
+
+    src = src.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    // Convert Markdown tables into styled HTML tables
+    src = src.replace(/((?:^\|.+\|\s*\n?){2,})/gm, (tableBlock) => {
+        const rows = tableBlock.trim().split('\n').filter(r => r.trim().startsWith('|'));
+        if (rows.length < 2) return tableBlock;
+        const parseCells = (row) => row.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        const headers = parseCells(rows[0]);
+        const isSep = /^[-:|\s]+$/.test(rows[1].replace(/\|/g, ''));
+        const bodyRows = rows.slice(isSep ? 2 : 1);
+        let html = '<div class="pro-md-table-wrap"><table class="pro-md-table"><thead><tr>';
+        headers.forEach(h => { html += '<th>' + h + '</th>'; });
+        html += '</tr></thead><tbody>';
+        bodyRows.forEach(r => {
+            const cells = parseCells(r);
+            html += '<tr>';
+            headers.forEach((_, i) => { html += '<td>' + (cells[i] || '') + '</td>'; });
+            html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        return html;
+    });
+
+    src = src
+        .replace(/^##\s+(.+)$/gm, '<strong style="display:block;font-size:1rem;margin:8px 0 4px;color:var(--primary);border-bottom:1px solid var(--border);padding-bottom:2px;">$1</strong>')
+        .replace(/^###\s+(.+)$/gm, '<strong style="display:block;font-size:0.93rem;margin:6px 0 2px;color:var(--primary);">$1</strong>')
+        .replace(/^&gt;\s+(.+)$/gm, '<div class="pro-md-quote">$1</div>')
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a class="pro-md-link" href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
         .replace(/`([^`]+)`/g, '<code style="background:rgba(15,23,42,0.12);padding:1px 5px;border-radius:5px;font-family:monospace;font-size:0.84em;">$1</code>')
         .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
         .replace(/^\s*[-*]\s+/gm, '• ')
         .replace(/\n/g, '<br>');
+
+    codeBlocks.forEach((block, i) => {
+        src = src.replace('%%CODEBLOCK_' + i + '%%', block);
+    });
+    return src;
 }
 
 function stopActiveAiGeneration() {
@@ -1570,8 +1706,86 @@ async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages
     }
 }
 
+async function fetchLiveWebContext(question, signal) {
+    const cleanQ = question.replace(/[؟?!.,،"«»]/g, ' ').trim();
+    if (cleanQ.length < 3) return '';
+    const snippets = [];
+
+    const tryDdg = async () => {
+        const res = await fetchWithTimeout(
+            'https://api.duckduckgo.com/?q=' + encodeURIComponent(cleanQ) + '&format=json&no_html=1&skip_disambig=1',
+            { method: 'GET', signal },
+            2500
+        );
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d?.AbstractText) {
+            snippets.push(`- [DuckDuckGo](${d.AbstractURL || 'https://duckduckgo.com'}): ${d.AbstractText}`);
+        }
+    };
+
+    const tryOpenAlex = async () => {
+        const res = await fetchWithTimeout(
+            'https://api.openalex.org/works?search=' + encodeURIComponent(cleanQ) + '&per-page=2',
+            { method: 'GET', signal },
+            2500
+        );
+        if (!res.ok) return;
+        const d = await res.json();
+        (d?.results || []).forEach(w => {
+            if (w?.title) {
+                const url = w.doi || w.id || 'https://openalex.org';
+                snippets.push(`- [${w.title} (${w.publication_year || ''})](${url})`);
+            }
+        });
+    };
+
+    const tryStackExchange = async () => {
+        if (!/(code|python|js|javascript|html|css|api|error|bug|كود|برمجة|بايثون|جافاسكريبت)/i.test(question)) return;
+        const res = await fetchWithTimeout(
+            'https://api.stackexchange.com/2.3/search/advanced?order=desc&sort=relevance&q=' + encodeURIComponent(cleanQ) + '&site=stackoverflow&pagesize=2',
+            { method: 'GET', signal },
+            2500
+        );
+        if (!res.ok) return;
+        const d = await res.json();
+        (d?.items || []).forEach(it => {
+            if (it?.title && it?.link) {
+                snippets.push(`- [StackOverflow: ${it.title}](${it.link})`);
+            }
+        });
+    };
+
+    await Promise.allSettled([tryDdg(), tryOpenAlex(), tryStackExchange()]);
+    return snippets.length ? ('\n\nمراجع حية من الإنترنت للاستناد إليها عند الحاجة:\n' + snippets.join('\n')) : '';
+}
+
 async function queryGlobalCloudRace(systemPrompt, question, historyMessages, imageAttachment, signal) {
     const messages = buildOpenAiMessages(systemPrompt, historyMessages, question, imageAttachment);
+    const randSeed = Math.floor(Math.random() * 999999);
+
+    const fetchLlm7Ai = async (modelId, label) => {
+        const res = await fetchWithTimeout(
+            'https://api.llm7.io/v1/chat/completions',
+            {
+                method: 'POST',
+                signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: modelId,
+                    messages,
+                    temperature: 0.65,
+                    max_tokens: 1500
+                })
+            },
+            imageAttachment ? 14000 : 10000
+        );
+        if (!res.ok) throw new Error('LLM7 HTTP ' + res.status);
+        const data = await res.json();
+        const cleaned = cleanAIOutput(data?.choices?.[0]?.message?.content);
+        if (!cleaned) throw new Error('LLM7 empty');
+        return { text: cleaned, source: label };
+    };
 
     const fetchPollinationsPost = async (modelId, label) => {
         const res = await fetchWithTimeout(
@@ -1583,12 +1797,13 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                 body: JSON.stringify({
                     model: modelId,
                     messages,
+                    seed: randSeed,
                     temperature: 0.65
                 })
             },
             imageAttachment ? 14000 : 10000
         );
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('Poll POST HTTP ' + res.status);
         const rawText = await res.text();
         let extracted = '';
         try {
@@ -1598,19 +1813,45 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
             extracted = rawText;
         }
         const cleaned = cleanAIOutput(extracted);
-        if (!cleaned) throw new Error('Empty output');
+        if (!cleaned) throw new Error('Poll POST empty');
+        return { text: cleaned, source: label };
+    };
+
+    const fetchPollinationsRootPost = async (modelId, label) => {
+        const res = await fetchWithTimeout(
+            'https://text.pollinations.ai/',
+            {
+                method: 'POST',
+                signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages,
+                    model: modelId,
+                    seed: randSeed,
+                    private: true
+                })
+            },
+            10000
+        );
+        if (!res.ok) throw new Error('Poll Root HTTP ' + res.status);
+        const raw = await res.text();
+        const cleaned = cleanAIOutput(raw);
+        if (!cleaned) throw new Error('Poll Root empty');
         return { text: cleaned, source: label };
     };
 
     const fetchPollinationsGet = async (modelId, label) => {
-        const shortSys = 'أنت مساعد ذكي لمشروع أبحاث البكالوريا 2027 (AI, ML, DL, GenAI) بمدرسة الجعفرية الثانوية. أجب بالعربية بوضوح وإيجاز مفيد.';
-        const fullPrompt = shortSys + '\nالسؤال: ' + question;
-        const url = 'https://text.pollinations.ai/' + encodeURIComponent(fullPrompt) + '?model=' + encodeURIComponent(modelId);
+        const shortSys = 'أجب بالعربية بوضوح وإيجاز مفيد كمساعد بحثي ذكي.';
+        const url = 'https://text.pollinations.ai/' +
+            encodeURIComponent(question) +
+            '?model=' + encodeURIComponent(modelId) +
+            '&system=' + encodeURIComponent(shortSys) +
+            '&seed=' + randSeed;
         const res = await fetchWithTimeout(url, { method: 'GET', signal }, 10000);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('Poll GET HTTP ' + res.status);
         const raw = await res.text();
         const cleaned = cleanAIOutput(raw);
-        if (!cleaned) throw new Error('Empty output');
+        if (!cleaned) throw new Error('Poll GET empty');
         return { text: cleaned, source: label };
     };
 
@@ -1621,15 +1862,19 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                 method: 'POST',
                 signal,
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ messages })
+                body: JSON.stringify({
+                    model: 'qwen/qwen3-32b',
+                    messages,
+                    temperature: 0.65
+                })
             },
             10000
         );
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+        if (!res.ok) throw new Error('HackClub HTTP ' + res.status);
         const data = await res.json();
         const cleaned = cleanAIOutput(data?.choices?.[0]?.message?.content);
-        if (!cleaned) throw new Error('Empty output');
-        return { text: cleaned, source: '🌐 Live Cloud AI' };
+        if (!cleaned) throw new Error('HackClub empty');
+        return { text: cleaned, source: '🌐 Live Cloud AI (HackClub)' };
     };
 
     const fetchDuckDuckGoInstant = async () => {
@@ -1644,19 +1889,56 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
 
     if (imageAttachment && imageAttachment.dataUrl) {
         return await Promise.any([
-            fetchPollinationsPost('openai', '⚡ OpenAI Vision (تلقائي)'),
-            fetchPollinationsPost('openai-large', '🧠 OpenAI Pro Vision (تلقائي)')
+            fetchLlm7Ai('gpt-4o-mini', '⚡ OpenAI Vision (LLM7)'),
+            fetchPollinationsPost('openai', '⚡ OpenAI Vision (مباشر)'),
+            fetchPollinationsPost('openai-large', '🧠 OpenAI Pro Vision (مباشر)')
         ]);
     }
 
+    const webCtx = await fetchLiveWebContext(question, signal).catch(() => '');
+    const groundedSystem = webCtx ? (systemPrompt + webCtx) : systemPrompt;
+    const groundedMessages = buildOpenAiMessages(groundedSystem, historyMessages, question, imageAttachment);
+
+    const fetchLlm7Grounded = async (modelId, label) => {
+        const res = await fetchWithTimeout(
+            'https://api.llm7.io/v1/chat/completions',
+            {
+                method: 'POST',
+                signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: modelId,
+                    messages: groundedMessages,
+                    temperature: 0.65,
+                    max_tokens: 1800
+                })
+            },
+            11000
+        );
+        if (!res.ok) throw new Error('LLM7 HTTP ' + res.status);
+        const data = await res.json();
+        const cleaned = cleanAIOutput(data?.choices?.[0]?.message?.content);
+        if (!cleaned) throw new Error('LLM7 empty');
+        return { text: cleaned, source: label };
+    };
+
     try {
         return await Promise.any([
-            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر)'),
-            fetchPollinationsPost('openai', '⚡ OpenAI Cloud (مباشر)'),
+            fetchLlm7Grounded('gpt-4o', '🧠 GPT-4o (مباشر من النت)'),
+            fetchLlm7Grounded('gpt-4o-mini', '⚡ GPT-4o Mini (مباشر من النت)'),
+            fetchPollinationsPost('searchgpt', '🌐 SearchGPT (بحث حي من النت)'),
+            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر من النت)'),
+            fetchPollinationsRootPost('openai', '⚡ OpenAI Cloud (مباشر من النت)'),
             fetchHackClubAi(),
-            fetchPollinationsGet('mistral', '🌐 Cloud AI (مباشر)')
+            fetchPollinationsGet('mistral', '🌐 Mistral Live (مباشر من النت)')
         ]);
     } catch (_) {
+        if (webCtx) {
+            return {
+                text: '### 🌐 نتائج حية من الإنترنت\n' + webCtx.replace(/^\n+/, ''),
+                source: '🌐 Live Web Search'
+            };
+        }
         return await fetchDuckDuckGoInstant();
     }
 }
@@ -1727,7 +2009,7 @@ async function askBot(question, imageAttachment) {
         'المبرمج مازن أبو صابر (المحور الثالث: الشبكات العصبية الاصطناعية في التعلم العميق)، ' +
         'المبرمج محمد أحمد (المحور الرابع: مقارنة دور المبرمج بين النهجين واستطلاع GenAI)، ' +
         'والمبرمج محمد عماد (المحور الخامس: تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة). ' +
-        'أجب بأسلوب ذكي، ودود، وواضح جداً بالعربية المبسطة (أو المصرية المهذبة إذا سألك بالعامية)، واشرح الفكرة بشكل وافٍ ومنظم مع أمثلة عملية ونقاط مرتبة عند الحاجة، تماماً مثل أفضل المساعدين العالميين.';
+        'أجب بإجابات نموذجية عالمية المستوى: ابدأ بالإجابة المباشرة فوراً، ونظّم الشرح بعناوين فرعية (###) ونقاط مركزة، واستخدم جداول Markdown (| ... |) عند المقارنة بين المفاهيم، واكتب أكواداً كاملة مشروحة داخل ``` عند طلب البرمجة، مع الالتزام باللغة العربية الواضحة (أو المصرية المهذبة إذا سُئلت بالعامية) وذكر الروابط الموثوقة إن وجدت.';
 
     const toolbar = document.getElementById('proAiToolbar');
     if (toolbar && !document.getElementById('proStopAiBtn')) {
