@@ -547,176 +547,229 @@ function generateCertificate() {
 }
 
 // =========================================================================
-// ============== 8. مساعد الذكاء الاصطناعي العالمي الفائق =================
+// ============== 8. مساعد الذكاء الاصطناعي العالمي الفائق (أفاتار + صور خارجية + بث مباشر + سيرفرات عالمية) =================
 // =========================================================================
 let aiChatHistory = [];
 let activeTypingTimer = null;
 let activeAiAbortController = null;
+let pendingChatImage = null; // { mimeType, base64, dataUrl, name }
 const aiResponseCache = new Map();
 let isSpeaking = false;
+const CHAT_HISTORY_STORAGE_KEY = 'pro_ai_chat_history_2027';
+const AI_AVATAR_STORAGE_KEY = 'pro_ai_avatar_2027';
+
+const DEFAULT_AI_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">' +
+    '<defs><linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">' +
+    '<stop offset="0%" stop-color="#0ea5e9"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#8b5cf6"/>' +
+    '</linearGradient></defs>' +
+    '<circle cx="60" cy="60" r="58" fill="url(#g)"/>' +
+    '<rect x="28" y="34" width="64" height="50" rx="18" fill="#0f172a" stroke="#e0f2fe" stroke-width="3"/>' +
+    '<circle cx="46" cy="56" r="7" fill="#38bdf8"/><circle cx="74" cy="56" r="7" fill="#38bdf8"/>' +
+    '<circle cx="48" cy="54" r="2.2" fill="#ffffff"/><circle cx="76" cy="54" r="2.2" fill="#ffffff"/>' +
+    '<path d="M46 71 Q60 80 74 71" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<line x1="60" y1="20" x2="60" y2="34" stroke="#e0f2fe" stroke-width="3.5" stroke-linecap="round"/>' +
+    '<circle cx="60" cy="18" r="5" fill="#facc15"/>' +
+    '</svg>'
+);
+
+function getAiAvatarUrl() {
+    try {
+        const saved = localStorage.getItem(AI_AVATAR_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+    } catch (_) {}
+    return DEFAULT_AI_AVATAR;
+}
+
+function applyAiAvatarEverywhere() {
+    const avatarUrl = getAiAvatarUrl();
+
+    const fab = document.querySelector('.ai-fab');
+    if (fab) {
+        fab.innerHTML = `<img src="${avatarUrl}" alt="صورة المساعد الذكي" class="pro-fab-avatar">`;
+    }
+
+    const headerInfo = document.querySelector('.ai-chat-header > div');
+    if (headerInfo && !document.getElementById('proHeaderAvatar')) {
+        const img = document.createElement('img');
+        img.id = 'proHeaderAvatar';
+        img.className = 'pro-header-avatar';
+        img.src = avatarUrl;
+        img.alt = 'المساعد الذكي';
+        headerInfo.style.display = 'flex';
+        headerInfo.style.alignItems = 'center';
+        headerInfo.style.gap = '10px';
+        const textWrap = document.createElement('div');
+        textWrap.style.display = 'flex';
+        textWrap.style.flexDirection = 'column';
+        while (headerInfo.firstChild) {
+            textWrap.appendChild(headerInfo.firstChild);
+        }
+        headerInfo.appendChild(img);
+        headerInfo.appendChild(textWrap);
+    } else {
+        const hImg = document.getElementById('proHeaderAvatar');
+        if (hImg) hImg.src = avatarUrl;
+    }
+
+    document.querySelectorAll('.pro-bot-avatar').forEach(el => {
+        el.src = avatarUrl;
+    });
+}
+
+function saveChatHistoryToStorage() {
+    try {
+        const compact = aiChatHistory.slice(-16).map(m => ({
+            role: m.role,
+            text: m.text,
+            source: m.source || ''
+        }));
+        localStorage.setItem(CHAT_HISTORY_STORAGE_KEY, JSON.stringify(compact));
+    } catch (_) {}
+}
+
+function loadChatHistoryFromStorage() {
+    try {
+        const raw = localStorage.getItem(CHAT_HISTORY_STORAGE_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || !parsed.length) return false;
+
+        const box = document.getElementById('aiChatMessages');
+        if (!box) return false;
+        box.innerHTML = '';
+        aiChatHistory = [];
+
+        parsed.forEach(item => {
+            if (!item || !item.text) return;
+            aiChatHistory.push({ role: item.role, text: item.text, source: item.source || '' });
+            if (item.role === 'user') {
+                appendUserMessageRow(item.text, null);
+            } else {
+                const { row, bubble } = createBotMessageRow();
+                bubble.innerHTML = formatProBotHtml(item.text);
+                if (item.source) {
+                    const tag = document.createElement('div');
+                    tag.className = 'pro-msg-actions';
+                    tag.innerHTML = `<span class="pro-source-tag">${item.source}</span>`;
+                    bubble.appendChild(tag);
+                }
+                box.appendChild(row);
+            }
+        });
+        box.scrollTop = box.scrollHeight;
+        return true;
+    } catch (_) {
+        return false;
+    }
+}
 
 function injectProChatbotUI() {
-    if (document.getElementById('proAiStyles')) return;
-
-    const style = document.createElement('style');
-    style.id = 'proAiStyles';
-    style.textContent = `
-        #aiChatWindow {
-            width: min(410px, 94vw) !important;
-            max-height: 82vh !important;
-            border-radius: 18px !important;
-            box-shadow: 0 20px 50px rgba(15, 41, 66, 0.35) !important;
-            border: 1px solid rgba(212, 175, 55, 0.45) !important;
-            overflow: hidden !important;
-        }
-        .pro-ai-toolbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            padding: 6px 12px;
-            background: linear-gradient(90deg, #0b1f33, #143656);
-            border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-            font-size: 11px;
-            color: #e2e8f0;
-        }
-        .pro-ai-status {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-weight: 700;
-            color: #34d399;
-        }
-        .pro-ai-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            box-shadow: 0 0 8px #10b981;
-            animation: proPulse 1.6s infinite;
-        }
-        @keyframes proPulse {
-            0%, 100% { opacity: 1; transform: scale(1); }
-            50% { opacity: 0.4; transform: scale(0.85); }
-        }
-        .pro-ai-tools-btns {
-            display: flex;
-            gap: 4px;
-        }
-        .pro-tool-btn {
-            background: rgba(255, 255, 255, 0.1);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            color: #fff;
-            border-radius: 6px;
-            padding: 2px 7px;
-            font-size: 11px;
-            cursor: pointer;
-            font-family: inherit;
-            transition: 0.2s;
-        }
-        .pro-tool-btn:hover {
-            background: #d4af37;
-            color: #0f2942;
-            border-color: #d4af37;
-        }
-        .pro-api-panel {
-            display: none;
-            padding: 8px 10px;
-            background: #f8fafc;
-            border-bottom: 1px solid #cbd5e1;
-            gap: 6px;
-            align-items: center;
-        }
-        .pro-api-panel.open {
-            display: flex;
-        }
-        .pro-api-panel input {
-            flex: 1;
-            padding: 5px 8px;
-            border-radius: 6px;
-            border: 1px solid #94a3b8;
-            font-size: 11px;
-            direction: ltr;
-        }
-        .pro-api-panel button {
-            background: #0f2942;
-            color: #fff;
-            border: none;
-            border-radius: 6px;
-            padding: 5px 10px;
-            font-size: 11px;
-            cursor: pointer;
-            font-family: inherit;
-        }
-        .pro-msg-actions {
-            display: flex;
-            gap: 6px;
-            margin-top: 6px;
-            padding-top: 5px;
-            border-top: 1px dashed rgba(148, 163, 184, 0.35);
-            font-size: 11px;
-        }
-        .pro-mini-action {
-            background: rgba(15, 41, 66, 0.08);
-            border: none;
-            border-radius: 5px;
-            padding: 2px 7px;
-            font-size: 10.5px;
-            cursor: pointer;
-            color: inherit;
-            font-family: inherit;
-            transition: 0.2s;
-        }
-        .pro-mini-action:hover {
-            background: #d4af37;
-            color: #0f2942;
-        }
-        .pro-source-tag {
-            margin-right: auto;
-            font-size: 10px;
-            opacity: 0.75;
-            font-weight: 600;
-        }
-        .pro-mic-btn {
-            background: #0284c7;
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            padding: 0 10px;
-            cursor: pointer;
-            font-size: 15px;
-            transition: 0.2s;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        .pro-mic-btn.recording {
-            background: #ef4444;
-            animation: proPulse 0.9s infinite;
-        }
-        .pro-followup-chips {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-top: 6px;
-        }
-        .pro-chip {
-            background: linear-gradient(135deg, #0f2942, #1e3a8a);
-            color: #fff;
-            border: 1px solid rgba(212, 175, 55, 0.5);
-            border-radius: 14px;
-            padding: 3px 9px;
-            font-size: 11px;
-            cursor: pointer;
-            font-family: inherit;
-            transition: 0.2s;
-        }
-        .pro-chip:hover {
-            background: #d4af37;
-            color: #0f2942;
-        }
-    `;
-    document.head.appendChild(style);
+    if (!document.getElementById('proAiStyles')) {
+        const style = document.createElement('style');
+        style.id = 'proAiStyles';
+        style.textContent = `
+            .pro-fab-avatar {
+                width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
+            }
+            .ai-fab {
+                padding: 3px !important; overflow: hidden;
+            }
+            .pro-header-avatar {
+                width: 38px; height: 38px; border-radius: 50%; object-fit: cover;
+                border: 2px solid rgba(255,255,255,0.65); flex-shrink: 0; background: #0f172a;
+            }
+            .pro-ai-toolbar {
+                display: flex; align-items: center; justify-content: space-between; gap: 6px;
+                padding: 8px 12px; background: rgba(15, 23, 42, 0.04); border-bottom: 1px solid var(--border);
+                font-size: 0.78rem;
+            }
+            .pro-ai-status {
+                display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--primary);
+            }
+            .pro-ai-dot {
+                width: 8px; height: 8px; border-radius: 50%; background: #10b981;
+                box-shadow: 0 0 0 3px rgba(16,185,129,0.2); animation: proPulse 1.6s infinite;
+            }
+            @keyframes proPulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+            .pro-ai-tools-btns { display: flex; gap: 5px; flex-wrap: wrap; }
+            .pro-tool-btn {
+                background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main);
+                border-radius: 8px; padding: 3px 8px; font-size: 0.75rem; font-weight: 700; cursor: pointer;
+                font-family: inherit; transition: 0.2s;
+            }
+            .pro-tool-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+            .pro-api-panel, .pro-avatar-panel {
+                display: none; padding: 10px 12px; background: var(--bg-main); border-bottom: 1px solid var(--border);
+                gap: 6px; align-items: center; flex-wrap: wrap;
+            }
+            .pro-api-panel.open, .pro-avatar-panel.open { display: flex; }
+            .pro-api-panel input, .pro-avatar-panel input[type="text"] {
+                flex: 1; min-width: 140px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+                background: var(--bg-card); color: var(--text-main); font-size: 0.8rem; font-family: inherit;
+            }
+            .pro-api-panel button, .pro-avatar-panel button {
+                padding: 6px 10px; border-radius: 8px; border: none; background: var(--primary);
+                color: #fff; font-weight: 700; font-size: 0.78rem; cursor: pointer; font-family: inherit;
+            }
+            .pro-msg-row {
+                display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; width: 100%;
+            }
+            .pro-msg-row.user-row { justify-content: flex-end; }
+            .pro-msg-row.bot-row { justify-content: flex-start; }
+            .pro-bot-avatar {
+                width: 30px; height: 30px; border-radius: 50%; object-fit: cover;
+                border: 1.5px solid var(--primary); flex-shrink: 0; background: #0f172a;
+            }
+            .pro-msg-row .bot-msg, .pro-msg-row .user-msg {
+                margin-bottom: 0 !important; max-width: 84%;
+            }
+            .pro-chat-img-preview-bar {
+                display: none; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 8px 12px; background: rgba(37, 99, 235, 0.08);
+                border-top: 1px solid var(--border); font-size: 0.8rem;
+            }
+            .pro-chat-img-preview-bar.show { display: flex; }
+            .pro-chat-img-thumb {
+                width: 44px; height: 44px; border-radius: 8px; object-fit: cover;
+                border: 1px solid var(--primary);
+            }
+            .pro-user-sent-img {
+                display: block; max-width: 100%; max-height: 180px; border-radius: 10px;
+                margin-bottom: 6px; object-fit: cover; border: 1px solid rgba(255,255,255,0.35);
+            }
+            .pro-msg-actions {
+                display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 6px;
+                border-top: 1px dashed rgba(148, 163, 184, 0.35); flex-wrap: wrap;
+            }
+            .pro-mini-action {
+                background: rgba(37, 99, 235, 0.1); color: var(--primary); border: none;
+                border-radius: 6px; padding: 3px 8px; font-size: 0.72rem; font-weight: 700;
+                cursor: pointer; font-family: inherit; transition: 0.2s;
+            }
+            .pro-mini-action:hover { background: var(--primary); color: #fff; }
+            .pro-source-tag {
+                font-size: 0.68rem; color: var(--text-muted); margin-right: auto; font-weight: 700;
+            }
+            .pro-followup-chips {
+                display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px;
+            }
+            .pro-chip {
+                background: var(--bg-main); border: 1px solid var(--border); color: var(--text-main);
+                border-radius: 999px; padding: 3px 9px; font-size: 0.72rem; font-weight: 700;
+                cursor: pointer; font-family: inherit; transition: 0.2s;
+            }
+            .pro-chip:hover { border-color: var(--primary); color: var(--primary); }
+            .pro-mic-btn, .pro-img-btn {
+                background: var(--bg-main); color: var(--text-main); border: 1px solid var(--border);
+                border-radius: 10px; padding: 0 10px; font-size: 1rem; cursor: pointer; transition: 0.2s;
+                height: 38px; display: inline-flex; align-items: center; justify-content: center;
+            }
+            .pro-mic-btn:hover, .pro-img-btn:hover { border-color: var(--primary); color: var(--primary); }
+            .pro-mic-btn.listening { background: #ef4444; color: #fff; border-color: #ef4444; animation: proPulse 0.8s infinite; }
+        `;
+        document.head.appendChild(style);
+    }
 
     const chatWin = document.getElementById('aiChatWindow');
     const messagesBox = document.getElementById('aiChatMessages');
@@ -727,6 +780,7 @@ function injectProChatbotUI() {
         toolbar.innerHTML = `
             <span class="pro-ai-status"><span class="pro-ai-dot"></span> AI Pro 2027 متصل</span>
             <div class="pro-ai-tools-btns">
+                <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()" title="تغيير صورة المساعد الذكي">🖼️ صورة</button>
                 <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح Gemini API">🔒 API</button>
                 <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()" title="تحميل المحادثة كملف">📄 تصدير</button>
                 <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="مسح المحادثة">🗑️</button>
@@ -734,28 +788,256 @@ function injectProChatbotUI() {
         `;
         chatWin.insertBefore(toolbar, messagesBox);
 
+        const avatarPanel = document.createElement('div');
+        avatarPanel.id = 'proAvatarPanel';
+        avatarPanel.className = 'pro-avatar-panel';
+        avatarPanel.innerHTML = `
+            <input type="text" id="proAvatarUrlInput" placeholder="رابط صورة خارجية للمساعد (https://...)">
+            <button type="button" onclick="saveProAvatarUrl()">حفظ</button>
+            <button type="button" onclick="document.getElementById('proAvatarFileInput').click()" title="رفع صورة من جهازك">📁 من الجهاز</button>
+            <button type="button" onclick="resetProAvatar()" style="background:#64748b;" title="استعادة الصورة الافتراضية">↺</button>
+            <input type="file" id="proAvatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFileUpload(event)">
+        `;
+        chatWin.insertBefore(avatarPanel, messagesBox);
+
         const apiPanel = document.createElement('div');
         apiPanel.id = 'proApiPanel';
         apiPanel.className = 'pro-api-panel';
         apiPanel.innerHTML = `
-            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini API (AIzaSy...) هنا">
+            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini API هنا">
             <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
             <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
         `;
         chatWin.insertBefore(apiPanel, messagesBox);
+
+        if (!loadChatHistoryFromStorage()) {
+            const existingWelcome = messagesBox.querySelector('.bot-msg');
+            if (existingWelcome && !existingWelcome.closest('.pro-msg-row')) {
+                const { row, bubble } = createBotMessageRow();
+                bubble.innerHTML = existingWelcome.innerHTML;
+                messagesBox.innerHTML = '';
+                messagesBox.appendChild(row);
+            }
+        }
     }
 
     const botInput = document.getElementById('botInput');
-    if (botInput && botInput.parentElement && !document.getElementById('proMicBtn')) {
-        const micBtn = document.createElement('button');
-        micBtn.type = 'button';
-        micBtn.id = 'proMicBtn';
-        micBtn.className = 'pro-mic-btn';
-        micBtn.title = 'تحدث بصوتك بالعربية';
-        micBtn.textContent = '🎤';
-        micBtn.onclick = startVoiceRecognition;
-        botInput.parentElement.insertBefore(micBtn, botInput);
+    if (botInput && botInput.parentElement) {
+        const inputWrap = botInput.parentElement;
+
+        if (!document.getElementById('proChatImgPreviewBar')) {
+            const previewBar = document.createElement('div');
+            previewBar.id = 'proChatImgPreviewBar';
+            previewBar.className = 'pro-chat-img-preview-bar';
+            previewBar.innerHTML = `
+                <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
+                    <img id="proChatImgThumb" class="pro-chat-img-thumb" src="" alt="معاينة الصورة">
+                    <span id="proChatImgName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;font-weight:700;">صورة جاهزة للإرسال</span>
+                </div>
+                <button type="button" onclick="clearPendingChatImage()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">✕</button>
+            `;
+            inputWrap.parentElement.insertBefore(previewBar, inputWrap);
+        }
+
+        if (!document.getElementById('proImgAttachBtn')) {
+            const imgInput = document.createElement('input');
+            imgInput.type = 'file';
+            imgInput.id = 'proChatImageInput';
+            imgInput.accept = 'image/*';
+            imgInput.style.display = 'none';
+            imgInput.onchange = handleChatImageSelect;
+            inputWrap.appendChild(imgInput);
+
+            const imgBtn = document.createElement('button');
+            imgBtn.type = 'button';
+            imgBtn.id = 'proImgAttachBtn';
+            imgBtn.className = 'pro-img-btn';
+            imgBtn.title = 'إرفاق صورة خارجية لتحليلها بالذكاء الاصطناعي';
+            imgBtn.textContent = '🖼️';
+            imgBtn.onclick = () => imgInput.click();
+            inputWrap.insertBefore(imgBtn, botInput);
+        }
+
+        if (!document.getElementById('proMicBtn')) {
+            const micBtn = document.createElement('button');
+            micBtn.type = 'button';
+            micBtn.id = 'proMicBtn';
+            micBtn.className = 'pro-mic-btn';
+            micBtn.title = 'تحدث بصوتك بالعربية';
+            micBtn.textContent = '🎤';
+            micBtn.onclick = startVoiceRecognition;
+            inputWrap.insertBefore(micBtn, botInput);
+        }
+
+        if (!botInput.dataset.pasteBound) {
+            botInput.dataset.pasteBound = '1';
+            botInput.addEventListener('paste', (e) => {
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (const it of items) {
+                    if (it.type && it.type.startsWith('image/')) {
+                        const file = it.getAsFile();
+                        if (file) processExternalChatImageFile(file);
+                        break;
+                    }
+                }
+            });
+        }
     }
+
+    applyAiAvatarEverywhere();
+}
+
+function createBotMessageRow() {
+    const row = document.createElement('div');
+    row.className = 'pro-msg-row bot-row';
+
+    const avatar = document.createElement('img');
+    avatar.className = 'pro-bot-avatar';
+    avatar.src = getAiAvatarUrl();
+    avatar.alt = 'المساعد الذكي';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'bot-msg';
+    bubble.style.whiteSpace = 'normal';
+
+    row.appendChild(avatar);
+    row.appendChild(bubble);
+    return { row, bubble };
+}
+
+function appendUserMessageRow(text, imageDataUrl) {
+    const box = document.getElementById('aiChatMessages');
+    if (!box) return;
+    const row = document.createElement('div');
+    row.className = 'pro-msg-row user-row';
+
+    const bubble = document.createElement('div');
+    bubble.className = 'user-msg';
+
+    if (imageDataUrl) {
+        const img = document.createElement('img');
+        img.src = imageDataUrl;
+        img.alt = 'صورة مرفقة';
+        img.className = 'pro-user-sent-img';
+        bubble.appendChild(img);
+    }
+
+    if (text) {
+        const span = document.createElement('span');
+        span.textContent = text;
+        bubble.appendChild(span);
+    }
+
+    row.appendChild(bubble);
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+}
+
+function toggleAvatarPanel() {
+    const panel = document.getElementById('proAvatarPanel');
+    if (!panel) return;
+    panel.classList.toggle('open');
+    const apiPanel = document.getElementById('proApiPanel');
+    if (apiPanel) apiPanel.classList.remove('open');
+}
+
+function saveProAvatarUrl() {
+    const inp = document.getElementById('proAvatarUrlInput');
+    if (!inp) return;
+    const url = inp.value.trim();
+    if (!url || !/^https?:\/\/|^data:image\//i.test(url)) {
+        appendSystemNotice('⚠️ أدخل رابط صورة صحيح يبدأ بـ https:// أو اختر صورة من جهازك.');
+        return;
+    }
+    try { localStorage.setItem(AI_AVATAR_STORAGE_KEY, url); } catch (_) {}
+    applyAiAvatarEverywhere();
+    document.getElementById('proAvatarPanel').classList.remove('open');
+    showProToast('✅ تم تحديث صورة المساعد الذكي');
+}
+
+function handleAvatarFileUpload(event) {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    compressImageFile(file, 256, 0.88).then(res => {
+        try { localStorage.setItem(AI_AVATAR_STORAGE_KEY, res.dataUrl); } catch (_) {}
+        applyAiAvatarEverywhere();
+        const panel = document.getElementById('proAvatarPanel');
+        if (panel) panel.classList.remove('open');
+        showProToast('✅ تم تعيين صورة المساعد الذكي بنجاح');
+    }).catch(() => {
+        appendSystemNotice('⚠️ تعذر قراءة الصورة المختارة.');
+    });
+}
+
+function resetProAvatar() {
+    try { localStorage.removeItem(AI_AVATAR_STORAGE_KEY); } catch (_) {}
+    applyAiAvatarEverywhere();
+    const panel = document.getElementById('proAvatarPanel');
+    if (panel) panel.classList.remove('open');
+    showProToast('↺ تمت استعادة صورة المساعد الافتراضية');
+}
+
+function compressImageFile(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('read error'));
+        reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('img error'));
+            img.onload = () => {
+                let w = img.width;
+                let h = img.height;
+                if (w > maxDim || h > maxDim) {
+                    if (w >= h) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                }
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, w, h);
+                const mimeType = 'image/jpeg';
+                const dataUrl = canvas.toDataURL(mimeType, quality);
+                const base64 = dataUrl.split(',')[1];
+                resolve({ mimeType, base64, dataUrl, name: file.name || 'صورة' });
+            };
+            img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+function handleChatImageSelect(event) {
+    const file = event.target?.files?.[0];
+    if (!file) return;
+    processExternalChatImageFile(file);
+    event.target.value = '';
+}
+
+function processExternalChatImageFile(file) {
+    compressImageFile(file, 1024, 0.85).then(res => {
+        pendingChatImage = res;
+        const bar = document.getElementById('proChatImgPreviewBar');
+        const thumb = document.getElementById('proChatImgThumb');
+        const nameEl = document.getElementById('proChatImgName');
+        if (thumb) thumb.src = res.dataUrl;
+        if (nameEl) nameEl.textContent = res.name;
+        if (bar) bar.classList.add('show');
+    }).catch(() => {
+        appendSystemNotice('⚠️ تعذر تجهيز الصورة، جرب صورة أخرى.');
+    });
+}
+
+function clearPendingChatImage() {
+    pendingChatImage = null;
+    const bar = document.getElementById('proChatImgPreviewBar');
+    if (bar) bar.classList.remove('show');
 }
 
 function toggleChatBot() {
@@ -767,6 +1049,8 @@ function toggleChatBot() {
 function toggleApiKeyPanel() {
     const panel = document.getElementById('proApiPanel');
     if (!panel) return;
+    const avPanel = document.getElementById('proAvatarPanel');
+    if (avPanel) avPanel.classList.remove('open');
 
     if (panel.classList.contains('open')) {
         panel.classList.remove('open');
@@ -812,20 +1096,23 @@ function saveProApiKey() {
 function appendSystemNotice(msg) {
     const box = document.getElementById('aiChatMessages');
     if (!box) return;
-    const div = document.createElement('div');
-    div.className = 'bot-msg';
-    div.textContent = msg;
-    box.appendChild(div);
+    const { row, bubble } = createBotMessageRow();
+    bubble.textContent = msg;
+    box.appendChild(row);
     box.scrollTop = box.scrollHeight;
 }
 
 function clearProChat() {
-    if (activeTypingTimer) clearInterval(activeTypingTimer);
+    stopActiveAiGeneration();
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     aiChatHistory = [];
+    try { localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY); } catch (_) {}
     const box = document.getElementById('aiChatMessages');
     if (box) {
-        box.innerHTML = '<div class="bot-msg">مرحباً بك في المساعد الذكي للمشروع الثالث «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI» 2027! 🚀\nاسألني عن المحاور الخمسة، تصنيف البريد المزعج، التعلم الآلي، الشبكات العصبية، أو الهلوسة والتحقق.</div>';
+        box.innerHTML = '';
+        const { row, bubble } = createBotMessageRow();
+        bubble.innerHTML = 'مرحباً بك في المساعد الذكي للمشروع الثالث <strong>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI»</strong> 2027! 🚀<br>يمكنك سؤالي نصياً أو صوتياً أو إرفاق صورة خارجية 🖼️ لتحليلها فوراً.';
+        box.appendChild(row);
     }
 }
 
@@ -835,100 +1122,92 @@ function exportChatTranscript() {
         return;
     }
     let content = 'تقرير محادثة المساعد البحثي الذكي — المشروع الثالث (AI, ML, DL, GenAI) 2027\n';
-    content += 'مدرسة الجعفرية الثانوية المشتركة | تطوير: المبرمج محمد عماد عباس (01055212909)\n';
-    content += 'التاريخ: ' + new Date().toLocaleString('ar-EG') + '\n';
-    content += '====================================================\n\n';
+    content += '='.repeat(60) + '\n\n';
     aiChatHistory.forEach(item => {
-        content += (item.role === 'user' ? '👤 الزائر: ' : '🤖 المساعد الذكي: ') + item.text + '\n\n';
+        content += (item.role === 'user' ? '👤 الطالب/الباحث: ' : '🤖 المساعد الذكي: ') + item.text + '\n\n';
     });
-
-    const blob = new Blob(['\uFEFF' + content], { type: 'text/plain;charset=utf-8' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = 'تقرير_المشروع_الثالث_2027.txt';
-    link.click();
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'محادثة-المساعد-الذكي-2027.txt';
+    a.click();
+    URL.revokeObjectURL(a.href);
 }
 
-function speakArabicText(text, btn) {
+function speakArabicText(text, btnEl) {
     if (!('speechSynthesis' in window)) {
-        appendSystemNotice('⚠️ متصفحك لا يدعم القراءة الصوتية.');
+        appendSystemNotice('⚠️ المتصفح لا يدعم القراءة الصوتية المباشرة.');
         return;
     }
-    if (isSpeaking) {
+    if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
         isSpeaking = false;
-        if (btn) btn.textContent = '🔊 استماع';
+        if (btnEl) btnEl.textContent = '🔊 استماع';
         return;
     }
-    const clean = text.replace(/[^\u0600-\u06FFa-zA-Z0-9\s.,؟!:%()-]/g, ' ');
-    const utter = new SpeechSynthesisUtterance(clean);
+    const cleanText = text.replace(/[*#_`~]/g, '');
+    const utter = new SpeechSynthesisUtterance(cleanText);
     utter.lang = 'ar-EG';
     utter.rate = 1.02;
-    utter.onend = () => {
-        isSpeaking = false;
-        if (btn) btn.textContent = '🔊 استماع';
-    };
     isSpeaking = true;
-    if (btn) btn.textContent = '⏹️ إيقاف';
+    if (btnEl) btnEl.textContent = '⏹️ إيقاف';
+    utter.onend = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 استماع'; };
+    utter.onerror = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 استماع'; };
     window.speechSynthesis.speak(utter);
 }
 
 function startVoiceRecognition() {
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById('proMicBtn');
+    const input = document.getElementById('botInput');
     if (!SpeechRec) {
-        appendSystemNotice('⚠️ الإدخال الصوتي يعمل على متصفح Google Chrome أو Edge.');
+        appendSystemNotice('⚠️ الإملاء الصوتي متاح في متصفحات Chrome / Edge الحديثة.');
         return;
     }
-    const micBtn = document.getElementById('proMicBtn');
-    const recognition = new SpeechRec();
-    recognition.lang = 'ar-EG';
-    recognition.interimResults = false;
-
-    if (micBtn) micBtn.classList.add('recording');
-    recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        if (micBtn) micBtn.classList.remove('recording');
-        if (transcript) askBot(transcript);
+    const rec = new SpeechRec();
+    rec.lang = 'ar-EG';
+    rec.interimResults = false;
+    rec.maxAlternatives = 1;
+    if (micBtn) micBtn.classList.add('listening');
+    rec.onresult = (e) => {
+        const transcript = e.results[0][0].transcript;
+        if (input) input.value = transcript;
+        sendBotMessage();
     };
-    recognition.onerror = () => {
-        if (micBtn) micBtn.classList.remove('recording');
-    };
-    recognition.onend = () => {
-        if (micBtn) micBtn.classList.remove('recording');
-    };
-    recognition.start();
+    rec.onerror = () => { if (micBtn) micBtn.classList.remove('listening'); };
+    rec.onend = () => { if (micBtn) micBtn.classList.remove('listening'); };
+    rec.start();
 }
 
 function trySolveMath(q) {
-    const cleanExpr = q.replace(/[^\d+\-*/().%]/g, '');
-    if (cleanExpr.length >= 3 && /[+\-*/%]/.test(cleanExpr) && /\d/.test(cleanExpr)) {
-        try {
-            const result = Function('"use strict"; return (' + cleanExpr + ')')();
-            if (typeof result === 'number' && isFinite(result)) {
-                return '🧮 ناتج العملية الحسابية (' + cleanExpr + ') هو: ' + result;
-            }
-        } catch (_) {}
-    }
-    return null;
+    const cleaned = q.replace(/\s+/g, '');
+    const match = cleaned.match(/^(\d+(?:\.\d+)?)([+\-*/×÷])(\d+(?:\.\d+)?)$/);
+    if (!match) return null;
+    const a = parseFloat(match[1]);
+    const op = match[2];
+    const b = parseFloat(match[3]);
+    let res = 0;
+    if (op === '+') res = a + b;
+    else if (op === '-') res = a - b;
+    else if (op === '*' || op === '×') res = a * b;
+    else if (op === '/' || op === '÷') res = b !== 0 ? a / b : 'لا يمكن القسمة على صفر';
+    return '🧮 ناتج العملية الحسابية:\n' + a + ' ' + op + ' ' + b + ' = ' + res;
 }
 
 function getUniversalKnowledgeReply(q) {
-    const text = q.trim().toLowerCase();
+    const text = q.toLowerCase();
 
-    if (text.includes('رقم') || text.includes('تليفون') || text.includes('هاتف') || text.includes('واتس') || text.includes('تواصل') || text.includes('موبايل')) {
-        return '📱 رقم التواصل والواتساب المباشر لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس:\n01055212909\nمتاح لأي استفسارات حول المشروع الثالث بمدرسة الجعفرية الثانوية المشتركة.';
+    if (text.includes('رقم') || text.includes('واتس') || text.includes('تليفون') || text.includes('موبايل')) {
+        return '📱 أرقام التواصل الرسمية لفريق البحث (مدرسة الجعفرية الثانوية المشتركة):\n• المبرمج محمد عماد عباس (قائد الفريق والمحور الأول): 01055212909\n• المبرمج فوزي حسين (المحور الثاني): 01060245848\n• المبرمج مازن أبو صابر (المحور الثالث): 01067657729\n• المبرمج محمد أحمد (المحور الرابع): 01092488504\n• المبرمج محمد عماد (المحور الخامس): 01553819259';
     }
-    if (text.includes('فريق') || text.includes('قائد') || text.includes('محمد عماد') || text.includes('فوزي') || text.includes('مازن') || text.includes('محمد أحمد') || text.includes('اعضاء') || text.includes('أعضاء') || text.includes('محاور')) {
-        return '👥 فريق المشروع الثالث بمدرسة الجعفرية الثانوية المشتركة (2027):\n1. المبرمج محمد عماد عباس: المحور الأول (AI والبرمجة التقليدية) وتطوير المنصة — 01055212909.\n2. المبرمج فوزي حسين: المحور الثاني (التعلم الآلي وتدريب نموذج تصنيف البريد المزعج).\n3. المبرمج مازن أبو صابر: المحور الثالث (الشبكات العصبية الاصطناعية في التعلم العميق).\n4. المبرمج محمد أحمد: المحور الرابع (مقارنة دور المبرمج بين النهجين واستطلاع GenAI).\n5. المبرمج محمد عماد: المحور الخامس (تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة).';
+    if (text.includes('محاور') || text.includes('فريق') || text.includes('أعضاء') || text.includes('خمسة')) {
+        return '⚡ المحاور الخمسة للمشروع الثالث (AI, ML, DL, GenAI):\n1. المبرمج محمد عماد عباس: مفهوم الذكاء الاصطناعي وتصنيف البريد المزعج بالبرمجة التقليدية.\n2. المبرمج فوزي حسين: التعلم الآلي (ML) وتدريب نموذج تصنيف البريد المزعج وجودة البيانات المسماة.\n3. المبرمج مازن أبو صابر: التعلم العميق (DL) والشبكات العصبية الاصطناعية وتدرج استخلاص السمات.\n4. المبرمج محمد أحمد: مقارنة دور المبرمج بين النهجين واستطلاع GenAI في بيئات العمل.\n5. المبرمج محمد عماد: تغير دور المبرمج مع GenAI، الهلوسة، التحقق، والخلاصة.';
     }
-    if (text.includes('هلوسة') || text.includes('تحقق') || text.includes('genai') || text.includes('توليدي')) {
-        return '🧠 GenAI والهلوسة والتحقق:\n• يتسع دور المبرمج مع الذكاء الاصطناعي التوليدي (GenAI) ليشمل تقييم المخرجات ومواجهة ظاهرة «الهلوسة» (توليد معلومات أو أكواد غير دقيقة بصياغة واثقة).\n• يتم التحقق عبر فحص المخرجات واختبارها عملياً ومقارنتها بالمصادر الموثوقة قبل الاعتماد عليها.';
+    if (text.includes('هلوسة') || text.includes('تحقق') || text.includes('مخاطر') || text.includes('genai')) {
+        return '🧠 الهلوسة (Hallucination) والتحقق في الذكاء الاصطناعي التوليدي:\n• الهلوسة تعني توليد النموذج لمعلومة غير دقيقة أو مختلقة بصياغة لغوية مقنعة.\n• وفق خلاصة المحور الخامس، يتحول دور المبرمج إلى مراجع ومدقق يتحقق من المخرجات ويختبرها أمنياً ومنطقياً قبل اعتمادها.';
     }
-    if (text.includes('تعلم آلي') || text.includes('تعلم الي') || text.includes('بيانات') || text.includes('إشراف') || text.includes('اشراف') || text.includes('ml')) {
-        return '⚙️ التعلم الآلي (ML) وتصنيف البريد المزعج:\n• يتعلم النموذج من البيانات دون كتابة قاعدة يدوية لكل حالة.\n• يشمل التعلم بإشراف والتعلم بدون إشراف، ويمر بمراحل التدريب والاختبار.\n• تؤثر جودة البيانات المسماة مباشرة في دقة التصنيف.';
-    }
-    if (text.includes('تقليدية') || text.includes('قواعد') || text.includes('مزعج') || text.includes('بريد') || text.includes('فرق') || text.includes('مقارنة') || text.includes('نهجين')) {
-        return '⚖️ مقارنة دور المبرمج بين البرمجة التقليدية والتعلم الآلي:\n• في البرمجة التقليدية: يكتب المبرمج قواعد وشروطاً صريحة ويحدثها يدوياً مع تغير الأساليب.\n• في التعلم الآلي: يركز على جمع البيانات وتسميتها وتدريب النموذج واختباره.\n• يختلفان في الجهد والبيانات والدقة وقابلية التفسير.';
+    if (text.includes('فرق') || text.includes('تقليدية') || text.includes('تعلم آلي') || text.includes('بريد')) {
+        return '📊 الفرق بين البرمجة التقليدية والتعلم الآلي في تصنيف البريد المزعج:\n• البرمجة التقليدية: يكتب المبرمج قواعد صريحة (If-Else) ويحدثها يدوياً مع كل حيلة جديدة.\n• التعلم الآلي (ML): يجمع المبرمج بيانات مسماة (Spam / Ham)، يدرب النموذج لاكتشاف الأنماط تلقائياً، ثم يختبر دقته.';
     }
     if (text.includes('شبكات') || text.includes('عصبية') || text.includes('عميق') || text.includes('دماغ') || text.includes('dl') || text.includes('تسلسل')) {
         return '🔗 التسلسل الهيكلي (AI, ML, DL, GenAI) والتعلم العميق:\n• يمثل AI المظلة الشاملة، يليه ML، ثم DL القائم على الشبكات العصبية متعددة الطبقات وتدرج استخلاص السمات، ثم GenAI.\n• تشبيه الشبكات العصبية بالدماغ له حدود علمية واضحة فلا يماثله في الوعي أو الإدراك.';
@@ -998,8 +1277,9 @@ function stopActiveAiGeneration() {
 
 function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     const box = document.getElementById('aiChatMessages');
-    aiChatHistory.push({ role: 'assistant', text: fullText });
-    if (aiChatHistory.length > 12) aiChatHistory = aiChatHistory.slice(-12);
+    aiChatHistory.push({ role: 'assistant', text: fullText, source: sourceLabel });
+    if (aiChatHistory.length > 16) aiChatHistory = aiChatHistory.slice(-16);
+    saveChatHistoryToStorage();
 
     const stopBtn = document.getElementById('proStopAiBtn');
     if (stopBtn) stopBtn.remove();
@@ -1079,8 +1359,18 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
     }, 12);
 }
 
-async function streamGeminiLive(modelName, apiKey, promptText, onChunk, signal) {
+async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, onChunk, signal) {
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':streamGenerateContent?alt=sse';
+    const parts = [{ text: promptText }];
+    if (imageAttachment && imageAttachment.base64) {
+        parts.push({
+            inlineData: {
+                mimeType: imageAttachment.mimeType || 'image/jpeg',
+                data: imageAttachment.base64
+            }
+        });
+    }
+
     const res = await fetch(url, {
         method: 'POST',
         signal,
@@ -1089,10 +1379,10 @@ async function streamGeminiLive(modelName, apiKey, promptText, onChunk, signal) 
             'X-goog-api-key': apiKey
         },
         body: JSON.stringify({
-            contents: [{ parts: [{ text: promptText }] }],
+            contents: [{ parts }],
             generationConfig: {
                 temperature: 0.5,
-                maxOutputTokens: 650,
+                maxOutputTokens: 700,
                 thinkingConfig: { thinkingBudget: 0 }
             }
         })
@@ -1204,46 +1494,53 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, sig
     ]);
 }
 
-async function askBot(question) {
+async function askBot(question, imageAttachment) {
     injectProChatbotUI();
     stopActiveAiGeneration();
 
     const box = document.getElementById('aiChatMessages');
     if (!box) return;
 
-    const userDiv = document.createElement('div');
-    userDiv.className = 'user-msg';
-    userDiv.textContent = question;
-    box.appendChild(userDiv);
+    const effectiveQuestion = (question && question.trim())
+        ? question.trim()
+        : (imageAttachment ? 'اشرح هذه الصورة وحلل محتواها بدقة ووضوح بالعربية.' : '');
+    if (!effectiveQuestion) return;
 
-    aiChatHistory.push({ role: 'user', text: question });
+    appendUserMessageRow(effectiveQuestion, imageAttachment?.dataUrl || null);
 
-    const botDiv = document.createElement('div');
-    botDiv.className = 'bot-msg';
-    botDiv.style.whiteSpace = 'normal';
-    botDiv.innerHTML = '<span style="opacity:0.8;">⚡ جاري الاتصال بأسرع سيرفر عالمي...</span>';
-    box.appendChild(botDiv);
+    aiChatHistory.push({
+        role: 'user',
+        text: imageAttachment ? `[صورة مرفقة: ${imageAttachment.name}] ${effectiveQuestion}` : effectiveQuestion
+    });
+    saveChatHistoryToStorage();
+
+    const { row: botRow, bubble: botDiv } = createBotMessageRow();
+    botDiv.innerHTML = imageAttachment
+        ? '<span style="opacity:0.8;">🖼️ جاري تحليل الصورة والرد فوراً...</span>'
+        : '<span style="opacity:0.8;">⚡ جاري الاتصال بأسرع سيرفر عالمي...</span>';
+    box.appendChild(botRow);
     box.scrollTop = box.scrollHeight;
 
-    const qNorm = question.trim().toLowerCase();
-    const isInstantLocal =
+    const qNorm = effectiveQuestion.toLowerCase();
+    const isInstantLocal = !imageAttachment && (
         qNorm.includes('رقم') ||
         qNorm.includes('واتس') ||
         qNorm.includes('تليفون') ||
         qNorm.includes('موبايل') ||
-        trySolveMath(question) !== null;
+        trySolveMath(effectiveQuestion) !== null
+    );
 
     if (isInstantLocal) {
         setTimeout(() => {
-            renderStreamedBotResponse(botDiv, getUniversalKnowledgeReply(question), '⚡ استجابة فورية', question);
+            renderStreamedBotResponse(botDiv, getUniversalKnowledgeReply(effectiveQuestion), '⚡ استجابة فورية', effectiveQuestion);
         }, 80);
         return;
     }
 
-    if (aiResponseCache.has(qNorm)) {
+    if (!imageAttachment && aiResponseCache.has(qNorm)) {
         const cached = aiResponseCache.get(qNorm);
         setTimeout(() => {
-            renderStreamedBotResponse(botDiv, cached.text, cached.source + ' (ذاكرة فورية)', question);
+            renderStreamedBotResponse(botDiv, cached.text, cached.source + ' (ذاكرة فورية)', effectiveQuestion);
         }, 70);
         return;
     }
@@ -1281,12 +1578,12 @@ async function askBot(question) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, 10000);
+    }, imageAttachment ? 15000 : 10000);
 
     let liveReply = null;
     let sourceName = '🧠 AI Pro Engine';
 
-    // 1) Try Google Gemini Global Models in order: gemini-2.5-flash -> gemini-2.5-flash-lite
+    // 1) Try Google Gemini Global Models (supports both Text & External Images!)
     if (activeGeminiKey) {
         const geminiModels = [
             { id: 'gemini-2.5-flash', label: '⚡ Gemini 2.5 Flash (Google)' },
@@ -1301,6 +1598,7 @@ async function askBot(question) {
                     gm.id,
                     activeGeminiKey,
                     systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory,
+                    imageAttachment,
                     (partial) => {
                         if (!startedStreaming) {
                             startedStreaming = true;
@@ -1318,8 +1616,10 @@ async function askBot(question) {
                     liveReply = cleaned;
                     sourceName = gm.label;
                     streamTextEl.innerHTML = formatProBotHtml(liveReply);
-                    aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
-                    finalizeBotMessageActions(botDiv, liveReply, sourceName, question);
+                    if (!imageAttachment) {
+                        aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
+                    }
+                    finalizeBotMessageActions(botDiv, liveReply, sourceName, effectiveQuestion);
                     activeAiAbortController = null;
                     return;
                 }
@@ -1332,11 +1632,11 @@ async function askBot(question) {
         }
     }
 
-    // 2) Parallel Race across Global Cloud AI Servers (OpenAI / Mistral / Wikipedia Arabic)
-    if (!liveReply && activeAiAbortController && !activeAiAbortController.signal.aborted) {
+    // 2) Parallel Race across Global Cloud AI Servers (for text queries)
+    if (!liveReply && !imageAttachment && activeAiAbortController && !activeAiAbortController.signal.aborted) {
         try {
             const historyMsgs = aiChatHistory.slice(-4).map(m => ({ role: m.role, content: m.text }));
-            const raced = await queryGlobalCloudRace(systemPrompt, question, historyMsgs, activeAiAbortController.signal);
+            const raced = await queryGlobalCloudRace(systemPrompt, effectiveQuestion, historyMsgs, activeAiAbortController.signal);
             if (raced && raced.text) {
                 liveReply = raced.text;
                 sourceName = raced.source;
@@ -1347,17 +1647,22 @@ async function askBot(question) {
 
     clearTimeout(timeoutId);
     activeAiAbortController = null;
-    const finalAnswer = liveReply || getUniversalKnowledgeReply(question);
-    renderStreamedBotResponse(botDiv, finalAnswer, sourceName, question);
+    const finalAnswer = liveReply || (imageAttachment
+        ? '⚠️ تعذر تحليل الصورة حالياً. تأكد من الاتصال بالإنترنت وصلاحية مفتاح Gemini API ثم حاول مرة أخرى.'
+        : getUniversalKnowledgeReply(effectiveQuestion));
+    renderStreamedBotResponse(botDiv, finalAnswer, sourceName, effectiveQuestion);
 }
 
 function sendBotMessage() {
     const input = document.getElementById('botInput');
-    if (!input) return;
-    const val = input.value.trim();
-    if (!val) return;
-    input.value = '';
-    askBot(val);
+    const val = input ? input.value.trim() : '';
+    const imgToSend = pendingChatImage;
+
+    if (!val && !imgToSend) return;
+    if (input) input.value = '';
+    if (imgToSend) clearPendingChatImage();
+
+    askBot(val, imgToSend);
 }
 
 // ============== 9. وضع العرض التقديمي (PDF 12 شريحة • تقليب تلقائي كل 5 ثواني • صوت song.mp4) ==============
@@ -2445,3 +2750,297 @@ async function installPwaApp() {
     dismissPwaBanner();
     showProToast('📲 من قائمة المتصفح اختر "إضافة إلى الشاشة الرئيسية" أو "تثبيت التطبيق"');
 }
+
+
+// ============== 15. بوابة تسجيل الدخول وإنشاء الحساب (الإيميل وكلمة السر) ==============
+const AUTH_USERS_KEY = 'bac_auth_users_2027';
+const AUTH_SESSION_KEY = 'bac_auth_session_2027';
+
+async function hashPasswordSha256(plainText) {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(plainText));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    return btoa(unescape(encodeURIComponent(plainText)));
+}
+
+function getStoredUsersMap() {
+    try {
+        const raw = localStorage.getItem(AUTH_USERS_KEY);
+        return raw ? JSON.parse(raw) : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function getCurrentAuthSession() {
+    try {
+        const raw = localStorage.getItem(AUTH_SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
+function renderAuthUserChip(session) {
+    const existing = document.getElementById('proAuthUserChip');
+    if (existing) existing.remove();
+    if (!session || !session.email) return;
+
+    const navControls = document.querySelector('.nav-controls') || document.querySelector('header .container') || document.querySelector('nav');
+    if (!navControls) return;
+
+    const chip = document.createElement('div');
+    chip.id = 'proAuthUserChip';
+    chip.className = 'pro-auth-user-chip';
+    const displayName = session.name || session.email.split('@')[0];
+    chip.innerHTML = `
+        <span class="pro-auth-user-name" title="${session.email}">👤 ${displayName}</span>
+        <button type="button" class="pro-auth-logout-btn" onclick="logoutSiteUser()" title="تسجيل الخروج">خروج</button>
+    `;
+    navControls.appendChild(chip);
+}
+
+function logoutSiteUser() {
+    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (_) {}
+    const chip = document.getElementById('proAuthUserChip');
+    if (chip) chip.remove();
+    openSiteAuthGate();
+    showProToast('👋 تم تسجيل الخروج بنجاح');
+}
+
+function switchSiteAuthMode(mode) {
+    const loginTab = document.getElementById('authTabLogin');
+    const regTab = document.getElementById('authTabRegister');
+    const nameGroup = document.getElementById('authNameGroup');
+    const submitBtn = document.getElementById('authSubmitBtn');
+    const form = document.getElementById('siteAuthForm');
+    const errBox = document.getElementById('siteAuthError');
+    if (errBox) errBox.textContent = '';
+    if (!form) return;
+    form.dataset.mode = mode;
+
+    if (mode === 'register') {
+        if (loginTab) loginTab.classList.remove('active');
+        if (regTab) regTab.classList.add('active');
+        if (nameGroup) nameGroup.style.display = 'block';
+        if (submitBtn) submitBtn.textContent = '✨ إنشاء حساب والدخول للمنصة';
+    } else {
+        if (regTab) regTab.classList.remove('active');
+        if (loginTab) loginTab.classList.add('active');
+        if (nameGroup) nameGroup.style.display = 'none';
+        if (submitBtn) submitBtn.textContent = '🔐 تسجيل الدخول للمنصة';
+    }
+}
+
+function toggleAuthPasswordVisibility() {
+    const passInput = document.getElementById('authPasswordInput');
+    const eyeBtn = document.getElementById('authTogglePassBtn');
+    if (!passInput) return;
+    if (passInput.type === 'password') {
+        passInput.type = 'text';
+        if (eyeBtn) eyeBtn.textContent = '🙈';
+    } else {
+        passInput.type = 'password';
+        if (eyeBtn) eyeBtn.textContent = '👁️';
+    }
+}
+
+async function handleSiteAuthSubmit(e) {
+    e.preventDefault();
+    const form = document.getElementById('siteAuthForm');
+    const mode = form?.dataset.mode || 'login';
+    const nameEl = document.getElementById('authNameInput');
+    const emailEl = document.getElementById('authEmailInput');
+    const passEl = document.getElementById('authPasswordInput');
+    const errBox = document.getElementById('siteAuthError');
+
+    const name = (nameEl?.value || '').trim();
+    const email = (emailEl?.value || '').trim().toLowerCase();
+    const password = passEl?.value || '';
+
+    const setErr = (msg) => {
+        if (errBox) errBox.textContent = msg;
+    };
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        setErr('⚠️ من فضلك أدخل بريد إلكتروني صحيح (مثال: name@gmail.com).');
+        return;
+    }
+    if (password.length < 6) {
+        setErr('⚠️ كلمة السر يجب أن تكون 6 أحرف أو أرقام على الأقل.');
+        return;
+    }
+
+    const users = getStoredUsersMap();
+    const passHash = await hashPasswordSha256(password);
+
+    if (mode === 'register') {
+        if (!name || name.length < 2) {
+            setErr('⚠️ من فضلك اكتب اسمك الكامل.');
+            return;
+        }
+        if (users[email]) {
+            setErr('ℹ️ هذا البريد مسجل بالفعل! اضغط على «تسجيل الدخول» وأدخل كلمة السر.');
+            return;
+        }
+        users[email] = { name, email, passHash, createdAt: new Date().toISOString() };
+        try { localStorage.setItem(AUTH_USERS_KEY, JSON.stringify(users)); } catch (_) {}
+        const session = { name, email, loggedInAt: new Date().toISOString() };
+        try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+        closeSiteAuthGate(session);
+        showProToast('✅ تم إنشاء حسابك وتسجيل الدخول بنجاح');
+    } else {
+        const existing = users[email];
+        if (!existing) {
+            setErr('⚠️ هذا البريد غير مسجل بعد. اختر «إنشاء حساب جديد» بالأعلى.');
+            return;
+        }
+        if (existing.passHash !== passHash) {
+            setErr('⛔ كلمة السر غير صحيحة، حاول مرة أخرى.');
+            return;
+        }
+        const session = { name: existing.name, email: existing.email, loggedInAt: new Date().toISOString() };
+        try { localStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session)); } catch (_) {}
+        closeSiteAuthGate(session);
+        showProToast('✅ أهلاً بعودتك، ' + (existing.name || email));
+    }
+}
+
+function closeSiteAuthGate(session) {
+    const gate = document.getElementById('siteAuthGateOverlay');
+    if (gate) gate.remove();
+    document.body.style.overflow = '';
+    renderAuthUserChip(session);
+}
+
+function openSiteAuthGate() {
+    if (document.getElementById('siteAuthGateOverlay')) return;
+
+    if (!document.getElementById('proAuthGateStyles')) {
+        const style = document.createElement('style');
+        style.id = 'proAuthGateStyles';
+        style.textContent = `
+            #siteAuthGateOverlay {
+                position: fixed; inset: 0; z-index: 999950;
+                background: rgba(15, 23, 42, 0.86); backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                display: flex; align-items: center; justify-content: center;
+                padding: 18px; direction: rtl; font-family: 'Cairo', 'Tajawal', sans-serif;
+            }
+            .pro-auth-card {
+                width: 100%; max-width: 420px;
+                background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a);
+                border: 1px solid var(--border, rgba(148,163,184,0.25));
+                border-radius: 22px; padding: 26px 24px;
+                box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+                animation: bannerSlideDown 0.35s ease;
+            }
+            .pro-auth-header { text-align: center; margin-bottom: 18px; }
+            .pro-auth-badge {
+                display: inline-block; padding: 4px 12px; border-radius: 999px;
+                background: rgba(37, 99, 235, 0.12); color: var(--primary, #2563eb);
+                font-size: 0.78rem; font-weight: 800; margin-bottom: 8px;
+            }
+            .pro-auth-header h2 { margin: 0 0 6px; font-size: 1.35rem; font-weight: 800; }
+            .pro-auth-header p { margin: 0; font-size: 0.86rem; color: var(--text-muted, #64748b); }
+            .pro-auth-tabs {
+                display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+                background: var(--bg-main, #f1f5f9); padding: 5px; border-radius: 12px; margin-bottom: 16px;
+            }
+            .pro-auth-tab {
+                border: none; background: transparent; color: var(--text-muted, #64748b);
+                padding: 9px; border-radius: 9px; font-weight: 800; font-size: 0.88rem;
+                cursor: pointer; font-family: inherit; transition: 0.2s;
+            }
+            .pro-auth-tab.active {
+                background: var(--primary, #2563eb); color: #ffffff;
+                box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+            }
+            .pro-auth-field { margin-bottom: 12px; }
+            .pro-auth-field label {
+                display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 5px;
+            }
+            .pro-auth-input-wrap { position: relative; display: flex; align-items: center; }
+            .pro-auth-field input {
+                width: 100%; padding: 11px 14px; border-radius: 11px;
+                border: 1.5px solid var(--border, #cbd5e1);
+                background: var(--bg-main, #f8fafc); color: var(--text-main, #0f172a);
+                font-size: 0.92rem; font-family: inherit; outline: none; transition: 0.2s;
+            }
+            .pro-auth-field input:focus { border-color: var(--primary, #2563eb); }
+            .pro-auth-eye {
+                position: absolute; left: 10px; background: none; border: none;
+                cursor: pointer; font-size: 1rem; padding: 4px;
+            }
+            .pro-auth-error {
+                min-height: 20px; color: #ef4444; font-size: 0.82rem; font-weight: 700;
+                margin-bottom: 10px; text-align: center;
+            }
+            .pro-auth-submit {
+                width: 100%; padding: 12px; border-radius: 12px; border: none;
+                background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff;
+                font-size: 0.96rem; font-weight: 800; cursor: pointer; font-family: inherit;
+                box-shadow: 0 10px 24px rgba(37, 99, 235, 0.3); transition: transform 0.15s;
+            }
+            .pro-auth-submit:hover { transform: translateY(-1px); }
+            .pro-auth-user-chip {
+                display: inline-flex; align-items: center; gap: 6px;
+                background: rgba(37, 99, 235, 0.1); border: 1px solid rgba(37, 99, 235, 0.25);
+                padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+            }
+            .pro-auth-logout-btn {
+                background: #ef4444; color: #fff; border: none; border-radius: 999px;
+                padding: 2px 8px; font-size: 0.72rem; font-weight: 800; cursor: pointer; font-family: inherit;
+            }
+        `;
+        document.head.appendChild(style);
+    }
+
+    const overlay = document.createElement('div');
+    overlay.id = 'siteAuthGateOverlay';
+    overlay.innerHTML = `
+        <div class="pro-auth-card" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+            <div class="pro-auth-header">
+                <span class="pro-auth-badge">🎓 بوابة أبحاث البكالوريا 2027</span>
+                <h2 id="authGateTitle">تسجيل الدخول للمنصة</h2>
+                <p>أدخل بريدك الإلكتروني وكلمة السر للوصول إلى البحث والمساعد الذكي</p>
+            </div>
+            <div class="pro-auth-tabs">
+                <button type="button" id="authTabLogin" class="pro-auth-tab active" onclick="switchSiteAuthMode('login')">تسجيل الدخول</button>
+                <button type="button" id="authTabRegister" class="pro-auth-tab" onclick="switchSiteAuthMode('register')">إنشاء حساب جديد</button>
+            </div>
+            <form id="siteAuthForm" data-mode="login" onsubmit="handleSiteAuthSubmit(event)">
+                <div class="pro-auth-field" id="authNameGroup" style="display:none;">
+                    <label for="authNameInput">الاسم الكامل</label>
+                    <input type="text" id="authNameInput" placeholder="مثال: أحمد محمد" autocomplete="name">
+                </div>
+                <div class="pro-auth-field">
+                    <label for="authEmailInput">البريد الإلكتروني</label>
+                    <input type="email" id="authEmailInput" placeholder="name@example.com" required autocomplete="email" dir="ltr" style="text-align:right;">
+                </div>
+                <div class="pro-auth-field">
+                    <label for="authPasswordInput">كلمة السر</label>
+                    <div class="pro-auth-input-wrap">
+                        <input type="password" id="authPasswordInput" placeholder="6 أحرف أو أكثر" required autocomplete="current-password" style="padding-left:38px;">
+                        <button type="button" id="authTogglePassBtn" class="pro-auth-eye" onclick="toggleAuthPasswordVisibility()" title="إظهار/إخفاء كلمة السر">👁️</button>
+                    </div>
+                </div>
+                <div id="siteAuthError" class="pro-auth-error"></div>
+                <button type="submit" id="authSubmitBtn" class="pro-auth-submit">🔐 تسجيل الدخول للمنصة</button>
+            </form>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+    document.body.style.overflow = 'hidden';
+}
+
+function initSiteAuthGate() {
+    const session = getCurrentAuthSession();
+    if (session && session.email) {
+        renderAuthUserChip(session);
+    } else {
+        openSiteAuthGate();
+    }
+}
+
