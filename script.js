@@ -551,6 +551,8 @@ function generateCertificate() {
 // =========================================================================
 let aiChatHistory = [];
 let activeTypingTimer = null;
+let activeAiAbortController = null;
+const aiResponseCache = new Map();
 let isSpeaking = false;
 
 function injectProChatbotUI() {
@@ -970,84 +972,242 @@ function getSuggestedFollowups(q) {
     return ['الفرق بين النهجين 📊', 'الهلوسة والتحقق 🧠', 'المحاور الخمسة ⚡'];
 }
 
-function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
+function formatProBotHtml(text) {
+    const escaped = String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    return escaped
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^\s*[-*]\s+/gm, '• ')
+        .replace(/\n/g, '<br>');
+}
+
+function stopActiveAiGeneration() {
+    if (activeAiAbortController) {
+        try { activeAiAbortController.abort(); } catch (_) {}
+        activeAiAbortController = null;
+    }
+    if (activeTypingTimer) {
+        clearInterval(activeTypingTimer);
+        activeTypingTimer = null;
+    }
+    const stopBtn = document.getElementById('proStopAiBtn');
+    if (stopBtn) stopBtn.remove();
+}
+
+function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     const box = document.getElementById('aiChatMessages');
     aiChatHistory.push({ role: 'assistant', text: fullText });
     if (aiChatHistory.length > 12) aiChatHistory = aiChatHistory.slice(-12);
 
+    const stopBtn = document.getElementById('proStopAiBtn');
+    if (stopBtn) stopBtn.remove();
+
+    const actionsBar = document.createElement('div');
+    actionsBar.className = 'pro-msg-actions';
+
+    const speakBtn = document.createElement('button');
+    speakBtn.type = 'button';
+    speakBtn.className = 'pro-mini-action';
+    speakBtn.textContent = '🔊 استماع';
+    speakBtn.onclick = () => speakArabicText(fullText, speakBtn);
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'pro-mini-action';
+    copyBtn.textContent = '📋 نسخ';
+    copyBtn.onclick = () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(fullText);
+        } else {
+            const ta = document.createElement('textarea');
+            ta.value = fullText;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (_) {}
+            ta.remove();
+        }
+        copyBtn.textContent = '✅ تم النسخ';
+        setTimeout(() => (copyBtn.textContent = '📋 نسخ'), 1500);
+    };
+
+    const badge = document.createElement('span');
+    badge.className = 'pro-source-tag';
+    badge.textContent = sourceLabel;
+
+    actionsBar.appendChild(speakBtn);
+    actionsBar.appendChild(copyBtn);
+    actionsBar.appendChild(badge);
+    botDiv.appendChild(actionsBar);
+
+    const chipsRow = document.createElement('div');
+    chipsRow.className = 'pro-followup-chips';
+    getSuggestedFollowups(question).forEach(label => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'pro-chip';
+        chip.textContent = label;
+        chip.onclick = () => askBot(label);
+        chipsRow.appendChild(chip);
+    });
+    botDiv.appendChild(chipsRow);
+    if (box) box.scrollTop = box.scrollHeight;
+}
+
+function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
+    const box = document.getElementById('aiChatMessages');
     const textSpan = document.createElement('div');
     botDiv.textContent = '';
     botDiv.appendChild(textSpan);
 
     let idx = 0;
-    const step = Math.max(2, Math.ceil(fullText.length / 45));
+    const step = Math.max(4, Math.ceil(fullText.length / 22));
 
     if (activeTypingTimer) clearInterval(activeTypingTimer);
     activeTypingTimer = setInterval(() => {
         idx += step;
         if (idx >= fullText.length) {
-            textSpan.textContent = fullText;
+            textSpan.innerHTML = formatProBotHtml(fullText);
             clearInterval(activeTypingTimer);
             activeTypingTimer = null;
-
-            const actionsBar = document.createElement('div');
-            actionsBar.className = 'pro-msg-actions';
-
-            const speakBtn = document.createElement('button');
-            speakBtn.type = 'button';
-            speakBtn.className = 'pro-mini-action';
-            speakBtn.textContent = '🔊 استماع';
-            speakBtn.onclick = () => speakArabicText(fullText, speakBtn);
-
-            const copyBtn = document.createElement('button');
-            copyBtn.type = 'button';
-            copyBtn.className = 'pro-mini-action';
-            copyBtn.textContent = '📋 نسخ';
-            copyBtn.onclick = () => {
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(fullText);
-                } else {
-                    const ta = document.createElement('textarea');
-                    ta.value = fullText;
-                    document.body.appendChild(ta);
-                    ta.select();
-                    try { document.execCommand('copy'); } catch (_) {}
-                    ta.remove();
-                }
-                copyBtn.textContent = '✅ تم النسخ';
-                setTimeout(() => (copyBtn.textContent = '📋 نسخ'), 1500);
-            };
-
-            const badge = document.createElement('span');
-            badge.className = 'pro-source-tag';
-            badge.textContent = sourceLabel;
-
-            actionsBar.appendChild(speakBtn);
-            actionsBar.appendChild(copyBtn);
-            actionsBar.appendChild(badge);
-            botDiv.appendChild(actionsBar);
-
-            const chipsRow = document.createElement('div');
-            chipsRow.className = 'pro-followup-chips';
-            getSuggestedFollowups(question).forEach(label => {
-                const chip = document.createElement('button');
-                chip.type = 'button';
-                chip.className = 'pro-chip';
-                chip.textContent = label;
-                chip.onclick = () => askBot(label);
-                chipsRow.appendChild(chip);
-            });
-            botDiv.appendChild(chipsRow);
-            if (box) box.scrollTop = box.scrollHeight;
+            finalizeBotMessageActions(botDiv, fullText, sourceLabel, question);
         } else {
-            textSpan.textContent = fullText.slice(0, idx) + ' ▍';
+            textSpan.innerHTML = formatProBotHtml(fullText.slice(0, idx)) + ' ▍';
             if (box) box.scrollTop = box.scrollHeight;
         }
-    }, 18);
+    }, 12);
+}
+
+async function streamGeminiLive(modelName, apiKey, promptText, onChunk, signal) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':streamGenerateContent?alt=sse';
+    const res = await fetch(url, {
+        method: 'POST',
+        signal,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+            contents: [{ parts: [{ text: promptText }] }],
+            generationConfig: {
+                temperature: 0.5,
+                maxOutputTokens: 650,
+                thinkingConfig: { thinkingBudget: 0 }
+            }
+        })
+    });
+
+    if (!res.ok) {
+        const err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+    }
+
+    if (!res.body || typeof res.body.getReader !== 'function') {
+        const rawText = await res.text();
+        let combined = '';
+        rawText.split('\n').forEach(line => {
+            if (line.startsWith('data:')) {
+                try {
+                    const obj = JSON.parse(line.slice(5).trim());
+                    const part = obj?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    combined += part;
+                } catch (_) {}
+            }
+        });
+        if (combined.trim()) onChunk(combined);
+        return combined.trim();
+    }
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder('utf-8');
+    let buffer = '';
+    let fullText = '';
+
+    while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed.startsWith('data:')) continue;
+            const jsonStr = trimmed.slice(5).trim();
+            if (!jsonStr || jsonStr === '[DONE]') continue;
+            try {
+                const parsed = JSON.parse(jsonStr);
+                const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                if (chunkText) {
+                    fullText += chunkText;
+                    onChunk(fullText);
+                }
+            } catch (_) {}
+        }
+    }
+
+    return fullText.trim();
+}
+
+async function queryGlobalCloudRace(systemPrompt, question, historyMessages, signal) {
+    const fetchPollinationsModel = async (modelId, label) => {
+        const res = await fetchWithTimeout(
+            'https://text.pollinations.ai/openai',
+            {
+                method: 'POST',
+                signal,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    model: modelId,
+                    messages: [
+                        { role: 'system', content: systemPrompt },
+                        ...historyMessages
+                    ]
+                })
+            },
+            5500
+        );
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const text = cleanAIOutput(data?.choices?.[0]?.message?.content);
+        if (!text) throw new Error('Empty output');
+        return { text, source: label };
+    };
+
+    const fetchWikipediaAr = async () => {
+        const cleanQ = question.replace(/[؟?!.,،"«»]/g, '').trim();
+        if (cleanQ.length < 3) throw new Error('Too short');
+        const searchUrl = 'https://ar.wikipedia.org/w/api.php?action=opensearch&search=' +
+            encodeURIComponent(cleanQ) + '&limit=1&namespace=0&format=json&origin=*';
+        const sRes = await fetchWithTimeout(searchUrl, { signal }, 4000);
+        if (!sRes.ok) throw new Error('Wiki search failed');
+        const sData = await sRes.json();
+        const title = sData?.[1]?.[0];
+        if (!title) throw new Error('No wiki title');
+        const sumUrl = 'https://ar.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title);
+        const sumRes = await fetchWithTimeout(sumUrl, { signal }, 4000);
+        if (!sumRes.ok) throw new Error('Wiki summary failed');
+        const sumData = await sumRes.json();
+        if (!sumData?.extract || sumData.extract.length < 25) throw new Error('No extract');
+        return {
+            text: '📚 **' + title + '**\n' + sumData.extract,
+            source: '📚 Wikipedia Global'
+        };
+    };
+
+    return Promise.any([
+        fetchPollinationsModel('openai', '🌐 Global Cloud (OpenAI)'),
+        fetchPollinationsModel('mistral', '🌐 Global Cloud (Mistral)'),
+        fetchWikipediaAr()
+    ]);
 }
 
 async function askBot(question) {
     injectProChatbotUI();
+    stopActiveAiGeneration();
+
     const box = document.getElementById('aiChatMessages');
     if (!box) return;
 
@@ -1060,23 +1220,31 @@ async function askBot(question) {
 
     const botDiv = document.createElement('div');
     botDiv.className = 'bot-msg';
-    botDiv.style.whiteSpace = 'pre-line';
-    botDiv.textContent = '⚡ جاري التحليل الذكي...';
+    botDiv.style.whiteSpace = 'normal';
+    botDiv.innerHTML = '<span style="opacity:0.8;">⚡ جاري الاتصال بأسرع سيرفر عالمي...</span>';
     box.appendChild(botDiv);
     box.scrollTop = box.scrollHeight;
 
-    const qLower = question.trim().toLowerCase();
+    const qNorm = question.trim().toLowerCase();
     const isInstantLocal =
-        qLower.includes('رقم') ||
-        qLower.includes('واتس') ||
-        qLower.includes('تليفون') ||
-        qLower.includes('موبايل') ||
+        qNorm.includes('رقم') ||
+        qNorm.includes('واتس') ||
+        qNorm.includes('تليفون') ||
+        qNorm.includes('موبايل') ||
         trySolveMath(question) !== null;
 
     if (isInstantLocal) {
         setTimeout(() => {
             renderStreamedBotResponse(botDiv, getUniversalKnowledgeReply(question), '⚡ استجابة فورية', question);
-        }, 180);
+        }, 80);
+        return;
+    }
+
+    if (aiResponseCache.has(qNorm)) {
+        const cached = aiResponseCache.get(qNorm);
+        setTimeout(() => {
+            renderStreamedBotResponse(botDiv, cached.text, cached.source + ' (ذاكرة فورية)', question);
+        }, 70);
         return;
     }
 
@@ -1090,66 +1258,95 @@ async function askBot(question) {
         .join('\n');
 
     const systemPrompt =
-        'أنت المساعد البحثي الذكي للمشروع الثالث "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية - الصف الثاني البكالوريا). ' +
+        'أنت المساعد البحثي الذكي السريع للمشروع الثالث "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI" (2026-2027) بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية - الصف الثاني البكالوريا). ' +
         'قائد الفريق ومطور المنصة: المبرمج محمد عماد عباس (01055212909 - المحور الأول: مفهوم الذكاء الاصطناعي وتصنيف البريد المزعج بالبرمجة التقليدية). ' +
         'الأعضاء: المبرمج فوزي حسين (المحور الثاني: التعلم الآلي وتدريب نموذج تصنيف البريد المزعج وجودة البيانات المسماة)، ' +
         'المبرمج مازن أبو صابر (المحور الثالث: الشبكات العصبية الاصطناعية في التعلم العميق)، ' +
         'المبرمج محمد أحمد (المحور الرابع: مقارنة دور المبرمج بين النهجين واستطلاع GenAI)، ' +
         'والمبرمج محمد عماد (المحور الخامس: تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة). ' +
-        'أجب بالعربية الفصحى المبسطة وبإيجاز علمي منظم.';
+        'أجب بالعربية الفصحى المبسطة أو المصرية المهذبة مباشرة وبإيجاز علمي منظم ومفيد بدون مقدمات طويلة.';
+
+    const toolbar = document.getElementById('proAiToolbar');
+    if (toolbar && !document.getElementById('proStopAiBtn')) {
+        const stopBtn = document.createElement('button');
+        stopBtn.type = 'button';
+        stopBtn.id = 'proStopAiBtn';
+        stopBtn.className = 'pro-tool-btn';
+        stopBtn.textContent = '⏹ إيقاف';
+        stopBtn.onclick = stopActiveAiGeneration;
+        const btnsWrap = toolbar.querySelector('.pro-ai-tools-btns');
+        if (btnsWrap) btnsWrap.prepend(stopBtn);
+    }
+
+    activeAiAbortController = new AbortController();
+    const timeoutId = setTimeout(() => {
+        if (activeAiAbortController) activeAiAbortController.abort();
+    }, 10000);
 
     let liveReply = null;
     let sourceName = '🧠 AI Pro Engine';
 
+    // 1) Try Google Gemini Global Models in order: gemini-2.5-flash -> gemini-2.5-flash-lite
     if (activeGeminiKey) {
-        try {
-            const gemRes = await fetchWithTimeout(
-                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
-                {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'X-goog-api-key': activeGeminiKey
+        const geminiModels = [
+            { id: 'gemini-2.5-flash', label: '⚡ Gemini 2.5 Flash (Google)' },
+            { id: 'gemini-2.5-flash-lite', label: '⚡ Gemini 2.5 Lite (Google)' }
+        ];
+        const streamTextEl = document.createElement('div');
+
+        for (const gm of geminiModels) {
+            try {
+                let startedStreaming = false;
+                const fullStreamed = await streamGeminiLive(
+                    gm.id,
+                    activeGeminiKey,
+                    systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory,
+                    (partial) => {
+                        if (!startedStreaming) {
+                            startedStreaming = true;
+                            botDiv.textContent = '';
+                            botDiv.appendChild(streamTextEl);
+                        }
+                        streamTextEl.innerHTML = formatProBotHtml(partial) + ' ▍';
+                        box.scrollTop = box.scrollHeight;
                     },
-                    body: JSON.stringify({
-                        contents: [{ parts: [{ text: systemPrompt + '\n\nسياق المحادثة:\n' + recentMemory }] }]
-                    })
-                },
-                customSavedKey ? 15000 : 12000
-            );
-            if (gemRes.ok) {
-                const gemData = await gemRes.json();
-                liveReply = cleanAIOutput(gemData?.candidates?.[0]?.content?.parts?.[0]?.text);
-                if (liveReply) sourceName = '✨ Gemini Live API';
+                    activeAiAbortController.signal
+                );
+                const cleaned = cleanAIOutput(fullStreamed);
+                if (cleaned) {
+                    clearTimeout(timeoutId);
+                    liveReply = cleaned;
+                    sourceName = gm.label;
+                    streamTextEl.innerHTML = formatProBotHtml(liveReply);
+                    aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
+                    finalizeBotMessageActions(botDiv, liveReply, sourceName, question);
+                    activeAiAbortController = null;
+                    return;
+                }
+            } catch (err) {
+                if (err && err.name === 'AbortError' && !activeAiAbortController) {
+                    clearTimeout(timeoutId);
+                    return;
+                }
             }
-        } catch (_) {}
+        }
     }
 
-    if (!liveReply) {
+    // 2) Parallel Race across Global Cloud AI Servers (OpenAI / Mistral / Wikipedia Arabic)
+    if (!liveReply && activeAiAbortController && !activeAiAbortController.signal.aborted) {
         try {
-            const apiRes = await fetchWithTimeout(
-                'https://text.pollinations.ai/openai',
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        model: 'openai',
-                        messages: [
-                            { role: 'system', content: systemPrompt },
-                            ...aiChatHistory.slice(-4).map(m => ({ role: m.role, content: m.text }))
-                        ]
-                    })
-                },
-                6500
-            );
-            if (apiRes.ok) {
-                const apiData = await apiRes.json();
-                liveReply = cleanAIOutput(apiData?.choices?.[0]?.message?.content);
-                if (liveReply) sourceName = '🌐 Live Cloud AI';
+            const historyMsgs = aiChatHistory.slice(-4).map(m => ({ role: m.role, content: m.text }));
+            const raced = await queryGlobalCloudRace(systemPrompt, question, historyMsgs, activeAiAbortController.signal);
+            if (raced && raced.text) {
+                liveReply = raced.text;
+                sourceName = raced.source;
+                aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
             }
         } catch (_) {}
     }
 
+    clearTimeout(timeoutId);
+    activeAiAbortController = null;
     const finalAnswer = liveReply || getUniversalKnowledgeReply(question);
     renderStreamedBotResponse(botDiv, finalAnswer, sourceName, question);
 }
