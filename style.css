@@ -2333,3 +2333,154 @@ html, body {
         align-items: flex-start;
     }
 }
+
+/* =========================================================================
+   === اللمسة الاحترافية المتكاملة للهواتف المحمولة (Flagship Mobile UX) ===
+   ========================================================================= */
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 768px) {
+    /* منع تكبير الشاشة التلقائي في الآيفون والأندرويد عند الكتابة */
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+
+    /* مساحة أمان سفلية حتى لا تغطي الأزرار العائمة محتوى التذييل */
+    footer, .footer {
+        padding-bottom: 86px !important;
+        text-align: center;
+    }
+
+    /* شريط الإحصاءات بشكل شبكة 2×2 أنيقة */
+    .stats-ribbon {
+        display: grid !important;
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    .stat-box {
+        background: var(--bg-subcard);
+        border: 1px solid var(--border-color);
+        border-radius: 14px;
+        padding: 10px 8px;
+    }
+
+    .stat-number {
+        font-size: 1.35rem !important;
+    }
+
+    .stat-desc {
+        font-size: 0.76rem !important;
+    }
+
+    /* شرائط الفلاتر والأزرار القابلة للسحب أفقياً بسلاسة */
+    .stream-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 10px !important;
+    }
+
+    .stream-buttons,
+    .ref-filter-group,
+    .lab-tabs,
+    .lab-presets {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        padding-bottom: 4px;
+        gap: 7px !important;
+    }
+
+    .stream-buttons::-webkit-scrollbar,
+    .ref-filter-group::-webkit-scrollbar,
+    .lab-tabs::-webkit-scrollbar,
+    .lab-presets::-webkit-scrollbar {
+        display: none;
+    }
+
+    .stream-btn,
+    .ref-filter-btn,
+    .lab-tab-btn,
+    .lab-preset-btn {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 38px;
+    }
+
+    /* مختبر الكود الحي على الموبايل */
+    .lab-code-pre {
+        font-size: 0.76rem !important;
+        padding: 0.75rem !important;
+        max-width: 100%;
+    }
+
+    /* بطاقات الأبحاث والفريق بأزرار مريحة للمس */
+    .research-card,
+    .member-card {
+        padding: 1.1rem !important;
+        border-radius: 18px !important;
+    }
+
+    .view-paper-mini-btn,
+    .whatsapp-btn,
+    .survey-submit,
+    .btn-primary,
+    .btn-outline {
+        min-height: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* شهادة الاعتماد على الهاتف */
+    .cert-border {
+        padding: 1rem !important;
+    }
+
+    .cert-header h3 {
+        font-size: 1.05rem !important;
+    }
+
+    /* العرض التقديمي السينمائي على الهاتف */
+    .pres-top-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 8px !important;
+        padding: 10px 12px !important;
+    }
+
+    .pres-brand {
+        font-size: 0.78rem !important;
+        text-align: center;
+        line-height: 1.4;
+    }
+
+    .pres-controls {
+        justify-content: center !important;
+        flex-wrap: wrap;
+        gap: 6px !important;
+    }
+
+    .pres-controls button {
+        min-height: 38px;
+        padding: 6px 10px !important;
+        font-size: 0.8rem !important;
+    }
+
+    /* تحسين زر المساعد العائم والقائمة الجانبية حتى لا يتزاحما */
+    .ai-assistant-widget {
+        bottom: 14px !important;
+        left: 12px !important;
+    }
+
+    .ai-fab {
+        width: 50px !important;
+        height: 50px !important;
+    }
+}
