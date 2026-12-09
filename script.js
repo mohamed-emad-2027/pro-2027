@@ -1417,6 +1417,31 @@ function renderStreamedBotResponse(botDiv, fullText, sourceLabel, question) {
     }, 12);
 }
 
+async function callGeminiNonStream(modelName, apiKey, parts, signal) {
+    const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':generateContent';
+    const res = await fetch(url, {
+        method: 'POST',
+        signal,
+        headers: {
+            'Content-Type': 'application/json',
+            'X-goog-api-key': apiKey
+        },
+        body: JSON.stringify({
+            contents: [{ parts }],
+            generationConfig: modelName === 'gemini-2.5-flash'
+                ? { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
+                : { temperature: 0.65, maxOutputTokens: 2048 }
+        })
+    });
+    if (!res.ok) {
+        const err = new Error('HTTP ' + res.status);
+        err.status = res.status;
+        throw err;
+    }
+    const data = await res.json();
+    return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+}
+
 async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, onChunk, signal) {
     const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(modelName) + ':streamGenerateContent?alt=sse';
     const parts = [{ text: promptText }];
@@ -1429,72 +1454,83 @@ async function streamGeminiLive(modelName, apiKey, promptText, imageAttachment, 
         });
     }
 
-    const res = await fetch(url, {
-        method: 'POST',
-        signal,
-        headers: {
-            'Content-Type': 'application/json',
-            'X-goog-api-key': apiKey
-        },
-        body: JSON.stringify({
-            contents: [{ parts }],
-            generationConfig: modelName === 'gemini-2.5-flash'
-                ? { temperature: 0.5, maxOutputTokens: 750, thinkingConfig: { thinkingBudget: 0 } }
-                : { temperature: 0.5, maxOutputTokens: 750 }
-        })
-    });
+    try {
+        const res = await fetch(url, {
+            method: 'POST',
+            signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-goog-api-key': apiKey
+            },
+            body: JSON.stringify({
+                contents: [{ parts }],
+                generationConfig: modelName === 'gemini-2.5-flash'
+                    ? { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
+                    : { temperature: 0.65, maxOutputTokens: 2048 }
+            })
+        });
 
-    if (!res.ok) {
-        const err = new Error('HTTP ' + res.status);
-        err.status = res.status;
-        throw err;
-    }
+        if (!res.ok) {
+            const err = new Error('HTTP ' + res.status);
+            err.status = res.status;
+            throw err;
+        }
 
-    if (!res.body || typeof res.body.getReader !== 'function') {
-        const rawText = await res.text();
-        let combined = '';
-        rawText.split('\n').forEach(line => {
-            if (line.startsWith('data:')) {
+        if (!res.body || typeof res.body.getReader !== 'function') {
+            const rawText = await res.text();
+            let combined = '';
+            rawText.split('\n').forEach(line => {
+                if (line.startsWith('data:')) {
+                    try {
+                        const obj = JSON.parse(line.slice(5).trim());
+                        const part = obj?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                        combined += part;
+                    } catch (_) {}
+                }
+            });
+            if (combined.trim()) {
+                onChunk(combined);
+                return combined.trim();
+            }
+            return await callGeminiNonStream(modelName, apiKey, parts, signal);
+        }
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let buffer = '';
+        let fullText = '';
+
+        while (true) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() || '';
+
+            for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed.startsWith('data:')) continue;
+                const jsonStr = trimmed.slice(5).trim();
+                if (!jsonStr || jsonStr === '[DONE]') continue;
                 try {
-                    const obj = JSON.parse(line.slice(5).trim());
-                    const part = obj?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                    combined += part;
+                    const parsed = JSON.parse(jsonStr);
+                    const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    if (chunkText) {
+                        fullText += chunkText;
+                        onChunk(fullText);
+                    }
                 } catch (_) {}
             }
-        });
-        if (combined.trim()) onChunk(combined);
-        return combined.trim();
-    }
-
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder('utf-8');
-    let buffer = '';
-    let fullText = '';
-
-    while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop() || '';
-
-        for (const line of lines) {
-            const trimmed = line.trim();
-            if (!trimmed.startsWith('data:')) continue;
-            const jsonStr = trimmed.slice(5).trim();
-            if (!jsonStr || jsonStr === '[DONE]') continue;
-            try {
-                const parsed = JSON.parse(jsonStr);
-                const chunkText = parsed?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-                if (chunkText) {
-                    fullText += chunkText;
-                    onChunk(fullText);
-                }
-            } catch (_) {}
         }
-    }
 
-    return fullText.trim();
+        if (fullText.trim()) return fullText.trim();
+        return await callGeminiNonStream(modelName, apiKey, parts, signal);
+    } catch (streamErr) {
+        if (streamErr && (streamErr.status === 400 || streamErr.status === 401 || streamErr.status === 403 || streamErr.status === 429)) {
+            throw streamErr;
+        }
+        return await callGeminiNonStream(modelName, apiKey, parts, signal);
+    }
 }
 
 async function queryGlobalCloudRace(systemPrompt, question, historyMessages, signal) {
@@ -1543,11 +1579,15 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, sig
         };
     };
 
-    return Promise.any([
-        fetchPollinationsModel('openai', '🌐 Global Cloud (OpenAI)'),
-        fetchPollinationsModel('mistral', '🌐 Global Cloud (Mistral)'),
-        fetchWikipediaAr()
-    ]);
+    try {
+        return await Promise.any([
+            fetchPollinationsModel('openai', '🌐 Live Cloud AI (OpenAI)'),
+            fetchPollinationsModel('openai-large', '🌐 Live Cloud AI (Pro)'),
+            fetchPollinationsModel('mistral', '🌐 Live Cloud AI (Mistral)')
+        ]);
+    } catch (_) {
+        return await fetchWikipediaAr();
+    }
 }
 
 async function askBot(question, imageAttachment) {
@@ -1617,7 +1657,7 @@ async function askBot(question, imageAttachment) {
         'المبرمج مازن أبو صابر (المحور الثالث: الشبكات العصبية الاصطناعية في التعلم العميق)، ' +
         'المبرمج محمد أحمد (المحور الرابع: مقارنة دور المبرمج بين النهجين واستطلاع GenAI)، ' +
         'والمبرمج محمد عماد (المحور الخامس: تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة). ' +
-        'أجب بالعربية الفصحى المبسطة أو المصرية المهذبة مباشرة وبإيجاز علمي منظم ومفيد بدون مقدمات طويلة.';
+        'أجب بأسلوب ذكي، ودود، وواضح جداً بالعربية المبسطة (أو المصرية المهذبة إذا سألك بالعامية)، واشرح الفكرة بشكل وافٍ ومنظم مع أمثلة عملية ونقاط مرتبة عند الحاجة، تماماً مثل أفضل المساعدين العالميين.';
 
     const toolbar = document.getElementById('proAiToolbar');
     if (toolbar && !document.getElementById('proStopAiBtn')) {
@@ -1685,15 +1725,21 @@ async function askBot(question, imageAttachment) {
                     clearTimeout(timeoutId);
                     return;
                 }
+                if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
+                    break;
+                }
             }
         }
     }
 
-    // 2) Parallel Race across Global Cloud AI Servers (for text queries)
-    if (!liveReply && !imageAttachment && activeAiAbortController && !activeAiAbortController.signal.aborted) {
+    // 2) Parallel Race across Global Cloud AI Servers (for text queries, fresh 8s budget so Gemini errors never block Cloud AI!)
+    if (!liveReply && !imageAttachment && activeAiAbortController) {
         try {
+            const cloudController = new AbortController();
+            const cloudTimer = setTimeout(() => cloudController.abort(), 8000);
             const historyMsgs = aiChatHistory.slice(-4).map(m => ({ role: m.role, content: m.text }));
-            const raced = await queryGlobalCloudRace(systemPrompt, effectiveQuestion, historyMsgs, activeAiAbortController.signal);
+            const raced = await queryGlobalCloudRace(systemPrompt, effectiveQuestion, historyMsgs, cloudController.signal);
+            clearTimeout(cloudTimer);
             if (raced && raced.text) {
                 liveReply = raced.text;
                 sourceName = raced.source;
