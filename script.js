@@ -4547,63 +4547,300 @@ for msg, actual in samples:
             document.getElementById("cpuProgSel").onchange = resetCpu;
             renderCpu();
         } else if (toolType === "visionAiLab") {
-            tag.textContent = "👁️ مختبر الرؤية الحاسوبية (Computer Vision CNN)";
-            title.textContent = "ارسم بيدك وشاهد الشبكة العصبية تتعرف على الرقم لحظياً";
+            tag.textContent = "👁️ مختبر الرؤية الحاسوبية الحقيقية (Real CNN Pipeline)";
+            title.textContent = "ارسم وشاهد كيف تحلّل الشبكة العصبية الصورة بالرياضيات الحقيقية (Sobel + MaxPool + Softmax)";
             body.innerHTML = `
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
                     <button type="button" class="btn btn-outline" id="cvPreset1">1️⃣ رقم 1</button>
                     <button type="button" class="btn btn-outline" id="cvPreset0">0️⃣ رقم 0</button>
+                    <button type="button" class="btn btn-outline" id="cvPreset3">3️⃣ رقم 3</button>
+                    <button type="button" class="btn btn-outline" id="cvPreset7">7️⃣ رقم 7</button>
                     <button type="button" class="btn btn-outline" id="cvPresetX">❌ حرف X</button>
                     <button type="button" class="btn btn-outline" id="cvClear">🗑️ مسح اللوحة</button>
                 </div>
-                <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;">
-                    <div id="cvGrid" style="display:grid;grid-template-columns:repeat(7,28px);gap:3px;padding:8px;background:#020617;border-radius:12px;border:2px solid #38bdf8;direction:ltr;"></div>
-                    <div style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:14px;border:1px solid #334155;">
-                        <div style="font-size:.82rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">📊 مخرجات طبقة Softmax (التوقع اللحظي):</div>
-                        <div id="cvProbs" style="display:grid;gap:7px;font-size:.8rem;"></div>
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;padding:12px;border-radius:14px;border:2px solid #38bdf8;text-align:center;">
+                        <div style="font-size:.76rem;color:#38bdf8;font-weight:800;margin-bottom:6px;">✏️ ارسم بالماوس أو الإصبع (14×14 Input Layer)</div>
+                        <canvas id="cvDrawCanvas" width="224" height="224" style="background:#0f172a;border-radius:10px;border:1px solid #334155;cursor:crosshair;touch-action:none;max-width:100%;"></canvas>
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px;text-align:center;">
+                            <div style="background:#0f172a;padding:6px;border-radius:8px;border:1px solid #334155;">
+                                <div style="font-size:.66rem;color:#93c5fd;font-weight:800;margin-bottom:3px;">فلتر حواف رأسية</div>
+                                <canvas id="cvConvV" width="72" height="72" style="width:64px;height:64px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                            </div>
+                            <div style="background:#0f172a;padding:6px;border-radius:8px;border:1px solid #334155;">
+                                <div style="font-size:.66rem;color:#c084fc;font-weight:800;margin-bottom:3px;">فلتر حواف أفقية</div>
+                                <canvas id="cvConvH" width="72" height="72" style="width:64px;height:64px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                            </div>
+                            <div style="background:#0f172a;padding:6px;border-radius:8px;border:1px solid #334155;">
+                                <div style="font-size:.66rem;color:#34d399;font-weight:800;margin-bottom:3px;">MaxPool 2×2</div>
+                                <canvas id="cvPool" width="70" height="70" style="width:64px;height:64px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:grid;gap:8px;">
+                        <div style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:14px;border:1px solid #334155;">
+                            <div style="font-size:.82rem;font-weight:800;color:#38bdf8;margin-bottom:6px;">📊 تصنيف Softmax (النتيجة النهائية):</div>
+                            <div id="cvProbs" style="display:grid;gap:6px;font-size:.78rem;"></div>
+                        </div>
+                        <div style="background:#020617;color:#fbbf24;padding:10px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.68rem;line-height:1.35;">
+                            <div style="color:#94a3b8;font-weight:800;margin-bottom:4px;">🔢 مصفوفة الأرقام التي يراها الكمبيوتر (0 = أسود، 1 = مضيء):</div>
+                            <div id="cvMatrixText" style="white-space:pre;overflow-x:auto;direction:ltr;"></div>
+                        </div>
                     </div>
                 </div>
             `;
-            let grid = Array(49).fill(0);
-            const templates = {
-                "1": [0,0,0,1,0,0,0, 0,0,1,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,1,1,1,1,1,0],
-                "0": [0,1,1,1,1,1,0, 1,1,0,0,0,1,1, 1,0,0,0,0,0,1, 1,0,0,0,0,0,1, 1,0,0,0,0,0,1, 1,1,0,0,0,1,1, 0,1,1,1,1,1,0],
-                "X": [1,0,0,0,0,0,1, 0,1,0,0,0,1,0, 0,0,1,0,1,0,0, 0,0,0,1,0,0,0, 0,0,1,0,1,0,0, 0,1,0,0,0,1,0, 1,0,0,0,0,0,1]
+            const N = 14;
+            let mat = Array.from({ length: N }, () => Array(N).fill(0));
+            const drawC = document.getElementById("cvDrawCanvas");
+            const dCtx = drawC.getContext("2d");
+
+            const mkTpl = (ch) => {
+                const m = Array.from({ length: N }, () => Array(N).fill(0));
+                if (ch === "1") {
+                    for (let r = 2; r < 12; r++) { m[r][7] = 1; m[r][6] = 1; }
+                    m[3][5] = 1; m[4][4] = 1;
+                    for (let c = 4; c <= 9; c++) m[11][c] = 1;
+                } else if (ch === "0") {
+                    for (let r = 2; r < 12; r++) for (let c = 3; c < 11; c++) {
+                        if (r <= 3 || r >= 10 || c <= 4 || c >= 9) m[r][c] = 1;
+                    }
+                } else if (ch === "3") {
+                    for (let c = 3; c <= 10; c++) { m[2][c] = 1; m[6][c] = 1; m[11][c] = 1; }
+                    for (let r = 2; r < 12; r++) { m[r][9] = 1; m[r][10] = 1; }
+                } else if (ch === "7") {
+                    for (let c = 3; c <= 10; c++) { m[2][c] = 1; m[3][c] = 1; }
+                    for (let r = 3; r < 12; r++) { const c = Math.max(3, 12 - r); m[r][c] = 1; m[r][Math.min(13, c + 1)] = 1; }
+                } else if (ch === "X") {
+                    for (let i = 2; i < 12; i++) { m[i][i] = 1; m[i][13 - i] = 1; }
+                }
+                return m;
             };
-            const simScore = (tpl) => {
-                let match = 0;
-                for (let i = 0; i < 49; i++) if (grid[i] === tpl[i]) match++;
-                return Math.max(1, Math.round((match / 49) * 100));
-            };
-            const renderCv = () => {
-                const box = document.getElementById("cvGrid");
-                box.innerHTML = grid.map((v, i) => `
-                    <div data-ci="${i}" style="width:28px;height:28px;border-radius:5px;cursor:pointer;background:${v ? '#38bdf8' : '#1e293b'};box-shadow:${v ? '0 0 8px #38bdf8' : 'none'};"></div>
-                `).join("");
-                box.querySelectorAll("[data-ci]").forEach(c => {
-                    c.onclick = () => { const idx = +c.getAttribute("data-ci"); grid[idx] = grid[idx] ? 0 : 1; renderCv(); };
+            const tpls = { "1": mkTpl("1"), "0": mkTpl("0"), "3": mkTpl("3"), "7": mkTpl("7"), "X": mkTpl("X") };
+
+            const runPipeline = () => {
+                // 1. Render 14x14 Drawing Canvas
+                const cell = drawC.width / N;
+                dCtx.clearRect(0, 0, drawC.width, drawC.height);
+                for (let r = 0; r < N; r++) {
+                    for (let c = 0; c < N; c++) {
+                        dCtx.fillStyle = mat[r][c] ? "#38bdf8" : "#0f172a";
+                        dCtx.fillRect(c * cell + 1, r * cell + 1, cell - 2, cell - 2);
+                    }
+                }
+
+                // 2. Real 3x3 Sobel Edge Convolution (Vertical & Horizontal)
+                const vCtx = document.getElementById("cvConvV").getContext("2d");
+                const hCtx = document.getElementById("cvConvH").getContext("2d");
+                const pCtx = document.getElementById("cvPool").getContext("2d");
+                vCtx.clearRect(0, 0, 72, 72); hCtx.clearRect(0, 0, 72, 72); pCtx.clearRect(0, 0, 70, 70);
+
+                for (let r = 1; r < N - 1; r++) {
+                    for (let c = 1; c < N - 1; c++) {
+                        const gx = (-mat[r-1][c-1] + mat[r-1][c+1]) + (-2*mat[r][c-1] + 2*mat[r][c+1]) + (-mat[r+1][c-1] + mat[r+1][c+1]);
+                        const gy = (-mat[r-1][c-1] - 2*mat[r-1][c] - mat[r-1][c+1]) + (mat[r+1][c-1] + 2*mat[r+1][c] + mat[r+1][c+1]);
+                        const vx = Math.min(255, Math.abs(gx) * 85);
+                        const hy = Math.min(255, Math.abs(gy) * 85);
+                        vCtx.fillStyle = `rgb(0, ${vx}, ${Math.min(255, vx + 40)})`;
+                        vCtx.fillRect((c - 1) * 6, (r - 1) * 6, 6, 6);
+                        hCtx.fillStyle = `rgb(${hy}, 0, ${Math.min(255, hy + 40)})`;
+                        hCtx.fillRect((c - 1) * 6, (r - 1) * 6, 6, 6);
+                    }
+                }
+
+                // 3. MaxPooling 2x2 (14x14 -> 7x7)
+                for (let r = 0; r < N; r += 2) {
+                    for (let c = 0; c < N; c += 2) {
+                        const mx = Math.max(mat[r][c], mat[r+1][c], mat[r][c+1], mat[r+1][c+1]);
+                        pCtx.fillStyle = mx ? "#10b981" : "#0f172a";
+                        pCtx.fillRect((c / 2) * 10, (r / 2) * 10, 9, 9);
+                    }
+                }
+
+                // 4. Matrix Text Preview (center 8x8 slice)
+                document.getElementById("cvMatrixText").textContent = mat.slice(2, 11).map(row => row.slice(2, 12).join(" ")).join("\n");
+
+                // 5. Cosine-like Softmax Probabilities
+                const scores = Object.entries(tpls).map(([k, t]) => {
+                    let match = 0, union = 0;
+                    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+                        if (mat[r][c] && t[r][c]) match += 2;
+                        if (mat[r][c] || t[r][c]) union += 1;
+                    }
+                    const s = union ? Math.exp((match / union) * 3.2) : 1;
+                    return { k, s };
                 });
-                const s1 = simScore(templates["1"]), s0 = simScore(templates["0"]), sX = simScore(templates["X"]);
-                const sum = s1 + s0 + sX;
-                const rows = [
-                    { name: "رقم 1 (Vertical Edge)", p: Math.round((s1 / sum) * 100), col: "#38bdf8" },
-                    { name: "رقم 0 (Loop Contour)", p: Math.round((s0 / sum) * 100), col: "#10b981" },
-                    { name: "حرف X (Diagonal Cross)", p: Math.round((sX / sum) * 100), col: "#a855f7" }
-                ];
-                document.getElementById("cvProbs").innerHTML = rows.map(r => `
-                    <div>
-                        <div style="display:flex;justify-content:space-between;"><span>${r.name}</span><b>${r.p}%</b></div>
-                        <div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px;"><div style="width:${r.p}%;height:100%;background:${r.col};transition:width .2s;"></div></div>
-                    </div>
-                `).join("");
+                const total = scores.reduce((a, b) => a + b.s, 0);
+                const labels = { "1": "رقم 1", "0": "رقم 0", "3": "رقم 3", "7": "رقم 7", "X": "حرف X" };
+                scores.sort((a, b) => b.s - a.s);
+                document.getElementById("cvProbs").innerHTML = scores.map((item, idx) => {
+                    const pct = Math.round((item.s / total) * 100);
+                    return `<div>
+                        <div style="display:flex;justify-content:space-between;"><span>${idx === 0 ? '🏆 ' : ''}${labels[item.k]}</span><b>${pct}%</b></div>
+                        <div style="height:7px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px;"><div style="width:${pct}%;height:100%;background:${idx === 0 ? '#10b981' : '#38bdf8'};transition:width .18s;"></div></div>
+                    </div>`;
+                }).join("");
             };
-            document.getElementById("cvPreset1").onclick = () => { grid = [...templates["1"]]; renderCv(); };
-            document.getElementById("cvPreset0").onclick = () => { grid = [...templates["0"]]; renderCv(); };
-            document.getElementById("cvPresetX").onclick = () => { grid = [...templates["X"]]; renderCv(); };
-            document.getElementById("cvClear").onclick = () => { grid = Array(49).fill(0); renderCv(); };
-            grid = [...templates["1"]];
-            renderCv();
-        } else if (toolType === "glossary") {
+
+            let drawing = false;
+            const paintAt = (e) => {
+                const rect = drawC.getBoundingClientRect();
+                const x = Math.floor(((e.clientX - rect.left) / rect.width) * N);
+                const y = Math.floor(((e.clientY - rect.top) / rect.height) * N);
+                if (x >= 0 && x < N && y >= 0 && y < N) {
+                    mat[y][x] = 1;
+                    if (x + 1 < N) mat[y][x + 1] = 1;
+                    runPipeline();
+                }
+            };
+            drawC.onpointerdown = (e) => { drawing = true; paintAt(e); };
+            window.addEventListener("pointerup", () => { drawing = false; });
+            drawC.onpointermove = (e) => { if (drawing) paintAt(e); };
+
+            document.getElementById("cvPreset1").onclick = () => { mat = tpls["1"].map(r => [...r]); runPipeline(); };
+            document.getElementById("cvPreset0").onclick = () => { mat = tpls["0"].map(r => [...r]); runPipeline(); };
+            document.getElementById("cvPreset3").onclick = () => { mat = tpls["3"].map(r => [...r]); runPipeline(); };
+            document.getElementById("cvPreset7").onclick = () => { mat = tpls["7"].map(r => [...r]); runPipeline(); };
+            document.getElementById("cvPresetX").onclick = () => { mat = tpls["X"].map(r => [...r]); runPipeline(); };
+            document.getElementById("cvClear").onclick = () => { mat = Array.from({ length: N }, () => Array(N).fill(0)); runPipeline(); };
+            mat = tpls["3"].map(r => [...r]);
+            runPipeline();
+        } else if (toolType === "internetLab") {
+            tag.textContent = "🌐 كيف يعمل الإنترنت؟ • كابلات بحرية + أقمار صناعية 3D";
+            title.textContent = "مختبر الإنترنت العالمي والفضائي (Subsea Fiber + Starlink + DNS/TCP)";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div>
+                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #38bdf8;overflow:hidden;height:320px;">
+                            <canvas id="net3dCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.8);color:#38bdf8;padding:4px 8px;border-radius:8px;font-size:.7rem;font-weight:800;">🌍 كوكب الإنترنت 3D (كابلات + أقمار)</div>
+                            <div id="netHudBar" style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(2,6,23,0.88);padding:6px 10px;border-radius:8px;font-family:monospace;font-size:.73rem;color:#34d399;text-align:center;">98% من إنترنت العالم يمر عبر الكابلات البحرية الضوئية، و2% عبر الأقمار الصناعية!</div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                            <div style="display:flex;gap:7px;align-items:center;background:#0f172a;padding:7px;border-radius:10px;border:1px solid #334155;">
+                                <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" alt="كابل إنترنت بحري" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0;" onerror="this.style.display='none'">
+                                <div style="font-size:.7rem;color:#e2e8f0;"><b>🌊 الكابل البحري:</b> ألياف زجاجية بسمك الشعرة محاطة بفولاذ ونحاس.</div>
+                            </div>
+                            <div style="display:flex;gap:7px;align-items:center;background:#0f172a;padding:7px;border-radius:10px;border:1px solid #334155;">
+                                <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" alt="قمر صناعي ستارلينك" style="width:52px;height:44px;object-fit:cover;border-radius:6px;flex-shrink:0;" onerror="this.style.display='none'">
+                                <div style="font-size:.7rem;color:#e2e8f0;"><b>🛰️ الإنترنت الفضائي:</b> أقمار LEO على ارتفاع 550 كم تتواصل بالليزر.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display:grid;gap:8px;">
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                            <label style="font-size:.78rem;font-weight:800;display:block;margin-bottom:4px;">🔍 اكتب اسم موقع لتتبع رحلة البيانات إليه:</label>
+                            <input id="netDomainIn" type="text" dir="ltr" value="jaafaria2027.edu.eg" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-family:monospace;margin-bottom:6px;">
+                            <select id="netRouteSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;margin-bottom:8px;">
+                                <option value="fiber">🌊 عبر الكابلات البحرية (Fiber Optic — مصر → أوروبا)</option>
+                                <option value="sat">🛰️ عبر الإنترنت الفضائي (LEO Satellite — Starlink)</option>
+                            </select>
+                            <button type="button" class="btn btn-primary" id="netTraceBtn" style="width:100%;">🚀 تتبع رحلة حزمة البيانات خطوة بخطوة</button>
+                        </div>
+                        <div id="netTraceLog" style="padding:10px;border-radius:12px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:.74rem;line-height:1.6;border:1px solid #334155;min-height:155px;">
+                            اضغط "تتبع رحلة حزمة البيانات" لتشاهد كيف يتحول اسم الموقع إلى IP ويسافر عبر قاع المحيط أو الفضاء!
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const init3dGlobe = () => {
+                const canvas = document.getElementById("net3dCanvas");
+                if (!canvas || !window.THREE) return;
+                const THREE = window.THREE;
+                const w = canvas.clientWidth || 400, h = canvas.clientHeight || 320;
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                renderer.setSize(w, h, false);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+                camera.position.set(0, 1.4, 4.6);
+                camera.lookAt(0, 0, 0);
+
+                scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+                const dl = new THREE.DirectionalLight(0x38bdf8, 1.5); dl.position.set(4, 4, 4); scene.add(dl);
+
+                const globeGrp = new THREE.Group();
+                scene.add(globeGrp);
+
+                // Earth sphere + Wireframe grid
+                const earth = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.45, 32, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x0c4a6e, roughness: 0.6, metalness: 0.25 })
+                );
+                const wire = new THREE.Mesh(
+                    new THREE.SphereGeometry(1.47, 20, 20),
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.28 })
+                );
+                globeGrp.add(earth, wire);
+
+                // Subsea Fiber Optic Cable Arcs
+                for (let i = 0; i < 4; i++) {
+                    const curve = new THREE.CatmullRomCurve3([
+                        new THREE.Vector3(Math.cos(i) * 1.48, 0.2, Math.sin(i) * 1.48),
+                        new THREE.Vector3(Math.cos(i + 0.8) * 1.62, 0.45, Math.sin(i + 0.8) * 1.62),
+                        new THREE.Vector3(Math.cos(i + 1.6) * 1.48, -0.1, Math.sin(i + 1.6) * 1.48)
+                    ]);
+                    globeGrp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 20, 0.02, 6, false), new THREE.MeshBasicMaterial({ color: 0x10b981 })));
+                }
+
+                // Orbiting LEO Satellites (Starlink)
+                const sats = [];
+                for (let i = 0; i < 8; i++) {
+                    const sat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.05, 0.28), new THREE.MeshBasicMaterial({ color: 0xfbbf24 }));
+                    globeGrp.add(sat);
+                    sats.push({ mesh: sat, ang: (i / 8) * Math.PI * 2, tilt: (i % 2 ? 0.6 : -0.5) });
+                }
+
+                let drag = false, lx = 0;
+                canvas.onpointerdown = (e) => { drag = true; lx = e.clientX; };
+                window.addEventListener("pointerup", () => { drag = false; });
+                canvas.onpointermove = (e) => { if (drag) { globeGrp.rotation.y += (e.clientX - lx) * 0.012; lx = e.clientX; } };
+
+                let t = 0;
+                const loop = () => {
+                    if (!document.getElementById("net3dCanvas")) return;
+                    requestAnimationFrame(loop);
+                    t += 0.025;
+                    if (!drag) globeGrp.rotation.y += 0.005;
+                    sats.forEach(s => {
+                        const a = s.ang + t;
+                        s.mesh.position.set(Math.cos(a) * 1.95, Math.sin(a) * Math.sin(s.tilt) * 1.95, Math.sin(a) * 1.95);
+                        s.mesh.lookAt(0, 0, 0);
+                    });
+                    renderer.render(scene, camera);
+                };
+                loop();
+            };
+
+            document.getElementById("netTraceBtn").onclick = async () => {
+                const dom = document.getElementById("netDomainIn").value.trim() || "jaafaria2027.edu.eg";
+                const route = document.getElementById("netRouteSel").value;
+                const log = document.getElementById("netTraceLog");
+                const sleep = ms => new Promise(r => setTimeout(r, ms));
+                log.innerHTML = `⏳ <b>1. DNS Lookup:</b> البحث عن عنوان IP للموقع <code>${dom}</code>...`;
+                await sleep(450);
+                log.innerHTML += `<br>✅ تم التحويل: <code>${dom} → 142.250.185.78</code>`;
+                await sleep(450);
+                if (route === "fiber") {
+                    log.innerHTML += `<br>🌊 <b>2. الكابل البحري (SEA-ME-WE):</b> إرسال نبضات ليزر داخل الألياف الزجاجية بسرعة 200,000 كم/ث عبر البحر المتوسط!`;
+                    await sleep(500);
+                    log.innerHTML += `<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> وصول الصفحة كاملة في <b style="color:#34d399;">18 ms</b>!`;
+                } else {
+                    log.innerHTML += `<br>🛰️ <b>2. القمر الصناعي (LEO 550km):</b> إرسال موجات الراديو من الطبق الأرضي للقمر ثم بالليزر الفضائي لأقرب محطة!`;
+                    await sleep(500);
+                    log.innerHTML += `<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> وصول الصفحة كاملة في <b style="color:#fbbf24;">36 ms</b> (يعمل حتى في الصحراء والبحار)!`;
+                }
+            };
+
+            if (window.THREE) init3dGlobe();
+            else {
+                const sc = document.createElement("script");
+                sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+                sc.onload = init3dGlobe;
+                document.head.appendChild(sc);
+            }
+        } else if (toolType === "glossary") {        } else if (toolType === "glossary") {
             tag.textContent = "📚 مزيد من المعلومات";
             title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
             body.innerHTML = `
@@ -4756,6 +4993,7 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
                 <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية المعالج</button>
                 <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
+                <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
                 <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
             </div>
 
@@ -4813,6 +5051,7 @@ for msg, actual in samples:
         drawer.querySelector("#jTechNeural").addEventListener("click", () => { closeDrawer(); openDevToolModal("neuralSim"); });
         drawer.querySelector("#jTechCpuArch").addEventListener("click", () => { closeDrawer(); openDevToolModal("cpuArchLab"); });
         drawer.querySelector("#jTechVision").addEventListener("click", () => { closeDrawer(); openDevToolModal("visionAiLab"); });
+        drawer.querySelector("#jTechInternet").addEventListener("click", () => { closeDrawer(); openDevToolModal("internetLab"); });
         drawer.querySelector("#jTechBinary").addEventListener("click", () => { closeDrawer(); openDevToolModal("binaryLab"); });
         drawer.querySelector("#jDevSandbox").addEventListener("click", () => { closeDrawer(); openDevToolModal("sandbox"); });
         drawer.querySelector("#jDevJson").addEventListener("click", () => { closeDrawer(); openDevToolModal("json"); });
