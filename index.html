@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202719">
+    <link rel="stylesheet" href="style.css?v=202720">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -210,6 +210,7 @@
 
             <div class="nav-actions">
                 <button class="action-icon-btn" onclick="openPlatformSearchModal()" title="بحث سريع في المنصة (Ctrl+K)" aria-label="بحث سريع">🔍</button>
+                <button class="action-icon-btn" id="proLangToggleBtn" onclick="togglePlatformLanguage()" title="تبديل اللغة عربي / إنجليزي" aria-label="تبديل اللغة">🌐 EN</button>
                 <button class="action-icon-btn" onclick="openGlobalSettingsModal()" title="إعدادات المنصة العالمية 🌐" aria-label="الإعدادات العالمية">⚙️</button>
                 <button class="action-icon-btn presentation-btn" onclick="openPresentation()" title="وضع العرض التقديمي السينمائي" aria-label="وضع العرض التقديمي">🎬 عرض</button>
                 <button class="action-icon-btn guide-btn" onclick="openGuideModal()" title="دليل المنصة الذكية ووظائف الأزرار" aria-label="دليل المنصة">⚡</button>
@@ -1042,7 +1043,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202719"></script>
+    <script src="script.js?v=202720"></script>
 
     <script>
     (function () {

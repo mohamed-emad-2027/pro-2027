@@ -4781,3 +4781,186 @@ document.addEventListener('keydown', (e) => {
         applyGlobalSettings(loadGlobalSettings());
     });
 })();
+
+// ============== 19. تعدد اللغات (AR/EN) + المزامنة السحابية (Firebase) + الإشعارات (Web Notifications) ==============
+(function () {
+    const LANG_KEY = 'pro_platform_lang_2027';
+    const CLOUD_DB = 'https://jaafaria-bac-2027-default-rtdb.europe-west1.firebasedatabase.app';
+
+    const I18N_MAP = {
+        ar: {
+            brandTitle: 'منصة أبحاث البكالوريا',
+            brandSub: 'مدرسة الجعفرية الثانوية المشتركة • 2027',
+            nav: ['المقدمة والخطة', 'الأبحاث الفردية (5)', 'النتائج والمحاكي', 'الخلاصة والتقييم', 'من نحن'],
+            heroTitle: '<span class="gradient-text">التسلسل الهيكلي لتقنيات الذكاء الاصطناعي</span> (AI, ML, DL, GenAI)',
+            heroDesc: 'دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج بين البرمجة التقليدية والتعلم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي — الصف الثاني البكالوريا.',
+            cta1: 'استكشاف البحث وطباعته 📄',
+            cta2: 'تصفح الأبحاث الفردية (5) 📑',
+            cta3: 'ابدأ العرض التقديمي 🎬'
+        },
+        en: {
+            brandTitle: 'Baccalaureate AI Portal',
+            brandSub: 'El-Gaafaria Secondary School • 2027',
+            nav: ['Overview & Plan', 'Research Axes (5)', 'Analytics & Simulator', 'Conclusion', 'About Us'],
+            heroTitle: '<span class="gradient-text">AI Technology Hierarchy</span> (AI, ML, DL, GenAI)',
+            heroDesc: 'Comparative, applied, and field study on the AI hierarchy and how the programmer role evolves across Traditional Programming, Machine Learning, Deep Learning, and Generative AI.',
+            cta1: 'Explore & Print PDF 📄',
+            cta2: 'Browse 5 Research Axes 📑',
+            cta3: 'Start Presentation 🎬'
+        }
+    };
+
+    window.setPlatformLanguage = function (lang) {
+        const target = lang === 'en' ? 'en' : 'ar';
+        try { localStorage.setItem(LANG_KEY, target); } catch (_) {}
+        document.documentElement.lang = target;
+        document.documentElement.dir = target === 'en' ? 'ltr' : 'rtl';
+
+        const dict = I18N_MAP[target];
+        const bt = document.querySelector('.brand-title');
+        const bs = document.querySelector('.brand-sub');
+        if (bt) bt.textContent = dict.brandTitle;
+        if (bs) bs.textContent = dict.brandSub;
+
+        document.querySelectorAll('#navLinks .nav-btn').forEach((btn, i) => {
+            if (dict.nav[i]) btn.textContent = dict.nav[i];
+        });
+
+        const ht = document.querySelector('.hero-title');
+        const hd = document.querySelector('.hero-desc');
+        if (ht) ht.innerHTML = dict.heroTitle;
+        if (hd) hd.textContent = dict.heroDesc;
+
+        const ctas = document.querySelectorAll('.hero-cta button');
+        if (ctas[0]) ctas[0].textContent = dict.cta1;
+        if (ctas[1]) ctas[1].textContent = dict.cta2;
+        if (ctas[2]) ctas[2].textContent = dict.cta3;
+
+        const navLangBtn = document.getElementById('proLangToggleBtn');
+        if (navLangBtn) navLangBtn.textContent = target === 'en' ? '🌐 عربي' : '🌐 EN';
+    };
+
+    window.togglePlatformLanguage = function () {
+        const cur = document.documentElement.lang === 'en' ? 'en' : 'ar';
+        window.setPlatformLanguage(cur === 'en' ? 'ar' : 'en');
+    };
+
+    async function getCloudProfileKey(email) {
+        const clean = String(email || '').trim().toLowerCase();
+        if (!clean || !window.crypto?.subtle) return clean.replace(/[^a-z0-9]/g, '_');
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(clean));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+    }
+
+    window.syncPlatformToCloud = async function () {
+        const session = typeof getCurrentAuthSession === 'function' ? getCurrentAuthSession() : null;
+        if (!session || !session.email) {
+            showProToast('👤 سجّل الدخول أولاً لمزامنة إعداداتك عبر الأجهزة');
+            if (typeof openSiteAuthGate === 'function') openSiteAuthGate();
+            return;
+        }
+        try {
+            const key = await getCloudProfileKey(session.email);
+            const payload = {
+                name: session.name || '',
+                lang: localStorage.getItem(LANG_KEY) || 'ar',
+                settings: JSON.parse(localStorage.getItem('pro_global_platform_settings_2027') || '{}'),
+                readAxes: JSON.parse(localStorage.getItem('bac_read_axes_2027') || '[]'),
+                updatedAt: new Date().toISOString()
+            };
+            const res = await fetch(`${CLOUD_DB}/profiles/${key}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showProToast('☁️ تمت مزامنة حسابك وإعداداتك مع السحابة بنجاح!');
+        } catch (_) {
+            showProToast('⚠️ تعذر الاتصال بالسحابة حالياً، حاول مجدداً.');
+        }
+    };
+
+    window.restorePlatformFromCloud = async function () {
+        const session = typeof getCurrentAuthSession === 'function' ? getCurrentAuthSession() : null;
+        if (!session || !session.email) {
+            showProToast('👤 سجّل الدخول أولاً لاسترجاع بياناتك من السحابة');
+            if (typeof openSiteAuthGate === 'function') openSiteAuthGate();
+            return;
+        }
+        try {
+            const key = await getCloudProfileKey(session.email);
+            const res = await fetch(`${CLOUD_DB}/profiles/${key}.json`);
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            const data = await res.json();
+            if (!data) {
+                showProToast('ℹ️ لا توجد نسخة سحابية محفوظة بعد، اضغط رفع للسحابة أولاً.');
+                return;
+            }
+            if (data.settings) localStorage.setItem('pro_global_platform_settings_2027', JSON.stringify(data.settings));
+            if (data.readAxes) localStorage.setItem('bac_read_axes_2027', JSON.stringify(data.readAxes));
+            if (data.lang) window.setPlatformLanguage(data.lang);
+            showProToast('✅ تم استرجاع إعداداتك وتقدمك من السحابة!');
+        } catch (_) {
+            showProToast('⚠️ تعذر استرجاع البيانات من السحابة.');
+        }
+    };
+
+    window.enablePlatformNotifications = async function () {
+        if (!('Notification' in window)) {
+            showProToast('⚠️ المتصفح لا يدعم إشعارات النظام');
+            return;
+        }
+        const perm = await Notification.requestPermission();
+        if (perm !== 'granted') {
+            showProToast('⚠️ تم رفض إذن الإشعارات من المتصفح');
+            return;
+        }
+        const title = 'بوابة أبحاث البكالوريا 2027 🎓';
+        const opts = {
+            body: 'تم تفعيل إشعارات المنصة الذكية بنجاح! ستصلك تنبيهات التحديثات والاختبارات.',
+            icon: './icon-192.jpeg'
+        };
+        try {
+            const reg = await navigator.serviceWorker?.ready;
+            if (reg && reg.showNotification) {
+                await reg.showNotification(title, opts);
+            } else {
+                new Notification(title, opts);
+            }
+            showProToast('🔔 تم تفعيل الإشعارات بنجاح!');
+        } catch (_) {
+            new Notification(title, opts);
+        }
+    };
+
+    // Inject super-platform row inside Global Settings Modal whenever opened
+    const origOpenSettings = window.openGlobalSettingsModal;
+    if (typeof origOpenSettings === 'function') {
+        window.openGlobalSettingsModal = function () {
+            origOpenSettings();
+            const body = document.getElementById('proGlobalSettingsBody');
+            if (!body || document.getElementById('gsSuperCloudSection')) return;
+            const sec = document.createElement('div');
+            sec.id = 'gsSuperCloudSection';
+            sec.className = 'modal-paper-section';
+            const curLang = document.documentElement.lang === 'en' ? 'en' : 'ar';
+            sec.innerHTML = `
+                <strong>🌐 5. اللغة والمزامنة السحابية والإشعارات</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-outline" onclick="setPlatformLanguage('${curLang === 'en' ? 'ar' : 'en'}'); openGlobalSettingsModal();">${curLang === 'en' ? '🇸🇦 التبديل للعربية' : '🇺🇸 Switch to English'}</button>
+                    <button type="button" class="btn btn-primary" onclick="syncPlatformToCloud()">☁️ حفظ في السحابة</button>
+                    <button type="button" class="btn btn-outline" onclick="restorePlatformFromCloud()">📥 استرجاع من السحابة</button>
+                    <button type="button" class="btn btn-outline" onclick="enablePlatformNotifications()">🔔 تفعيل الإشعارات</button>
+                </div>
+            `;
+            body.appendChild(sec);
+        };
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        try {
+            const savedLang = localStorage.getItem(LANG_KEY);
+            if (savedLang === 'en') window.setPlatformLanguage('en');
+        } catch (_) {}
+    });
+})();
