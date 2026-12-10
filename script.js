@@ -4583,13 +4583,201 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
-window.addEventListener('load', () => {
-    const footer = document.querySelector('footer');
-    if (!footer || document.getElementById('proPerfBadge')) return;
-    const ms = Math.max(12, Math.round(performance.now()));
-    const badge = document.createElement('div');
-    badge.id = 'proPerfBadge';
-    badge.className = 'pro-perf-badge';
-    badge.textContent = `⚡ زمن التهيئة: ${ms} ms • WebGL + PWA Ready`;
-    footer.appendChild(badge);
-});
+
+
+// ============== 18. مركز الإعدادات العالمية الفائق (Super Platform Control Center 🌐) ==============
+(function () {
+    const SETTINGS_KEY = 'pro_global_platform_settings_2027';
+    const DEFAULT_SETTINGS = {
+        accent: 'gold',
+        threeD: true,
+        reduceMotion: false,
+        focusMode: false,
+        fontScalePct: 100,
+        wideLine: false,
+        toasts: true
+    };
+
+    const ACCENTS = {
+        gold: { accent: '#d4af37', soft: 'rgba(212, 175, 55, 0.14)', label: '🏆 الذهبي الأكاديمي' },
+        cyan: { accent: '#0284c7', soft: 'rgba(2, 132, 199, 0.14)', label: '💎 الأزرق السيبراني' },
+        emerald: { accent: '#10b981', soft: 'rgba(16, 185, 129, 0.14)', label: '🌿 الزمردي' },
+        violet: { accent: '#8b5cf6', soft: 'rgba(139, 92, 246, 0.14)', label: '🔮 البنفسجي' }
+    };
+
+    function loadGlobalSettings() {
+        try {
+            const raw = localStorage.getItem(SETTINGS_KEY);
+            return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : { ...DEFAULT_SETTINGS };
+        } catch (_) {
+            return { ...DEFAULT_SETTINGS };
+        }
+    }
+
+    function saveGlobalSettings(s) {
+        try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch (_) {}
+    }
+
+    function applyGlobalSettings(s) {
+        const root = document.documentElement;
+        const acc = ACCENTS[s.accent] || ACCENTS.gold;
+        root.style.setProperty('--accent', acc.accent);
+        root.style.setProperty('--accent-soft', acc.soft);
+        root.style.setProperty('--font-scale', (s.fontScalePct / 100).toFixed(2));
+        document.body.style.fontSize = s.fontScalePct + '%';
+        document.body.style.lineHeight = s.wideLine ? '1.95' : '';
+
+        const wrap3d = document.getElementById('proThreeHeroWrap');
+        const c2d = document.getElementById('proNeuralCanvas');
+        if (wrap3d) wrap3d.style.display = s.threeD ? '' : 'none';
+        if (c2d && !wrap3d) c2d.style.display = s.threeD ? '' : 'none';
+
+        document.body.classList.toggle('pro-reduce-motion', Boolean(s.reduceMotion));
+        document.body.classList.toggle('pro-focus-mode', Boolean(s.focusMode));
+        window.__proToastsEnabled = Boolean(s.toasts);
+    }
+
+    window.openGlobalSettingsModal = function () {
+        let modal = document.getElementById('proGlobalSettingsModal');
+        const cur = loadGlobalSettings();
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'proGlobalSettingsModal';
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-box" style="max-width:680px;">
+                    <button type="button" class="modal-close" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                    <span class="axis-tag">🌐 مركز التحكم العالمي • Super Settings</span>
+                    <h2 style="margin-bottom:6px;">إعدادات المنصة الشاملة</h2>
+                    <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:14px;">خصّص المظهر، الأداء ثلاثي الأبعاد، القراءة، والبيانات كما في كبرى المنصات العالمية.</p>
+                    <div id="proGlobalSettingsBody" style="display:grid;gap:12px;"></div>
+                </div>
+            `;
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+            document.body.appendChild(modal);
+        }
+
+        const body = document.getElementById('proGlobalSettingsBody');
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+
+        body.innerHTML = `
+            <div class="modal-paper-section">
+                <strong>🎨 1. المظهر ولون الهوية</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-outline" id="gsThemeBtn">${isDark ? '☀️ التبديل للوضع النهاري' : '🌙 التبديل للوضع الليلي'}</button>
+                    ${Object.entries(ACCENTS).map(([k, v]) =>
+                        `<button type="button" class="pro-chip gs-acc-btn" data-acc="${k}" style="border-color:${cur.accent === k ? v.accent : 'var(--border-color)'};font-weight:800;">${v.label}</button>`
+                    ).join('')}
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>⚡ 2. الأداء والرسوميات (3D & Focus)</strong>
+                <div style="display:grid;gap:8px;margin-top:8px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🌌 خلفية WebGL ثلاثية الأبعاد (Three.js)</span>
+                        <input type="checkbox" id="gsThreeD" ${cur.threeD ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🍃 تقليل الحركات (لتوفير البطارية)</span>
+                        <input type="checkbox" id="gsReduceMotion" ${cur.reduceMotion ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🎯 وضع التركيز والقراءة (إخفاء الأزرار العائمة الجانبية)</span>
+                        <input type="checkbox" id="gsFocusMode" ${cur.focusMode ? 'checked' : ''}>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>🔤 3. الخط والقراءة المريحة</strong>
+                <div style="display:grid;gap:8px;margin-top:8px;">
+                    <label style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+                        <span>حجم الخط (<b id="gsFontVal">${cur.fontScalePct}%</b>)</span>
+                        <input type="range" id="gsFontRange" min="85" max="130" step="5" value="${cur.fontScalePct}" style="flex:1;">
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>📖 تباعد أسطر واسع للقراءة الأكاديمية</span>
+                        <input type="checkbox" id="gsWideLine" ${cur.wideLine ? 'checked' : ''}>
+                    </label>
+                    <label style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;">
+                        <span>🔔 إظهار الإشعارات السريعة</span>
+                        <input type="checkbox" id="gsToasts" ${cur.toasts ? 'checked' : ''}>
+                    </label>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
+                <strong>💾 4. البيانات والنسخ الاحتياطي وإعادة الضبط</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-primary" id="gsExportBtn">⬇️ تصدير بياناتي (JSON)</button>
+                    <button type="button" class="btn btn-outline" id="gsClearCacheBtn">🔄 تحديث الكاش وإعادة التحميل</button>
+                    <button type="button" class="btn btn-outline" id="gsResetBtn" style="color:#ef4444;border-color:#ef4444;">🗑️ إعادة ضبط المصنع</button>
+                </div>
+            </div>
+        `;
+
+        const updateAndSave = (patch) => {
+            const next = { ...loadGlobalSettings(), ...patch };
+            saveGlobalSettings(next);
+            applyGlobalSettings(next);
+        };
+
+        document.getElementById('gsThemeBtn').onclick = () => {
+            document.getElementById('themeToggle')?.click();
+            openGlobalSettingsModal();
+        };
+        body.querySelectorAll('.gs-acc-btn').forEach(b => {
+            b.onclick = () => {
+                updateAndSave({ accent: b.dataset.acc });
+                openGlobalSettingsModal();
+                showProToast('✅ تم تغيير لون الهوية بنجاح');
+            };
+        });
+        document.getElementById('gsThreeD').onchange = (e) => updateAndSave({ threeD: e.target.checked });
+        document.getElementById('gsReduceMotion').onchange = (e) => updateAndSave({ reduceMotion: e.target.checked });
+        document.getElementById('gsFocusMode').onchange = (e) => updateAndSave({ focusMode: e.target.checked });
+        document.getElementById('gsWideLine').onchange = (e) => updateAndSave({ wideLine: e.target.checked });
+        document.getElementById('gsToasts').onchange = (e) => updateAndSave({ toasts: e.target.checked });
+        document.getElementById('gsFontRange').oninput = (e) => {
+            const pct = Number(e.target.value);
+            document.getElementById('gsFontVal').textContent = pct + '%';
+            updateAndSave({ fontScalePct: pct });
+        };
+
+        document.getElementById('gsExportBtn').onclick = () => {
+            const dump = {
+                settings: loadGlobalSettings(),
+                chatHistory: aiChatHistory || [],
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(dump, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'jaafaria-platform-backup.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        };
+
+        document.getElementById('gsClearCacheBtn').onclick = async () => {
+            if ('caches' in window) {
+                const keys = await caches.keys();
+                await Promise.all(keys.map(k => caches.delete(k)));
+            }
+            location.reload();
+        };
+
+        document.getElementById('gsResetBtn').onclick = () => {
+            saveGlobalSettings(DEFAULT_SETTINGS);
+            applyGlobalSettings(DEFAULT_SETTINGS);
+            openGlobalSettingsModal();
+            showProToast('↺ تمت استعادة الإعدادات الافتراضية');
+        };
+
+        modal.classList.add('open');
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+        applyGlobalSettings(loadGlobalSettings());
+    });
+})();

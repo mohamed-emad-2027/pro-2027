@@ -2669,16 +2669,10 @@ html, body {
     content-visibility: auto;
     contain-intrinsic-size: 320px;
 }
-.pro-perf-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    padding: 4px 12px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    background: var(--bg-subcard);
-    border: 1px solid var(--border-color);
-    color: var(--text-muted);
+body.pro-reduce-motion *, body.pro-reduce-motion *::before, body.pro-reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+}
+body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
+    display: none !important;
 }
