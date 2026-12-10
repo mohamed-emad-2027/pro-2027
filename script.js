@@ -3288,6 +3288,306 @@ for msg, actual in samples:
             };
             document.getElementById("devColorPicker").addEventListener("input", updateColor);
             updateColor();
+        } else if (toolType === "pcBuilder") {
+            tag.textContent = "🖥️ مختبر الهاردوير التفاعلي";
+            title.textContent = "محاكي تركيب شريحة الكمبيوتر والمكونات (Interactive PC & Chip Lab)";
+            body.innerHTML = `
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">اضغط على كل قطعة بالترتيب أو بحرية لتركيبها داخل اللوحة الأم وشاهد وظيفتها في تشغيل الذكاء الاصطناعي:</p>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                    <strong id="pcBuildStatus">نسبة التجميع: 0 / 5</strong>
+                    <button type="button" class="btn btn-outline" id="pcBuildReset" style="font-size:0.76rem;padding:4px 10px;">↺ إعادة فك القطع</button>
+                </div>
+                <div id="pcMotherboard" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:12px;border-radius:14px;background:#0f172a;border:2px solid #334155;color:#e2e8f0;margin-bottom:12px;">
+                    <div class="pc-slot" data-part="cpu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ مقبس المعالج (CPU)</div>
+                    <div class="pc-slot" data-part="ram" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ فتحة الذاكرة (RAM)</div>
+                    <div class="pc-slot" data-part="gpu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ منفذ الشريحة (GPU/NPU)</div>
+                    <div class="pc-slot" data-part="ssd" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ منفذ التخزين (NVMe)</div>
+                    <div class="pc-slot" data-part="psu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ الطاقة والتبريد (PSU)</div>
+                </div>
+                <div id="pcPartsTray" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+                    <button type="button" class="btn btn-primary pc-part-btn" data-part="cpu">🧠 تركيب المعالج (CPU)</button>
+                    <button type="button" class="btn btn-primary pc-part-btn" data-part="ram">⚡ تركيب الذاكرة (RAM)</button>
+                    <button type="button" class="btn btn-primary pc-part-btn" data-part="gpu">🚀 تركيب GPU / NPU</button>
+                    <button type="button" class="btn btn-primary pc-part-btn" data-part="ssd">💾 تركيب NVMe SSD</button>
+                    <button type="button" class="btn btn-primary pc-part-btn" data-part="psu">🔌 تركيب الطاقة والتبريد</button>
+                </div>
+                <div id="pcPartExplain" class="modal-paper-section" style="margin:0;">اختر أي شريحة أو مكون لتركيبه ومعرفة دوره الهندسي.</div>
+            `;
+            const PART_INFO = {
+                cpu: { label: "✅ معالج CPU مركّب", info: "🧠 المعالج (CPU): عقل الحاسوب الذي ينفذ التعليمات المنطقية والحسابية ويقود نظام التشغيل." },
+                ram: { label: "✅ ذاكرة RAM مركّبة", info: "⚡ الذاكرة (RAM): تخزين فائق السرعة للبيانات النشطة والنماذج أثناء المعالجة الفورية." },
+                gpu: { label: "✅ شريحة GPU/NPU مركّبة", info: "🚀 شريحة GPU / NPU: آلاف الأنوية المتوازية لتدريب الشبكات العصبية (DL) وتشغيل الذكاء الاصطناعي التوليدي!" },
+                ssd: { label: "✅ قرص NVMe مركّب", info: "💾 التخزين (NVMe SSD): يحفظ نظام التشغيل وملايين البيانات المسماة بسرعة قراءة عالية." },
+                psu: { label: "✅ الطاقة والتبريد مركّبان", info: "🔌 مزود الطاقة والتبريد (PSU): يمد الشرائح بالجهد المستقر ويمنع ارتفاع حرارتها أثناء الحسابات الثقيلة." }
+            };
+            const installed = new Set();
+            const updateBoard = (lastKey) => {
+                document.getElementById("pcBuildStatus").textContent = `نسبة التجميع: ${installed.size} / 5 (${installed.size * 20}%)`;
+                const explain = document.getElementById("pcPartExplain");
+                if (installed.size === 5) {
+                    document.getElementById("pcMotherboard").style.borderColor = "#10b981";
+                    explain.innerHTML = `<strong>🎉 تم تشغيل الجهاز بنجاح (POST OK • AI Ready)!</strong><br>${PART_INFO[lastKey]?.info || ''}`;
+                } else if (lastKey && PART_INFO[lastKey]) {
+                    explain.textContent = PART_INFO[lastKey].info;
+                }
+            };
+            body.querySelectorAll(".pc-part-btn").forEach(btn => {
+                btn.onclick = () => {
+                    const k = btn.dataset.part;
+                    installed.add(k);
+                    btn.disabled = true;
+                    btn.style.opacity = "0.55";
+                    const slot = body.querySelector(`.pc-slot[data-part="${k}"]`);
+                    if (slot) {
+                        slot.textContent = PART_INFO[k].label;
+                        slot.style.borderStyle = "solid";
+                        slot.style.borderColor = "#38bdf8";
+                        slot.style.background = "rgba(56, 189, 248, 0.14)";
+                    }
+                    updateBoard(k);
+                };
+            });
+            document.getElementById("pcBuildReset").onclick = () => openDevToolModal("pcBuilder");
+        } else if (toolType === "logicGates") {
+            tag.textContent = "⚡ محاكي الدوائر الرقمية";
+            title.textContent = "كيف تفكر شريحة الكمبيوتر؟ (البوابات المنطقية 0 و 1)";
+            body.innerHTML = `
+                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">تتكوّن شريحة المعالج من مليارات الترانزستورات التي تشكل بوابات منطقية. جرّب تغيير المدخلات وشاهد الناتج فوراً:</p>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                    <select id="lgGateSelect" style="padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:800;">
+                        <option value="AND">بوابة AND (و)</option>
+                        <option value="OR">بوابة OR (أو)</option>
+                        <option value="XOR">بوابة XOR (حصرياً)</option>
+                        <option value="NAND">بوابة NAND</option>
+                    </select>
+                    <button type="button" class="btn btn-primary" id="lgBtnA">المدخل A: 1</button>
+                    <button type="button" class="btn btn-primary" id="lgBtnB">المدخل B: 0</button>
+                </div>
+                <div id="lgCircuitBox" style="padding:16px;border-radius:14px;background:#0f172a;color:#e2e8f0;text-align:center;font-family:monospace;font-size:1rem;border:2px solid #38bdf8;"></div>
+                <div id="lgTruthNote" class="modal-paper-section" style="margin-top:10px;"></div>
+            `;
+            let valA = 1, valB = 0;
+            const calcGate = () => {
+                const g = document.getElementById("lgGateSelect").value;
+                let out = 0;
+                if (g === "AND") out = valA & valB;
+                else if (g === "OR") out = valA | valB;
+                else if (g === "XOR") out = valA ^ valB;
+                else if (g === "NAND") out = (valA & valB) ? 0 : 1;
+                document.getElementById("lgBtnA").textContent = "المدخل A: " + valA;
+                document.getElementById("lgBtnB").textContent = "المدخل B: " + valB;
+                document.getElementById("lgCircuitBox").innerHTML =
+                    `<span style="color:#38bdf8;">A=${valA}</span> ──┐<br>          ├──▶ [ <b style="color:#fbbf24;">${g}</b> ] ──▶ <b style="font-size:1.25rem;color:${out ? '#34d399' : '#f87171'};">OUTPUT = ${out} ${out ? '💡' : '⚫'}</b><br><span style="color:#38bdf8;">B=${valB}</span> ──┘`;
+                const desc = {
+                    AND: "تُخرج (1) فقط إذا كان كلا المدخلين (1).",
+                    OR: "تُخرج (1) إذا كان أحد المدخلين على الأقل (1).",
+                    XOR: "تُخرج (1) فقط إذا اختلف المدخلان.",
+                    NAND: "أساس ذاكرة الفلاش (SSD) — عكس بوابة AND."
+                };
+                document.getElementById("lgTruthNote").textContent = "📌 القاعدة: " + desc[g];
+            };
+            document.getElementById("lgBtnA").onclick = () => { valA = valA ? 0 : 1; calcGate(); };
+            document.getElementById("lgBtnB").onclick = () => { valB = valB ? 0 : 1; calcGate(); };
+            document.getElementById("lgGateSelect").onchange = calcGate;
+            calcGate();
+        } else if (toolType === "techInventions") {
+            tag.textContent = "🚀 موسوعة الاختراعات التقنية";
+            title.textContent = "أعظم اختراعات التكنولوجيا والذكاء الاصطناعي";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div class="guide-item"><strong>🔌 1947 — الترانزستور وشرائح السيليكون:</strong> حجر الأساس لكل معالج حديث؛ مليارات المفاتيح المجهرية التي تعالج الـ 0 والـ 1 في ثانية.</div>
+                    <div class="guide-item"><strong>🌐 1989 — الشبكة العنكبوتية العالمية (WWW):</strong> اختراع تيم بيرنرز لي الذي ربط المعرفة والمنصات التعليمية عبر المتصفحات.</div>
+                    <div class="guide-item"><strong>🧠 2017 — معمارية المحوّلات (Transformers):</strong> الاختراع الذي أطلق ثورة الذكاء الاصطناعي التوليدي (GenAI) وفهم السياق اللغوي.</div>
+                    <div class="guide-item"><strong>⚡ وحدات المعالجة العصبية (NPU / TPU):</strong> شرائح مصممة خصيصاً لتسريع الشبكات العصبية وتقليل استهلاك الطاقة على الهواتف.</div>
+                    <div class="guide-item"><strong>⚛️ الحوسبة الكمية (Quantum Computing):</strong> استخدام الـ Qubits لحل مسائل التشفير والمحاكاة المعقدة التي تستغرق آلاف السنين تقليدياً.</div>
+                </div>
+                <button type="button" class="btn btn-primary" style="width:100%;margin-top:12px;" onclick="document.getElementById('proDevToolModal').classList.remove('open'); toggleChatBot(); askBot('حدثني عن مستقبل رقائق الذكاء الاصطناعي (NPU) والحوسبة الكمية بأسلوب مبسط');">🤖 اسأل المساعد الذكي عن مستقبل التكنولوجيا</button>
+            `;
+        } else if (toolType === "neuralSim") {
+            tag.textContent = "🧠 مختبر التعلم العميق التفاعلي";
+            title.textContent = "محاكي الخلية العصبية الاصطناعية (Perceptron & Sigmoid)";
+            body.innerHTML = `
+                <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:10px;">تحكم في المدخلات والأوزان (Weights) والانحياز (Bias) لتشاهد كيف تتعلم الشبكة العصبية اتخاذ القرار لحظياً:</p>
+                <div style="display:grid;gap:10px;background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border-color);">
+                    <label style="font-size:.84rem;font-weight:700;">المدخل x₁: <span id="nnX1V">0.8</span> <input type="range" id="nnX1" min="0" max="1" step="0.1" value="0.8" style="width:100%;"></label>
+                    <label style="font-size:.84rem;font-weight:700;">الوزن w₁: <span id="nnW1V">1.5</span> <input type="range" id="nnW1" min="-3" max="3" step="0.1" value="1.5" style="width:100%;"></label>
+                    <label style="font-size:.84rem;font-weight:700;">المدخل x₂: <span id="nnX2V">0.4</span> <input type="range" id="nnX2" min="0" max="1" step="0.1" value="0.4" style="width:100%;"></label>
+                    <label style="font-size:.84rem;font-weight:700;">الوزن w₂: <span id="nnW2V">-0.8</span> <input type="range" id="nnW2" min="-3" max="3" step="0.1" value="-0.8" style="width:100%;"></label>
+                    <label style="font-size:.84rem;font-weight:700;">الانحياز Bias (b): <span id="nnBV">-0.2</span> <input type="range" id="nnB" min="-3" max="3" step="0.1" value="-0.2" style="width:100%;"></label>
+                </div>
+                <div id="nnOutBox" style="margin-top:12px;padding:14px;border-radius:14px;background:#0f172a;color:#e2e8f0;font-family:monospace;text-align:center;border:2px solid #8b5cf6;"></div>
+            `;
+            const updateNN = () => {
+                const x1 = +document.getElementById("nnX1").value;
+                const w1 = +document.getElementById("nnW1").value;
+                const x2 = +document.getElementById("nnX2").value;
+                const w2 = +document.getElementById("nnW2").value;
+                const b = +document.getElementById("nnB").value;
+                document.getElementById("nnX1V").textContent = x1.toFixed(1);
+                document.getElementById("nnW1V").textContent = w1.toFixed(1);
+                document.getElementById("nnX2V").textContent = x2.toFixed(1);
+                document.getElementById("nnW2V").textContent = w2.toFixed(1);
+                document.getElementById("nnBV").textContent = b.toFixed(1);
+                const z = x1 * w1 + x2 * w2 + b;
+                const sig = 1 / (1 + Math.exp(-z));
+                const active = sig >= 0.5;
+                document.getElementById("nnOutBox").innerHTML =
+                    `z = (${x1}×${w1}) + (${x2}×${w2}) + (${b}) = <b style="color:#38bdf8;">${z.toFixed(2)}</b><br>` +
+                    `σ(z) = <b style="color:#fbbf24;font-size:1.15rem;">${(sig * 100).toFixed(1)}%</b><br>` +
+                    `<span style="display:inline-block;margin-top:6px;padding:4px 12px;border-radius:999px;background:${active ? '#059669' : '#dc2626'};color:#fff;font-weight:800;">${active ? '⚡ الخلية مفعّلة (1 • Fire)' : '⚫ خاملة (0 • Rest)'}</span>`;
+            };
+            ["nnX1", "nnW1", "nnX2", "nnW2", "nnB"].forEach(id => {
+                document.getElementById(id).oninput = updateNN;
+            });
+            updateNN();
+        } else if (toolType === "binaryLab") {
+            tag.textContent = "🔢 مختبر لغة الآلة والأنظمة العددية";
+            title.textContent = "محول النظام الثنائي (Binary 8-Bit) والست عشري وASCII";
+            body.innerHTML = `
+                <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:10px;">اضغط على أي بت (Bit) لتبديله بين 0 و 1 وشاهد كيف يفهم المعالج الأرقام والحروف:</p>
+                <div id="binSwitches" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px;direction:ltr;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <div class="guide-item"><strong>العشري (Decimal):</strong> <span id="binDecOut" style="font-size:1.1rem;color:var(--primary);font-weight:900;">65</span></div>
+                    <div class="guide-item"><strong>الست عشري (Hex):</strong> <span id="binHexOut" style="font-size:1.1rem;color:#7c3aed;font-weight:900;">0x41</span></div>
+                    <div class="guide-item"><strong>الثنائي (Binary):</strong> <span id="binStrOut" style="font-family:monospace;font-weight:800;">01000001</span></div>
+                    <div class="guide-item"><strong>حرف ASCII:</strong> <span id="binAscOut" style="font-size:1.2rem;color:#059669;font-weight:900;">A</span></div>
+                </div>
+                <input type="number" id="binDecInput" min="0" max="255" value="65" placeholder="أدخل رقماً من 0 إلى 255" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">
+            `;
+            let bits = [0, 1, 0, 0, 0, 0, 0, 1];
+            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
+            const renderBits = () => {
+                const wrap = document.getElementById("binSwitches");
+                wrap.innerHTML = bits.map((b, i) => `
+                    <button type="button" data-bi="${i}" style="padding:8px 2px;border-radius:10px;border:1.5px solid ${b ? '#10b981' : '#cbd5e1'};background:${b ? '#064e3b' : '#0f172a'};color:${b ? '#34d399' : '#94a3b8'};font-family:monospace;font-weight:900;cursor:pointer;">
+                        <div style="font-size:1rem;">${b}</div>
+                        <div style="font-size:.65rem;opacity:.8;">${weights[i]}</div>
+                    </button>
+                `).join("");
+                wrap.querySelectorAll("button").forEach(btn => {
+                    btn.onclick = () => {
+                        const idx = +btn.getAttribute("data-bi");
+                        bits[idx] = bits[idx] ? 0 : 1;
+                        syncOut();
+                    };
+                });
+            };
+            const syncOut = () => {
+                renderBits();
+                const val = bits.reduce((acc, b, i) => acc + b * weights[i], 0);
+                document.getElementById("binDecOut").textContent = val;
+                document.getElementById("binHexOut").textContent = "0x" + val.toString(16).toUpperCase().padStart(2, "0");
+                document.getElementById("binStrOut").textContent = bits.join("");
+                document.getElementById("binAscOut").textContent = (val >= 32 && val <= 126) ? String.fromCharCode(val) : "تحكم (Non-print)";
+                document.getElementById("binDecInput").value = val;
+            };
+            document.getElementById("binDecInput").oninput = (e) => {
+                let v = Math.max(0, Math.min(255, parseInt(e.target.value || "0", 10) || 0));
+                bits = weights.map(w => ((v & w) ? 1 : 0));
+                syncOut();
+            };
+            syncOut();
+        } else if (toolType === "regexLab") {
+            tag.textContent = "🔍 مختبر التعبيرات النمطية";
+            title.textContent = "اختبار أنماط Regex الحية (Live Regex Tester)";
+            body.innerHTML = `
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                    <button type="button" class="btn btn-outline" id="rxEmail">📧 بريد إلكتروني</button>
+                    <button type="button" class="btn btn-outline" id="rxPhone">📱 أرقام هواتف</button>
+                    <button type="button" class="btn btn-outline" id="rxNum">🔢 أرقام فقط</button>
+                </div>
+                <input id="rxPattern" type="text" dir="ltr" value="[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:#0f172a;color:#38bdf8;font-family:monospace;margin-bottom:8px;">
+                <textarea id="rxText" rows="4" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">تواصل معنا عبر info@jaafaria2027.edu.eg أو support@ai-lab.com — الهاتف: 01055212909</textarea>
+                <div id="rxResult" style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.88rem;line-height:1.7;"></div>
+            `;
+            const runRx = () => {
+                const pat = document.getElementById("rxPattern").value;
+                const txt = document.getElementById("rxText").value;
+                const out = document.getElementById("rxResult");
+                try {
+                    const re = new RegExp(pat, "g");
+                    const matches = txt.match(re) || [];
+                    const safe = txt.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+                    const highlighted = pat ? safe.replace(new RegExp(pat, "g"), m => `<mark style="background:#fde047;color:#0f172a;padding:1px 4px;border-radius:4px;font-weight:800;">${m}</mark>`) : safe;
+                    out.innerHTML = `<div style="margin-bottom:6px;font-weight:800;color:#059669;">✅ عدد التطابقات: ${matches.length}</div><div>${highlighted}</div>`;
+                } catch (err) {
+                    out.innerHTML = `<span style="color:#dc2626;font-weight:700;">⚠️ خطأ في النمط: ${err.message}</span>`;
+                }
+            };
+            document.getElementById("rxPattern").oninput = runRx;
+            document.getElementById("rxText").oninput = runRx;
+            document.getElementById("rxEmail").onclick = () => { document.getElementById("rxPattern").value = "[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}"; runRx(); };
+            document.getElementById("rxPhone").onclick = () => { document.getElementById("rxPattern").value = "01[0125][0-9]{8}"; runRx(); };
+            document.getElementById("rxNum").onclick = () => { document.getElementById("rxPattern").value = "\\d+"; runRx(); };
+            runRx();
+        } else if (toolType === "algoLab") {
+            tag.textContent = "⚡ ملعب الخوارزميات";
+            title.textContent = "محاكي خوارزميات الترتيب البصري (Sorting Visualizer)";
+            body.innerHTML = `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <button type="button" class="btn btn-primary" id="algoBubble">🫧 ترتيب الفقاعة (Bubble Sort)</button>
+                    <button type="button" class="btn btn-outline" id="algoSelect">🎯 ترتيب الاختيار (Selection)</button>
+                    <button type="button" class="btn btn-outline" id="algoShuffle">🔀 خلط الأرقام</button>
+                </div>
+                <div id="algoBars" style="display:flex;align-items:flex-end;justify-content:center;gap:6px;height:170px;padding:12px;border-radius:14px;background:#0f172a;border:1.5px solid #334155;"></div>
+                <div id="algoStatus" style="margin-top:8px;font-size:.85rem;font-weight:700;color:var(--primary);text-align:center;">اضغط على خوارزمية لبدء الترتيب البصري خطوة بخطوة</div>
+            `;
+            let arr = [45, 90, 22, 74, 15, 60, 88, 34, 52, 98, 28, 66];
+            let sorting = false;
+            const drawBars = (hiA = -1, hiB = -1, done = false) => {
+                const box = document.getElementById("algoBars");
+                if (!box) return;
+                box.innerHTML = arr.map((v, i) => {
+                    const bg = done ? "#10b981" : (i === hiA || i === hiB ? "#f59e0b" : "#38bdf8");
+                    return `<div style="flex:1;height:${v}%;background:${bg};border-radius:6px 6px 0 0;display:flex;align-items:flex-end;justify-content:center;color:#0f172a;font-size:.68rem;font-weight:900;padding-bottom:2px;transition:height .15s;">${v}</div>`;
+                }).join("");
+            };
+            const sleep = ms => new Promise(r => setTimeout(r, ms));
+            document.getElementById("algoShuffle").onclick = () => {
+                if (sorting) return;
+                arr = Array.from({ length: 12 }, () => Math.floor(Math.random() * 85) + 12);
+                document.getElementById("algoStatus").textContent = "تم توليد مصفوفة عشوائية جديدة!";
+                drawBars();
+            };
+            document.getElementById("algoBubble").onclick = async () => {
+                if (sorting) return;
+                sorting = true;
+                let ops = 0;
+                for (let i = 0; i < arr.length; i++) {
+                    for (let j = 0; j < arr.length - i - 1; j++) {
+                        ops++;
+                        drawBars(j, j + 1);
+                        await sleep(90);
+                        if (arr[j] > arr[j + 1]) {
+                            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+                            drawBars(j, j + 1);
+                            await sleep(90);
+                        }
+                    }
+                }
+                drawBars(-1, -1, true);
+                document.getElementById("algoStatus").textContent = `✅ اكتمل Bubble Sort في ${ops} مقارنة!`;
+                sorting = false;
+            };
+            document.getElementById("algoSelect").onclick = async () => {
+                if (sorting) return;
+                sorting = true;
+                let ops = 0;
+                for (let i = 0; i < arr.length; i++) {
+                    let minIdx = i;
+                    for (let j = i + 1; j < arr.length; j++) {
+                        ops++;
+                        drawBars(minIdx, j);
+                        await sleep(90);
+                        if (arr[j] < arr[minIdx]) minIdx = j;
+                    }
+                    if (minIdx !== i) [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
+                }
+                drawBars(-1, -1, true);
+                document.getElementById("algoStatus").textContent = `✅ اكتمل Selection Sort في ${ops} مقارنة!`;
+                sorting = false;
+            };
+            drawBars();
         } else if (toolType === "glossary") {
             tag.textContent = "📚 مزيد من المعلومات";
             title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
@@ -3303,6 +3603,7 @@ for msg, actual in samples:
             `;
         }
 
+        if (document.documentElement.lang === "en" && typeof window.translateAllPageNodes === "function") window.translateAllPageNodes("en");
         modal.classList.add("open");
     }
     window.openDevToolModal = openDevToolModal;
@@ -3413,13 +3714,6 @@ for msg, actual in samples:
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
 
-            <span class="j-opt-label">🧭 أقسام المنصة</span>
-            <button type="button" class="j-opt-btn" data-tab="home"><span>🏠 المقدمة والخطة</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="team"><span>📚 الأبحاث الفردية (5)</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="analytics"><span>📊 النتائج والمحاكي</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="conclusion"><span>🎯 الخلاصة والتقييم</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" data-tab="about"><span>👥 من نحن</span><span>←</span></button>
-
             <span class="j-opt-label">💻 المحررات البرمجية الكاملة</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jDevHtml">🌐 محرر HTML</button>
@@ -3431,12 +3725,23 @@ for msg, actual in samples:
                 <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
             </a>
 
-            <span class="j-opt-label">🛠️ أدوات المبرمج السريعة</span>
+            <span class="j-opt-label">🔬 مختبرات التكنولوجيا والهاردوير</span>
+            <button type="button" class="j-opt-btn" id="jTechPc"><span>🖥️ تركيب شريحة الكمبيوتر (تفاعلي)</span><span>⚡</span></button>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
+                <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات</button>
+                <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
+                <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
+            </div>
+
+            <span class="j-opt-label">🛠️ المعامل البرمجية التفاعلية</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 مدمج HTML/JS</button>
                 <button type="button" class="j-opt-btn" id="jDevJson">📦 فاحص JSON</button>
                 <button type="button" class="j-opt-btn" id="jDevSec">🔐 تشفير وباسورد</button>
                 <button type="button" class="j-opt-btn" id="jDevColors">🎨 ألوان HEX/RGB</button>
+                <button type="button" class="j-opt-btn" id="jDevRegex">🔍 مختبر Regex</button>
+                <button type="button" class="j-opt-btn" id="jDevAlgo">⚡ خوارزميات</button>
             </div>
             <button type="button" class="j-opt-btn" id="jDevCodeLab"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
 
@@ -3449,12 +3754,6 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
             </div>
 
-            <span class="j-opt-label">⚙️ المظهر والخط</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jOptFontPlus">+A تكبير</button>
-                <button type="button" class="j-opt-btn" id="jOptFontMinus">-A تصغير</button>
-            </div>
-            <button type="button" class="j-opt-btn" id="jOptTheme"><span>🌙 تبديل الوضع الليلي / النهاري</span><span>✨</span></button>
         `;
 
         document.body.appendChild(backdrop);
@@ -3475,22 +3774,21 @@ for msg, actual in samples:
         backdrop.addEventListener("click", closeDrawer);
         drawer.querySelector("#jOptCloseBtn").addEventListener("click", closeDrawer);
 
-        drawer.querySelectorAll(".j-opt-btn[data-tab]").forEach((btn) => {
-            btn.addEventListener("click", () => {
-                const target = btn.getAttribute("data-tab");
-                if (typeof window.switchTab === "function") window.switchTab(target);
-                closeDrawer();
-            });
-        });
-
         drawer.querySelector("#jDevHtml").addEventListener("click", () => { closeDrawer(); openDevToolModal("htmlEditor"); });
         drawer.querySelector("#jDevCss").addEventListener("click", () => { closeDrawer(); openDevToolModal("cssEditor"); });
         drawer.querySelector("#jDevJs").addEventListener("click", () => { closeDrawer(); openDevToolModal("jsEditor"); });
         drawer.querySelector("#jDevPy").addEventListener("click", () => { closeDrawer(); openDevToolModal("pythonEditor"); });
+        drawer.querySelector("#jTechPc").addEventListener("click", () => { closeDrawer(); openDevToolModal("pcBuilder"); });
+        drawer.querySelector("#jTechGates").addEventListener("click", () => { closeDrawer(); openDevToolModal("logicGates"); });
+        drawer.querySelector("#jTechInv").addEventListener("click", () => { closeDrawer(); openDevToolModal("techInventions"); });
+        drawer.querySelector("#jTechNeural").addEventListener("click", () => { closeDrawer(); openDevToolModal("neuralSim"); });
+        drawer.querySelector("#jTechBinary").addEventListener("click", () => { closeDrawer(); openDevToolModal("binaryLab"); });
         drawer.querySelector("#jDevSandbox").addEventListener("click", () => { closeDrawer(); openDevToolModal("sandbox"); });
         drawer.querySelector("#jDevJson").addEventListener("click", () => { closeDrawer(); openDevToolModal("json"); });
         drawer.querySelector("#jDevSec").addEventListener("click", () => { closeDrawer(); openDevToolModal("security"); });
         drawer.querySelector("#jDevColors").addEventListener("click", () => { closeDrawer(); openDevToolModal("colors"); });
+        drawer.querySelector("#jDevRegex").addEventListener("click", () => { closeDrawer(); openDevToolModal("regexLab"); });
+        drawer.querySelector("#jDevAlgo").addEventListener("click", () => { closeDrawer(); openDevToolModal("algoLab"); });
         drawer.querySelector("#jOptGlossary").addEventListener("click", () => { closeDrawer(); openDevToolModal("glossary"); });
 
         drawer.querySelector("#jDevCodeLab").addEventListener("click", () => {
@@ -3525,18 +3823,7 @@ for msg, actual in samples:
             if (typeof window.openPresentation === "function") window.openPresentation();
         });
 
-        drawer.querySelector("#jOptFontPlus").addEventListener("click", () => {
-            if (typeof window.changeFontSize === "function") window.changeFontSize(1);
-        });
 
-        drawer.querySelector("#jOptFontMinus").addEventListener("click", () => {
-            if (typeof window.changeFontSize === "function") window.changeFontSize(-1);
-        });
-
-        drawer.querySelector("#jOptTheme").addEventListener("click", () => {
-            const toggle = document.getElementById("themeToggle");
-            if (toggle) toggle.click();
-        });
     }
 
     if (document.body) {
@@ -4832,6 +5119,408 @@ document.addEventListener('keydown', (e) => {
         sidebarFab: '<span>💻</span><span>Barmajtaha • Tools</span>'
     };
 
+    const AR_TO_EN_EXACT = {
+        "منصة أبحاث البكالوريا": "Baccalaureate Research Portal",
+        "مدرسة الجعفرية الثانوية المشتركة • 2027": "El-Gaafaria Secondary School • 2027",
+        "المقدمة والخطة": "Overview & Plan",
+        "الأبحاث الفردية (5)": "Individual Research (5)",
+        "النتائج والمحاكي": "Analytics & Simulator",
+        "الخلاصة والتقييم": "Conclusion & Jury",
+        "من نحن": "About Us",
+        "🎬 عرض": "🎬 Present",
+        "📄 استكشاف البحث وطباعته": "📄 Explore & Print PDF",
+        "إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة | البكالوريا 2026 - 2027": "Abu Hammad Educational Directorate • El-Gaafaria Secondary School | Baccalaureate 2026 - 2027",
+        "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي": "AI Technology Hierarchy",
+        "دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج بين البرمجة التقليدية والتعلم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي — الصف الثاني البكالوريا.": "Comparative, applied, and field study on the AI technology hierarchy and how the programmer's role evolves across Traditional Programming, Machine Learning, Deep Learning, and Generative AI — Grade 11 Baccalaureate.",
+        "استكشاف البحث وطباعته 📄": "Explore & Print Research 📄",
+        "تصفح الأبحاث الفردية (5) 📑": "Browse Individual Axes (5) 📑",
+        "ابدأ العرض التقديمي 🎬": "Start Presentation 🎬",
+        "🧬 التسلسل التفاعلي (AI←GenAI)": "🧬 Interactive Hierarchy (AI←GenAI)",
+        "💻 مختبر الكود الحي": "💻 Live Code Lab",
+        "🤖 اسأل المساعد الذكي الآن": "🤖 Ask AI Assistant Now",
+        "طالب في العينة الميدانية": "Students in Field Sample",
+        "محاور بحثية متكاملة": "Integrated Research Axes",
+        "0 مراحل": "4 Stages",
+        "0 كلمة": "1200 Words",
+        "نطاق كل محور بحثي": "Scope per Research Axis",
+        "الكل": "All",
+        "المقدمة والمنهجية": "Intro & Methodology",
+        "المستكشف ومختبر الكود": "Explorer & Code Lab",
+        "الأبحاث (5)": "Research (5)",
+        "بحث": "Search",
+        "مقدمة البحث وسؤال البحث الرئيس": "Research Introduction & Main Question",
+        "يتناول هذا البحث لمادة البرمجة والذكاء الاصطناعي للصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة": "This Baccalaureate Grade 11 Programming & AI research at El-Gaafaria Secondary School explores",
+        "«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»": "\"The Hierarchy of Artificial Intelligence Technologies (AI, ML, DL, GenAI)\"",
+        "، موضحاً التدرج المفاهيمي والعملي بين المظلة العامة للذكاء الاصطناعي وفروعه وتطبيقاته التوليدية. وتتمحور الدراسة حول": ", illustrating the conceptual and practical progression between the broad AI umbrella, its branches, and generative applications. The study centers on",
+        "سؤال البحث الرئيس": "Main Research Question",
+        ": إلى أي مدى يختلف دور المبرمج في كتابة القواعد صراحة (البرمجة التقليدية) عن دوره في تدريب نموذج تعلم آلي عند حل المشكلة نفسها، مثل تصنيف رسائل البريد الإلكتروني المزعجة؟": ": To what extent does the programmer's role in writing explicit rules (Traditional Programming) differ from training a Machine Learning model when solving the same problem, such as spam email classification?",
+        "المنهجية العلمية": "Scientific Methodology",
+        "الدمج بين": "Combining",
+        "التحليل البنيوي للتسلسل الهيكلي (AI, ML, DL, GenAI)": "structural analysis of the hierarchy (AI, ML, DL, GenAI)",
+        "والمقارنة العملية لتصنيف البريد المزعج، مع": "with a practical spam classification comparison, alongside",
+        "استطلاع الطلاب حول GenAI": "a student survey on GenAI",
+        "وفحص ظاهرة الهلوسة والتحقق من المخرجات.": "and examining hallucination and output verification.",
+        "الأبعاد الأربعة للتسلسل الهيكلي": "The Four Dimensions of the Hierarchy",
+        "الذكاء الاصطناعي (AI):": "Artificial Intelligence (AI):",
+        "المظلة الشاملة وتصنيف البريد المزعج بالقواعد الصريحة.": "The overarching umbrella and rule-based spam classification.",
+        "التعلم الآلي (ML):": "Machine Learning (ML):",
+        "التعلم بإشراف وبدون إشراف وجودة البيانات المسماة.": "Supervised & unsupervised learning and labeled data quality.",
+        "التعلم العميق (DL):": "Deep Learning (DL):",
+        "الشبكات العصبية متعددة الطبقات وحدود التشبيه بالدماغ.": "Multi-layer neural networks and limits of the brain analogy.",
+        "الذكاء التوليدي (GenAI):": "Generative AI (GenAI):",
+        "تغير دور المبرمج ومواجهة الهلوسة والتحقق والخلاصة.": "Evolving programmer role, tackling hallucination, verification, and conclusion.",
+        "المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)": "Interactive Hierarchy Explorer (AI ← ML ← DL ← GenAI)",
+        "اضغط على أي طبقة لاستعراض تعريفها العلمي وتغير دور المبرمج ومثالها التطبيقي": "Click any layer to inspect its scientific definition, programmer role shift, and practical example",
+        "AI — الذكاء الاصطناعي (المظلة الشاملة)": "AI — Artificial Intelligence (Umbrella)",
+        "ML — التعلم الآلي": "ML — Machine Learning",
+        "DL — التعلم العميق": "DL — Deep Learning",
+        "GenAI — الذكاء الاصطناعي التوليدي": "GenAI — Generative AI",
+        "الطبقة 1 • المظلة الشاملة (AI)": "Layer 1 • Overarching Umbrella (AI)",
+        "الذكاء الاصطناعي (Artificial Intelligence)": "Artificial Intelligence (AI)",
+        "👨‍💻 دور المبرمج في هذه الطبقة:": "👨‍💻 Programmer's Role in This Layer:",
+        "🤖 اسأل المساعد الذكي عن هذه الطبقة": "🤖 Ask AI Assistant About This Layer",
+        "مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)": "Live Code Comparison Lab: Spam Email Classification",
+        "شاهد كيف يتغير الكود ودور المبرمج عملياً عبر الطبقات الأربع واختبر رسالة بريدية مباشرة": "See how code and the programmer's role change across the 4 layers and test an email live",
+        "البرمجة التقليدية": "Traditional Programming",
+        "التعلم الآلي ML": "Machine Learning (ML)",
+        "التعلم العميق DL": "Deep Learning (DL)",
+        "التوليدي GenAI": "Generative AI (GenAI)",
+        "النهج التقليدي (If-Else)": "Traditional Approach (If-Else)",
+        "📋 نسخ الكود": "📋 Copy Code",
+        "🧪 اختبر رسالة بريدية الآن:": "🧪 Test an Email Message Now:",
+        "رسالة مزعجة (Spam)": "Spam Message",
+        "رسالة عادية (Ham)": "Normal Message (Ham)",
+        "اربح جائزة 50000 جنيه الآن! اضغط على الرابط السريع لتأكيد حسابك": "Win a 50,000 EGP prize now! Click the quick link to verify your account",
+        "تشغيل المصنّف التفاعلي ⚡": "Run Interactive Classifier ⚡",
+        "تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة": "Team Journey Integration (5 Axes) — El-Gaafaria Secondary School",
+        "يتكامل عمل الفريق عبر خمسة محاور مترابطة تبدأ بالبرمجة التقليدية والقواعد الصريحة، ثم تدريب نماذج التعلم الآلي وجودة البيانات المسماة، فالشبكات العصبية في التعلم العميق، ثم مقارنة دور المبرمج واستطلاع GenAI، وصولاً إلى دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة.": "The team's work integrates across five connected axes: starting with traditional programming and explicit rules, then training ML models and labeled data quality, neural networks in Deep Learning, comparing programmer roles and the GenAI survey, and concluding with GenAI hallucination, verification, and synthesis.",
+        "الأبحاث الفردية لأعضاء الفريق (5 محاور متكاملة)": "Individual Student Research (5 Integrated Axes)",
+        "اضغط على": "Click on",
+        "اسم أي باحث": "any researcher's name",
+        "أو على بطاقته لفتح محوره البحثي الكامل ضمن البحث": "or card to open their complete research axis",
+        "📖 مؤشر إنجاز قراءة الأبحاث الفردية": "📖 Research Reading Progress Tracker",
+        "تمت قراءة 0 من 5 محاور": "Read 0 of 5 axes",
+        "المحور الأول • AI والبرمجة التقليدية": "Axis 1 • AI & Traditional Programming",
+        "قائد الفريق ومطور المنصة": "Team Leader & Platform Developer",
+        "1. المبرمج محمد عماد عباس ↗": "1. Dev. Mohamed Emad Abbas ↗",
+        "عنوان المحور:": "Axis Title:",
+        "مفهوم الذكاء الاصطناعي وحل تصنيف البريد المزعج بالبرمجة التقليدية": "Concept of AI & Solving Spam Classification via Traditional Programming",
+        "الخلاصة البحثية:": "Research Abstract:",
+        "يحدد موقع الذكاء الاصطناعي (AI) ضمن التسلسل الهيكلي (AI, ML, DL, GenAI)، ويشرح تصنيف البريد المزعج بالبرمجة التقليدية عبر قواعد وشروط صريحة يكتبها المبرمج ويحدثها يدوياً مع تغير الأساليب.": "Defines AI's position within the hierarchy (AI, ML, DL, GenAI) and explains rule-based spam classification using explicit conditions manually written and updated by the programmer.",
+        "اضغط على الاسم أو هنا لفتح المحور الأول الكامل ⬅️": "Click name or here to open full Axis 1 ➡️",
+        "المحور الثاني • التعلم الآلي (ML)": "Axis 2 • Machine Learning (ML)",
+        "مسؤول الدراسة الميدانية وجمع البيانات": "Field Study & Data Collection Lead",
+        "2. المبرمج فوزي حسين ↗": "2. Dev. Fawzy Hussein ↗",
+        "التعلم الآلي وتدريب نموذج تصنيف البريد المزعج": "Machine Learning & Training a Spam Classification Model",
+        "يوضح كيف يتعلم النموذج من البيانات دون كتابة قاعدة يدوية لكل حالة، ويفرق بين التعلم بإشراف والتعلم بدون إشراف، ويبرز دور مراحل التدريب والاختبار وأثر جودة البيانات المسماة في دقة التصنيف.": "Explains how models learn from data without manual rules, distinguishes supervised vs. unsupervised learning, and highlights training/testing phases and labeled data quality.",
+        "اضغط على الاسم أو هنا لفتح المحور الثاني الكامل ⬅️": "Click name or here to open full Axis 2 ➡️",
+        "المحور الثالث • التعلم العميق (DL)": "Axis 3 • Deep Learning (DL)",
+        "محلل البيانات والترتيب الإحصائي": "Data & Statistical Analyst",
+        "3. المبرمج مازن أبو صابر ↗": "3. Dev. Mazen Abu Saber ↗",
+        "الشبكات العصبية الاصطناعية في التعلم العميق": "Artificial Neural Networks in Deep Learning",
+        "يستعرض بنية الشبكات العصبية متعددة الطبقات وتدرج استخلاص السمات، ودور المبرمج في تصميم الشبكة وتدريبها، والحدود العلمية لتشبيه الشبكات العصبية بالدماغ البشري.": "Reviews multi-layer neural network architecture, hierarchical feature extraction, the programmer's role in designing and training networks, and limits of the brain analogy.",
+        "اضغط على الاسم أو هنا لفتح المحور الثالث الكامل ⬅️": "Click name or here to open full Axis 3 ➡️",
+        "المحور الرابع • المقارنة واستطلاع GenAI": "Axis 4 • Comparison & GenAI Survey",
+        "البحث النظري وتوثيق المراجع": "Theoretical Research & Citations",
+        "4. المبرمج محمد أحمد ↗": "4. Dev. Mohamed Ahmed ↗",
+        "مقارنة دور المبرمج بين النهجين واستطلاع GenAI": "Comparing Programmer Roles & Student GenAI Survey",
+        "يقارن بين البرمجة التقليدية والتعلم الآلي في تصنيف البريد المزعج وفق الجهد والبيانات والدقة وقابلية التفسير، ويتضمن استطلاع رأي الطلاب حول استخدام أدوات الذكاء الاصطناعي التوليدي (GenAI).": "Compares traditional programming and ML for spam classification across effort, data, accuracy, and interpretability, including a student survey on GenAI tools.",
+        "اضغط على الاسم أو هنا لفتح المحور الرابع الكامل ⬅️": "Click name or here to open full Axis 4 ➡️",
+        "المحور الخامس • GenAI والهلوسة والخلاصة": "Axis 5 • GenAI, Hallucination & Conclusion",
+        "منسق العرض والمراجعة والتحقق": "Presentation, Review & Verification Coordinator",
+        "5. المبرمج محمد عماد ↗": "5. Dev. Mohamed Emad ↗",
+        "تغير دور المبرمج مع الذكاء الاصطناعي التوليدي والهلوسة والتحقق والخلاصة": "Programmer's Evolving Role with GenAI, Hallucination, Verification & Conclusion",
+        "يناقش توسع دور المبرمج مع GenAI، ومفهوم «الهلوسة» وطرق فحص المخرجات والتحقق من صحتها، ويختتم بالخلاصة الشاملة والتكامل عبر صفحات المنصة الخمس.": "Discusses the expanded programmer role with GenAI, hallucination, output verification methods, and concludes with full team synthesis across the platform.",
+        "اضغط على الاسم أو هنا لفتح المحور الخامس الكامل ⬅️": "Click name or here to open full Axis 5 ➡️",
+        "التحليل الإحصائي التفاعلي (": "Interactive Statistical Analysis (",
+        "عينة 100 طالب": "100-Student Sample",
+        "قراءة بصرية تفاعلية لمقارنة النهجين وسلوك التحقق واستطلاع استخدام أدوات GenAI": "Visual comparison of both approaches, verification behavior, and GenAI usage survey",
+        "⚖️ مقارنة تفاعلية بين الشعبة العلمية والأدبية": "⚖️ Interactive Science vs. Arts Track Comparison",
+        "اختر الشعبة لعرض مؤشرات الاستخدام والقيود المعرفية لطلاب الصف الثاني البكالوريا:": "Select track to view usage metrics and verification habits of Baccalaureate students:",
+        "العينة الكلية (100%)": "Total Sample (100%)",
+        "الشعبة العلمية 🔬": "Science Track 🔬",
+        "الشعبة الأدبية 📖": "Arts Track 📖",
+        "حل الواجبات والتمارين": "Solving Homework & Exercises",
+        "شرح الدروس والمفاهيم": "Explaining Lessons & Concepts",
+        "التلخيص (15%) والترجمة (10%)": "Summarizing (15%) & Translation (10%)",
+        "الغرض الأساسي من استخدام الذكاء الاصطناعي": "Primary Purpose of Using AI Tools",
+        "سلوك التحقق ومراجعة المخرجات (القيود المعرفية)": "Verification & Output Review Behavior",
+        "🕸️ مقارنة رادارية بين النهج التقليدي والتعلم الآلي والعميق والتوليدي": "🕸️ Radar Comparison: Traditional vs. ML vs. DL vs. GenAI",
+        "مقارنة بصرية عبر 4 معايير: الدقة في الأنماط المعقدة، الاعتماد على البيانات، سرعة التطوير، وقابلية التفسير": "Visual comparison across 4 metrics: Complex Pattern Accuracy, Data Dependency, Speed, and Interpretability",
+        "شارك في الاستبيان الحي (تحديث فوري للرسوم البيانية)": "Join the Live Survey (Instant Chart Update)",
+        "↺ إعادة ضبط العينة": "↺ Reset Sample",
+        "أضف استجابتك الآن وشاهد تحديث الرسوم البيانية وعداد العينة في نفس اللحظة (محفوظة تلقائياً):": "Submit your response now and watch charts and sample count update live (auto-saved):",
+        "1. الغرض الأساسي من استخدامك لأدوات الذكاء الاصطناعي:": "1. Your primary purpose for using AI tools:",
+        "حل الواجبات مباشرة": "Solving homework directly",
+        "شرح الدروس الصعبة": "Explaining difficult lessons",
+        "تلخيص النصوص": "Summarizing texts",
+        "الترجمة وتعلم اللغات": "Translation & language learning",
+        "2. هل تراجع الإجابة وتتحقق منها قبل الاعتماد عليها؟": "2. Do you verify and review AI answers before relying on them?",
+        "نعم، دائماً (تدقيق كامل)": "Yes, always (full verification)",
+        "أحياناً": "Sometimes",
+        "لا، أنقلها مباشرة": "No, copy directly",
+        "إرسال وتحديث الإحصاءات فوراً 🚀": "Submit & Update Stats Live 🚀",
+        "الجهد والبيانات": "Effort & Data",
+        "البرمجة التقليدية مقابل التعلم الآلي": "Traditional Programming vs. Machine Learning",
+        "في البرمجة التقليدية يكتب المبرمج قواعد صريحة ويحدثها يدوياً، بينما في التعلم الآلي يركز على جمع البيانات وتسميتها وتدريب النموذج واختباره.": "In traditional programming, developers write and manually update explicit rules; in ML, they focus on collecting, labeling data, training, and testing models.",
+        "الدقة والتفسير": "Accuracy & Interpretability",
+        "جودة البيانات المسماة والهلوسة": "Labeled Data Quality & Hallucination",
+        "تؤثر جودة البيانات المسماة مباشرة في دقة نموذج التعلم الآلي، ومع GenAI يصبح الفحص والاختبار والتحقق ضرورة لمواجهة الهلوسة.": "Labeled data quality directly impacts ML accuracy; with GenAI, testing and verification become essential to counter hallucination.",
+        "محاكي التحقق والاعتماد الواعي — اختبر نمط استخدامك": "Conscious Verification Simulator — Test Your Usage Pattern",
+        "حرّك المؤشرات التالية لتكتشف مستوى تحقّقك ومراجعتك للمخرجات قبل الاعتماد عليها:": "Adjust the sliders below to evaluate your output verification level before relying on AI:",
+        "ساعات الاستخدام الأسبوعي في المذاكرة:": "Weekly Study Usage Hours:",
+        "5 ساعات": "5 hours",
+        "نسبة مراجعتك وتدقيقك للإجابات قبل الاعتماد عليها:": "Your Answer Review & Verification Rate:",
+        "🌟 نموذج التحقق والاعتماد الواعي": "🌟 Conscious Verification Model",
+        "أنت تراجع المخرجات وتختبر صحتها وتتحقق من مصادرها قبل اعتمادها في عملك الدراسي أو البرمجي.": "You review outputs, test accuracy, and verify sources before relying on them in study or code.",
+        "خلاصة البحث وأبرز التوصيات": "Research Conclusion & Key Recommendations",
+        "الخلاصة الموجزة:": "Executive Summary:",
+        "يختلف دور المبرمج في حل مشكلة مثل تصنيف رسائل البريد الإلكتروني المزعجة اختلافاً واضحاً بين كتابة قواعد وشروط صريحة وتحديثها يدوياً في البرمجة التقليدية، وبين جمع البيانات وتسميتها وتدريب النموذج واختباره في التعلم الآلي حيث تؤثر جودة البيانات المسماة مباشرة في دقة التصنيف؛ كما يتسع دور المبرمج مع الذكاء الاصطناعي التوليدي (GenAI) ليشمل تقييم المخرجات ومواجهة مشكلة «الهلوسة» عبر الفحص والاختبار والتحقق من المصادر الموثوقة، ويتكامل عمل الفريق عبر ربط الصفحات الخمس في موقع موحد يستعرض التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI).": "The programmer's role in solving spam classification shifts markedly from writing and maintaining explicit rules in traditional programming to curating labeled data, training, and testing in Machine Learning, where data quality directly governs accuracy. With Generative AI (GenAI), the role expands to output evaluation and countering hallucination via rigorous testing and trusted source verification across all five integrated team axes.",
+        "للطلاب والمطورين:": "For Students & Developers:",
+        "الموازنة بين وضوح القواعد الصريحة وقدرة النماذج المتعلمة، والالتزام بفحص مخرجات GenAI والتحقق منها عملياً ومن المصادر الموثوقة.": "Balance rule clarity with learned model power, and consistently test and verify GenAI outputs against trusted sources.",
+        "للمؤسسات التعليمية:": "For Educational Institutions:",
+        "ترسيخ فهم التسلسل الهيكلي (AI, ML, DL, GenAI) ومهارات التحقق النقدي من المخرجات الرقمية.": "Establish clear understanding of the AI hierarchy (AI, ML, DL, GenAI) and critical digital verification skills.",
+        "اختبار الفهم السريع (تحدي البكالوريا 2027)": "Quick Comprehension Quiz (Baccalaureate 2027 Challenge)",
+        "اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية": "Test your grasp of the AI hierarchy and programmer role in 4 interactive questions",
+        "النتيجة: 0 / 4": "Score: 0 / 4",
+        "↺ إعادة المحاولة": "↺ Retry Quiz",
+        "قائمة المراجع والمصادر التفاعلية": "Interactive References & Sources",
+        "المحور 1: البرمجة التقليدية": "Axis 1: Traditional Programming",
+        "المحور 2: التعلم الآلي (ML)": "Axis 2: Machine Learning (ML)",
+        "المحور 3: التعلم العميق (DL)": "Axis 3: Deep Learning (DL)",
+        "المحور 4: المقارنة والاستطلاع": "Axis 4: Comparison & Survey",
+        "المحور 5: GenAI والتحقق": "Axis 5: GenAI & Verification",
+        "اضغط على اسم أي مرجع لفتح رابطه مباشرة:": "Click any reference title to open its source directly:",
+        "منهج مادة البرمجة والذكاء الاصطناعي — الصف الثاني البكالوريا (2026 / 2027)": "Programming & AI Curriculum — Baccalaureate Grade 11 (2026 / 2027)",
+        "دورة جوجل العملية في التعلم الآلي — مقارنة التعلم الآلي بالبرمجة التقليدية وجودة البيانات (Google ML Crash Course)": "Google Machine Learning Crash Course — ML vs. Traditional Programming & Data Quality",
+        "مبادئ وتقنيات الذكاء الاصطناعي — جامعة ستانفورد (Stanford CS221)": "Artificial Intelligence: Principles & Techniques — Stanford University (CS221)",
+        "تصنيف النصوص والبريد المزعج بالتعلم الآلي بإشراف (Scikit-learn Naive Bayes)": "Supervised Text & Spam Classification (Scikit-learn Naive Bayes)",
+        "مقدمة الشبكات العصبية والتعلم العميق — معهد ماساتشوستس للتكنولوجيا (MIT 6.S191)": "Introduction to Deep Learning & Neural Networks — MIT (6.S191)",
+        "استطلاع المطورين العالمي حول الذكاء الاصطناعي التوليدي وتغير دور المبرمج (Stack Overflow 2025)": "Global Developer Survey on GenAI & Evolving Programmer Roles (Stack Overflow 2025)",
+        "إطار المعهد الوطني الأمريكي (NIST AI 600-1) لإدارة مخاطر الذكاء الاصطناعي التوليدي والتحقق من الهلوسة": "NIST AI 600-1 Generative AI Risk Management & Hallucination Verification Framework",
+        "كلمات المراجعة المحدثة على النظام الحديث": "Updated Modern-System Review Keywords",
+        "تحديث النظام الحديث": "Modern System Update",
+        "التسلسل الهيكلي (AI → ML → DL → GenAI)": "AI Hierarchy (AI → ML → DL → GenAI)",
+        "القواعد البرمجية مقابل التعلم الآلي": "Explicit Rules vs. Machine Learning",
+        "البيانات المسماة والتدريب والاختبار": "Labeled Data, Training & Testing",
+        "حدود التشبيه بالدماغ البشري": "Limits of the Human Brain Analogy",
+        "الهلوسة التوليدية والتحقق المنهجي": "Generative Hallucination & Verification",
+        "الذكاء الاصطناعي يمثل الإطار العام للأنظمة الذكية، ويتفرع منه التعلم الآلي المعتمد على البيانات، ثم التعلم العميق متعدد الطبقات، وصولاً إلى الذكاء الاصطناعي التوليدي الذي يتطلب تحققاً مستمراً.": "AI represents the overarching framework of intelligent systems, branching into data-driven ML, multi-layer DL, and Generative AI requiring continuous verification.",
+        "بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية": "Jury Evaluation Portal & Official Accreditation Certificate",
+        "مخصصة للسادة المشرفين ولجنة التحكيم لتقييم بحث «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:": "Dedicated for supervisors and jury members to evaluate the AI Hierarchy research & platform and issue an instant certificate:",
+        "اسم المشرف / عضو لجنة التحكيم:": "Supervisor / Jury Member Name:",
+        "الدقة العلمية والمنهجية (من 40):": "Scientific & Methodological Accuracy (of 40):",
+        "التصميم البرمجي وتجربة المستخدم (من 35):": "Software Design & UX (of 35):",
+        "جودة العرض وتكامل الفريق (من 25):": "Presentation Quality & Team Integration (of 25):",
+        "إصدار شهادة الاعتماد والتقييم الآن 📜": "Issue Accreditation Certificate Now 📜",
+        "جمهورية مصر العربية • وزارة التربية والتعليم والتعليم الفني • إدارة أبو حماد التعليمية": "Arab Republic of Egypt • Ministry of Education • Abu Hammad Educational Directorate",
+        "شهادة اعتماد وتقدير مشروع بحثي متميز": "Certificate of Accreditation & Research Excellence",
+        "مدرسة الجعفرية الثانوية المشتركة — البكالوريا المصرية 2026 / 2027": "El-Gaafaria Secondary School — Egyptian Baccalaureate 2026 / 2027",
+        "تشهد لجنة التقييم والتحكيم بأن البحث المقدم بعنوان:": "The Evaluation Jury certifies that the research entitled:",
+        "المُقدّم من فريق طلاب الصف الثاني البكالوريا بقيادة": "Submitted by the Grade 11 Baccalaureate team led by",
+        "المبرمج محمد عماد عباس": "Dev. Mohamed Emad Abbas",
+        "، قد استوفى كافة المعايير العلمية والبرمجية بتقدير عام:": ", has fulfilled all scientific and programming standards with an overall grade of:",
+        "100 / 100 (امتياز مع مرتبة الشرف)": "100 / 100 (Distinction with Honors)",
+        "اعتماد المشرف / عضو اللجنة:": "Supervisor / Jury Approval:",
+        "لجنة التحكيم": "Evaluation Jury",
+        "تاريخ الاعتماد:": "Accreditation Date:",
+        "🖨️ طباعة الشهادة أو حفظها PDF": "🖨️ Print Certificate or Save PDF",
+        "دليل المنصة الذكية وفيديو الشرح": "Smart Platform Guide & Video Tutorial",
+        "دليل شامل لأحدث ميزات منصة التسلسل الهيكلي (AI, ML, DL, GenAI) لمدرسة الجعفرية الثانوية المشتركة، وتشغيل فيديو الشرح، ووظائف كل زر وأداة": "Comprehensive guide to the AI Hierarchy platform features, video tutorial, and every tool",
+        "دليل المنصة الذكية • 2027": "Smart Platform Guide • 2027",
+        "فيديو شرح المنصة (MBC4.mp4)": "Platform Tutorial Video (MBC4.mp4)",
+        "استعرض شرح المنصة التفاعلية ومحتوى البحث عبر الفيديو المدمج مباشرة:": "Watch the interactive platform walkthrough and research overview directly:",
+        "متصفحك لا يدعم تشغيل الفيديو المباشر.": "Your browser does not support inline video playback.",
+        "دليل الأقسام والأدوات والأزرار الذكية": "Sections, Tools & Smart Controls Guide",
+        "أقسام المنصة الخمسة:": "Five Platform Sections:",
+        "المقدمة والخطة، الأبحاث الفردية (5 محاور)، النتائج والمحاكي والاستبيان الحي، الخلاصة والتقييم، ومن نحن.": "Overview & Plan, Individual Research (5 Axes), Analytics & Live Survey, Conclusion & Jury, and About Us.",
+        "أزرار العلوية (🎬 / ⚡ / A+ A- / 📄 / 🌙):": "Top Bar Controls (🎬 / ⚙️ / 📄 / 🌙):",
+        "لبدء العرض التقديمي السينمائي التلقائي، فتح دليل المنصة الذكي، تكبير/تصغير الخط، استعراض وطباعة": "Start automated presentation, open Smart Guide, adjust zoom, explore & print",
+        "، وتبديل الوضع الليلي والنهاري.": ", and toggle dark/light mode.",
+        "فلترة المراجع وكلمات المراجعة:": "Reference Filter & Review Keywords:",
+        "لفرز المصادر حسب المحاور (الكل أو 1–5) والانتقال الفوري للرابط، واستعراض مفاهيم التسلسل الهيكلي والهلوسة والتحقق.": "Filter sources by axis (All or 1–5), jump straight to links, and review key AI concepts.",
+        "الاستبيان الحي والمحاكي و🤖 المساعد الذكي (🤖) والشهادة:": "Live Survey, Simulator, AI Assistant & Certificate:",
+        "للمشاركة الفورية في الإحصاءات، تجربة محاكي التحقق، طرح الأسئلة أو التحدث صوتياً، وإصدار شهادة التحكيم.": "Submit live survey stats, test verification simulator, ask AI by text/voice, and issue jury certificates.",
+        "من نحن — فريق العمل": "About Us — Research Team",
+        "تعريف مبسّط بأعضاء فريق الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (اضغط على اسم أي طالب لفتح محوره الفردي)": "Meet the Grade 11 Baccalaureate team at El-Gaafaria Secondary School (click any student to open their axis)",
+        "قائد الفريق": "Team Leader",
+        "1. المبرمج محمد عماد عباس": "1. Dev. Mohamed Emad Abbas",
+        "طالب بالصف الثاني البكالوريا، مهتم بالبرمجة وتطوير الويب والذكاء الاصطناعي، وقاد الفريق وبرمج المنصة وكتب المحور الأول (AI والبرمجة التقليدية).": "Baccalaureate Grade 11 student passionate about web development & AI; led the team, built the platform, and authored Axis 1 (AI & Traditional Programming).",
+        "📖 قراءة محوره الفردي": "📖 Read Individual Axis",
+        "واتساب: 01055212909": "WhatsApp: 01055212909",
+        "2. المبرمج فوزي حسين": "2. Dev. Fawzy Hussein",
+        "مسؤول الاستبيان وجمع البيانات": "Survey & Data Collection Lead",
+        "طالب بالصف الثاني البكالوريا، يتولى جمع استبيان الطلاب وتنظيم بياناته، وكتب المحور الثاني (التعلم الآلي وتدريب نموذج تصنيف البريد المزعج).": "Baccalaureate Grade 11 student managing student surveys and data organization; authored Axis 2 (Machine Learning & Spam Classification).",
+        "واتساب: 01206091390": "WhatsApp: 01206091390",
+        "3. المبرمج مازن أبو صابر": "3. Dev. Mazen Abu Saber",
+        "محلل البيانات والإحصائيات": "Data & Statistics Analyst",
+        "طالب بالصف الثاني البكالوريا، يهتم بتحليل النسب والإحصاءات، وكتب المحور الثالث (الشبكات العصبية الاصطناعية في التعلم العميق).": "Baccalaureate Grade 11 student focused on statistical analysis; authored Axis 3 (Artificial Neural Networks in Deep Learning).",
+        "واتساب: 01281399509": "WhatsApp: 01281399509",
+        "4. المبرمج محمد أحمد": "4. Dev. Mohamed Ahmed",
+        "البحث النظري والمراجع": "Theoretical Research & Sources",
+        "طالب بالصف الثاني البكالوريا، يحب القراءة العلمية وتوثيق المراجع، وكتب المحور الرابع (مقارنة دور المبرمج بين النهجين واستطلاع GenAI).": "Baccalaureate Grade 11 student specializing in scientific research & citations; authored Axis 4 (Comparing Programmer Roles & GenAI Survey).",
+        "واتساب: 01096996501": "WhatsApp: 01096996501",
+        "5. المبرمج محمد عماد": "5. Dev. Mohamed Emad",
+        "طالب بالصف الثاني البكالوريا، يشارك في تنسيق العرض والمراجعة، وكتب المحور الخامس (تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة).": "Baccalaureate Grade 11 student coordinating presentation & review; authored Axis 5 (GenAI Role, Hallucination, Verification & Conclusion).",
+        "واتساب: 01553819259": "WhatsApp: 01553819259",
+        "🤖 مساعد البحث الذكي": "🤖 Smart Research Assistant",
+        "مدرّب على بحث التسلسل الهيكلي 2027": "Trained on AI Hierarchy Research 2027",
+        "مرحباً بك! أنا المساعد الذكي لبحث": "Welcome! I am the Smart AI Assistant for",
+        "بمدرسة الجعفرية الثانوية المشتركة. اسألني عن المحاور الخمسة، تصنيف البريد المزعج، التعلم الآلي، الشبكات العصبية، أو الهلوسة والتحقق!": "at El-Gaafaria Secondary School. Ask me about the 5 axes, spam classification, ML, neural networks, or hallucination & verification!",
+        "الفرق بين النهجين 📊": "Compare Approaches 📊",
+        "الهلوسة والتحقق 🧠": "Hallucination & Verify 🧠",
+        "المحاور الخمسة ⚡": "5 Research Axes ⚡",
+        "إرسال": "Send",
+        "🎓 العرض التقديمي الرسمي: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي | مدرسة الجعفرية الثانوية المشتركة 2027": "🎓 Official Presentation: AI Technology Hierarchy | El-Gaafaria Secondary School 2027",
+        "🔊 إيقاف الفيديو": "🔊 Mute Video",
+        "السابق ➡️": "⬅️ Previous",
+        "⬅️ التالي": "Next ➡️",
+        "✕ إنهاء العرض": "✕ Exit Presentation",
+        "📄 النسخة الرسمية الكاملة من البحث (research.pdf)": "📄 Official Full Research Document (research.pdf)",
+        "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)": "AI Technology Hierarchy (AI, ML, DL, GenAI)",
+        "استعراض وطباعة وتحميل وثيقة البحث المعتمدة — مدرسة الجعفرية الثانوية المشتركة": "View, print, and download the approved research PDF — El-Gaafaria Secondary School",
+        "ملف البحث المرتبط:": "Linked Research File:",
+        "🖨️ طباعة البحث مباشرة": "🖨️ Print Research Directly",
+        "↗️ فتح في نافذة مستقلة": "↗️ Open in New Window",
+        "⬇️ تحميل PDF": "⬇️ Download PDF",
+        "المحور": "Axis",
+        "عنوان المحور": "Axis Title",
+        "الباحث": "Researcher",
+        "⚡ دليل المنصة الذكية": "⚡ Smart Platform Guide",
+        "مرحباً بك في بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة": "Welcome to Baccalaureate Research Portal 2027 - El-Gaafaria Secondary School",
+        "دليل متكامل لمزايا بحث التسلسل الهيكلي (AI, ML, DL, GenAI) ووظائف الأزرار والأدوات": "Complete guide to the AI Hierarchy research features and interactive tools",
+        "🎓 ما هي هذه المنصة؟": "🎓 What is This Platform?",
+        "منصة رقمية تفاعلية صممها وبرمجها فريق طلاب الصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية)، لعرض بحث مادة البرمجة والذكاء الاصطناعي بعنوان «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» ومحاوره الخمسة.": "An interactive digital platform designed and coded by Grade 11 Baccalaureate students at El-Gaafaria Secondary School (Abu Hammad Directorate) to present the AI Hierarchy research and its 5 axes.",
+        "⚡ أبرز المزايا والأزرار المحدّثة:": "⚡ Key Features & Updated Controls:",
+        "💻 مختبر مقارنة الكود الحي:": "💻 Live Code Comparison Lab:",
+        "لمقارنة كود البرمجة التقليدية مع التعلم الآلي والتعلم العميق وGenAI واختبار رسائل البريد المزعج عملياً.": "Compare Traditional, ML, DL, and GenAI code and test spam messages live.",
+        "📚 قائمة المراجع والفلترة:": "📚 References & Filtering:",
+        "تصفية المصادر حسب المحاور (الكل أو 1–5) والضغط على اسم المرجع لفتح رابطه مباشرة، مع صندوق كلمات المراجعة المحدثة.": "Filter sources by axis (All or 1–5), click to open directly, and review key concepts.",
+        "🎬 دليل المنصة وفيديو الشرح:": "🎬 Platform Guide & Tutorial Video:",
+        "يضم فيديو الشرح (": "Includes the tutorial video (",
+        ") وشرحاً تفصيلياً لأقسام المنصة وأزرارها.": ") and detailed guide to all sections and tools.",
+        "📄 استكشاف البحث وطباعته:": "📄 Explore & Print Research:",
+        "يفتح ملف البحث الكامل (": "Opens the full research PDF (",
+        ") للعرض والطباعة الفورية أو التحميل.": ") for instant viewing, printing, or download.",
+        "📊 الاستبيان الحي والمحاكي و🤖 المساعد الذكي:": "📊 Live Survey, Simulator & 🤖 AI Assistant:",
+        "📱 البطاقة الرقمية السريعة (QR Code)": "📱 Quick Digital Card (QR Code)",
+        "امسح الرمز بكاميرا الهاتف لاستعراض ملخص البحث": "Scan with your phone camera to view the research summary",
+        "إعداد فريق طلاب الصف الثاني البكالوريا - مدرسة الجعفرية الثانوية المشتركة (إدارة أبو حماد التعليمية) | 2026 - 2027": "Prepared by Grade 11 Baccalaureate Team - El-Gaafaria Secondary School (Abu Hammad Directorate) | 2026 - 2027",
+        "✨ جميع الحقوق محفوظة لدى المبرمج محمد عماد عباس 2027 ✨": "✨ All Rights Reserved • Dev. Mohamed Emad Abbas 2027 ✨",
+        "📲 ثبّت منصة أبحاث البكالوريا 2027": "📲 Install Baccalaureate Portal 2027",
+        "احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك": "Get fast access and a full app experience on your device",
+        "تثبيت الآن": "Install Now",
+        "لاحقاً": "Later",
+        "برمجتهالك": "Barmajtaha",
+        "💻 منصة + أدوات": "💻 Platform + Labs",
+        "برمجتهالك • أدوات": "Barmajtaha • Tools",
+        "محاور": "Axes",
+        "مراجع": "Sources",
+        "البكالوريا": "Baccalaureate",
+        "💻 المحررات البرمجية الكاملة": "💻 Full Code Editors (Ace IDE)",
+        "🌐 محرر HTML": "🌐 HTML Editor",
+        "🎨 محرر CSS": "🎨 CSS Editor",
+        "⚡ محرر JS": "⚡ JS Editor",
+        "🐍 محرر Python": "🐍 Python 3 IDE",
+        "💙 فتح Visual Studio Code (Web)": "💙 Open Visual Studio Code (Web)",
+        "🔬 مختبرات التكنولوجيا والهاردوير": "🔬 Tech & Hardware Labs",
+        "🖥️ تركيب شريحة الكمبيوتر (تفاعلي)": "🖥️ Interactive PC & Chip Builder",
+        "⚡ بوابات منطقية": "⚡ Logic Gates",
+        "🚀 اختراعات": "🚀 Tech Inventions",
+        "🧠 خلية عصبية": "🧠 Neural Net Lab",
+        "🔢 محول Binary": "🔢 Binary/Hex Lab",
+        "🛠️ المعامل البرمجية التفاعلية": "🛠️ Interactive Programming Labs",
+        "🧪 مدمج HTML/JS": "🧪 HTML/JS Sandbox",
+        "📦 فاحص JSON": "📦 JSON Validator",
+        "🔐 تشفير وباسورد": "🔐 Crypto & Password",
+        "🎨 ألوان HEX/RGB": "🎨 HEX/RGB Colors",
+        "🔍 مختبر Regex": "🔍 Regex Tester",
+        "⚡ خوارزميات": "⚡ Sorting Algo Lab",
+        "🔬 مختبر تصنيف البريد (If-Else vs ML)": "🔬 Spam Classifier Lab (If-Else vs ML)",
+        "🤖 المساعد والمحتوى": "🤖 Assistant & Content",
+        "🤖 فتح المساعد الذكي المتطور": "🤖 Open Smart AI Assistant",
+        "📖 قاموس مصطلحات AI والبرمجة": "📖 AI & Coding Glossary",
+        "⚡ دليل المنصة وفيديو الشرح": "⚡ Platform Guide & Video",
+        "📄 ملف البحث": "📄 Research PDF",
+        "🎬 العرض 12": "🎬 Presentation",
+        "⚙️ الإعدادات العامة للمنصة": "⚙️ Global Platform Settings",
+        "👤 دخول": "👤 Sign In"
+};
+    const ORIG_TEXT_MAP = new WeakMap();
+    const ORIG_ATTR_MAP = new WeakMap();
+
+    function translateTextValue(raw, target) {
+        const norm = String(raw || '').replace(/\s+/g, ' ').trim();
+        if (!norm) return raw;
+        if (AR_TO_EN_EXACT[norm]) {
+            const lead = raw.match(/^\s*/)[0] || '';
+            const trail = raw.match(/\s*$/)[0] || '';
+            return lead + AR_TO_EN_EXACT[norm] + trail;
+        }
+        // Smart dynamic counter fallbacks
+        let m = norm.match(/^تمت قراءة (\d+) من (\d+) محاور$/);
+        if (m) return `Read ${m[1]} of ${m[2]} axes`;
+        m = norm.match(/^النتيجة:\s*(\d+)\s*\/\s*(\d+)$/);
+        if (m) return `Score: ${m[1]} / ${m[2]}`;
+        m = norm.match(/^(\d+)\s*ساعات?$/);
+        if (m) return `${m[1]} hours`;
+        return raw;
+    }
+
+    window.translateAllPageNodes = function (targetLang) {
+        const target = targetLang === 'en' ? 'en' : 'ar';
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode(node) {
+                const p = node.parentElement;
+                if (!p) return NodeFilter.FILTER_REJECT;
+                const tag = p.tagName;
+                if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+                return NodeFilter.FILTER_ACCEPT;
+            }
+        });
+
+        const nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+
+        nodes.forEach((node) => {
+            if (!ORIG_TEXT_MAP.has(node)) {
+                ORIG_TEXT_MAP.set(node, node.nodeValue);
+            }
+            const orig = ORIG_TEXT_MAP.get(node);
+            if (target === 'ar') {
+                if (node.nodeValue !== orig) node.nodeValue = orig;
+            } else {
+                const translated = translateTextValue(orig, 'en');
+                if (translated !== orig) node.nodeValue = translated;
+            }
+        });
+
+        // Translate placeholders & titles
+        document.querySelectorAll('[placeholder], [title]').forEach((el) => {
+            if (!ORIG_ATTR_MAP.has(el)) {
+                ORIG_ATTR_MAP.set(el, {
+                    placeholder: el.getAttribute('placeholder'),
+                    title: el.getAttribute('title')
+                });
+            }
+            const orig = ORIG_ATTR_MAP.get(el);
+            if (target === 'ar') {
+                if (orig.placeholder !== null) el.setAttribute('placeholder', orig.placeholder);
+                if (orig.title !== null) el.setAttribute('title', orig.title);
+            } else {
+                if (orig.placeholder && AR_TO_EN_EXACT[orig.placeholder.trim()]) {
+                    el.setAttribute('placeholder', AR_TO_EN_EXACT[orig.placeholder.trim()]);
+                }
+                if (orig.title && AR_TO_EN_EXACT[orig.title.trim()]) {
+                    el.setAttribute('title', AR_TO_EN_EXACT[orig.title.trim()]);
+                }
+            }
+        });
+    };
+
     function swapText(el, targetLang, enHtml, isHtml) {
         if (!el) return;
         if (!el.dataset.arOrig) {
@@ -4847,34 +5536,16 @@ document.addEventListener('keydown', (e) => {
         try { localStorage.setItem(LANG_KEY, target); } catch (_) {}
         document.documentElement.lang = target;
         document.documentElement.dir = target === 'en' ? 'ltr' : 'rtl';
+        document.title = target === 'en'
+            ? 'Baccalaureate Research Portal 2027 • El-Gaafaria Secondary School'
+            : 'بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة';
 
-        swapText(document.querySelector('.brand-title'), target, I18N_EN.brandTitle, false);
-        swapText(document.querySelector('.brand-sub'), target, I18N_EN.brandSub, false);
-        swapText(document.querySelector('.hero-badge span:last-child'), target, I18N_EN.heroBadge, false);
+        // Run full-page TreeWalker translation first (covers all sections top-to-bottom)
+        window.translateAllPageNodes(target);
 
-        document.querySelectorAll('#navLinks .nav-btn').forEach((btn, i) => swapText(btn, target, I18N_EN.nav[i], false));
+        // Ensure structured HTML elements (with nested spans) also stay exact
         swapText(document.querySelector('.hero-title'), target, I18N_EN.heroTitle, true);
-        swapText(document.querySelector('.hero-desc'), target, I18N_EN.heroDesc, false);
-
-        const ctas = document.querySelectorAll('.hero-cta button');
-        swapText(ctas[0], target, I18N_EN.cta1, false);
-        swapText(ctas[1], target, I18N_EN.cta2, false);
-        swapText(ctas[2], target, I18N_EN.cta3, false);
-
-        document.querySelectorAll('.hero-fast-strip .fast-pill').forEach((p, i) => swapText(p, target, I18N_EN.fastPills[i], false));
-        document.querySelectorAll('.stats-ribbon .stat-desc').forEach((s, i) => swapText(s, target, I18N_EN.statDescs[i], false));
         document.querySelectorAll('#homeJourneyBar .journey-step').forEach((j, i) => swapText(j, target, I18N_EN.journey[i], true));
-
-        Object.entries(I18N_EN.sectionTitles).forEach(([sel, enVal]) => {
-            swapText(document.querySelector(sel), target, enVal, false);
-        });
-        document.querySelectorAll('#home .glass-card h2').forEach((h, i) => {
-            if (I18N_EN.cardH2s[i]) swapText(h, target, I18N_EN.cardH2s[i], false);
-        });
-
-        swapText(document.querySelector('.presentation-btn'), target, I18N_EN.presBtn, false);
-        swapText(document.querySelector('.pdf-explore-btn'), target, I18N_EN.pdfBtn, false);
-        swapText(document.getElementById('proGuestLoginBtn'), target, I18N_EN.guestBtn, false);
         swapText(document.getElementById('jOptSidebarFab'), target, I18N_EN.sidebarFab, true);
 
         const botInput = document.getElementById('botInput');
