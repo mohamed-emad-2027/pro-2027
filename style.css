@@ -2497,3 +2497,162 @@ html, body {
 .hierarchy-detail-box { background: var(--bg-subcard); border: 1px solid var(--border-glow); border-radius: 18px; padding: 1.25rem; }
 .hierarchy-detail-box h3 { margin: 0.65rem 0 0.4rem; color: var(--primary); font-size: 1.18rem; }
 @media (max-width: 900px) { .hierarchy-grid { grid-template-columns: 1fr; } .h-ring, .h-ring-ml, .h-ring-dl, .h-ring-genai { width: 100%; } }
+
+/* ================= شريط الوصول السريع لأول 10 ثوانٍ ================= */
+.hero-fast-strip {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0.9rem auto 1.1rem;
+    max-width: 780px;
+}
+.fast-pill {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+.fast-pill:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--primary);
+}
+@media (max-width: 640px) {
+    .hero-fast-strip {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: flex-start;
+        padding: 2px 4px 6px;
+        scrollbar-width: none;
+    }
+    .hero-fast-strip::-webkit-scrollbar { display: none; }
+    .fast-pill { flex-shrink: 0; font-size: 0.78rem; padding: 6px 12px; }
+}
+
+/* ================= جرافيك عالي وخريطة التنقل المنظم + زر الصعود ================= */
+.hero {
+    position: relative;
+    overflow: hidden;
+}
+.pro-neural-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.72;
+    z-index: 0;
+}
+.hero-container {
+    position: relative;
+    z-index: 1;
+}
+.hero-title .gradient-text {
+    background-size: 200% auto;
+    animation: proGradientFlow 6s ease infinite;
+}
+@keyframes proGradientFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+.glass-card {
+    transition: transform 0.25s var(--ease-spring, ease), box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.glass-card:hover {
+    transform: translateY(-3px);
+    border-color: var(--border-glow, rgba(212, 175, 55, 0.5));
+    box-shadow: var(--shadow-lg);
+}
+.home-journey-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.2rem;
+    padding: 8px 10px;
+    border-radius: 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+}
+.journey-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    background: var(--bg-subcard);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+.journey-step span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-size: 0.7rem;
+    font-weight: 800;
+}
+.journey-step:hover, .journey-step.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--primary);
+}
+@media (max-width: 768px) {
+    .home-journey-bar {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+    .home-journey-bar::-webkit-scrollbar { display: none; }
+    .journey-step { flex-shrink: 0; font-size: 0.76rem; }
+}
+.pro-back-top {
+    position: fixed;
+    left: 18px;
+    bottom: 84px;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent);
+    background: var(--bg-card-elevated, #fff);
+    color: var(--primary);
+    font-size: 1.1rem;
+    font-weight: 900;
+    cursor: pointer;
+    z-index: 9960;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(10px);
+    transition: all 0.22s ease;
+}
+.pro-back-top.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
+.pro-back-top:hover {
+    background: var(--primary);
+    color: #fff;
+}

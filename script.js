@@ -4140,12 +4140,32 @@ function openSiteAuthGate() {
     document.body.style.overflow = 'hidden';
 }
 
+function closeSiteAuthGateAsGuest() {
+    const gate = document.getElementById('proSiteAuthGate');
+    if (gate) gate.classList.remove('open');
+    document.body.style.overflow = '';
+}
+window.closeSiteAuthGateAsGuest = closeSiteAuthGateAsGuest;
+
+function renderGuestLoginChip() {
+    const navActions = document.querySelector('.nav-actions');
+    if (!navActions || document.getElementById('proGuestLoginBtn')) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'proGuestLoginBtn';
+    btn.className = 'action-icon-btn';
+    btn.title = 'تسجيل الدخول أو إنشاء حساب طالب';
+    btn.textContent = '👤 دخول';
+    btn.onclick = () => openSiteAuthGate();
+    navActions.appendChild(btn);
+}
+
 function initSiteAuthGate() {
     const session = getCurrentAuthSession();
     if (session && session.email) {
         renderAuthUserChip(session);
     } else {
-        openSiteAuthGate();
+        renderGuestLoginChip();
     }
 }
 
@@ -4208,3 +4228,185 @@ function askAiCurrentHierarchy() {
 }
 document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai'); });
 
+
+// ============== 16. خلفية الشبكة العصبية التفاعلية + البحث الشامل السريع + زر الصعود ==============
+(function () {
+    function initNeuralCanvas() {
+        const canvas = document.getElementById('proNeuralCanvas');
+        if (!canvas || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        let w = 0, h = 0;
+        const nodes = [];
+        const mouse = { x: -9999, y: -9999 };
+
+        function resize() {
+            const rect = canvas.parentElement.getBoundingClientRect();
+            w = canvas.width = Math.max(300, Math.floor(rect.width));
+            h = canvas.height = Math.max(240, Math.floor(rect.height));
+            const targetCount = w < 640 ? 22 : 42;
+            nodes.length = 0;
+            for (let i = 0; i < targetCount; i++) {
+                nodes.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    vx: (Math.random() - 0.5) * 0.55,
+                    vy: (Math.random() - 0.5) * 0.55,
+                    r: 1.8 + Math.random() * 2.2,
+                    gold: i % 3 === 0
+                });
+            }
+        }
+
+        resize();
+        window.addEventListener('resize', resize);
+        canvas.parentElement.addEventListener('pointermove', (e) => {
+            const r = canvas.getBoundingClientRect();
+            mouse.x = e.clientX - r.left;
+            mouse.y = e.clientY - r.top;
+        });
+        canvas.parentElement.addEventListener('pointerleave', () => {
+            mouse.x = -9999; mouse.y = -9999;
+        });
+
+        function tick() {
+            ctx.clearRect(0, 0, w, h);
+            const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+            const linkDist = w < 640 ? 95 : 130;
+
+            for (let i = 0; i < nodes.length; i++) {
+                const n = nodes[i];
+                n.x += n.vx;
+                n.y += n.vy;
+                if (n.x < 0 || n.x > w) n.vx *= -1;
+                if (n.y < 0 || n.y > h) n.vy *= -1;
+
+                const dxm = mouse.x - n.x;
+                const dym = mouse.y - n.y;
+                const dm = Math.hypot(dxm, dym);
+                if (dm < 140 && dm > 1) {
+                    n.x += dxm * 0.008;
+                    n.y += dym * 0.008;
+                }
+
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const m = nodes[j];
+                    const dist = Math.hypot(n.x - m.x, n.y - m.y);
+                    if (dist < linkDist) {
+                        const alpha = (1 - dist / linkDist) * (isDark ? 0.34 : 0.22);
+                        ctx.strokeStyle = n.gold
+                            ? `rgba(212, 175, 55, ${alpha})`
+                            : `rgba(14, 165, 233, ${alpha})`;
+                        ctx.lineWidth = 1;
+                        ctx.beginPath();
+                        ctx.moveTo(n.x, n.y);
+                        ctx.lineTo(m.x, m.y);
+                        ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = n.gold
+                    ? (isDark ? 'rgba(251, 191, 36, 0.85)' : 'rgba(180, 138, 30, 0.7)')
+                    : (isDark ? 'rgba(56, 189, 248, 0.85)' : 'rgba(2, 132, 199, 0.65)');
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    }
+
+    const SEARCH_INDEX = [
+        { title: 'مقدمة البحث وسؤال البحث الرئيس', desc: 'الفرق بين البرمجة التقليدية والتعلم الآلي', action: () => switchTab('home') },
+        { title: 'المستكشف التفاعلي (AI ← ML ← DL ← GenAI)', desc: 'استكشاف الطبقات الأربع ودور المبرمج', action: () => { switchTab('home'); setTimeout(() => document.getElementById('hierarchyExplorerCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } },
+        { title: 'مختبر مقارنة الكود الحي (Spam Filter)', desc: 'مقارنة If-Else و ML و DL و GenAI عملياً', action: () => { switchTab('home'); setTimeout(() => document.getElementById('codeLabCard')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 80); } },
+        { title: 'المحور 1: مفهوم AI وتصنيف البريد المزعج (محمد عماد عباس)', desc: 'القواعد الصريحة والبرمجة التقليدية', action: () => switchTab('team') },
+        { title: 'المحور 2: التعلم الآلي وجودة البيانات (فوزي حسين)', desc: 'Naive Bayes وجمع البيانات وتسميتها', action: () => switchTab('team') },
+        { title: 'المحور 3: التعلم العميق والشبكات العصبية (مازن أبو صابر)', desc: 'الطبقات العميقة وحدود التشبيه بالدماغ', action: () => switchTab('team') },
+        { title: 'المحور 4: مقارنة دور المبرمج واستطلاع GenAI (محمد أحمد)', desc: 'نتائج العينة الميدانية واستطلاع 100 طالب', action: () => switchTab('team') },
+        { title: 'المحور 5: الهلوسة والتحقق والخلاصة (محمد عماد)', desc: 'تحول دور المبرمج إلى مراجع ومدقق', action: () => switchTab('team') },
+        { title: 'النتائج والإحصاءات التفاعلية', desc: 'الرسوم البيانية ومحاكي تصنيف البريد', action: () => switchTab('analytics') },
+        { title: 'ملف البحث الكامل (PDF) والطباعة', desc: 'قراءة وتحميل research.pdf', action: () => openResearchPdfModal() },
+        { title: 'العرض التقديمي السينمائي (12 شريحة)', desc: 'تشغيل العرض التلقائي بالصوت', action: () => openPresentation() },
+        { title: 'المساعد الذكي المتطور', desc: 'اسأل أي سؤال نصياً أو صوتياً أو بصورة', action: () => toggleChatBot() },
+        { title: 'محررات الأكواد (HTML / CSS / JS / Python)', desc: 'فتح محرر الأكواد الحقيقي Ace IDE', action: () => openDevToolModal('jsEditor') }
+    ];
+
+    window.openPlatformSearchModal = function () {
+        let modal = document.getElementById('proGlobalSearchModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'proGlobalSearchModal';
+            modal.className = 'modal-overlay';
+            modal.innerHTML = `
+                <div class="modal-box" style="max-width:600px;">
+                    <button type="button" class="modal-close" onclick="document.getElementById('proGlobalSearchModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                    <span class="axis-tag">🔍 بحث فوري في المنصة</span>
+                    <h2 style="margin-bottom:10px;">ابحث لتصل إلى أي قسم في ثانية</h2>
+                    <input type="text" id="proGlobalSearchInput" placeholder="اكتب مثلاً: الهلوسة، بايثون، فوزي، PDF، محرر..." style="width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-family:inherit;font-size:0.95rem;margin-bottom:10px;">
+                    <div id="proGlobalSearchResults" style="display:grid;gap:8px;max-height:52vh;overflow-y:auto;"></div>
+                </div>
+            `;
+            modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+            document.body.appendChild(modal);
+            document.getElementById('proGlobalSearchInput').addEventListener('input', (e) => renderSearchResults(e.target.value));
+        }
+        modal.classList.add('open');
+        renderSearchResults('');
+        setTimeout(() => document.getElementById('proGlobalSearchInput')?.focus(), 60);
+    };
+
+    function renderSearchResults(q) {
+        const box = document.getElementById('proGlobalSearchResults');
+        if (!box) return;
+        const norm = (q || '').trim().toLowerCase();
+        const matches = SEARCH_INDEX.filter(it => !norm || it.title.toLowerCase().includes(norm) || it.desc.toLowerCase().includes(norm));
+        box.innerHTML = '';
+        if (!matches.length) {
+            box.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text-muted);">لا توجد نتائج مطابقة، جرب كلمة أخرى أو اسأل المساعد الذكي!</div>';
+            return;
+        }
+        matches.forEach(it => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'j-opt-btn';
+            btn.style.flexDirection = 'column';
+            btn.style.alignItems = 'flex-start';
+            btn.innerHTML = `<strong>${it.title}</strong><span style="font-size:0.78rem;color:var(--text-muted);font-weight:500;">${it.desc}</span>`;
+            btn.onclick = () => {
+                document.getElementById('proGlobalSearchModal').classList.remove('open');
+                it.action();
+            };
+            box.appendChild(btn);
+        });
+    }
+
+    function initBackToTop() {
+        if (document.getElementById('proBackTopBtn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'proBackTopBtn';
+        btn.type = 'button';
+        btn.className = 'pro-back-top';
+        btn.title = 'العودة للأعلى';
+        btn.textContent = '↑';
+        btn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+        document.body.appendChild(btn);
+        window.addEventListener('scroll', () => {
+            btn.classList.toggle('show', window.scrollY > 360);
+        }, { passive: true });
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            window.openPlatformSearchModal();
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        initNeuralCanvas();
+        initBackToTop();
+    });
+})();

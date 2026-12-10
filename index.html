@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202713">
+    <link rel="stylesheet" href="style.css?v=202715">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -209,6 +209,7 @@
             </div>
 
             <div class="nav-actions">
+                <button class="action-icon-btn" onclick="openPlatformSearchModal()" title="بحث سريع في المنصة (Ctrl+K)" aria-label="بحث سريع">🔍</button>
                 <button class="action-icon-btn presentation-btn" onclick="openPresentation()" title="وضع العرض التقديمي السينمائي" aria-label="وضع العرض التقديمي">🎬 عرض</button>
                 <button class="action-icon-btn guide-btn" onclick="openGuideModal()" title="دليل المنصة الذكية ووظائف الأزرار" aria-label="دليل المنصة">⚡</button>
                 <button class="action-icon-btn" onclick="changeFontSize(1)" title="تكبير الخط" aria-label="تكبير الخط">A+</button>
@@ -222,6 +223,7 @@
     </nav>
 
     <header class="hero">
+        <canvas id="proNeuralCanvas" class="pro-neural-canvas" aria-hidden="true"></canvas>
         <div class="hero-container">
             <div class="hero-badge">
                 <span class="pulse-dot"></span>
@@ -234,6 +236,12 @@
                 <button class="btn-primary" onclick="openResearchPdfModal()">استكشاف البحث وطباعته 📄</button>
                 <button class="btn-secondary" onclick="switchTab('team')">تصفح الأبحاث الفردية (5) 📑</button>
                 <button class="btn-gold" onclick="openPresentation()">ابدأ العرض التقديمي 🎬</button>
+            </div>
+
+            <div class="hero-fast-strip" aria-label="وصول سريع خلال 10 ثوانٍ">
+                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('hierarchyExplorerCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">🧬 التسلسل التفاعلي (AI←GenAI)</button>
+                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('codeLabCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">💻 مختبر الكود الحي</button>
+                <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 اسأل المساعد الذكي الآن</button>
             </div>
 
             <div class="stats-ribbon">
@@ -263,6 +271,13 @@
     <main class="main-wrapper">
         <!-- 1. قسم المقدمة والخطة -->
         <section id="home" class="section active">
+            <div class="home-journey-bar" id="homeJourneyBar" aria-label="خريطة التنقل المنظم">
+                <button type="button" class="journey-step active" onclick="document.querySelector('#home .bento-grid')?.scrollIntoView({behavior:'smooth',block:'start'})"><span>01</span> المقدمة والخطة</button>
+                <button type="button" class="journey-step" onclick="document.getElementById('hierarchyExplorerCard')?.scrollIntoView({behavior:'smooth',block:'center'})"><span>02</span> التسلسل التفاعلي</button>
+                <button type="button" class="journey-step" onclick="document.getElementById('codeLabCard')?.scrollIntoView({behavior:'smooth',block:'center'})"><span>03</span> مختبر الكود</button>
+                <button type="button" class="journey-step" onclick="switchTab('team')"><span>04</span> الأبحاث الخمسة</button>
+                <button type="button" class="journey-step" onclick="openPlatformSearchModal()"><span>🔍</span> بحث سريع</button>
+            </div>
             <div class="bento-grid">
                 <article class="glass-card span-2">
                     <div class="card-top">
@@ -1025,7 +1040,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202713"></script>
+    <script src="script.js?v=202715"></script>
 
     <script>
     (function () {
@@ -1358,7 +1373,14 @@
           });
         });
 
-        const displayDurationMs = 2750;
+        try {
+          if (sessionStorage.getItem("jp_seen_preloader") === "1") {
+            preloader.remove();
+            return;
+          }
+          sessionStorage.setItem("jp_seen_preloader", "1");
+        } catch (_) {}
+        const displayDurationMs = 650;
         const startTime = Date.now();
         let closed = false;
 
@@ -1395,7 +1417,7 @@
 
         rafId = requestAnimationFrame(stepProgress);
         preloader.addEventListener("click", closePreloader);
-        setTimeout(closePreloader, 3000);
+        setTimeout(closePreloader, 900);
       }
 
       if (document.body) {
