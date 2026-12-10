@@ -828,6 +828,14 @@ function injectProChatbotUI() {
                 margin: 6px 0; padding: 6px 10px; border-right: 3px solid var(--accent, #d4af37);
                 background: rgba(212, 175, 55, 0.08); border-radius: 6px; font-size: 0.84rem;
             }
+            .pro-settings-drawer {
+                display: none; gap: 6px; padding: 8px 12px; background: var(--bg-main);
+                border-bottom: 1px solid var(--border); flex-wrap: wrap; justify-content: flex-end;
+            }
+            .pro-settings-drawer.open { display: flex; }
+            .pro-welcome-chips {
+                display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px;
+            }
         `;
         document.head.appendChild(style);
     }
@@ -839,16 +847,24 @@ function injectProChatbotUI() {
         toolbar.id = 'proAiToolbar';
         toolbar.className = 'pro-ai-toolbar';
         toolbar.innerHTML = `
-            <span class="pro-ai-status"><span class="pro-ai-dot"></span> OpenAI متصل تلقائياً</span>
+            <span class="pro-ai-status"><span class="pro-ai-dot"></span> المساعد الذكي متصل</span>
             <div class="pro-ai-tools-btns">
-                <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="تكبير أو تصغير نافذة المساعد">⛶ تكبير</button>
-                <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()" title="تغيير صورة المساعد الذكي">🖼️ صورة</button>
-                <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح Gemini أو OpenAI API">🔒 API</button>
-                <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()" title="تحميل المحادثة كملف">📄 تصدير</button>
-                <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="مسح المحادثة">🗑️</button>
+                <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="تكبير أو تصغير">⛶</button>
+                <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="محادثة جديدة">🗑️</button>
+                <button type="button" class="pro-tool-btn" onclick="toggleProSettingsDrawer()" title="خيارات إضافية">⚙️</button>
             </div>
         `;
         chatWin.insertBefore(toolbar, messagesBox);
+
+        const settingsDrawer = document.createElement('div');
+        settingsDrawer.id = 'proSettingsDrawer';
+        settingsDrawer.className = 'pro-settings-drawer';
+        settingsDrawer.innerHTML = `
+            <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()">🖼️ صورة المساعد</button>
+            <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()">📄 تصدير المحادثة</button>
+            <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()">🔒 مفتاح API</button>
+        `;
+        chatWin.insertBefore(settingsDrawer, messagesBox);
 
         const avatarPanel = document.createElement('div');
         avatarPanel.id = 'proAvatarPanel';
@@ -877,7 +893,12 @@ function injectProChatbotUI() {
             const existingWelcome = messagesBox.querySelector('.bot-msg');
             if (existingWelcome && !existingWelcome.closest('.pro-msg-row')) {
                 const { row, bubble } = createBotMessageRow();
-                bubble.innerHTML = existingWelcome.innerHTML;
+                bubble.innerHTML = existingWelcome.innerHTML +
+                    '<div class="pro-welcome-chips">' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'قارن بين AI و ML و DL و GenAI في جدول مبسط\')">📊 مقارنة AI و ML و DL</button>' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'اختبرني بسؤال اختيار من متعدد في منهج البكالوريا 2027\')">🎯 اختبرني بسؤال</button>' +
+                    '<button type="button" class="pro-chip" onclick="askBot(\'لخص المحاور الخمسة لبحث مدرسة الجعفرية الثانوية\')">📝 ملخص البحث</button>' +
+                    '</div>';
                 messagesBox.innerHTML = '';
                 messagesBox.appendChild(row);
             }
@@ -887,19 +908,6 @@ function injectProChatbotUI() {
     const botInput = document.getElementById('botInput');
     if (botInput && botInput.parentElement) {
         const inputWrap = botInput.parentElement;
-
-        if (!document.getElementById('proQuickModesBar')) {
-            const qm = document.createElement('div');
-            qm.id = 'proQuickModesBar';
-            qm.className = 'pro-quick-modes';
-            qm.innerHTML = `
-                <button type="button" class="pro-mode-pill" onclick="askBot('اشرح لي الفرق بين AI و ML و DL و GenAI مع جدول مقارنة ومثال عملي')">📊 مقارنة شاملة</button>
-                <button type="button" class="pro-mode-pill" onclick="askBot('اكتب لي كود بايثون عملي ومشروح لتصنيف البريد المزعج بالتعلم الآلي')">💻 كود بايثون</button>
-                <button type="button" class="pro-mode-pill" onclick="askBot('ما هي أحدث تطورات الذكاء الاصطناعي التوليدي في 2026 ومخاطر الهلوسة؟')">🌐 بحث حي</button>
-                <button type="button" class="pro-mode-pill" onclick="askBot('لخص لي المحاور الخمسة لبحث مدرسة الجعفرية الثانوية بشكل منظم')">📝 ملخص البحث</button>
-            `;
-            inputWrap.parentElement.insertBefore(qm, inputWrap);
-        }
 
         if (!document.getElementById('proChatImgPreviewBar')) {
             const previewBar = document.createElement('div');
@@ -975,6 +983,7 @@ function createBotMessageRow() {
 
     const bubble = document.createElement('div');
     bubble.className = 'bot-msg';
+    bubble.setAttribute('dir', 'auto');
     bubble.style.whiteSpace = 'normal';
 
     row.appendChild(avatar);
@@ -1008,6 +1017,11 @@ function appendUserMessageRow(text, imageDataUrl) {
     row.appendChild(bubble);
     box.appendChild(row);
     box.scrollTop = box.scrollHeight;
+}
+
+function toggleProSettingsDrawer() {
+    const d = document.getElementById('proSettingsDrawer');
+    if (d) d.classList.toggle('open');
 }
 
 function toggleChatFullscreen() {
@@ -1288,7 +1302,12 @@ function clearProChat() {
     if (box) {
         box.innerHTML = '';
         const { row, bubble } = createBotMessageRow();
-        bubble.innerHTML = 'مرحباً بك في المساعد الذكي للمشروع الثالث <strong>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI»</strong> 2027! 🚀<br>يمكنك سؤالي نصياً أو صوتياً أو إرفاق صورة خارجية 🖼️ لتحليلها فوراً.';
+        bubble.innerHTML = 'مرحباً بك! اسألني أي سؤال في البحث أو البرمجة أو أي مجال آخر، نصياً أو صوتياً أو بإرفاق صورة 🖼️.' +
+            '<div class="pro-welcome-chips">' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'قارن بين AI و ML و DL و GenAI في جدول مبسط\')">📊 مقارنة AI و ML و DL</button>' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'اختبرني بسؤال اختيار من متعدد في منهج البكالوريا 2027\')">🎯 اختبرني بسؤال</button>' +
+            '<button type="button" class="pro-chip" onclick="askBot(\'لخص المحاور الخمسة لبحث مدرسة الجعفرية الثانوية\')">📝 ملخص البحث</button>' +
+            '</div>';
         box.appendChild(row);
     }
 }
@@ -1977,44 +1996,18 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
         ]);
     }
 
-    const webCtx = await fetchLiveWebContext(question, signal).catch(() => '');
-    const groundedSystem = webCtx ? (systemPrompt + webCtx) : systemPrompt;
-    const groundedMessages = buildOpenAiMessages(groundedSystem, historyMessages, question, imageAttachment);
-
-    const fetchLlm7Grounded = async (modelId, label) => {
-        const res = await fetchWithTimeout(
-            'https://api.llm7.io/v1/chat/completions',
-            {
-                method: 'POST',
-                signal,
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    model: modelId,
-                    messages: groundedMessages,
-                    temperature: 0.65,
-                    max_tokens: 1800
-                })
-            },
-            11000
-        );
-        if (!res.ok) throw new Error('LLM7 HTTP ' + res.status);
-        const data = await res.json();
-        const cleaned = cleanAIOutput(data?.choices?.[0]?.message?.content);
-        if (!cleaned) throw new Error('LLM7 empty');
-        return { text: cleaned, source: label };
-    };
-
     try {
         return await Promise.any([
-            fetchLlm7Grounded('gpt-4o', '🧠 GPT-4o (مباشر من النت)'),
-            fetchLlm7Grounded('gpt-4o-mini', '⚡ GPT-4o Mini (مباشر من النت)'),
-            fetchPollinationsPost('searchgpt', '🌐 SearchGPT (بحث حي من النت)'),
-            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر من النت)'),
-            fetchPollinationsRootPost('openai', '⚡ OpenAI Cloud (مباشر من النت)'),
-            fetchHackClubAi(),
-            fetchPollinationsGet('mistral', '🌐 Mistral Live (مباشر من النت)')
+            fetchPollinationsPost('openai', '🌐 Live Cloud AI (OpenAI)'),
+            fetchPollinationsPost('openai-large', '🌐 Live Cloud AI (Pro)'),
+            fetchPollinationsPost('mistral', '🌐 Live Cloud AI (Mistral)'),
+            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر)'),
+            fetchPollinationsRootPost('openai', '⚡ OpenAI Cloud (مباشر)'),
+            fetchLlm7Ai('gpt-4o-mini', '⚡ GPT-4o Mini (مباشر)'),
+            fetchHackClubAi()
         ]);
     } catch (_) {
+        const webCtx = await fetchLiveWebContext(question, signal).catch(() => '');
         if (webCtx) {
             return {
                 text: '### 🌐 نتائج حية من الإنترنت\n' + webCtx.replace(/^\n+/, ''),
@@ -2081,7 +2074,7 @@ async function askBot(question, imageAttachment) {
     const hasOpenAiAccess = Boolean(customSavedKey || AI_PROXY_URL);
 
     const priorHistoryMessages = aiChatHistory
-        .slice(-5, -1)
+        .slice(-7, -1)
         .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
 
     const systemPrompt =
@@ -2168,13 +2161,26 @@ async function askBot(question, imageAttachment) {
         try {
             const cloudController = new AbortController();
             const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 15000 : 12000);
-            const raced = await queryGlobalCloudRace(
-                systemPrompt,
-                effectiveQuestion,
-                priorHistoryMessages,
-                imageAttachment,
-                cloudController.signal
-            );
+            let raced = null;
+            try {
+                raced = await queryGlobalCloudRace(
+                    systemPrompt,
+                    effectiveQuestion,
+                    priorHistoryMessages,
+                    imageAttachment,
+                    cloudController.signal
+                );
+            } catch (_) {
+                if (activeAiAbortController && !cloudController.signal.aborted) {
+                    raced = await queryGlobalCloudRace(
+                        systemPrompt,
+                        effectiveQuestion,
+                        priorHistoryMessages,
+                        imageAttachment,
+                        cloudController.signal
+                    );
+                }
+            }
             clearTimeout(cloudTimer);
             if (raced && raced.text) {
                 liveReply = raced.text;
