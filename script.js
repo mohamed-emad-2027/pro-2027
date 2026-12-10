@@ -843,7 +843,7 @@ function injectProChatbotUI() {
             <div class="pro-ai-tools-btns">
                 <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="تكبير أو تصغير نافذة المساعد">⛶ تكبير</button>
                 <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()" title="تغيير صورة المساعد الذكي">🖼️ صورة</button>
-                <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح OpenAI API">🔒 API</button>
+                <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()" title="إعداد مفتاح Gemini أو OpenAI API">🔒 API</button>
                 <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()" title="تحميل المحادثة كملف">📄 تصدير</button>
                 <button type="button" class="pro-tool-btn" onclick="clearProChat()" title="مسح المحادثة">🗑️</button>
             </div>
@@ -866,9 +866,9 @@ function injectProChatbotUI() {
         apiPanel.id = 'proApiPanel';
         apiPanel.className = 'pro-api-panel';
         apiPanel.innerHTML = `
-            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح OpenAI API هنا (sk-...)">
+            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini (AIza...) أو OpenAI (sk-...)">
             <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
-            <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر OpenAI">🔍 فحص</button>
+            <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر Gemini أو OpenAI أو البروكسي">🔍 فحص</button>
             <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
         `;
         chatWin.insertBefore(apiPanel, messagesBox);
@@ -1180,53 +1180,78 @@ async function testOpenAiApiKey() {
     const keyToTest = typed || saved;
 
     if (!keyToTest && !AI_PROXY_URL) {
-        appendSystemNotice('⚠️ لا يوجد مفتاح OpenAI API للفحص. الصق المفتاح (sk-...) أو أضف رابط Cloudflare Worker في AI_PROXY_URL.');
+        appendSystemNotice('⚠️ الصق مفتاح Gemini (AIza...) أو OpenAI (sk-...) للفحص، أو أضف رابط Cloudflare Worker في AI_PROXY_URL.');
         return;
     }
 
-    appendSystemNotice(keyToTest ? '🔍 جاري فحص الاتصال بسيرفر OpenAI...' : '🔍 جاري فحص الاتصال عبر Cloudflare Worker...');
+    const isGeminiKey = keyToTest.startsWith('AIza');
+    appendSystemNotice(
+        !keyToTest
+            ? '🔍 جاري فحص الاتصال عبر Cloudflare Worker...'
+            : (isGeminiKey ? '🔍 جاري فحص الاتصال بسيرفر Google Gemini...' : '🔍 جاري فحص الاتصال بسيرفر OpenAI...')
+    );
+
     try {
-        const testPayload = {
-            model: 'gpt-4o-mini',
-            messages: [{ role: 'user', content: 'قل مرحباً بكلمتين فقط' }],
-            max_tokens: 20
-        };
-        const res = keyToTest
-            ? await fetchWithTimeout(
-                'https://api.openai.com/v1/chat/completions',
+        let res;
+        if (keyToTest && isGeminiKey) {
+            res = await fetchWithTimeout(
+                'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',
                 {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json',
-                        'Authorization': 'Bearer ' + keyToTest
+                        'X-goog-api-key': keyToTest
                     },
-                    body: JSON.stringify(testPayload)
-                },
-                8000
-            )
-            : await fetchWithTimeout(
-                AI_PROXY_URL,
-                {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ model: 'gpt-4o-mini', stream: false, payload: testPayload })
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: 'قل مرحباً بكلمتين فقط' }] }],
+                        generationConfig: { maxOutputTokens: 20, thinkingConfig: { thinkingBudget: 0 } }
+                    })
                 },
                 8000
             );
+        } else {
+            const testPayload = {
+                model: 'gpt-4o-mini',
+                messages: [{ role: 'user', content: 'قل مرحباً بكلمتين فقط' }],
+                max_tokens: 20
+            };
+            res = keyToTest
+                ? await fetchWithTimeout(
+                    'https://api.openai.com/v1/chat/completions',
+                    {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': 'Bearer ' + keyToTest
+                        },
+                        body: JSON.stringify(testPayload)
+                    },
+                    8000
+                )
+                : await fetchWithTimeout(
+                    AI_PROXY_URL,
+                    {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ model: 'gemini-2.5-flash', stream: false, payload: testPayload })
+                    },
+                    8000
+                );
+        }
 
         if (res.ok) {
-            appendSystemNotice('✅ الاتصال بسيرفر OpenAI سليم 100% ويعمل بنجاح!');
+            appendSystemNotice('✅ الاتصال سليم 100% والمفتاح/البروكسي يعمل بنجاح!');
         } else if (res.status === 400) {
-            appendSystemNotice('⛔ خطأ 400: صيغة الطلب أو المفتاح غير صحيحة. تأكد من نسخ المفتاح كاملاً بدون مسافات.');
+            appendSystemNotice('⛔ خطأ 400: صيغة المفتاح غير صحيحة (مفتاح Gemini يبدأ بـ AIza ومفتاح OpenAI يبدأ بـ sk-).');
         } else if (res.status === 401 || res.status === 403) {
-            appendSystemNotice('⛔ خطأ ' + res.status + ': مفتاح OpenAI مرفوض أو منتهي الصلاحية.');
+            appendSystemNotice('⛔ خطأ ' + res.status + ': المفتاح مرفوض أو محظور أو مقيد بدومين آخر.');
         } else if (res.status === 429) {
-            appendSystemNotice('⚠️ خطأ 429: تم تجاوز حد الطلبات أو نفد رصيد الحساب على OpenAI.');
+            appendSystemNotice('⚠️ خطأ 429: تم تجاوز حد الطلبات أو نفد الرصيد، انتظر قليلاً ثم أعد المحاولة.');
         } else {
             appendSystemNotice('⚠️ استجابة غير متوقعة من الخادم: HTTP ' + res.status);
         }
     } catch (e) {
-        appendSystemNotice('⚠️ تعذر الوصول لسيرفر OpenAI (تأكد من الاتصال بالإنترنت).');
+        appendSystemNotice('⚠️ تعذر الوصول للخادم (تأكد من الاتصال بالإنترنت).');
     }
 }
 
@@ -1596,7 +1621,64 @@ function buildOpenAiMessages(systemPrompt, historyMessages, userQuestion, imageA
     return msgs;
 }
 
+function extractAiChunkText(parsed) {
+    return (
+        parsed?.choices?.[0]?.delta?.content ||
+        parsed?.choices?.[0]?.message?.content ||
+        parsed?.candidates?.[0]?.content?.parts?.[0]?.text ||
+        ''
+    );
+}
+
+function buildDirectGeminiPayload(messages) {
+    const systemParts = [];
+    const contents = [];
+    for (const m of (messages || [])) {
+        if (!m) continue;
+        if (m.role === 'system') {
+            if (typeof m.content === 'string' && m.content.trim()) systemParts.push({ text: m.content });
+            continue;
+        }
+        const role = m.role === 'assistant' ? 'model' : 'user';
+        const parts = [];
+        if (typeof m.content === 'string') {
+            parts.push({ text: m.content });
+        } else if (Array.isArray(m.content)) {
+            for (const item of m.content) {
+                if (item?.type === 'text' && item.text) parts.push({ text: item.text });
+                else if (item?.type === 'image_url' && item.image_url?.url) {
+                    const mUrl = String(item.image_url.url).match(/^data:([^;]+);base64,(.+)$/);
+                    if (mUrl) parts.push({ inlineData: { mimeType: mUrl[1], data: mUrl[2] } });
+                }
+            }
+        }
+        if (parts.length) contents.push({ role, parts });
+    }
+    const out = {
+        contents,
+        generationConfig: { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
+    };
+    if (systemParts.length) out.systemInstruction = { parts: systemParts };
+    return out;
+}
+
 async function sendOpenAiRequest(modelName, apiKey, payload, stream, signal) {
+    const isGeminiKey = Boolean(apiKey && apiKey.startsWith('AIza'));
+    if (isGeminiKey) {
+        const action = stream ? 'streamGenerateContent?alt=sse' : 'generateContent';
+        const gModel = modelName.startsWith('gemini-') ? modelName : 'gemini-2.5-flash';
+        const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':' + action;
+        return await fetch(url, {
+            method: 'POST',
+            signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-goog-api-key': apiKey
+            },
+            body: JSON.stringify(buildDirectGeminiPayload(payload.messages))
+        });
+    }
+
     const useProxy = Boolean(AI_PROXY_URL && !apiKey);
     const url = useProxy ? AI_PROXY_URL : 'https://api.openai.com/v1/chat/completions';
     const headers = { 'Content-Type': 'application/json' };
@@ -1625,7 +1707,7 @@ async function callOpenAiNonStream(modelName, apiKey, messages, signal) {
         throw err;
     }
     const data = await res.json();
-    return (data?.choices?.[0]?.message?.content || '').trim();
+    return extractAiChunkText(data).trim();
 }
 
 async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages, userQuestion, imageAttachment, onChunk, signal) {
@@ -1656,7 +1738,7 @@ async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages
                     if (jsonStr && jsonStr !== '[DONE]') {
                         try {
                             const obj = JSON.parse(jsonStr);
-                            combined += obj?.choices?.[0]?.delta?.content || '';
+                            combined += extractAiChunkText(obj);
                         } catch (_) {}
                     }
                 }
@@ -1687,7 +1769,7 @@ async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages
                 if (!jsonStr || jsonStr === '[DONE]') continue;
                 try {
                     const parsed = JSON.parse(jsonStr);
-                    const chunkText = parsed?.choices?.[0]?.delta?.content || '';
+                    const chunkText = extractAiChunkText(parsed);
                     if (chunkText) {
                         fullText += chunkText;
                         onChunk(fullText);
