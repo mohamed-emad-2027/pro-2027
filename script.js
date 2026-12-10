@@ -4231,6 +4231,152 @@ document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai')
 
 // ============== 16. خلفية الشبكة العصبية التفاعلية + البحث الشامل السريع + زر الصعود ==============
 (function () {
+    function initThreeJs3DHero(fallback2dFn) {
+        const hero = document.querySelector('.hero');
+        const oldCanvas = document.getElementById('proNeuralCanvas');
+        if (!hero || !oldCanvas || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) {
+            return fallback2dFn();
+        }
+
+        function mount3D() {
+            const THREE = window.THREE;
+            if (!THREE) return fallback2dFn();
+            try {
+                const container = document.createElement('div');
+                container.id = 'proThreeHeroWrap';
+                container.style.cssText = 'position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden;';
+                hero.insertBefore(container, hero.firstChild);
+
+                const rect = hero.getBoundingClientRect();
+                const width = Math.max(300, Math.floor(rect.width));
+                const height = Math.max(260, Math.floor(rect.height));
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(55, width / height, 0.1, 1000);
+                camera.position.z = 16;
+
+                const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+                renderer.setSize(width, height);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                container.appendChild(renderer.domElement);
+
+                // Hide 2D fallback once WebGL succeeds
+                oldCanvas.style.display = 'none';
+
+                // 3D Neural Core Icosahedron
+                const coreGeo = new THREE.IcosahedronGeometry(3.4, 1);
+                const coreMat = new THREE.MeshBasicMaterial({
+                    color: 0xd4af37,
+                    wireframe: true,
+                    transparent: true,
+                    opacity: 0.28
+                });
+                const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+                coreMesh.position.set(width < 640 ? 0 : -5.5, 0.2, -1);
+                scene.add(coreMesh);
+
+                // Outer Orbital Ring
+                const ringGeo = new THREE.TorusGeometry(4.7, 0.035, 12, 72);
+                const ringMat = new THREE.MeshBasicMaterial({
+                    color: 0x38bdf8,
+                    transparent: true,
+                    opacity: 0.38
+                });
+                const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+                ringMesh.position.copy(coreMesh.position);
+                ringMesh.rotation.x = Math.PI / 3;
+                scene.add(ringMesh);
+
+                // 3D Particle Cloud
+                const count = width < 640 ? 220 : 420;
+                const posArr = new Float32Array(count * 3);
+                const colArr = new Float32Array(count * 3);
+                const cCyan = new THREE.Color(0x38bdf8);
+                const cGold = new THREE.Color(0xfbbf24);
+
+                for (let i = 0; i < count; i++) {
+                    posArr[i * 3] = (Math.random() - 0.5) * 28;
+                    posArr[i * 3 + 1] = (Math.random() - 0.5) * 16;
+                    posArr[i * 3 + 2] = (Math.random() - 0.5) * 16;
+                    const c = i % 3 === 0 ? cGold : cCyan;
+                    colArr[i * 3] = c.r;
+                    colArr[i * 3 + 1] = c.g;
+                    colArr[i * 3 + 2] = c.b;
+                }
+                const ptsGeo = new THREE.BufferGeometry();
+                ptsGeo.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+                ptsGeo.setAttribute('color', new THREE.BufferAttribute(colArr, 3));
+                const ptsMat = new THREE.PointsMaterial({
+                    size: 0.14,
+                    vertexColors: true,
+                    transparent: true,
+                    opacity: 0.85
+                });
+                const particles = new THREE.Points(ptsGeo, ptsMat);
+                scene.add(particles);
+
+                let targetX = 0, targetY = 0;
+                hero.addEventListener('pointermove', (e) => {
+                    const r = hero.getBoundingClientRect();
+                    targetX = ((e.clientX - r.left) / r.width - 0.5) * 2.2;
+                    targetY = ((e.clientY - r.top) / r.height - 0.5) * 1.6;
+                });
+
+                window.addEventListener('resize', () => {
+                    const r = hero.getBoundingClientRect();
+                    const nw = Math.max(300, Math.floor(r.width));
+                    const nh = Math.max(260, Math.floor(r.height));
+                    camera.aspect = nw / nh;
+                    camera.updateProjectionMatrix();
+                    renderer.setSize(nw, nh);
+                    coreMesh.position.x = nw < 640 ? 0 : -5.5;
+                    ringMesh.position.copy(coreMesh.position);
+                });
+
+                let heroVisible = true;
+                if ('IntersectionObserver' in window) {
+                    new IntersectionObserver((entries) => {
+                        heroVisible = entries[0]?.isIntersecting ?? true;
+                    }, { threshold: 0.05 }).observe(hero);
+                }
+
+                function animate3D() {
+                    requestAnimationFrame(animate3D);
+                    if (!heroVisible) return;
+                    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                    coreMat.opacity = isDark ? 0.34 : 0.22;
+                    ringMat.opacity = isDark ? 0.44 : 0.26;
+                    ptsMat.opacity = isDark ? 0.88 : 0.62;
+
+                    coreMesh.rotation.y += 0.0045;
+                    coreMesh.rotation.x += 0.002;
+                    ringMesh.rotation.z += 0.0035;
+                    ringMesh.rotation.y -= 0.002;
+                    particles.rotation.y += 0.0009;
+
+                    camera.position.x += (targetX - camera.position.x) * 0.04;
+                    camera.position.y += (-targetY - camera.position.y) * 0.04;
+                    camera.lookAt(0, 0, 0);
+                    renderer.render(scene, camera);
+                }
+                animate3D();
+            } catch (_) {
+                fallback2dFn();
+            }
+        }
+
+        if (window.THREE) {
+            mount3D();
+        } else {
+            // Start 2D immediately while Three.js loads, then upgrade seamlessly to WebGL 3D
+            fallback2dFn();
+            const sc = document.createElement('script');
+            sc.src = 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js';
+            sc.onload = mount3D;
+            document.head.appendChild(sc);
+        }
+    }
+
     function initNeuralCanvas() {
         const canvas = document.getElementById('proNeuralCanvas');
         if (!canvas || window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
@@ -4406,7 +4552,7 @@ document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai')
     });
 
     window.addEventListener('DOMContentLoaded', () => {
-        initNeuralCanvas();
+        initThreeJs3DHero(initNeuralCanvas);
         initBackToTop();
     });
 })();
