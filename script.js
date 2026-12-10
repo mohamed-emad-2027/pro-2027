@@ -3595,6 +3595,10 @@ for msg, actual in samples:
             tag.textContent = "🚀 موسوعة الاختراعات التقنية";
             title.textContent = "أعظم اختراعات التكنولوجيا والذكاء الاصطناعي";
             body.innerHTML = `
+                <div style="position:relative;height:130px;border-radius:14px;overflow:hidden;border:1.5px solid #38bdf8;margin-bottom:10px;">
+                    <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" alt="الحاسوب الكمي الحقيقي" style="width:100%;height:100%;object-fit:cover;">
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.9), transparent);display:flex;align-items:flex-end;padding:10px;color:#fff;font-weight:800;font-size:.85rem;">⚛️ من الترانزستور 1947 إلى الحاسوب الكمي والـ NPU</div>
+                </div>
                 <div style="display:grid;gap:10px;">
                     <div class="guide-item"><strong>🔌 1947 — الترانزستور وشرائح السيليكون:</strong> حجر الأساس لكل معالج حديث؛ مليارات المفاتيح المجهرية التي تعالج الـ 0 والـ 1 في ثانية.</div>
                     <div class="guide-item"><strong>🌐 1989 — الشبكة العنكبوتية العالمية (WWW):</strong> اختراع تيم بيرنرز لي الذي ربط المعرفة والمنصات التعليمية عبر المتصفحات.</div>
@@ -3847,79 +3851,180 @@ for msg, actual in samples:
             updateBinText();
             updatePixel();
         } else if (toolType === "techDomains") {
-            tag.textContent = "🌍 موسوعة التكنولوجيا والمستحيل";
-            title.textContent = "التكنولوجيا في جميع المجالات وإزاي بتصنع المستحيل";
+            tag.textContent = "🌍 مركز التكنولوجيا الفائق • صور + آلية العمل + التصنيع + محاكاة";
+            title.textContent = "موسوعة التكنولوجيا الحقيقية (كيف تعمل وكيف تُصنع؟)";
             body.innerHTML = `
                 <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"></div>
-                <div id="tdCard" style="padding:14px;border-radius:14px;background:#0f172a;color:#e2e8f0;border:1.5px solid #38bdf8;font-size:.85rem;line-height:1.65;margin-bottom:10px;"></div>
+                <div style="position:relative;width:100%;height:170px;border-radius:14px;overflow:hidden;border:1.5px solid #38bdf8;margin-bottom:10px;background:#020617;">
+                    <img id="tdHeroImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.94), rgba(2,6,23,0.08));"></div>
+                    <div id="tdHeroBadge" style="position:absolute;bottom:10px;right:12px;left:12px;color:#fff;font-weight:900;font-size:.96rem;"></div>
+                </div>
+                <div style="display:flex;gap:6px;margin-bottom:8px;" id="tdSubTabs">
+                    <button type="button" class="btn btn-primary" data-sub="how" style="flex:1;padding:6px 4px;font-size:.76rem;">⚙️ كيف تعمل؟</button>
+                    <button type="button" class="btn btn-outline" data-sub="mfg" style="flex:1;padding:6px 4px;font-size:.76rem;">🏭 كيف تُصنع؟</button>
+                    <button type="button" class="btn btn-outline" data-sub="sim" style="flex:1;padding:6px 4px;font-size:.76rem;">⚡ محاكاة حية</button>
+                </div>
+                <div id="tdCard" style="padding:12px 14px;border-radius:14px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-size:.83rem;line-height:1.68;margin-bottom:10px;"></div>
                 <button type="button" class="btn btn-primary" id="tdAskAi" style="width:100%;">🤖 اسأل المساعد الذكي عن تفاصيل هذا المجال</button>
             `;
             const domains = [
                 {
-                    id: "military", btn: "🛡️ المجال الحربي", title: "🛡️ التكنولوجيا في المجال الحربي والدفاعي",
-                    points: [
-                        "• <b>الطائرات المسيرة (Drones) والروبوتات:</b> تنفيذ مهام الاستطلاع الدقيقة بدون تعريض حياة الجنود للخطر.",
-                        "• <b>الرادارات الذكية والدفاع الجوي:</b> تحليل آلاف الأهداف بالذكاء الاصطناعي في أجزاء من الثانية.",
-                        "• <b>الأمن السيبراني والتشفير الكمّي:</b> حماية الاتصالات العسكرية والبنية التحتية من الهجمات الإلكترونية."
-                    ]
+                    btn: "🛡️ الحربي", title: "🛡️ التكنولوجيا في المجال الحربي والدفاعي",
+                    img: "https://www.flysight.it/wp-content/uploads/2023/09/UAV-surveillance.jpg",
+                    how: [
+                        "<b>1. الاستشعار والرادار (AESA):</b> ترسل مصفوفة هوائيات آلاف النبضات وتحلل الارتداد لتحديد سرعة واتجاه الهدف في مللي ثانية.",
+                        "<b>2. الرؤية الحاسوبية (Edge AI):</b> تعالج الطائرة المسيرة الفيديو محلياً على شريحة NPU لتمييز المركبات والتضاريس دون الحاجة للإنترنت.",
+                        "<b>3. التشفير والأمن السيبراني:</b> تتبادل الوحدات بياناتها بتشفير AES-256 وقنوات قفز ترددي لمنع الاختراق والتشويش."
+                    ],
+                    mfg: [
+                        "<b>• الهيكل:</b> يُصنع من ألياف الكربون والتيتانيوم ليكون خفيفاً جداً ومخفياً عن موجات الرادار (Stealth).",
+                        "<b>• العقل الإلكتروني:</b> شرائح سيليكون عسكرية تتحمل الحرارة الشديدة والتشويش الكهرومغناطيسي.",
+                        "<b>• الكاميرات الحرارية:</b> عدسات جيرمانيوم تكشف الحرارة ليلاً من مسافات تتجاوز 20 كم."
+                    ],
+                    simLabel: "📡 تشغيل مسح رادار AI فوري",
+                    simRun: () => {
+                        const targets = Math.floor(Math.random() * 4) + 2;
+                        const lat = (Math.random() * 2 + 1.2).toFixed(1);
+                        return `🟢 <b>[RADAR + EDGE AI SCAN]</b><br>• تم رصد <b>${targets}</b> أهداف متحركة على مسافة 42 كم<br>• زمن التحليل والتصنيف بالـ NPU: <b>${lat} ms</b><br>• حالة التشفير: <b>AES-256 مؤمّن</b>`;
+                    }
                 },
                 {
-                    id: "edu", btn: "🎓 المجال التعليمي", title: "🎓 التكنولوجيا في المجال التعليمي",
-                    points: [
-                        "• <b>المعلم الذكي المخصص (AI Tutor):</b> شرح الدروس حسب مستوى وسرعة فهم كل طالب.",
-                        "• <b>المعامل الافتراضية (VR/AR):</b> إجراء تجارب كيمياء وفيزياء وتشريح بأمان تام داخل الفصل.",
-                        "• <b>المنصات التفاعلية الذكية:</b> مثل منصتنا للبكالوريا 2027 لتعلّم البرمجة والذكاء الاصطناعي عملياً."
-                    ]
+                    btn: "🎓 التعليمي", title: "🎓 التكنولوجيا والواقع الافتراضي في التعليم",
+                    img: "https://imageio.forbes.com/specials-images/imageserve/661d9cc4bace4cf00025decf/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds",
+                    how: [
+                        "<b>1. الواقع الافتراضي (VR/AR):</b> شاشات Micro-OLED عالية التردد تعرض بيئة 3D تفاعلية مع تتبع حركة الرأس واليدين.",
+                        "<b>2. المعلم الذكي (Adaptive AI):</b> يحلل إجابات الطالب ويكيف صعوبة الأسئلة والشرح حسب نقاط قوته وضعفه.",
+                        "<b>3. المحاكاة الآمنة:</b> تشغيل تجارب كيميائية وهندسية فيزيائياً داخل المتصفح أو النظارة بدون أي مخاطر."
+                    ],
+                    mfg: [
+                        "<b>• النظارات التعليمية:</b> عدسات Pancake رقيقة، مستشعرات جيروسكوب 6-DoF، ومعالج رسوميات مدمج.",
+                        "<b>• السيرفرات التعليمية:</b> منصات ويب سحابية (Cloud + PWA) تعمل على أي هاتف أو تابلت مدرسي.",
+                        "<b>• نماذج التقييم:</b> تدريب نماذج لغوية على المناهج الدراسية الموثقة لمنع الهلوسة."
+                    ],
+                    simLabel: "🧠 اختبار ضبط مستوى الطالب بالـ AI",
+                    simRun: () => {
+                        const score = Math.floor(Math.random() * 25) + 75;
+                        return `🎓 <b>[AI TUTOR ENGINE]</b><br>• نسبة استيعاب الطالب الحالية: <b>${score}%</b><br>• التوصية التلقائية: <b>فتح معمل المحاكاة المتقدم + مراجعة سريعة</b>`;
+                    }
                 },
                 {
-                    id: "industry", btn: "🏭 المجال الصناعي", title: "🏭 التكنولوجيا في المجال الصناعي (Industry 4.0)",
-                    points: [
-                        "• <b>الروبوتات الدقيقة:</b> تجميع السيارات والرقائق بدقة ميكرومترية وعلى مدار 24 ساعة.",
-                        "• <b>الصيانة التنبؤية (Predictive AI):</b> اكتشاف أعطال الماكينات قبل حدوثها عبر مستشعرات الاهتزاز والحرارة.",
-                        "• <b>التوأم الرقمي (Digital Twin):</b> محاكاة المصنع بالكامل رقمياً قبل تشغيله فعلياً."
-                    ]
+                    btn: "🏭 الصناعي", title: "🏭 المصانع الذكية والروبوتات (Industry 4.0)",
+                    img: "https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg",
+                    how: [
+                        "<b>1. الأذرع الروبوتية (6-Axis):</b> تتحرك بمحركات Servo دقيقة متصلة بوحدة تحكم PLC وتكرر نفس الحركة بدقة 0.02 مم.",
+                        "<b>2. الصيانة التنبؤية:</b> حساسات اهتزاز وحرارة ترسل البيانات لنموذج ML يتنبأ بالعطل قبل حدوثه بأيام.",
+                        "<b>3. التوأم الرقمي:</b> نسخة 3D حية من المصنع لاختبار التعديلات قبل إيقاف خط الإنتاج."
+                    ],
+                    mfg: [
+                        "<b>• المفاصل والمحركات:</b> سبائك ألمنيوم وفولاذ مقوّى مع تروس Harmonic Drive خالية من الاهتزاز.",
+                        "<b>• الحساسات الصناعية:</b> أجهزة LiDAR وكاميرات فحص ليزري تكشف أي عيب تصنيع في 5 مللي ثانية.",
+                        "<b>• الشبكة الصناعية:</b> اتصال 5G خاص داخل المصنع لضمان استجابة لحظية."
+                    ],
+                    simLabel: "⚙️ فحص خط الإنتاج بالصيانة التنبؤية",
+                    simRun: () => {
+                        const temp = (Math.random() * 14 + 42).toFixed(1);
+                        const ok = parseFloat(temp) < 52;
+                        return `🏭 <b>[PREDICTIVE AI SENSOR]</b><br>• حرارة المحرك #4: <b>${temp}°C</b> | الاهتزاز: <b>طبيعي</b><br>• القرار: <b>${ok ? '✅ الخط يعمل بكفاءة 99.4%' : '⚠️ تحذير مبكر: جدول صيانة خلال 48 ساعة'}</b>`;
+                    }
                 },
                 {
-                    id: "med", btn: "🏥 المجال الطبي", title: "🏥 التكنولوجيا في الطب وإنقاذ الأرواح",
-                    points: [
-                        "• <b>الجراحة الروبوتية:</b> عمليات دقيقة جداً بأقل تدخل جراحي وتقليل نزيف وفترة نقاهة.",
-                        "• <b>اكتشاف الأدوية بالـ AI:</b> مثل نموذج AlphaFold الذي حل لغز طيّ البروتينات في ساعات بدل سنوات.",
-                        "• <b>الأطراف الصناعية الذكية:</b> أطراف تتصل بالإشارات العصبية وتستجيب لحركة الإنسان."
-                    ]
+                    btn: "🏥 الطبي", title: "🏥 الجراحة الروبوتية والذكاء الاصطناعي الطبي",
+                    img: "https://news.cornell.edu/sites/default/files/styles/story_thumbnail_xlarge/public/2018-11/1102_robotic_surgery.jpg?itok=D-gQdi6m",
+                    how: [
+                        "<b>1. الجراحة الروبوتية:</b> يجلس الجراح أمام وحدة تحكم 3D مكبرة 10x، وتُترجم حركة يده إلى حركة مجهرية خالية من الرعشة.",
+                        "<b>2. تشخيص الأشعة بالـ DL:</b> الشبكات العصبية الالتفافية (CNN) تفحص صور الأشعة المقطعية لاكتشاف الأورام بدقة عالية.",
+                        "<b>3. اكتشاف الأدوية:</b> نماذج الذكاء الاصطناعي تحاكي ارتباط الجزيئات بالبروتينات لاختصار سنوات البحث."
+                    ],
+                    mfg: [
+                        "<b>• الأذرع الجراحية:</b> تيتانيوم طبي مقاوم للتآكل والتعقيم مع كابلات ألياف بصرية وكاميرا 3D مزدوجة.",
+                        "<b>• قواعد البيانات الطبية:</b> ملايين صور الأشعة المشفرة والمراجعة من أطباء متخصصين لتدريب النموذج.",
+                        "<b>• معايير الأمان:</b> أنظمة طوارئ مزدوجة تمنع أي حركة مفاجئة أثناء العملية."
+                    ],
+                    simLabel: "🩺 محاكاة دقة الذراع الجراحية وفحص الأشعة",
+                    simRun: () => {
+                        return `🏥 <b>[SURGICAL AI ASSIST]</b><br>• تثبيت رعشة اليد: <b>نشط (دقة 0.1 مم)</b><br>• فحص الأشعة بالشبكة العصبية: <b>مكتمل في 0.4 ثانية</b>`;
+                    }
                 },
                 {
-                    id: "space", btn: "🚀 الفضاء والطاقة", title: "🚀 الفضاء والطاقة النظيفة والزراعة",
-                    points: [
-                        "• <b>الصواريخ القابلة لإعادة الهبوط:</b> خوارزميات تحكم تعيد الصاروخ لمركزه بدقة السنتيمتر.",
-                        "• <b>الزراعة الذكية (Smart Agri):</b> ري وتسميد آلي بالذكاء الاصطناعي يوفر 50% من المياه.",
-                        "• <b>الشبكات الكهربائية الذكية:</b> إدارة الطاقة الشمسية والرياح وتوزيعها تلقائياً حسب الاستهلاك."
-                    ]
+                    btn: "🚀 الفضاء", title: "🚀 استكشاف الفضاء والصواريخ ذاتية الهبوط",
+                    img: "https://cdn.mos.cms.futurecdn.net/s7d6tYjEiT2BPP7EvfnRDc.jpg",
+                    how: [
+                        "<b>1. التوجيه الذاتي (GNC):</b> حواسيب ثلاثية التكرار تحسب السرعة والرياح والارتفاع 100 مرة في الثانية.",
+                        "<b>2. الدفع العكسي:</b> يُعاد إشعال المحرك وتتحرك الزعانف الشبكية (Grid Fins) لتوجيه الصاروخ لمنصة الهبوط.",
+                        "<b>3. الطاقة النظيفة والزراعة:</b> أقمار الاستشعار تراقب رطوبة التربة والطقس لتوجيه شبكات الري والطاقة."
+                    ],
+                    mfg: [
+                        "<b>• الخزانات:</b> سبائك ألمنيوم-ليثيوم وألياف كربون تتحمل ضغطاً وحرارة تتجاوز 3000°C.",
+                        "<b>• المحركات:</b> تُطبع أجزاء غرف الاحتراق بتقنية الطباعة ثلاثية الأبعاد للمعادن (Inconel).",
+                        "<b>• الحواسيب الفضائية:</b> معالجات محمية ضد الإشعاع الكوني (Radiation-Hardened)."
+                    ],
+                    simLabel: "🚀 محاكاة هبوط صاروخ ذاتياً (Auto-Land)",
+                    simRun: () => {
+                        return `🚀 <b>[FALCON GNC TELEMETRY]</b><br>• الارتفاع: <b>0.0 m</b> | السرعة الرأسية: <b>1.1 m/s</b><br>• النتيجة: <b>✅ هبوط مثالي على المنصة بدقة 0.3 متر!</b>`;
+                    }
                 },
                 {
-                    id: "impossible", btn: "✨ صنع المستحيل", title: "✨ إزاي التكنولوجيا بتصنع المستحيل؟",
-                    points: [
-                        "• <b>الحوسبة الكمية (Quantum):</b> حل مسائل تستغرق 10,000 سنة على الكمبيوتر العادي في دقائق.",
-                        "• <b>واجهات الدماغ والحاسوب (BCI):</b> تمكين المصابين بالشلل من الكتابة والتحكم بالأجهزة بالتفكير فقط.",
-                        "• <b>الترجمة الفورية والذكاء التوليدي:</b> كسر حواجز اللغة وتوليد حلول برمجية وعلمية غير مسبوقة."
-                    ]
+                    btn: "✨ المستحيل", title: "✨ الحوسبة الكمية وصنع المستحيل",
+                    img: "https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg",
+                    how: [
+                        "<b>1. التراكب الكمي (Superposition):</b> عكس الـ Bit العادي (0 أو 1)، الـ Qubit يكون 0 و 1 معاً في نفس اللحظة.",
+                        "<b>2. التشابك الكمي (Entanglement):</b> ربط الـ Qubits معاً لمعالجة ملايين الاحتمالات بالتوازي الفائق.",
+                        "<b>3. واجهات الدماغ (BCI):</b> أقطاب دقيقة تقرأ الإشارات العصبية وتترجمها لأوامر رقمية بالذكاء الاصطناعي."
+                    ],
+                    mfg: [
+                        "<b>• التبريد الفائق (Dilution Fridge):</b> ثريا من النحاس المطلي بالذهب تبرد المعالج الكمي لـ <b>-273.13°C</b> (أبرد من الفضاء!).",
+                        "<b>• الشريحة الكمية:</b> مصنوعة من الألومنيوم فائق التوصيل أو النيوبيوم على رقاقة سيليكون نقية.",
+                        "<b>• العزل التام:</b> دروع مغناطيسية تحمي الـ Qubits من أي اهتزاز أو إشارة خارجية."
+                    ],
+                    simLabel: "⚛️ حساب قوة الحوسبة الكمية (Qubit Power)",
+                    simRun: () => {
+                        const q = 50;
+                        return `⚛️ <b>[QUANTUM PROCESSOR]</b><br>• عدد الكيوبتات: <b>${q} Qubits</b><br>• الحالات المتوازية (2⁵⁰): <b>1,125,899,906,842,624 حالة في لحظة واحدة!</b>`;
+                    }
                 }
             ];
             let activeIdx = 0;
+            let subMode = "how";
             const renderDomain = () => {
                 document.getElementById("tdTabs").innerHTML = domains.map((d, i) => `
-                    <button type="button" data-di="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === activeIdx ? '#38bdf8' : 'var(--border-color)'};background:${i === activeIdx ? 'rgba(56,189,248,0.16)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.75rem;font-weight:800;cursor:pointer;">${d.btn}</button>
+                    <button type="button" data-di="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === activeIdx ? '#38bdf8' : 'var(--border-color)'};background:${i === activeIdx ? 'rgba(56,189,248,0.18)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.75rem;font-weight:800;cursor:pointer;">${d.btn}</button>
                 `).join("");
                 const cur = domains[activeIdx];
-                document.getElementById("tdCard").innerHTML = `<strong style="color:#38bdf8;font-size:.95rem;">${cur.title}</strong><div style="margin-top:8px;">${cur.points.join("<br>")}</div>`;
+                const imgEl = document.getElementById("tdHeroImg");
+                imgEl.src = cur.img;
+                imgEl.alt = cur.title;
+                document.getElementById("tdHeroBadge").textContent = cur.title;
+
+                document.querySelectorAll("#tdSubTabs button").forEach(b => {
+                    const isAct = b.getAttribute("data-sub") === subMode;
+                    b.className = isAct ? "btn btn-primary" : "btn btn-outline";
+                });
+
+                const card = document.getElementById("tdCard");
+                if (subMode === "how") {
+                    card.innerHTML = `<div style="color:#38bdf8;font-weight:800;margin-bottom:6px;">⚙️ آلية العمل والتشغيل:</div>` + cur.how.join("<br>");
+                } else if (subMode === "mfg") {
+                    card.innerHTML = `<div style="color:#fbbf24;font-weight:800;margin-bottom:6px;">🏭 المواد وخطوات التصنيع الحقيقية:</div>` + cur.mfg.join("<br>");
+                } else {
+                    card.innerHTML = `<button type="button" class="btn btn-primary" id="tdSimBtn" style="width:100%;margin-bottom:8px;">${cur.simLabel}</button><div id="tdSimOut" style="font-family:monospace;font-size:.8rem;color:#34d399;">اضغط لتشغيل المحاكاة الحية لهذا المجال...</div>`;
+                    document.getElementById("tdSimBtn").onclick = () => {
+                        document.getElementById("tdSimOut").innerHTML = cur.simRun();
+                    };
+                }
+
                 document.querySelectorAll("#tdTabs button").forEach(b => {
                     b.onclick = () => { activeIdx = +b.getAttribute("data-di"); renderDomain(); };
                 });
             };
+            document.querySelectorAll("#tdSubTabs button").forEach(b => {
+                b.onclick = () => { subMode = b.getAttribute("data-sub"); renderDomain(); };
+            });
             document.getElementById("tdAskAi").onclick = () => {
                 const topic = domains[activeIdx].title;
                 document.getElementById("proDevToolModal").classList.remove("open");
                 if (typeof window.toggleChatBot === "function") window.toggleChatBot();
-                if (typeof window.askBot === "function") window.askBot("اشرح لي بتوسع أمثلة حقيقية عن " + topic);
+                if (typeof window.askBot === "function") window.askBot("اشرح لي بتوسع كيف تعمل وكيف تُصنع تكنولوجيا " + topic);
             };
             renderDomain();
         } else if (toolType === "glossary") {
