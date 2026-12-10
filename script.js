@@ -215,11 +215,61 @@ const researchDetails = {
     }
 };
 
+const researchDetailsEn = {
+    mohamed: {
+        axis: 'Project 3 • Axis 1: Artificial Intelligence & Traditional Programming',
+        title: 'Concept of AI & Solving Spam Classification via Traditional Programming',
+        author: 'By Student: Dev. Mohamed Emad Abbas (Team Leader & Platform Developer)',
+        body:
+            '<div class="modal-paper-section"><p><strong>AI Position in the Hierarchy:</strong> Artificial Intelligence (AI) is the overarching umbrella for any software system simulating intelligent tasks. From it branches Machine Learning (ML), then Deep Learning (DL) built on multi-layer neural networks, up to Generative AI (GenAI) capable of creating new text, images, and code.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Spam Classification via Traditional Programming:</strong> The traditional approach relies on explicit rules and conditions (such as keywords, sender addresses, or suspicious links) predefined clearly by the programmer.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Manual Rule Updates & Challenges:</strong> Whenever spammers change tactics or use wordplay and new symbols, the programmer must manually review, edit, or add new rules, increasing maintenance overhead as patterns grow complex.</p></div>'
+    },
+    fawzy: {
+        axis: 'Project 3 • Axis 2: Machine Learning (ML)',
+        title: 'Machine Learning & Training a Spam Classification Model',
+        author: 'By Student: Dev. Fawzy Hussein (Field Study & Data Collection Lead)',
+        body:
+            '<div class="modal-paper-section"><p><strong>Learning from Data Without Manual Rules:</strong> In Machine Learning (ML), the model learns statistical patterns from past email examples instead of the programmer writing an explicit rule for every case.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Supervised vs. Unsupervised Learning:</strong> <em>Supervised Learning</em> relies on pre-labeled data (Spam or Ham) to train predictive models, while <em>Unsupervised Learning</em> discovers hidden clusters or patterns in unlabeled data.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Training, Testing & Labeled Data Quality:</strong> Model building goes through training to learn patterns and testing on unseen data to measure accuracy. <strong>Labeled data quality</strong> (accuracy, diversity, and freedom from bias) directly governs classification accuracy.</p></div>'
+    },
+    abdelrahman: {
+        axis: 'Project 3 • Axis 3: Deep Learning (DL)',
+        title: 'Artificial Neural Networks in Deep Learning',
+        author: 'By Student: Dev. Mazen Abu Saber (Data & Statistical Analyst)',
+        body:
+            '<div class="modal-paper-section"><p><strong>Multi-Layer Neural Network Architecture:</strong> Deep Learning (DL) is built on artificial neural networks consisting of an input layer, multiple hidden layers, and an output layer, passing numerical representations sequentially.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Hierarchical Feature Extraction & Programmer Role:</strong> Early layers extract simple raw features while deeper layers extract complex, abstract representations. The programmer focuses on choosing the architecture, preparing data, tuning training, and evaluating results.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Scientific Limits of the Human Brain Analogy:</strong> Despite historical inspiration from biological neurons, nodes and mathematical operations in artificial neural networks are computational simplifications and do not replicate human consciousness or brain biology.</p></div>'
+    },
+    mohamed_ahmed: {
+        axis: 'Project 3 • Axis 4: Comparison & GenAI Survey',
+        title: 'Comparing Programmer Roles & Student GenAI Survey',
+        author: 'By Student: Dev. Mohamed Ahmed (Theoretical Research & Citations)',
+        body:
+            '<div class="modal-paper-section"><p><strong>Effort & Data in Traditional Programming vs. ML:</strong> In traditional programming, effort goes into writing and maintaining explicit rules; in ML, effort shifts to curating labeled data, training, and testing models.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Accuracy & Interpretability:</strong> Explicit rules offer transparent, easily traceable decision paths (high interpretability), while ML models excel at complex, shifting patterns given quality data, requiring deeper behavioral evaluation.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Student GenAI Usage Survey:</strong> The Grade 11 Baccalaureate survey at El-Gaafaria Secondary School reflects diverse GenAI usage across understanding lessons, summarizing, and coding, alongside a continuous need to review and verify outputs.</p></div>'
+    },
+    mohamed_emad5: {
+        axis: 'Project 3 • Axis 5: GenAI, Hallucination & Conclusion',
+        title: 'Programmer\'s Evolving Role with GenAI, Hallucination, Verification & Conclusion',
+        author: 'By Student: Dev. Mohamed Emad (Presentation, Review & Verification Coordinator)',
+        body:
+            '<div class="modal-paper-section"><p><strong>Programmer\'s Evolving Role with GenAI:</strong> The programmer\'s role expands from manually writing every line of code to crafting prompts and constraints, evaluating suggested outputs, and safely integrating them into software systems.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Hallucination & Verification Methods:</strong> GenAI models may generate plausible-sounding yet inaccurate text or code; outputs must be verified through practical testing, logic review, and cross-checking against trusted sources.</p></div>' +
+            '<div class="modal-paper-section"><p><strong>Conclusion & Cross-Platform Integration:</strong> The programmer\'s role shifts from manual rules in traditional code to data curation and training in ML, and expands with GenAI to verification against hallucination—united across all five axes of this AI Hierarchy portal.</p></div>'
+    }
+};
+
 const RESEARCH_KEYS = ['mohamed', 'fawzy', 'abdelrahman', 'mohamed_ahmed', 'mohamed_emad5'];
 
 function openModal(key) {
-    const data = researchDetails[key];
+    const isEn = document.documentElement.lang === 'en';
+    const data = (isEn && researchDetailsEn[key]) ? researchDetailsEn[key] : researchDetails[key];
     if (!data) return;
+    window.__currentOpenResearchKey = key;
     markResearchRead(key);
     document.getElementById('modalAxis').textContent = data.axis;
     document.getElementById('modalTitle').textContent = data.title;
@@ -236,23 +286,23 @@ function openModal(key) {
         const prevBtn = document.createElement('button');
         prevBtn.type = 'button';
         prevBtn.className = 'modal-nav-btn';
-        prevBtn.textContent = '➡️ المحور السابق';
+        prevBtn.textContent = isEn ? '⬅️ Previous Axis' : '➡️ المحور السابق';
         prevBtn.onclick = () => openModal(prevKey);
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'modal-nav-btn';
-        copyBtn.textContent = '📋 نسخ نص المحور';
+        copyBtn.textContent = isEn ? '📋 Copy Axis Text' : '📋 نسخ نص المحور';
         copyBtn.onclick = () => {
             const plain = data.title + '\n' + data.author + '\n\n' + document.getElementById('modalBody').innerText;
             if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(plain).then(() => showProToast('✅ تم نسخ نص المحور بنجاح')).catch(() => {});
+                navigator.clipboard.writeText(plain).then(() => showProToast(isEn ? '✅ Axis text copied' : '✅ تم نسخ نص المحور بنجاح')).catch(() => {});
             } else {
                 const ta = document.createElement('textarea');
                 ta.value = plain;
                 document.body.appendChild(ta);
                 ta.select();
-                try { document.execCommand('copy'); showProToast('✅ تم نسخ نص المحور بنجاح'); } catch (_) {}
+                try { document.execCommand('copy'); showProToast(isEn ? '✅ Axis text copied' : '✅ تم نسخ نص المحور بنجاح'); } catch (_) {}
                 ta.remove();
             }
         };
@@ -260,7 +310,7 @@ function openModal(key) {
         const nextBtn = document.createElement('button');
         nextBtn.type = 'button';
         nextBtn.className = 'modal-nav-btn';
-        nextBtn.textContent = 'المحور التالي ⬅️';
+        nextBtn.textContent = isEn ? 'Next Axis ➡️' : 'المحور التالي ⬅️';
         nextBtn.onclick = () => openModal(nextKey);
 
         footer.appendChild(prevBtn);
@@ -270,7 +320,6 @@ function openModal(key) {
 
     document.getElementById('researchModal').classList.add('open');
 }
-
 function closeModal(e) {
     if (e && e.target && e.target.id === 'researchModal') closeModalDirect();
 }
@@ -5446,25 +5495,45 @@ document.addEventListener('keydown', (e) => {
         "⚙️ الإعدادات العامة للمنصة": "⚙️ Global Platform Settings",
         "👤 دخول": "👤 Sign In"
 };
+    const EN_TO_AR_EXACT = {};
+    Object.entries(AR_TO_EN_EXACT).forEach(([ar, en]) => {
+        if (!EN_TO_AR_EXACT[en]) EN_TO_AR_EXACT[en] = ar;
+    });
+    // Ensure stat counters map cleanly both ways
+    AR_TO_EN_EXACT['4 مراحل'] = '4 Stages';
+    AR_TO_EN_EXACT['1200 كلمة'] = '1200 Words';
+    EN_TO_AR_EXACT['4 Stages'] = '4 مراحل';
+    EN_TO_AR_EXACT['1200 Words'] = '1200 كلمة';
+    AR_TO_EN_EXACT['(AI, ML, DL, GenAI)'] = '(AI, ML, DL, GenAI)';
+
     const ORIG_TEXT_MAP = new WeakMap();
     const ORIG_ATTR_MAP = new WeakMap();
 
     function translateTextValue(raw, target) {
         const norm = String(raw || '').replace(/\s+/g, ' ').trim();
         if (!norm) return raw;
-        if (AR_TO_EN_EXACT[norm]) {
-            const lead = raw.match(/^\s*/)[0] || '';
-            const trail = raw.match(/\s*$/)[0] || '';
-            return lead + AR_TO_EN_EXACT[norm] + trail;
+        const lead = raw.match(/^\s*/)[0] || '';
+        const trail = raw.match(/\s*$/)[0] || '';
+
+        if (target === 'en') {
+            if (AR_TO_EN_EXACT[norm]) return lead + AR_TO_EN_EXACT[norm] + trail;
+            let m = norm.match(/^تمت قراءة (\d+) من (\d+) محاور$/);
+            if (m) return `${lead}Read ${m[1]} of ${m[2]} axes${trail}`;
+            m = norm.match(/^النتيجة:\s*(\d+)\s*\/\s*(\d+)$/);
+            if (m) return `${lead}Score: ${m[1]} / ${m[2]}${trail}`;
+            m = norm.match(/^(\d+)\s*ساعات?$/);
+            if (m) return `${lead}${m[1]} hours${trail}`;
+            return raw;
+        } else {
+            if (EN_TO_AR_EXACT[norm]) return lead + EN_TO_AR_EXACT[norm] + trail;
+            let m = norm.match(/^Read (\d+) of (\d+) axes$/);
+            if (m) return `${lead}تمت قراءة ${m[1]} من ${m[2]} محاور${trail}`;
+            m = norm.match(/^Score:\s*(\d+)\s*\/\s*(\d+)$/);
+            if (m) return `${lead}النتيجة: ${m[1]} / ${m[2]}${trail}`;
+            m = norm.match(/^(\d+)\s*hours?$/);
+            if (m) return `${lead}${m[1]} ساعات${trail}`;
+            return raw;
         }
-        // Smart dynamic counter fallbacks
-        let m = norm.match(/^تمت قراءة (\d+) من (\d+) محاور$/);
-        if (m) return `Read ${m[1]} of ${m[2]} axes`;
-        m = norm.match(/^النتيجة:\s*(\d+)\s*\/\s*(\d+)$/);
-        if (m) return `Score: ${m[1]} / ${m[2]}`;
-        m = norm.match(/^(\d+)\s*ساعات?$/);
-        if (m) return `${m[1]} hours`;
-        return raw;
     }
 
     window.translateAllPageNodes = function (targetLang) {
@@ -5477,6 +5546,7 @@ document.addEventListener('keydown', (e) => {
                 if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'CODE' || tag === 'PRE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA') {
                     return NodeFilter.FILTER_REJECT;
                 }
+                if (p.id === 'proLangToggleBtn') return NodeFilter.FILTER_REJECT;
                 if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
                 return NodeFilter.FILTER_ACCEPT;
             }
@@ -5486,19 +5556,25 @@ document.addEventListener('keydown', (e) => {
         while (walker.nextNode()) nodes.push(walker.currentNode);
 
         nodes.forEach((node) => {
-            if (!ORIG_TEXT_MAP.has(node)) {
+            const curNorm = node.nodeValue.replace(/\s+/g, ' ').trim();
+            if (!ORIG_TEXT_MAP.has(node) && !EN_TO_AR_EXACT[curNorm]) {
                 ORIG_TEXT_MAP.set(node, node.nodeValue);
             }
-            const orig = ORIG_TEXT_MAP.get(node);
             if (target === 'ar') {
-                if (node.nodeValue !== orig) node.nodeValue = orig;
+                const orig = ORIG_TEXT_MAP.get(node);
+                const rev = translateTextValue(node.nodeValue, 'ar');
+                if (rev !== node.nodeValue) {
+                    node.nodeValue = rev;
+                } else if (orig && !EN_TO_AR_EXACT[orig.replace(/\s+/g, ' ').trim()]) {
+                    node.nodeValue = orig;
+                }
             } else {
-                const translated = translateTextValue(orig, 'en');
-                if (translated !== orig) node.nodeValue = translated;
+                const translated = translateTextValue(node.nodeValue, 'en');
+                if (translated !== node.nodeValue) node.nodeValue = translated;
             }
         });
 
-        // Translate placeholders & titles
+        // Translate placeholders & titles bidirectionally
         document.querySelectorAll('[placeholder], [title]').forEach((el) => {
             if (!ORIG_ATTR_MAP.has(el)) {
                 ORIG_ATTR_MAP.set(el, {
@@ -5521,16 +5597,6 @@ document.addEventListener('keydown', (e) => {
         });
     };
 
-    function swapText(el, targetLang, enHtml, isHtml) {
-        if (!el) return;
-        if (!el.dataset.arOrig) {
-            el.dataset.arOrig = isHtml ? el.innerHTML : el.textContent;
-        }
-        const val = targetLang === 'en' ? enHtml : el.dataset.arOrig;
-        if (isHtml) el.innerHTML = val;
-        else el.textContent = val;
-    }
-
     window.setPlatformLanguage = function (lang) {
         const target = lang === 'en' ? 'en' : 'ar';
         try { localStorage.setItem(LANG_KEY, target); } catch (_) {}
@@ -5540,13 +5606,7 @@ document.addEventListener('keydown', (e) => {
             ? 'Baccalaureate Research Portal 2027 • El-Gaafaria Secondary School'
             : 'بوابة أبحاث البكالوريا 2027 - مدرسة الجعفرية الثانوية المشتركة';
 
-        // Run full-page TreeWalker translation first (covers all sections top-to-bottom)
         window.translateAllPageNodes(target);
-
-        // Ensure structured HTML elements (with nested spans) also stay exact
-        swapText(document.querySelector('.hero-title'), target, I18N_EN.heroTitle, true);
-        document.querySelectorAll('#homeJourneyBar .journey-step').forEach((j, i) => swapText(j, target, I18N_EN.journey[i], true));
-        swapText(document.getElementById('jOptSidebarFab'), target, I18N_EN.sidebarFab, true);
 
         const botInput = document.getElementById('botInput');
         if (botInput) {
@@ -5556,6 +5616,12 @@ document.addEventListener('keydown', (e) => {
 
         const navLangBtn = document.getElementById('proLangToggleBtn');
         if (navLangBtn) navLangBtn.textContent = target === 'en' ? '🌐 عربي' : '🌐 EN';
+
+        // If an individual research modal is open, re-render it in the active language immediately
+        const rModal = document.getElementById('researchModal');
+        if (rModal && rModal.classList.contains('open') && window.__currentOpenResearchKey && typeof window.openModal === 'function') {
+            window.openModal(window.__currentOpenResearchKey);
+        }
     };
 
     window.togglePlatformLanguage = function () {
