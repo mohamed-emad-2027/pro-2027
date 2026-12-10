@@ -4662,6 +4662,15 @@ document.addEventListener('keydown', (e) => {
 
         body.innerHTML = `
             <div class="modal-paper-section">
+                <strong>🔍 الوصول السريع وتكبير الشاشة</strong>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
+                    <button type="button" class="btn btn-primary" onclick="document.getElementById('proGlobalSettingsModal').classList.remove('open'); openPlatformSearchModal();">🔍 بحث شامل في المنصة (Ctrl+K)</button>
+                    <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(1);">A+ تكبير النص</button>
+                    <button type="button" class="btn btn-outline" onclick="if(typeof changeFontSize==='function') changeFontSize(-1);">A- تصغير النص</button>
+                </div>
+            </div>
+
+            <div class="modal-paper-section">
                 <strong>🎨 1. المظهر ولون الهوية</strong>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
                     <button type="button" class="btn btn-outline" id="gsThemeBtn">${isDark ? '☀️ التبديل للوضع النهاري' : '🌙 التبديل للوضع الليلي'}</button>
@@ -4787,28 +4796,51 @@ document.addEventListener('keydown', (e) => {
     const LANG_KEY = 'pro_platform_lang_2027';
     const CLOUD_DB = 'https://jaafaria-bac-2027-default-rtdb.europe-west1.firebasedatabase.app';
 
-    const I18N_MAP = {
-        ar: {
-            brandTitle: 'منصة أبحاث البكالوريا',
-            brandSub: 'مدرسة الجعفرية الثانوية المشتركة • 2027',
-            nav: ['المقدمة والخطة', 'الأبحاث الفردية (5)', 'النتائج والمحاكي', 'الخلاصة والتقييم', 'من نحن'],
-            heroTitle: '<span class="gradient-text">التسلسل الهيكلي لتقنيات الذكاء الاصطناعي</span> (AI, ML, DL, GenAI)',
-            heroDesc: 'دراسة مقارنة وتطبيقية وميدانية في التسلسل الهيكلي لتقنيات الذكاء الاصطناعي وتغير دور المبرمج بين البرمجة التقليدية والتعلم الآلي والتعلم العميق والذكاء الاصطناعي التوليدي — الصف الثاني البكالوريا.',
-            cta1: 'استكشاف البحث وطباعته 📄',
-            cta2: 'تصفح الأبحاث الفردية (5) 📑',
-            cta3: 'ابدأ العرض التقديمي 🎬'
+    const I18N_EN = {
+        brandTitle: 'Baccalaureate AI Portal',
+        brandSub: 'El-Gaafaria Secondary School • 2027',
+        heroBadge: 'Abu Hammad Educational Directorate • El-Gaafaria Secondary School | Baccalaureate 2026 - 2027',
+        nav: ['Overview & Plan', 'Research Axes (5)', 'Analytics & Simulator', 'Conclusion', 'About Us'],
+        heroTitle: '<span class="gradient-text">AI Technology Hierarchy</span> (AI, ML, DL, GenAI)',
+        heroDesc: 'Comparative, applied, and field study on the AI hierarchy and how the programmer role evolves across Traditional Programming, Machine Learning, Deep Learning, and Generative AI.',
+        cta1: 'Explore & Print PDF 📄',
+        cta2: 'Browse 5 Research Axes 📑',
+        cta3: 'Start Presentation 🎬',
+        fastPills: ['🧬 Interactive Hierarchy (AI←GenAI)', '💻 Live Code Lab', '🤖 Ask AI Assistant Now'],
+        statDescs: ['Students in Field Sample', 'Integrated Research Axes', 'AI • ML • DL • GenAI', 'Words per Research Axis'],
+        journey: ['<span>✨</span> All', '<span>01</span> Intro & Plan', '<span>02</span> Explorer & Code Lab', '<span>03</span> Axes (5)', '<span>04</span> Analytics & Sim', '<span>🔍</span> Search'],
+        sectionTitles: {
+            '#team .section-header h2': 'Individual Student Research (5 Integrated Axes)',
+            '#team .section-header p': 'Click any researcher name or card to open their full research axis.',
+            '#analytics .section-header h2': 'Field Study Results & Interactive Simulator',
+            '#analytics .section-header p': 'Live data analysis of 100 students and an interactive Spam vs. GenAI verification simulator.',
+            '#conclusion .section-header h2': 'Conclusion, References & Jury Portal',
+            '#about .section-header h2': 'About the Research Team & Supervisors'
         },
-        en: {
-            brandTitle: 'Baccalaureate AI Portal',
-            brandSub: 'El-Gaafaria Secondary School • 2027',
-            nav: ['Overview & Plan', 'Research Axes (5)', 'Analytics & Simulator', 'Conclusion', 'About Us'],
-            heroTitle: '<span class="gradient-text">AI Technology Hierarchy</span> (AI, ML, DL, GenAI)',
-            heroDesc: 'Comparative, applied, and field study on the AI hierarchy and how the programmer role evolves across Traditional Programming, Machine Learning, Deep Learning, and Generative AI.',
-            cta1: 'Explore & Print PDF 📄',
-            cta2: 'Browse 5 Research Axes 📑',
-            cta3: 'Start Presentation 🎬'
-        }
+        cardH2s: [
+            'Research Introduction & Main Question',
+            'Scientific Methodology',
+            'The Four Dimensions of AI Hierarchy',
+            'Interactive Hierarchy Explorer (AI ← ML ← DL ← GenAI)',
+            'Live Code Comparison Lab: Spam Classification',
+            'Team Integration (The 5 Axes) — El-Gaafaria School'
+        ],
+        presBtn: '🎬 Present',
+        pdfBtn: '📄 Explore & Print PDF',
+        guestBtn: '👤 Sign In',
+        botPlaceholder: 'Type your question here...',
+        sidebarFab: '<span>💻</span><span>Barmajtaha • Tools</span>'
     };
+
+    function swapText(el, targetLang, enHtml, isHtml) {
+        if (!el) return;
+        if (!el.dataset.arOrig) {
+            el.dataset.arOrig = isHtml ? el.innerHTML : el.textContent;
+        }
+        const val = targetLang === 'en' ? enHtml : el.dataset.arOrig;
+        if (isHtml) el.innerHTML = val;
+        else el.textContent = val;
+    }
 
     window.setPlatformLanguage = function (lang) {
         const target = lang === 'en' ? 'en' : 'ar';
@@ -4816,25 +4848,40 @@ document.addEventListener('keydown', (e) => {
         document.documentElement.lang = target;
         document.documentElement.dir = target === 'en' ? 'ltr' : 'rtl';
 
-        const dict = I18N_MAP[target];
-        const bt = document.querySelector('.brand-title');
-        const bs = document.querySelector('.brand-sub');
-        if (bt) bt.textContent = dict.brandTitle;
-        if (bs) bs.textContent = dict.brandSub;
+        swapText(document.querySelector('.brand-title'), target, I18N_EN.brandTitle, false);
+        swapText(document.querySelector('.brand-sub'), target, I18N_EN.brandSub, false);
+        swapText(document.querySelector('.hero-badge span:last-child'), target, I18N_EN.heroBadge, false);
 
-        document.querySelectorAll('#navLinks .nav-btn').forEach((btn, i) => {
-            if (dict.nav[i]) btn.textContent = dict.nav[i];
-        });
-
-        const ht = document.querySelector('.hero-title');
-        const hd = document.querySelector('.hero-desc');
-        if (ht) ht.innerHTML = dict.heroTitle;
-        if (hd) hd.textContent = dict.heroDesc;
+        document.querySelectorAll('#navLinks .nav-btn').forEach((btn, i) => swapText(btn, target, I18N_EN.nav[i], false));
+        swapText(document.querySelector('.hero-title'), target, I18N_EN.heroTitle, true);
+        swapText(document.querySelector('.hero-desc'), target, I18N_EN.heroDesc, false);
 
         const ctas = document.querySelectorAll('.hero-cta button');
-        if (ctas[0]) ctas[0].textContent = dict.cta1;
-        if (ctas[1]) ctas[1].textContent = dict.cta2;
-        if (ctas[2]) ctas[2].textContent = dict.cta3;
+        swapText(ctas[0], target, I18N_EN.cta1, false);
+        swapText(ctas[1], target, I18N_EN.cta2, false);
+        swapText(ctas[2], target, I18N_EN.cta3, false);
+
+        document.querySelectorAll('.hero-fast-strip .fast-pill').forEach((p, i) => swapText(p, target, I18N_EN.fastPills[i], false));
+        document.querySelectorAll('.stats-ribbon .stat-desc').forEach((s, i) => swapText(s, target, I18N_EN.statDescs[i], false));
+        document.querySelectorAll('#homeJourneyBar .journey-step').forEach((j, i) => swapText(j, target, I18N_EN.journey[i], true));
+
+        Object.entries(I18N_EN.sectionTitles).forEach(([sel, enVal]) => {
+            swapText(document.querySelector(sel), target, enVal, false);
+        });
+        document.querySelectorAll('#home .glass-card h2').forEach((h, i) => {
+            if (I18N_EN.cardH2s[i]) swapText(h, target, I18N_EN.cardH2s[i], false);
+        });
+
+        swapText(document.querySelector('.presentation-btn'), target, I18N_EN.presBtn, false);
+        swapText(document.querySelector('.pdf-explore-btn'), target, I18N_EN.pdfBtn, false);
+        swapText(document.getElementById('proGuestLoginBtn'), target, I18N_EN.guestBtn, false);
+        swapText(document.getElementById('jOptSidebarFab'), target, I18N_EN.sidebarFab, true);
+
+        const botInput = document.getElementById('botInput');
+        if (botInput) {
+            if (!botInput.dataset.arPh) botInput.dataset.arPh = botInput.placeholder;
+            botInput.placeholder = target === 'en' ? I18N_EN.botPlaceholder : botInput.dataset.arPh;
+        }
 
         const navLangBtn = document.getElementById('proLangToggleBtn');
         if (navLangBtn) navLangBtn.textContent = target === 'en' ? '🌐 عربي' : '🌐 EN';
