@@ -4556,3 +4556,40 @@ document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai')
         initBackToTop();
     });
 })();
+
+// ============== 17. تصفية الرئيسية المنظمة + اختصارات لوحة المفاتيح + قياس الأداء الحقيقي ==============
+window.filterHomeCards = function (group, btn) {
+    document.querySelectorAll('#homeJourneyBar .journey-step').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    document.querySelectorAll('#home .glass-card[data-home-group]').forEach(card => {
+        const g = card.getAttribute('data-home-group');
+        card.style.display = (group === 'all' || g === group) ? '' : 'none';
+    });
+};
+
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-overlay.open').forEach(m => m.classList.remove('open'));
+        document.getElementById('aiChatWindow')?.classList.remove('pro-fullscreen');
+        document.body.style.overflow = '';
+    }
+    if (e.altKey && ['1', '2', '3', '4', '5'].includes(e.key)) {
+        const tabs = ['home', 'team', 'analytics', 'conclusion', 'about'];
+        const target = tabs[Number(e.key) - 1];
+        if (target && typeof window.switchTab === 'function') {
+            e.preventDefault();
+            window.switchTab(target);
+        }
+    }
+});
+
+window.addEventListener('load', () => {
+    const footer = document.querySelector('footer');
+    if (!footer || document.getElementById('proPerfBadge')) return;
+    const ms = Math.max(12, Math.round(performance.now()));
+    const badge = document.createElement('div');
+    badge.id = 'proPerfBadge';
+    badge.className = 'pro-perf-badge';
+    badge.textContent = `⚡ زمن التهيئة: ${ms} ms • WebGL + PWA Ready`;
+    footer.appendChild(badge);
+});

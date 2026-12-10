@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202717">
+    <link rel="stylesheet" href="style.css?v=202718">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -271,15 +271,16 @@
     <main class="main-wrapper">
         <!-- 1. قسم المقدمة والخطة -->
         <section id="home" class="section active">
-            <div class="home-journey-bar" id="homeJourneyBar" aria-label="خريطة التنقل المنظم">
-                <button type="button" class="journey-step active" onclick="document.querySelector('#home .bento-grid')?.scrollIntoView({behavior:'smooth',block:'start'})"><span>01</span> المقدمة والخطة</button>
-                <button type="button" class="journey-step" onclick="document.getElementById('hierarchyExplorerCard')?.scrollIntoView({behavior:'smooth',block:'center'})"><span>02</span> التسلسل التفاعلي</button>
-                <button type="button" class="journey-step" onclick="document.getElementById('codeLabCard')?.scrollIntoView({behavior:'smooth',block:'center'})"><span>03</span> مختبر الكود</button>
-                <button type="button" class="journey-step" onclick="switchTab('team')"><span>04</span> الأبحاث الخمسة</button>
-                <button type="button" class="journey-step" onclick="openPlatformSearchModal()"><span>🔍</span> بحث سريع</button>
+            <div class="home-journey-bar" id="homeJourneyBar" aria-label="تنظيم وتصفية أقسام الرئيسية">
+                <button type="button" class="journey-step active" onclick="filterHomeCards('all', this)"><span>✨</span> الكل</button>
+                <button type="button" class="journey-step" onclick="filterHomeCards('intro', this)"><span>01</span> المقدمة والمنهجية</button>
+                <button type="button" class="journey-step" onclick="filterHomeCards('interactive', this)"><span>02</span> المستكشف ومختبر الكود</button>
+                <button type="button" class="journey-step" onclick="switchTab('team')"><span>03</span> الأبحاث (5)</button>
+                <button type="button" class="journey-step" onclick="switchTab('analytics')"><span>04</span> النتائج والمحاكي</button>
+                <button type="button" class="journey-step" onclick="openPlatformSearchModal()"><span>🔍</span> بحث</button>
             </div>
             <div class="bento-grid">
-                <article class="glass-card span-2">
+                <article data-home-group="intro" class="glass-card span-2">
                     <div class="card-top">
                         <span class="icon-badge">🎯</span>
                         <h2>مقدمة البحث وسؤال البحث الرئيس</h2>
@@ -287,7 +288,7 @@
                     <p class="text-lead">يتناول هذا البحث لمادة البرمجة والذكاء الاصطناعي للصف الثاني البكالوريا بمدرسة الجعفرية الثانوية المشتركة <strong>«التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)»</strong>، موضحاً التدرج المفاهيمي والعملي بين المظلة العامة للذكاء الاصطناعي وفروعه وتطبيقاته التوليدية. وتتمحور الدراسة حول <strong>سؤال البحث الرئيس</strong>: إلى أي مدى يختلف دور المبرمج في كتابة القواعد صراحة (البرمجة التقليدية) عن دوره في تدريب نموذج تعلم آلي عند حل المشكلة نفسها، مثل تصنيف رسائل البريد الإلكتروني المزعجة؟</p>
                 </article>
 
-                <article class="glass-card">
+                <article data-home-group="intro" class="glass-card">
                     <div class="card-top">
                         <span class="icon-badge">🔬</span>
                         <h2>المنهجية العلمية</h2>
@@ -295,7 +296,7 @@
                     <p>الدمج بين <strong>التحليل البنيوي للتسلسل الهيكلي (AI, ML, DL, GenAI)</strong> والمقارنة العملية لتصنيف البريد المزعج، مع <strong>استطلاع الطلاب حول GenAI</strong> وفحص ظاهرة الهلوسة والتحقق من المخرجات.</p>
                 </article>
 
-                <article class="glass-card">
+                <article data-home-group="intro" class="glass-card">
                     <div class="card-top">
                         <span class="icon-badge">📋</span>
                         <h2>الأبعاد الأربعة للتسلسل الهيكلي</h2>
@@ -309,7 +310,7 @@
                 </article>
 
                 <!-- المستكشف التفاعلي للتسلسل الهيكلي -->
-                <article class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard">
+                <article data-home-group="interactive" class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard">
                     <div class="card-top">
                         <span class="icon-badge">🧬</span>
                         <div>
@@ -349,7 +350,7 @@
                 </article>
 
                 <!-- مختبر مقارنة الكود الحي (ميزة مضافة) -->
-                <article class="glass-card span-2 code-lab-card" id="codeLabCard">
+                <article data-home-group="interactive" class="glass-card span-2 code-lab-card" id="codeLabCard">
                     <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
                         <div style="display:flex; align-items:center; gap:12px;">
                             <span class="icon-badge">💻</span>
@@ -389,7 +390,7 @@
                     </div>
                 </article>
 
-                <article class="glass-card span-2 highlight-card">
+                <article data-home-group="intro" class="glass-card span-2 highlight-card">
                     <div class="card-top">
                         <span class="icon-badge">🧩</span>
                         <h2>تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة</h2>
@@ -845,7 +846,7 @@
                 <article class="member-card leader">
                     <div class="leader-crown">قائد الفريق</div>
                     <div class="avatar-frame">
-                        <img src="images/mohamed.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=0f2942&color=d4af37&size=180&bold=true'" alt="المبرمج محمد عماد عباس">
+                        <img src="images/mohamed.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=0f2942&color=d4af37&size=180&bold=true'" alt="المبرمج محمد عماد عباس">
                     </div>
                     <button type="button" class="member-name-btn" onclick="openModal('mohamed')">1. المبرمج محمد عماد عباس</button>
                     <span class="member-role">قائد الفريق ومطور المنصة</span>
@@ -858,7 +859,7 @@
 
                 <article class="member-card">
                     <div class="avatar-frame">
-                        <img src="images/fawzy.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=فوزي+حسين&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج فوزي حسين">
+                        <img src="images/fawzy.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=فوزي+حسين&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج فوزي حسين">
                     </div>
                     <button type="button" class="member-name-btn" onclick="openModal('fawzy')">2. المبرمج فوزي حسين</button>
                     <span class="member-role">مسؤول الاستبيان وجمع البيانات</span>
@@ -871,7 +872,7 @@
 
                 <article class="member-card">
                     <div class="avatar-frame">
-                        <img src="images/mazen.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=مازن+ابو+صابر&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج مازن أبو صابر">
+                        <img src="images/mazen.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=مازن+ابو+صابر&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج مازن أبو صابر">
                     </div>
                     <button type="button" class="member-name-btn" onclick="openModal('abdelrahman')">3. المبرمج مازن أبو صابر</button>
                     <span class="member-role">محلل البيانات والإحصائيات</span>
@@ -884,7 +885,7 @@
 
                 <article class="member-card">
                     <div class="avatar-frame">
-                        <img src="images/mohamed_ahmed.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+أحمد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد أحمد">
+                        <img src="images/mohamed_ahmed.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+أحمد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد أحمد">
                     </div>
                     <button type="button" class="member-name-btn" onclick="openModal('mohamed_ahmed')">4. المبرمج محمد أحمد</button>
                     <span class="member-role">البحث النظري والمراجع</span>
@@ -897,7 +898,7 @@
 
                 <article class="member-card">
                     <div class="avatar-frame">
-                        <img src="images/mohamed_emad5.jpeg" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد عماد">
+                        <img src="images/mohamed_emad5.jpeg" loading="lazy" decoding="async" onerror="this.src='https://ui-avatars.com/api/?name=محمد+عماد&background=163a5f&color=ffffff&size=180&bold=true'" alt="المبرمج محمد عماد">
                     </div>
                     <button type="button" class="member-name-btn" onclick="openModal('mohamed_emad5')">5. المبرمج محمد عماد</button>
                     <span class="member-role">منسق العرض والمراجعة والتحقق</span>
@@ -1040,7 +1041,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202717"></script>
+    <script src="script.js?v=202718"></script>
 
     <script>
     (function () {

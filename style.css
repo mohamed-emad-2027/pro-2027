@@ -2656,3 +2656,29 @@ html, body {
     background: var(--primary);
     color: #fff;
 }
+
+/* ================= تحسينات الأداء الهندسية والانتقالات السلسة ================= */
+.section.active {
+    animation: proSectionFade 0.28s ease-out;
+}
+@keyframes proSectionFade {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+#home .glass-card {
+    content-visibility: auto;
+    contain-intrinsic-size: 320px;
+}
+.pro-perf-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: var(--bg-subcard);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+}
