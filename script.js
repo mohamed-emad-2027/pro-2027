@@ -3338,49 +3338,36 @@ for msg, actual in samples:
             document.getElementById("devColorPicker").addEventListener("input", updateColor);
             updateColor();
         } else if (toolType === "pcBuilder") {
-            tag.textContent = "🖥️ محطة تجميع الهاردوير الحقيقية • Drag & Drop + BIOS + Telemetry";
-            title.textContent = "ورشة تجميع وتشغيل الكمبيوتر الحقيقية (سحب وإفلات + أصوات BIOS + ضغط AI)";
+            tag.textContent = "🖥️ محطة 3D الحقيقية • كابلات + معجون حراري + UEFI BIOS";
+            title.textContent = "ورشة تجميع الكمبيوتر 3D (لف الكيسة 360° + وصل الكابلات + BIOS)";
             body.innerHTML = `
                 <style>
-                    @keyframes pcFanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-                    @keyframes pcRgbPulse { 0%,100% { box-shadow: 0 0 24px rgba(6,182,212,0.55); } 50% { box-shadow: 0 0 40px rgba(236,72,153,0.75); } }
                     .pc-ws-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; align-items: start; }
                     @media (max-width: 780px) { .pc-ws-grid { grid-template-columns: 1fr; } }
-                    .pc-stage-on { animation: pcRgbPulse 2s infinite; border-color: #38bdf8 !important; }
-                    .pc-hot-slot { position: absolute; border-radius: 10px; border: 2px dashed rgba(255,255,255,0.5); background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all .2s ease; }
-                    .pc-hot-slot.drag-over { border-color: #fbbf24; background: rgba(251,191,36,0.28); transform: scale(1.06); }
-                    .pc-hot-slot.installed { border-style: solid; border-color: #10b981; background: rgba(6,78,59,0.55); box-shadow: 0 0 16px rgba(16,185,129,0.5); }
-                    .pc-hot-slot img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-                    .pc-hot-label { position: absolute; bottom: 2px; left: 3px; right: 3px; background: rgba(2,6,23,0.86); color: #fff; font-size: .62rem; font-weight: 800; text-align: center; border-radius: 4px; padding: 1px 3px; pointer-events: none; }
-                    .pc-fan-overlay { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.4); display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0.35; }
-                    .pc-fan-overlay.spinning { opacity: 1; border-color: #38bdf8; box-shadow: 0 0 14px rgba(56,189,248,0.7); }
-                    .pc-fan-overlay.spinning svg { animation: pcFanSpin var(--fan-spd, 0.5s) linear infinite; }
-                    .pc-led-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 7px 10px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; font-size: .72rem; font-family: monospace; color: #94a3b8; }
+                    .pc-led-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 7px 10px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; font-size: .72rem; font-family: monospace; color: #94a3b8; margin-top: 6px; }
                     .pc-led-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; background: #334155; }
                     .pc-led-dot.ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
                     .pc-led-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+                    .pc-tab-bar { display: flex; gap: 5px; margin-bottom: 8px; }
+                    .pc-tab-bar button { flex: 1; padding: 6px; font-size: .74rem; }
                 </style>
                 <div class="pc-ws-grid">
                     <div>
-                        <div id="pcRealStage" style="position:relative;width:100%;height:330px;border-radius:16px;overflow:hidden;border:2px solid #334155;background:#020617 url('https://modecom.com/cdn/shop/files/Stellar_Plus_8F_Black_0C_glowne_f17b846e-d2e3-42e6-9133-b92e3e77e9c8.jpg?v=1777979287') center/cover no-repeat;margin-bottom:8px;">
-                            <div style="position:absolute;inset:0;background:radial-gradient(circle at center, rgba(15,23,42,0.18), rgba(2,6,23,0.75));pointer-events:none;"></div>
-                            <!-- Spinning Fan Overlays -->
-                            <div class="pc-fan-overlay" id="pcFan1" style="top:14%;right:12%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#38bdf8"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
-                            <div class="pc-fan-overlay" id="pcFan2" style="top:38%;right:12%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#a855f7"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
-                            <div class="pc-fan-overlay" id="pcFan3" style="top:20%;left:6%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#ec4899"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
-                            <!-- Hardware Slots (Click OR Drop) -->
-                            <div class="pc-hot-slot" data-slot="cpu" id="hotCpu" style="top:22%;left:30%;width:82px;height:74px;"></div>
-                            <div class="pc-hot-slot" data-slot="ram" id="hotRam" style="top:20%;left:51%;width:58px;height:80px;"></div>
-                            <div class="pc-hot-slot" data-slot="ssd" id="hotSsd" style="top:49%;left:30%;width:120px;height:32px;"></div>
-                            <div class="pc-hot-slot" data-slot="gpu" id="hotGpu" style="top:62%;left:20%;width:190px;height:58px;"></div>
-                            <div class="pc-hot-slot" data-slot="psu" id="hotPsu" style="bottom:10px;left:12px;width:130px;height:50px;"></div>
-                            <!-- Power & Stress Buttons -->
+                        <div style="position:relative;width:100%;height:345px;border-radius:16px;overflow:hidden;border:2px solid #334155;background:radial-gradient(circle at center,#0f172a,#020617);">
+                            <canvas id="pc3dCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.78);color:#38bdf8;padding:4px 9px;border-radius:8px;font-size:.7rem;font-weight:800;pointer-events:none;">🖱️ اسحب لتدوير الكيسة 360°</div>
+                            <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
+                                <button type="button" id="pcCamReset" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">↺ زاوية</button>
+                                <button type="button" id="pcCamZoomIn" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">+</button>
+                                <button type="button" id="pcCamZoomOut" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">-</button>
+                            </div>
                             <div style="position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:5;">
-                                <button type="button" id="pcStressBtn" style="padding:8px 10px;border-radius:999px;border:1.5px solid #f97316;background:#431407;color:#fdba74;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;display:none;">🔥 ضغط AI</button>
-                                <button type="button" id="pcCasePowerBtn" style="padding:8px 14px;border-radius:999px;border:2px solid #fbbf24;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-family:inherit;font-size:.78rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">⏻ تشغيل الكيسة</button>
+                                <button type="button" id="pcBiosOpenBtn" style="padding:7px 11px;border-radius:999px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;display:none;">⚙️ شاشة BIOS</button>
+                                <button type="button" id="pcStressBtn" style="padding:7px 11px;border-radius:999px;border:1.5px solid #f97316;background:#431407;color:#fdba74;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;display:none;">🔥 ضغط AI</button>
+                                <button type="button" id="pcCasePowerBtn" style="padding:7px 14px;border-radius:999px;border:2px solid #fbbf24;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-family:inherit;font-size:.78rem;font-weight:900;cursor:pointer;">⏻ تشغيل الكيسة</button>
                             </div>
                         </div>
-                        <div class="pc-led-row" id="pcDiagLeds">
+                        <div class="pc-led-row">
                             <span><i class="pc-led-dot" id="ledCpu"></i>CPU</span>
                             <span><i class="pc-led-dot" id="ledRam"></i>DRAM</span>
                             <span><i class="pc-led-dot" id="ledGpu"></i>VGA</span>
@@ -3389,9 +3376,19 @@ for msg, actual in samples:
                         </div>
                     </div>
                     <div>
-                        <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:6px;">اسحب القطعة للكيسة أو اضغط لتركيبها / فكها:</div>
-                        <div style="display:grid;gap:7px;margin-bottom:8px;" id="pcPartsGrid"></div>
-                        <div id="pcConsoleOut" style="padding:10px;border-radius:12px;background:#020617;color:#38bdf8;font-family:monospace;font-size:.74rem;line-height:1.55;border:1px solid #334155;min-height:92px;"></div>
+                        <div class="pc-tab-bar">
+                            <button type="button" class="btn btn-primary" id="pcTabParts">🧩 القطع (5)</button>
+                            <button type="button" class="btn btn-outline" id="pcTabCables">🔌 المعجون والكابلات</button>
+                        </div>
+                        <div id="pcPartsGrid" style="display:grid;gap:6px;margin-bottom:8px;"></div>
+                        <div id="pcCablesGrid" style="display:none;gap:6px;margin-bottom:8px;"></div>
+                        <div id="pcBiosPanel" style="display:none;padding:10px;border-radius:12px;background:#020617;color:#38bdf8;border:1.5px solid #38bdf8;font-family:monospace;font-size:.76rem;margin-bottom:8px;">
+                            <div style="font-weight:900;color:#fbbf24;margin-bottom:6px;">═══ UEFI BIOS UTILITY v2.9 ═══</div>
+                            <label style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>⚡ تفعيل EXPO DDR5-6000:</span><input type="checkbox" id="biosExpo" checked></label>
+                            <label style="display:flex;justify-content:space-between;margin-bottom:5px;"><span>🌀 وضع المراوح Turbo:</span><input type="checkbox" id="biosTurbo"></label>
+                            <div id="biosStats" style="color:#34d399;margin-top:4px;"></div>
+                        </div>
+                        <div id="pcConsoleOut" style="padding:9px 10px;border-radius:12px;background:#020617;color:#38bdf8;font-family:monospace;font-size:.73rem;line-height:1.5;border:1px solid #334155;min-height:80px;"></div>
                     </div>
                 </div>
             `;
@@ -3404,10 +3401,9 @@ for msg, actual in samples:
                         const gain = ctx.createGain();
                         osc.type = "square";
                         osc.frequency.value = freq;
-                        gain.gain.setValueAtTime(0.05, ctx.currentTime + i * (dur + 0.08));
+                        gain.gain.setValueAtTime(0.04, ctx.currentTime + i * (dur + 0.08));
                         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * (dur + 0.08) + dur);
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
+                        osc.connect(gain); gain.connect(ctx.destination);
                         osc.start(ctx.currentTime + i * (dur + 0.08));
                         osc.stop(ctx.currentTime + i * (dur + 0.08) + dur);
                     }
@@ -3415,169 +3411,336 @@ for msg, actual in samples:
             };
 
             const parts = [
-                { id: "cpu", hotId: "hotCpu", watts: 120, label: "معالج Ryzen 9 9950X", spec: "16-Core • 120W", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=600&auto=format&fit=crop" },
-                { id: "ram", hotId: "hotRam", watts: 18, label: "رامات DDR5 RGB 32GB", spec: "6000MT/s • 18W", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460" },
-                { id: "gpu", hotId: "hotGpu", watts: 340, label: "كرت RTX 4090 AI", spec: "1321 TOPS • 340W", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" },
-                { id: "ssd", hotId: "hotSsd", watts: 8, label: "قرص NVMe Gen4 2TB", spec: "7400MB/s • 8W", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png" },
-                { id: "psu", hotId: "hotPsu", watts: 0, label: "باور MSI 850W Gold", spec: "ATX 3.0 Modular", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg" }
+                { id: "cpu", label: "معالج Ryzen 9 9950X", spec: "16-Core • 120W", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop" },
+                { id: "ram", label: "رامات DDR5 RGB 32GB", spec: "6000MT/s", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460" },
+                { id: "gpu", label: "كرت RTX 4090 AI", spec: "1321 TOPS", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" },
+                { id: "ssd", label: "قرص NVMe Gen4 2TB", spec: "7400MB/s", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png" },
+                { id: "psu", label: "باور MSI 850W Gold", spec: "ATX 3.0 Modular", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg" }
+            ];
+            const cables = [
+                { id: "paste", label: "🧴 معجون حراري (Thermal Paste)", spec: "ضروري لتبريد المعالج!" },
+                { id: "c24", label: "🔌 كابل المذربورد 24-Pin ATX", spec: "تغذية اللوحة الأم والرام" },
+                { id: "c8", label: "⚡ كابل المعالج 8-Pin EPS", spec: "تغذية المعالج CPU" },
+                { id: "cpcie", label: "🎮 كابل كرت الشاشة 12VHPWR", spec: "تغذية كرت RTX 4090" }
             ];
             const state = { cpu: false, ram: false, gpu: false, ssd: false, psu: false };
-            let poweredOn = false;
-            let stressOn = false;
+            const phys = { paste: false, c24: false, c8: false, cpcie: false };
+            let poweredOn = false, stressOn = false, biosOpen = false;
+            let meshes = {}, fans3d = [];
+
+            // Setup 3D Three.js Scene inside PC Case Canvas
+            const init3dCase = () => {
+                const canvas = document.getElementById("pc3dCanvas");
+                if (!canvas || !window.THREE) return;
+                const THREE = window.THREE;
+                const w = canvas.clientWidth || 480, h = canvas.clientHeight || 345;
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                renderer.setSize(w, h, false);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+                let camTheta = 0.45, camPhi = 1.35, camDist = 7.4;
+                const updateCam = () => {
+                    camera.position.set(
+                        camDist * Math.sin(camPhi) * Math.sin(camTheta),
+                        camDist * Math.cos(camPhi),
+                        camDist * Math.sin(camPhi) * Math.cos(camTheta)
+                    );
+                    camera.lookAt(0, 0, 0);
+                };
+                updateCam();
+
+                scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+                const dirL = new THREE.DirectionalLight(0x38bdf8, 1.4);
+                dirL.position.set(4, 6, 5);
+                scene.add(dirL);
+                const pLight = new THREE.PointLight(0xa855f7, 1.5, 12);
+                pLight.position.set(0, 0.5, 1.5);
+                scene.add(pLight);
+
+                const caseGrp = new THREE.Group();
+                scene.add(caseGrp);
+
+                // Outer Metallic Frame + Glass
+                const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
+                const backPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 0.12), frameMat);
+                backPlate.position.set(0, 0, -0.8);
+                caseGrp.add(backPlate);
+                const topPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.8), frameMat);
+                topPlate.position.set(0, 1.85, 0.05);
+                caseGrp.add(topPlate);
+                const botPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.8), frameMat);
+                botPlate.position.set(0, -1.85, 0.05);
+                caseGrp.add(botPlate);
+                const glass = new THREE.Mesh(
+                    new THREE.BoxGeometry(3.18, 3.6, 0.04),
+                    new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12, roughness: 0.08, metalness: 0.2 })
+                );
+                glass.position.set(0, 0, 0.94);
+                caseGrp.add(glass);
+
+                // Motherboard PCB
+                const mobo = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.1, 2.5, 0.08),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.5 })
+                );
+                mobo.position.set(-0.25, 0.35, -0.68);
+                caseGrp.add(mobo);
+
+                // 3 Front RGB Fans
+                for (let i = 0; i < 3; i++) {
+                    const fGrp = new THREE.Group();
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 10, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                    ring.rotation.y = Math.PI / 2;
+                    fGrp.add(ring);
+                    const hub = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                    const hub2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.56), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                    fGrp.add(hub, hub2);
+                    fGrp.position.set(1.48, 1.0 - i * 0.95, 0.05);
+                    caseGrp.add(fGrp);
+                    fans3d.push({ grp: fGrp, ring });
+                }
+
+                // Component 3D Meshes (initially hidden until installed)
+                const cpuMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }));
+                cpuMesh.position.set(-0.35, 0.75, -0.58);
+                cpuMesh.visible = false;
+                caseGrp.add(cpuMesh);
+
+                const pasteMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 }));
+                pasteMesh.scale.set(1.5, 1.5, 0.3);
+                pasteMesh.position.set(-0.35, 0.75, -0.50);
+                pasteMesh.visible = false;
+                caseGrp.add(pasteMesh);
+
+                const ramMesh = new THREE.Group();
+                for (let i = 0; i < 2; i++) {
+                    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    const rgbBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.06), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
+                    rgbBar.position.z = 0.16;
+                    stick.add(rgbBar);
+                    stick.position.set(0.18 + i * 0.14, 0.75, -0.48);
+                    ramMesh.add(stick);
+                }
+                ramMesh.visible = false;
+                caseGrp.add(ramMesh);
+
+                const ssdMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7 }));
+                ssdMesh.position.set(-0.3, 0.2, -0.60);
+                ssdMesh.visible = false;
+                caseGrp.add(ssdMesh);
+
+                const gpuMesh = new THREE.Group();
+                const gpuBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 0.72), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 }));
+                const gpuStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
+                gpuStrip.position.set(0, 0.15, 0.37);
+                gpuMesh.add(gpuBody, gpuStrip);
+                gpuMesh.position.set(-0.35, -0.25, -0.25);
+                gpuMesh.visible = false;
+                caseGrp.add(gpuMesh);
+
+                const psuMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.95), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }));
+                psuMesh.position.set(-0.85, -1.42, -0.15);
+                psuMesh.visible = false;
+                caseGrp.add(psuMesh);
+
+                // Curved 3D Cables (TubeGeometry)
+                const mkCable = (pts, col) => {
+                    const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
+                    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.035, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }));
+                    m.visible = false;
+                    caseGrp.add(m);
+                    return m;
+                };
+                const c24Mesh = mkCable([[-0.4, -1.2, -0.1], [0.65, -0.5, -0.3], [0.62, 0.35, -0.58]], 0x38bdf8);
+                const c8Mesh = mkCable([[-0.7, -1.1, -0.2], [-0.95, 0.2, -0.55], [-0.75, 1.35, -0.62]], 0xfbbf24);
+                const cpcieMesh = mkCable([[-0.3, -1.2, 0.1], [0.1, -0.8, 0.25], [0.15, -0.25, 0.15]], 0xc084fc);
+
+                meshes = { cpu: cpuMesh, paste: pasteMesh, ram: ramMesh, ssd: ssdMesh, gpu: gpuMesh, psu: psuMesh, c24: c24Mesh, c8: c8Mesh, cpcie: cpcieMesh };
+
+                // Drag to rotate 360
+                let dragging = false, lx = 0, ly = 0;
+                canvas.onpointerdown = (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = "grabbing"; };
+                window.addEventListener("pointerup", () => { dragging = false; canvas.style.cursor = "grab"; });
+                canvas.onpointermove = (e) => {
+                    if (!dragging) return;
+                    camTheta -= (e.clientX - lx) * 0.01;
+                    camPhi = Math.max(0.5, Math.min(2.3, camPhi - (e.clientY - ly) * 0.01));
+                    lx = e.clientX; ly = e.clientY;
+                    updateCam();
+                };
+                document.getElementById("pcCamReset").onclick = () => { camTheta = 0.45; camPhi = 1.35; camDist = 7.4; updateCam(); };
+                document.getElementById("pcCamZoomIn").onclick = () => { camDist = Math.max(4.2, camDist - 0.8); updateCam(); };
+                document.getElementById("pcCamZoomOut").onclick = () => { camDist = Math.min(11, camDist + 0.8); updateCam(); };
+
+                let t = 0;
+                const animate = () => {
+                    if (!document.getElementById("pc3dCanvas")) return;
+                    requestAnimationFrame(animate);
+                    t += 0.04;
+                    const turbo = document.getElementById("biosTurbo")?.checked;
+                    const fanSpd = poweredOn ? (stressOn || turbo ? 0.42 : 0.18) : 0;
+                    fans3d.forEach((f, idx) => {
+                        f.grp.rotation.x += fanSpd;
+                        f.ring.material.color.setHSL(poweredOn ? ((t * 0.08 + idx * 0.2) % 1) : 0.56, poweredOn ? 0.9 : 0.2, poweredOn ? 0.55 : 0.25);
+                    });
+                    pLight.intensity = poweredOn ? (1.6 + Math.sin(t) * 0.4) : 0.2;
+                    renderer.render(scene, camera);
+                };
+                animate();
+            };
 
             const renderCase = (msg) => {
                 const count = Object.values(state).filter(Boolean).length;
-                if (count < 5 && poweredOn) {
-                    poweredOn = false;
-                    stressOn = false;
+                const cableCount = Object.values(phys).filter(Boolean).length;
+                if ((count < 5 || !phys.c24 || !phys.c8 || !phys.cpcie) && poweredOn) {
+                    poweredOn = false; stressOn = false;
                     playHwBeep(320, 0.14, 3);
-                    msg = "⚠️ BEEP x3! تم فك قطعة أثناء التشغيل — فصل الحماية تلقائياً!";
+                    msg = "⚠️ BEEP x3! تم فصل قطعة أو كابل طاقة أثناء التشغيل!";
                 }
-                const stage = document.getElementById("pcRealStage");
-                if (stage) stage.classList.toggle("pc-stage-on", poweredOn);
-                const sBtn = document.getElementById("pcStressBtn");
-                if (sBtn) {
-                    sBtn.style.display = poweredOn ? "inline-block" : "none";
-                    sBtn.textContent = stressOn ? "❄️ إيقاف الضغط" : "🔥 ضغط AI";
-                }
+                Object.keys(state).forEach(k => { if (meshes[k]) meshes[k].visible = state[k]; });
+                Object.keys(phys).forEach(k => { if (meshes[k]) meshes[k].visible = phys[k]; });
+
+                document.getElementById("pcStressBtn").style.display = poweredOn ? "inline-block" : "none";
+                document.getElementById("pcBiosOpenBtn").style.display = poweredOn ? "inline-block" : "none";
+                document.getElementById("pcStressBtn").textContent = stressOn ? "❄️ إيقاف الضغط" : "🔥 ضغط AI";
                 const pBtn = document.getElementById("pcCasePowerBtn");
-                if (pBtn) {
-                    pBtn.textContent = poweredOn ? "🟢 شغّال (إيقاف ⏻)" : "⏻ تشغيل الكيسة";
-                    pBtn.style.borderColor = poweredOn ? "#10b981" : (count === 5 ? "#fbbf24" : "#ef4444");
-                }
-                [1, 2, 3].forEach(i => {
-                    const f = document.getElementById("pcFan" + i);
-                    if (f) {
-                        f.classList.toggle("spinning", poweredOn);
-                        f.style.setProperty("--fan-spd", stressOn ? "0.18s" : "0.55s");
-                    }
-                });
+                pBtn.textContent = poweredOn ? "🟢 إيقاف ⏻" : "⏻ تشغيل الكيسة";
+                pBtn.style.borderColor = poweredOn ? "#10b981" : (count === 5 && cableCount === 4 ? "#fbbf24" : "#ef4444");
+
                 ["Cpu", "Ram", "Gpu", "Ssd"].forEach(k => {
                     const dot = document.getElementById("led" + k);
                     if (dot) dot.className = "pc-led-dot " + (poweredOn ? "ok" : (state[k.toLowerCase()] ? "" : "err"));
                 });
-                const watts = poweredOn ? (stressOn ? 510 : 145) : 0;
-                const temp = poweredOn ? (stressOn ? 74 : 38) : 26;
-                const rpm = poweredOn ? (stressOn ? 2400 : 1100) : 0;
-                const tel = document.getElementById("pcTelemetryTxt");
-                if (tel) tel.textContent = `⚡ ${watts}W | 🌡️ ${temp}°C | 🌀 ${rpm} RPM`;
 
-                parts.forEach(p => {
-                    const slot = document.getElementById(p.hotId);
-                    if (!slot) return;
-                    slot.classList.toggle("installed", state[p.id]);
-                    slot.innerHTML = state[p.id]
-                        ? `<img src="${p.img}" alt="${p.label}"><span class="pc-hot-label">✅ ${p.label}</span>`
-                        : `<span style="color:#e2e8f0;font-size:.66rem;font-weight:800;text-align:center;padding:2px;">➕ ${p.id.toUpperCase()}</span>`;
-                });
+                const turbo = document.getElementById("biosTurbo")?.checked;
+                const expo = document.getElementById("biosExpo")?.checked;
+                const noPastePenalty = poweredOn && !phys.paste ? 42 : 0;
+                const watts = poweredOn ? (stressOn ? 520 : 145) : 0;
+                const temp = poweredOn ? ((stressOn ? 72 : 38) - (turbo ? 7 : 0) + noPastePenalty) : 26;
+                const rpm = poweredOn ? (stressOn || turbo ? 2600 : 1150) : 0;
+                document.getElementById("pcTelemetryTxt").textContent = `⚡ ${watts}W | 🌡️ ${temp}°C | 🌀 ${rpm} RPM`;
+                if (temp >= 95 && poweredOn) {
+                    poweredOn = false; stressOn = false;
+                    playHwBeep(250, 0.25, 2);
+                    msg = "🔥 THERMAL SHUTDOWN (98°C)! المعالج سخن وفصل لأنك نسيت وضع المعجون الحراري (Thermal Paste)!";
+                }
 
-                const grid = document.getElementById("pcPartsGrid");
-                grid.innerHTML = parts.map(p => `
-                    <div draggable="true" data-part="${p.id}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1.5px solid ${state[p.id] ? '#10b981' : 'var(--border-color)'};background:${state[p.id] ? 'rgba(16,185,129,0.12)' : 'var(--bg-subcard)'};color:var(--text-main);cursor:grab;user-select:none;">
-                        <img src="${p.img}" alt="${p.label}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#0f172a;pointer-events:none;">
-                        <div style="min-width:0;flex:1;">
-                            <div style="font-size:.76rem;font-weight:800;">${state[p.id] ? '✅ ' : '➕ '}${p.label}</div>
-                            <div style="font-size:.66rem;color:var(--text-muted);">${state[p.id] ? 'مركّب (اضغط للفك)' : p.spec}</div>
-                        </div>
+                const pGrid = document.getElementById("pcPartsGrid");
+                pGrid.innerHTML = parts.map(p => `
+                    <div data-part="${p.id}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1.5px solid ${state[p.id] ? '#10b981' : 'var(--border-color)'};background:${state[p.id] ? 'rgba(16,185,129,0.12)' : 'var(--bg-subcard)'};cursor:pointer;">
+                        <img src="${p.img}" alt="${p.label}" style="width:38px;height:38px;object-fit:cover;border-radius:7px;">
+                        <div style="flex:1;"><div style="font-size:.74rem;font-weight:800;">${state[p.id] ? '✅ ' : '➕ '}${p.label}</div><div style="font-size:.64rem;color:var(--text-muted);">${p.spec}</div></div>
                     </div>
                 `).join("");
-                grid.querySelectorAll("[data-part]").forEach(el => {
-                    el.onclick = () => {
-                        const id = el.getAttribute("data-part");
-                        state[id] = !state[id];
-                        playHwBeep(state[id] ? 1200 : 600, 0.05, 1);
-                        renderCase();
-                    };
-                    el.ondragstart = (ev) => ev.dataTransfer.setData("text/plain", el.getAttribute("data-part"));
+                pGrid.querySelectorAll("[data-part]").forEach(el => {
+                    el.onclick = () => { const id = el.getAttribute("data-part"); state[id] = !state[id]; playHwBeep(state[id] ? 1200 : 600, 0.05, 1); renderCase(); };
                 });
+
+                const cGrid = document.getElementById("pcCablesGrid");
+                cGrid.innerHTML = cables.map(c => `
+                    <div data-cab="${c.id}" style="padding:8px 10px;border-radius:10px;border:1.5px solid ${phys[c.id] ? '#38bdf8' : 'var(--border-color)'};background:${phys[c.id] ? 'rgba(56,189,248,0.14)' : 'var(--bg-subcard)'};cursor:pointer;">
+                        <div style="font-size:.76rem;font-weight:800;">${phys[c.id] ? '✅ ' : '➕ '}${c.label}</div>
+                        <div style="font-size:.65rem;color:var(--text-muted);">${c.spec}</div>
+                    </div>
+                `).join("");
+                cGrid.querySelectorAll("[data-cab]").forEach(el => {
+                    el.onclick = () => { const id = el.getAttribute("data-cab"); phys[id] = !phys[id]; playHwBeep(phys[id] ? 1400 : 500, 0.05, 1); renderCase(); };
+                });
+
+                const bs = document.getElementById("biosStats");
+                if (bs) bs.textContent = `RAM: ${expo ? '6000 MT/s (EXPO)' : '4800 MT/s'} | Fan: ${rpm} RPM | Temp: ${temp}°C`;
 
                 const con = document.getElementById("pcConsoleOut");
                 if (msg) con.innerHTML = msg;
                 else if (poweredOn) {
-                    con.innerHTML = stressOn
-                        ? `<span style="color:#fb923c;">[AI STRESS TEST 100%]</span> تدريب شبكة عصبية على RTX 4090<br>Tensor Cores: <b>99% Load</b> | سرعة المراوح: <b>2400 RPM</b>`
-                        : `<span style="color:#34d399;">[UEFI BIOS v2.9 • POST OK]</span><br>• CPU: Ryzen 9 9950X ✓ | RAM: 32GB DDR5 ✓<br>• GPU: RTX 4090 ✓ | Boot: NVMe Gen4 ✓`;
+                    con.innerHTML = `<span style="color:#34d399;">[UEFI POST OK]</span> كل القطع والكابلات متصلة بنجاح!${!phys.paste ? '<br><span style="color:#fbbf24;">⚠️ تحذير: لا يوجد معجون حراري — الحرارة مرتفعة!</span>' : ''}`;
                 } else {
-                    con.innerHTML = `[WORKSTATION] القطع المركبة: ${count} / 5 ${count === 5 ? '— اضغط زر ⏻ التشغيل داخل الكيسة!' : '— اسحب القطع أو اضغط لتركيبها'}`;
+                    con.innerHTML = `[3D WORKSTATION] القطع: ${count}/5 | الكابلات والمعجون: ${cableCount}/4`;
                 }
             };
 
-            document.querySelectorAll("#pcRealStage .pc-hot-slot").forEach(el => {
-                el.onclick = () => {
-                    const id = el.getAttribute("data-slot");
-                    state[id] = !state[id];
-                    playHwBeep(state[id] ? 1200 : 600, 0.05, 1);
-                    renderCase();
-                };
-                el.ondragover = (ev) => { ev.preventDefault(); el.classList.add("drag-over"); };
-                el.ondragleave = () => el.classList.remove("drag-over");
-                el.ondrop = (ev) => {
-                    ev.preventDefault();
-                    el.classList.remove("drag-over");
-                    const dragged = ev.dataTransfer.getData("text/plain");
-                    const slotId = el.getAttribute("data-slot");
-                    if (dragged === slotId) {
-                        state[slotId] = true;
-                        playHwBeep(1350, 0.06, 1);
-                        renderCase();
-                    } else {
-                        playHwBeep(280, 0.1, 2);
-                        renderCase(`<span style="color:#fbbf24;">⚠️ هذا المكان مخصص لـ ${slotId.toUpperCase()} وليس ${dragged.toUpperCase()}!</span>`);
-                    }
-                };
-            });
+            document.getElementById("pcTabParts").onclick = () => {
+                document.getElementById("pcPartsGrid").style.display = "grid";
+                document.getElementById("pcCablesGrid").style.display = "none";
+                document.getElementById("pcTabParts").className = "btn btn-primary";
+                document.getElementById("pcTabCables").className = "btn btn-outline";
+            };
+            document.getElementById("pcTabCables").onclick = () => {
+                document.getElementById("pcPartsGrid").style.display = "none";
+                document.getElementById("pcCablesGrid").style.display = "grid";
+                document.getElementById("pcTabCables").className = "btn btn-primary";
+                document.getElementById("pcTabParts").className = "btn btn-outline";
+            };
+            document.getElementById("pcBiosOpenBtn").onclick = () => {
+                biosOpen = !biosOpen;
+                document.getElementById("pcBiosPanel").style.display = biosOpen ? "block" : "none";
+            };
+            document.getElementById("biosExpo").onchange = () => renderCase();
+            document.getElementById("biosTurbo").onchange = () => renderCase();
             document.getElementById("pcCasePowerBtn").onclick = () => {
-                const missing = parts.filter(p => !state[p.id]).map(p => p.label);
-                if (missing.length) {
-                    poweredOn = false;
+                if (!Object.values(state).every(Boolean)) {
                     playHwBeep(350, 0.14, 3);
-                    renderCase(`<span style="color:#f87171;">[BEEP ERROR x3 • NO POST]</span> ينقصك: ${missing.join(" ، ")}`);
+                    renderCase(`<span style="color:#f87171;">[NO POST]</span> ركّب جميع القطع الـ 5 أولاً!`);
+                } else if (!phys.c24 || !phys.c8 || !phys.cpcie) {
+                    playHwBeep(350, 0.14, 3);
+                    renderCase(`<span style="color:#f87171;">[NO POWER]</span> افتح تبويب "المعجون والكابلات" ووصل كابلات الطاقة (24-Pin / 8-Pin / PCIe)!`);
                 } else {
                     poweredOn = !poweredOn;
-                    if (!poweredOn) stressOn = false;
+                    if (!poweredOn) { stressOn = false; biosOpen = false; document.getElementById("pcBiosPanel").style.display = "none"; }
                     playHwBeep(poweredOn ? 920 : 400, 0.12, 1);
-                    renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة بأمان.");
+                    renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة.");
                 }
             };
-            document.getElementById("pcStressBtn").onclick = () => {
-                stressOn = !stressOn;
-                renderCase();
-            };
+            document.getElementById("pcStressBtn").onclick = () => { stressOn = !stressOn; renderCase(); };
             renderCase();
+            if (window.THREE) init3dCase();
+            else {
+                const sc = document.createElement("script");
+                sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+                sc.onload = init3dCase;
+                document.head.appendChild(sc);
+            }
         } else if (toolType === "chipFab") {
-            tag.textContent = "🏭 مصنع الرقائق التفاعلي • صناعة + مجهر إلكتروني";
-            title.textContent = "اصنع شريحتك السيليكونية واستكشفها تحت المجهر الإلكتروني (EUV 2nm)";
+            tag.textContent = "🏭 غرفة نظافة أشباه الموصلات 3D • دخول جوه المعمل";
+            title.textContent = "ادخل جوه معمل التصنيع الحقيقي (Cleanroom 3D + ماكينة EUV + فحص الشريحة)";
             body.innerHTML = `
-                <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start;" class="pc-ws-grid">
+                <div class="pc-ws-grid">
                     <div>
-                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;text-align:center;">
-                            <canvas id="fabWaferCanvas" width="340" height="300" style="width:100%;max-width:340px;height:auto;cursor:crosshair;border-radius:12px;"></canvas>
-                            <div id="fabHudOverlay" style="margin-top:6px;font-family:monospace;font-size:.76rem;color:#38bdf8;font-weight:800;">المرحلة 0/5: جاهز لبدء تصنيع قرص السيليكون 300mm</div>
+                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #fbbf24;overflow:hidden;height:335px;">
+                            <canvas id="fab3dCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.82);color:#fbbf24;padding:4px 8px;border-radius:8px;font-size:.7rem;font-weight:800;">🟡 Cleanroom Class-1 • اسحب 360°</div>
+                            <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
+                                <button type="button" id="fabCamRoom" style="padding:4px 8px;border-radius:7px;border:1px solid #fbbf24;background:rgba(15,23,42,0.9);color:#fde68a;font-size:.69rem;font-weight:800;cursor:pointer;">🚪 جوه المعمل</button>
+                                <button type="button" id="fabCamWafer" style="padding:4px 8px;border-radius:7px;border:1px solid #38bdf8;background:rgba(15,23,42,0.9);color:#bae6fd;font-size:.69rem;font-weight:800;cursor:pointer;">🔬 زووم الويفر</button>
+                            </div>
+                            <div id="fabHudOverlay" style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(2,6,23,0.88);padding:7px 10px;border-radius:8px;font-family:monospace;font-size:.73rem;color:#38bdf8;font-weight:800;text-align:center;">مرحباً بك داخل غرفة النظافة! اضغط 1←5 لتشغيل الماكينات وتصنيع الشريحة</div>
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                            <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.73rem;padding:7px 5px;">1️⃣ تقطيع وصقل</button>
-                            <button type="button" class="btn btn-outline" id="fabStep2" style="flex:1;font-size:.73rem;padding:7px 5px;">2️⃣ طلاء ضوئي</button>
-                            <button type="button" class="btn btn-outline" id="fabStep3" style="flex:1;font-size:.73rem;padding:7px 5px;">3️⃣ ليزر EUV</button>
-                            <button type="button" class="btn btn-outline" id="fabStep4" style="flex:1;font-size:.73rem;padding:7px 5px;">4️⃣ تطعيم CMOS</button>
-                            <button type="button" class="btn btn-outline" id="fabStep5" style="flex:1;font-size:.73rem;padding:7px 5px;">5️⃣ فحص بالمجهر</button>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.71rem;padding:7px 4px;">1️⃣ صهر وتقطيع</button>
+                            <button type="button" class="btn btn-outline" id="fabStep2" style="flex:1;font-size:.71rem;padding:7px 4px;">2️⃣ طلاء ضوئي</button>
+                            <button type="button" class="btn btn-outline" id="fabStep3" style="flex:1;font-size:.71rem;padding:7px 4px;">3️⃣ ماكينة EUV</button>
+                            <button type="button" class="btn btn-outline" id="fabStep4" style="flex:1;font-size:.71rem;padding:7px 4px;">4️⃣ بلازما ونحاس</button>
+                            <button type="button" class="btn btn-outline" id="fabStep5" style="flex:1;font-size:.71rem;padding:7px 4px;">5️⃣ تغليف واختبار</button>
                         </div>
                     </div>
                     <div style="display:grid;gap:8px;">
                         <div style="display:flex;gap:8px;align-items:center;background:#0f172a;padding:8px;border-radius:12px;border:1px solid #334155;">
                             <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ZEISS EUV" style="width:74px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">
                             <div style="font-size:.74rem;color:#e2e8f0;line-height:1.4;">
-                                <b style="color:#38bdf8;">غرفة نظافة ZEISS EUV</b><br>أكمل المراحل 1←5 ثم اضغط على أي شريحة (Die) على القرص لاستكشافها بالمجهر!
+                                <b style="color:#fbbf24;">الإضاءة الصفراء (Yellow Light):</b> تمنع تلف المادة الحساسة على الويفر قبل دخولها ماكينة الليزر <b>ZEISS EUV</b>!
                             </div>
                         </div>
                         <div style="background:#020617;border-radius:14px;border:1.5px solid #a855f7;padding:10px;color:#e2e8f0;">
-                            <div style="font-size:.8rem;font-weight:800;color:#c084fc;margin-bottom:6px;">🔬 مستكشف الشريحة الداخلي (Die Microscope)</div>
+                            <div style="font-size:.8rem;font-weight:800;color:#c084fc;margin-bottom:6px;">🔬 مجهر الشريحة الداخلي (Die Explorer)</div>
                             <div id="fabDieBlocks" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
                                 <button type="button" data-blk="cpu" style="padding:7px;border-radius:8px;border:1px solid #3b82f6;background:#172554;color:#93c5fd;font-size:.72rem;font-weight:800;cursor:pointer;">🧠 16x CPU Cores</button>
                                 <button type="button" data-blk="npu" style="padding:7px;border-radius:8px;border:1px solid #a855f7;background:#3b0764;color:#e9d5ff;font-size:.72rem;font-weight:800;cursor:pointer;">⚡ AI Tensor NPU</button>
                                 <button type="button" data-blk="gpu" style="padding:7px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#6ee7b7;font-size:.72rem;font-weight:800;cursor:pointer;">🎮 GPU Shaders</button>
                                 <button type="button" data-blk="sram" style="padding:7px;border-radius:8px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;font-size:.72rem;font-weight:800;cursor:pointer;">💾 L3 Cache SRAM</button>
                             </div>
-                            <div id="fabBlockInfo" style="margin-top:8px;font-size:.75rem;color:#cbd5e1;line-height:1.5;min-height:48px;">اضغط على أي وحدة داخل الشريحة لمعرفة عدد الترانزستورات ووظيفتها.</div>
+                            <div id="fabBlockInfo" style="margin-top:8px;font-size:.75rem;color:#cbd5e1;line-height:1.5;min-height:44px;">اضغط على أي وحدة لاستكشاف عدد الترانزستورات ودورها.</div>
                         </div>
                         <div style="background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);">
                             <label style="font-size:.78rem;font-weight:800;">🔬 دقة التصنيع: <span id="fabNmVal">2nm Angstrom</span>
@@ -3589,14 +3752,7 @@ for msg, actual in samples:
                 </div>
             `;
 
-            const canvas = document.getElementById("fabWaferCanvas");
-            const ctx = canvas.getContext("2d");
-            let stage = 0; // 0..5
-            let laserY = -1;
-            let spinAngle = 0;
-            let selectedDie = null;
-            let animReq = null;
-
+            let fabStage = 0, waferMesh, gridWire, laserBeam, robotArm, plasmaGlow;
             const nodes = [
                 { name: "14nm FinFET", density: "37M ترانزستور/مم² • 48 TOPS" },
                 { name: "7nm DUV", density: "96M ترانزستور/مم² • 180 TOPS" },
@@ -3604,144 +3760,166 @@ for msg, actual in samples:
                 { name: "2nm Angstrom", density: "460M+ ترانزستور/مم² • 1500 AI TOPS" }
             ];
 
-            const drawWafer = () => {
-                const w = canvas.width, h = canvas.height;
-                const cx = w / 2, cy = h / 2, r = 122;
-                ctx.clearRect(0, 0, w, h);
+            const init3dCleanroom = () => {
+                const canvas = document.getElementById("fab3dCanvas");
+                if (!canvas || !window.THREE) return;
+                const THREE = window.THREE;
+                const w = canvas.clientWidth || 420, h = canvas.clientHeight || 335;
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                renderer.setSize(w, h, false);
+                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
-                // Cleanroom dark grid
-                ctx.fillStyle = "#020617";
-                ctx.fillRect(0, 0, w, h);
+                const scene = new THREE.Scene();
+                const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 100);
+                let camTheta = 0.55, camPhi = 1.18, camDist = 6.2;
+                const updateCam = () => {
+                    camera.position.set(
+                        camDist * Math.sin(camPhi) * Math.sin(camTheta),
+                        camDist * Math.cos(camPhi) + 0.4,
+                        camDist * Math.sin(camPhi) * Math.cos(camTheta)
+                    );
+                    camera.lookAt(0, 0.2, 0);
+                };
+                updateCam();
 
-                // Wafer base disc with iridescent gradient
-                const grad = ctx.createRadialGradient(cx - 35, cy - 35, 10, cx, cy, r);
-                if (stage === 0) {
-                    grad.addColorStop(0, "#475569"); grad.addColorStop(1, "#1e293b");
-                } else if (stage === 1) {
-                    grad.addColorStop(0, "#cbd5e1"); grad.addColorStop(0.5, "#64748b"); grad.addColorStop(1, "#334155");
-                } else if (stage === 2) {
-                    grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.6, "#1d4ed8"); grad.addColorStop(1, "#0f172a");
-                } else {
-                    grad.addColorStop(0, "#818cf8"); grad.addColorStop(0.4, "#06b6d4"); grad.addColorStop(0.8, "#7c3aed"); grad.addColorStop(1, "#0f172a");
-                }
+                // Cleanroom Ambient + Yellow Anti-UV Ceiling Lights
+                scene.add(new THREE.AmbientLight(0xfef08a, 0.45));
+                const l1 = new THREE.DirectionalLight(0x38bdf8, 1.4); l1.position.set(4, 6, 4); scene.add(l1);
+                const lYellow = new THREE.PointLight(0xfbbf24, 1.5, 14); lYellow.position.set(-2.5, 3.2, -2); scene.add(lYellow);
 
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.fillStyle = grad;
-                ctx.fill();
-                ctx.lineWidth = 3;
-                ctx.strokeStyle = stage >= 3 ? "#38bdf8" : "#64748b";
-                ctx.stroke();
-                ctx.clip();
+                // Cleanroom Floor & Walls
+                const floor = new THREE.Mesh(
+                    new THREE.PlaneGeometry(14, 14),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.4 })
+                );
+                floor.rotation.x = -Math.PI / 2;
+                floor.position.y = -0.8;
+                scene.add(floor);
+                const floorGrid = new THREE.GridHelper(12, 16, 0x334155, 0x1e293b);
+                floorGrid.position.y = -0.79;
+                scene.add(floorGrid);
 
-                // Die Grid (visible from stage 3+)
-                if (stage >= 3) {
-                    const step = 22;
-                    for (let x = cx - r; x < cx + r; x += step) {
-                        for (let y = cy - r; y < cy + r; y += step) {
-                            const isSel = selectedDie && selectedDie.x === x && selectedDie.y === y;
-                            ctx.fillStyle = isSel ? "rgba(251,191,36,0.65)" : (stage >= 4 ? "rgba(16,185,129,0.28)" : "rgba(56,189,248,0.22)");
-                            ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
-                            ctx.strokeStyle = isSel ? "#fbbf24" : "rgba(255,255,255,0.28)";
-                            ctx.lineWidth = isSel ? 2 : 0.7;
-                            ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
-                        }
-                    }
-                }
+                // Pedestal & Chuck holding the Wafer
+                const chuck = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.4, 1.65, 0.85, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 })
+                );
+                chuck.position.y = -0.38;
+                scene.add(chuck);
 
-                // Spin coating swirl at stage 2
-                if (stage === 2) {
-                    ctx.strokeStyle = "rgba(255,255,255,0.35)";
-                    ctx.lineWidth = 2;
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 45, spinAngle, spinAngle + 2.2);
-                    ctx.stroke();
-                    ctx.beginPath();
-                    ctx.arc(cx, cy, 85, -spinAngle, -spinAngle + 2.2);
-                    ctx.stroke();
-                }
+                // EUV Lithography Scanner Head Overhead
+                const euvHead = new THREE.Mesh(
+                    new THREE.BoxGeometry(2.2, 0.9, 1.8),
+                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.2 })
+                );
+                euvHead.position.set(0, 2.35, 0);
+                scene.add(euvHead);
+                const lensRing = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.45, 0.35, 0.3, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+                );
+                lensRing.position.set(0, 1.8, 0);
+                scene.add(lensRing);
 
-                // EUV Laser sweep at stage 3
-                if (laserY >= 0 && laserY <= h) {
-                    ctx.fillStyle = "rgba(192,132,252,0.55)";
-                    ctx.fillRect(0, laserY - 4, w, 8);
-                    ctx.fillStyle = "#fff";
-                    ctx.fillRect(0, laserY - 1, w, 2);
-                }
-                ctx.restore();
+                // Robotic Wafer Handling Arm
+                robotArm = new THREE.Group();
+                const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
+                const armBeam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.22), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7 }));
+                armBeam.position.set(-0.7, 0.55, 0);
+                robotArm.add(armBase, armBeam);
+                robotArm.position.set(2.4, -0.2, 0);
+                scene.add(robotArm);
 
-                // Microscope crosshair if die selected
-                if (selectedDie && stage >= 5) {
-                    ctx.strokeStyle = "#fbbf24";
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(selectedDie.x, selectedDie.y, 22, 22);
-                }
+                // Silicon Wafer + Die Grid
+                const waferGrp = new THREE.Group();
+                scene.add(waferGrp);
+                waferMesh = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.35, 1.35, 0.08, 64),
+                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.94, roughness: 0.12 })
+                );
+                waferMesh.position.y = 0.08;
+                waferGrp.add(waferMesh);
+
+                gridWire = new THREE.GridHelper(1.9, 12, 0x38bdf8, 0x10b981);
+                gridWire.position.y = 0.125;
+                gridWire.visible = false;
+                waferGrp.add(gridWire);
+
+                // EUV Laser Beam + Plasma Etching Cone
+                laserBeam = new THREE.Mesh(
+                    new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.9 })
+                );
+                laserBeam.position.set(0, 0.95, 0);
+                laserBeam.visible = false;
+                scene.add(laserBeam);
+
+                plasmaGlow = new THREE.Mesh(
+                    new THREE.CylinderGeometry(1.3, 0.6, 1.6, 24, 1, true),
+                    new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+                );
+                plasmaGlow.position.set(0, 0.9, 0);
+                plasmaGlow.visible = false;
+                scene.add(plasmaGlow);
+
+                let drag = false, lx = 0, ly = 0;
+                canvas.onpointerdown = (e) => { drag = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = "grabbing"; };
+                window.addEventListener("pointerup", () => { drag = false; canvas.style.cursor = "grab"; });
+                canvas.onpointermove = (e) => {
+                    if (!drag) return;
+                    camTheta -= (e.clientX - lx) * 0.01;
+                    camPhi = Math.max(0.4, Math.min(1.45, camPhi - (e.clientY - ly) * 0.01));
+                    lx = e.clientX; ly = e.clientY;
+                    updateCam();
+                };
+                document.getElementById("fabCamRoom").onclick = () => { camTheta = 0.55; camPhi = 1.18; camDist = 6.2; updateCam(); };
+                document.getElementById("fabCamWafer").onclick = () => { camTheta = 0.15; camPhi = 0.55; camDist = 3.2; updateCam(); };
+
+                let t = 0;
+                const loop = () => {
+                    if (!document.getElementById("fab3dCanvas")) return;
+                    requestAnimationFrame(loop);
+                    t += 0.04;
+                    if (fabStage === 2) waferGrp.rotation.y += 0.28;
+                    else waferGrp.rotation.y += 0.008;
+                    robotArm.rotation.y = Math.sin(t * 0.6) * 0.28;
+                    if (fabStage === 3) {
+                        laserBeam.visible = true;
+                        laserBeam.position.x = Math.sin(t * 2.4) * 0.9;
+                        laserBeam.position.z = Math.cos(t * 1.7) * 0.6;
+                    } else laserBeam.visible = false;
+                    plasmaGlow.visible = (fabStage === 4);
+                    renderer.render(scene, camera);
+                };
+                loop();
             };
 
-            const setStage = (s, msg) => {
-                stage = s;
+            const setFab = (s, msg) => {
+                fabStage = s;
                 document.getElementById("fabHudOverlay").textContent = msg;
-                [1, 2, 3, 4, 5].forEach(i => {
-                    const b = document.getElementById("fabStep" + i);
-                    if (b) b.className = i === s ? "btn btn-primary" : "btn btn-outline";
-                });
-                if (s === 2) {
-                    let ticks = 0;
-                    const spin = () => {
-                        spinAngle += 0.35;
-                        drawWafer();
-                        if (++ticks < 24 && stage === 2) animReq = requestAnimationFrame(spin);
-                    };
-                    spin();
-                } else if (s === 3) {
-                    laserY = 20;
-                    const scan = () => {
-                        laserY += 6;
-                        drawWafer();
-                        if (laserY < 280 && stage === 3) animReq = requestAnimationFrame(scan);
-                        else { laserY = -1; drawWafer(); }
-                    };
-                    scan();
-                } else {
-                    drawWafer();
+                [1,2,3,4,5].forEach(i => { const b = document.getElementById("fabStep" + i); if (b) b.className = i === s ? "btn btn-primary" : "btn btn-outline"; });
+                if (waferMesh) {
+                    if (s === 1) waferMesh.material.color.setHex(0xcbd5e1);
+                    else if (s === 2) waferMesh.material.color.setHex(0x2563eb);
+                    else if (s === 3) { waferMesh.material.color.setHex(0x4f46e5); gridWire.visible = true; }
+                    else if (s >= 4) { waferMesh.material.color.setHex(0x06b6d4); gridWire.visible = true; }
                 }
             };
-
-            document.getElementById("fabStep1").onclick = () => setStage(1, "المرحلة 1/5: تم تقطيع البلورة إلى قرص ويفر 300mm وصقله كالمرآة!");
-            document.getElementById("fabStep2").onclick = () => setStage(2, "المرحلة 2/5: دوران 3000 RPM وطلاء الويفر بمادة حساسة للأشعة UV.");
-            document.getElementById("fabStep3").onclick = () => setStage(3, "المرحلة 3/5: ليزر EUV 13.5nm يطبع مليارات الترانزستورات على كل شريحة!");
-            document.getElementById("fabStep4").onclick = () => setStage(4, "المرحلة 4/5: تم حقن الأيونات وبناء بوابات CMOS وطبقات النحاس.");
-            document.getElementById("fabStep5").onclick = () => setStage(5, "المرحلة 5/5: ✅ القرص جاهز! اضغط على أي مربع (شريحة) على الويفر لفحصه بالمجهر.");
-
-            canvas.onclick = (ev) => {
-                const rect = canvas.getBoundingClientRect();
-                const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
-                const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
-                const cx = canvas.width / 2, cy = canvas.height / 2;
-                if (Math.hypot(sx - cx, sy - cy) <= 122 && stage >= 3) {
-                    const step = 22;
-                    const gx = cx - 122 + Math.floor((sx - (cx - 122)) / step) * step;
-                    const gy = cy - 122 + Math.floor((sy - (cy - 122)) / step) * step;
-                    selectedDie = { x: gx, y: gy };
-                    if (stage < 5) stage = 5;
-                    drawWafer();
-                    document.getElementById("fabHudOverlay").textContent = "🔬 تم تحديد الشريحة بنجاح — استكشف مكوناتها الداخلية على اليسار!";
-                }
-            };
+            document.getElementById("fabStep1").onclick = () => setFab(1, "1/5: الذراع الآلية وضعت الويفر المصقول على الحامل!");
+            document.getElementById("fabStep2").onclick = () => setFab(2, "2/5: دوران 3000 RPM لطلاء المادة الضوئية تحت الإضاءة الصفراء!");
+            document.getElementById("fabStep3").onclick = () => setFab(3, "3/5: ماكينة ZEISS EUV تسقط أشعة 13.5nm لطباعة الترانزستورات!");
+            document.getElementById("fabStep4").onclick = () => setFab(4, "4/5: تشغيل بلازما الحفر وحقن الأيونات وبناء 80 طبقة نحاس!");
+            document.getElementById("fabStep5").onclick = () => setFab(5, "5/5: ✅ الشريحة جاهزة ومختبرة — استكشف وحداتها في المجهر!");
 
             const blkDetails = {
-                cpu: "🧠 <b>16x CPU Cores (28 مليار ترانزستور):</b> تنفيذ التعليمات المنطقية والحسابية (Fetch-Decode-Execute) بتردد 5.7GHz.",
-                npu: "⚡ <b>AI Tensor NPU (42 مليار ترانزستور):</b> مصفوفة ضرب المصفوفات لتسريع الشبكات العصبية والذكاء الاصطناعي التوليدي.",
-                gpu: "🎮 <b>GPU Shader Array (35 مليار ترانزستور):</b> آلاف الأنوية المتوازية للرسوميات 3D ومعالجة الفيديو.",
-                sram: "💾 <b>L3 Cache SRAM (128MB فائق السرعة):</b> ذاكرة ملاصقة للمعالج بزمن وصول أقل من 10 نانوثانية."
+                cpu: "🧠 <b>16x CPU Cores (28B Transistors):</b> تنفيذ التعليمات بتردد 5.7GHz.",
+                npu: "⚡ <b>AI Tensor NPU (42B Transistors):</b> تسريع الشبكات العصبية والـ GenAI.",
+                gpu: "🎮 <b>GPU Shaders (35B Transistors):</b> معالجة 3D والرسوميات المتوازية.",
+                sram: "💾 <b>L3 Cache SRAM (128MB):</b> ذاكرة ملاصقة للمعالج بأقل زمن وصول."
             };
             document.querySelectorAll("#fabDieBlocks button").forEach(b => {
-                b.onclick = () => {
-                    document.getElementById("fabBlockInfo").innerHTML = blkDetails[b.getAttribute("data-blk")];
-                };
+                b.onclick = () => { document.getElementById("fabBlockInfo").innerHTML = blkDetails[b.getAttribute("data-blk")]; };
             });
-
             const updateNm = () => {
                 const idx = +document.getElementById("fabNmSlider").value;
                 document.getElementById("fabNmVal").textContent = nodes[idx].name;
@@ -3749,7 +3927,14 @@ for msg, actual in samples:
             };
             document.getElementById("fabNmSlider").oninput = updateNm;
             updateNm();
-            drawWafer();
+
+            if (window.THREE) init3dCleanroom();
+            else {
+                const sc = document.createElement("script");
+                sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+                sc.onload = init3dCleanroom;
+                document.head.appendChild(sc);
+            }
         } else if (toolType === "edgeCloud") {
             tag.textContent = "📡 مختبر الحوسبة الطرفية (Edge Computing vs Cloud)";
             title.textContent = "محاكي الحوسبة الطرفية (Edge AI) مقابل السحابة";
