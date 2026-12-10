@@ -3545,60 +3545,211 @@ for msg, actual in samples:
             };
             renderCase();
         } else if (toolType === "chipFab") {
-            tag.textContent = "🏭 مصنع أشباه الموصلات (Semiconductor Fab)";
-            title.textContent = "كيف تُصنع الشرائح الإلكترونية؟ (من الرمل إلى معالج 3nm)";
+            tag.textContent = "🏭 مصنع الرقائق التفاعلي • صناعة + مجهر إلكتروني";
+            title.textContent = "اصنع شريحتك السيليكونية واستكشفها تحت المجهر الإلكتروني (EUV 2nm)";
             body.innerHTML = `
-                <div style="display:flex;gap:10px;align-items:center;background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;">
-                    <div style="display:flex;gap:6px;flex-shrink:0;">
-                        <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ماكينة EUV لتصنيع الشرائح" style="width:74px;height:56px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
-                        <img src="https://cdn.prod.website-files.com/60a3c1fc44c5715c395770e7/6643184f48aeb19697cf5a38_From%20Wafer%20Manufacturing%20to%20Microchips.webp" alt="رقاقة سيليكون حقيقية" style="width:74px;height:56px;object-fit:cover;border-radius:8px;" onerror="this.style.display='none'">
+                <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:12px;align-items:start;" class="pc-ws-grid">
+                    <div>
+                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;text-align:center;">
+                            <canvas id="fabWaferCanvas" width="340" height="300" style="width:100%;max-width:340px;height:auto;cursor:crosshair;border-radius:12px;"></canvas>
+                            <div id="fabHudOverlay" style="margin-top:6px;font-family:monospace;font-size:.76rem;color:#38bdf8;font-weight:800;">المرحلة 0/5: جاهز لبدء تصنيع قرص السيليكون 300mm</div>
+                        </div>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                            <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.73rem;padding:7px 5px;">1️⃣ تقطيع وصقل</button>
+                            <button type="button" class="btn btn-outline" id="fabStep2" style="flex:1;font-size:.73rem;padding:7px 5px;">2️⃣ طلاء ضوئي</button>
+                            <button type="button" class="btn btn-outline" id="fabStep3" style="flex:1;font-size:.73rem;padding:7px 5px;">3️⃣ ليزر EUV</button>
+                            <button type="button" class="btn btn-outline" id="fabStep4" style="flex:1;font-size:.73rem;padding:7px 5px;">4️⃣ تطعيم CMOS</button>
+                            <button type="button" class="btn btn-outline" id="fabStep5" style="flex:1;font-size:.73rem;padding:7px 5px;">5️⃣ فحص بالمجهر</button>
+                        </div>
                     </div>
-                    <div style="font-size:.8rem;line-height:1.45;">
-                        <strong>خط تصنيع الرقائق (Fab Pipeline)</strong><br>
-                        <span style="color:var(--text-muted);">اضغط على أي مرحلة لتشاهد كيف يتحول رمل الكوارتز إلى مليارات الترانزستورات:</span>
+                    <div style="display:grid;gap:8px;">
+                        <div style="display:flex;gap:8px;align-items:center;background:#0f172a;padding:8px;border-radius:12px;border:1px solid #334155;">
+                            <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ZEISS EUV" style="width:74px;height:52px;object-fit:cover;border-radius:8px;flex-shrink:0;">
+                            <div style="font-size:.74rem;color:#e2e8f0;line-height:1.4;">
+                                <b style="color:#38bdf8;">غرفة نظافة ZEISS EUV</b><br>أكمل المراحل 1←5 ثم اضغط على أي شريحة (Die) على القرص لاستكشافها بالمجهر!
+                            </div>
+                        </div>
+                        <div style="background:#020617;border-radius:14px;border:1.5px solid #a855f7;padding:10px;color:#e2e8f0;">
+                            <div style="font-size:.8rem;font-weight:800;color:#c084fc;margin-bottom:6px;">🔬 مستكشف الشريحة الداخلي (Die Microscope)</div>
+                            <div id="fabDieBlocks" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                                <button type="button" data-blk="cpu" style="padding:7px;border-radius:8px;border:1px solid #3b82f6;background:#172554;color:#93c5fd;font-size:.72rem;font-weight:800;cursor:pointer;">🧠 16x CPU Cores</button>
+                                <button type="button" data-blk="npu" style="padding:7px;border-radius:8px;border:1px solid #a855f7;background:#3b0764;color:#e9d5ff;font-size:.72rem;font-weight:800;cursor:pointer;">⚡ AI Tensor NPU</button>
+                                <button type="button" data-blk="gpu" style="padding:7px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#6ee7b7;font-size:.72rem;font-weight:800;cursor:pointer;">🎮 GPU Shaders</button>
+                                <button type="button" data-blk="sram" style="padding:7px;border-radius:8px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;font-size:.72rem;font-weight:800;cursor:pointer;">💾 L3 Cache SRAM</button>
+                            </div>
+                            <div id="fabBlockInfo" style="margin-top:8px;font-size:.75rem;color:#cbd5e1;line-height:1.5;min-height:48px;">اضغط على أي وحدة داخل الشريحة لمعرفة عدد الترانزستورات ووظيفتها.</div>
+                        </div>
+                        <div style="background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);">
+                            <label style="font-size:.78rem;font-weight:800;">🔬 دقة التصنيع: <span id="fabNmVal">2nm Angstrom</span>
+                                <input type="range" id="fabNmSlider" min="0" max="3" step="1" value="3" style="width:100%;margin-top:4px;">
+                            </label>
+                            <div id="fabNmStats" style="font-size:.74rem;color:var(--primary);font-weight:700;"></div>
+                        </div>
                     </div>
-                </div>
-                <div id="fabSteps" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"></div>
-                <div id="fabDetail" style="padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1.5px solid #38bdf8;font-size:.84rem;line-height:1.6;margin-bottom:10px;"></div>
-                <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
-                    <label style="font-size:.82rem;font-weight:800;">🔬 دقة التصنيع (Process Node): <span id="fabNmVal">3nm (GAAFET)</span>
-                        <input type="range" id="fabNmSlider" min="0" max="3" step="1" value="2" style="width:100%;margin-top:4px;">
-                    </label>
-                    <div id="fabNmStats" style="font-size:.78rem;color:var(--primary);font-weight:700;margin-top:4px;"></div>
                 </div>
             `;
-            const stages = [
-                { n: "1. تنقية الرمل", desc: "⛰️ استخلاص السيليكون من رمل الكوارتز وصهره عند 1425°C لتكوين بلورة نقية بنسبة 99.9999999%." },
-                { n: "2. تقطيع الويفر", desc: "💿 تقطيع البلورة إلى أقراص رقيقة جداً (Silicon Wafer 300mm) وصقلها لتصبح كالمرآة." },
-                { n: "3. الطباعة الضوئية", desc: "🔦 إسقاط أشعة فوق بنفسجية فائقة (EUV 13.5nm) عبر قناع الدوائر لطباعة مليارات الترانزستورات." },
-                { n: "4. الحفر والتطعيم", desc: "⚗️ إزالة الأجزاء الزائدة بالبلازما وحقن أيونات الفوسفور والبورون لتكوين بوابات (0 و 1)." },
-                { n: "5. طبقات النحاس", desc: "🔌 بناء أكثر من 80 طبقة أسلاك نحاسية مجهرية تربط الترانزستورات معاً كمدينة عملاقة." },
-                { n: "6. التغليف والاختبار", desc: "📦 تقطيع القرص إلى شرائح فردية (Dies)، اختبارها، وتغليفها في المعالج النهائي الجاهز للكيسة." }
-            ];
-            let cur = 0;
-            const renderFab = () => {
-                document.getElementById("fabSteps").innerHTML = stages.map((s, i) => `
-                    <button type="button" data-fi="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === cur ? '#38bdf8' : 'var(--border-color)'};background:${i === cur ? 'rgba(56,189,248,0.16)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.74rem;font-weight:800;cursor:pointer;">${s.n}</button>
-                `).join("");
-                document.getElementById("fabDetail").innerHTML = `<strong style="color:#38bdf8;">${stages[cur].n}:</strong><br>${stages[cur].desc}`;
-                document.querySelectorAll("#fabSteps button").forEach(b => {
-                    b.onclick = () => { cur = +b.getAttribute("data-fi"); renderFab(); };
-                });
-            };
+
+            const canvas = document.getElementById("fabWaferCanvas");
+            const ctx = canvas.getContext("2d");
+            let stage = 0; // 0..5
+            let laserY = -1;
+            let spinAngle = 0;
+            let selectedDie = null;
+            let animReq = null;
+
             const nodes = [
-                { name: "14nm (2015)", density: "37 مليون ترانزستور/مم² • أداء تقليدي" },
-                { name: "7nm (2019)", density: "96 مليون ترانزستور/مم² • كفاءة طاقة عالية" },
-                { name: "3nm GAAFET (2025)", density: "290 مليون ترانزستور/مم² • سرعة فائقة للـ AI" },
-                { name: "2nm Angstrom (2027)", density: "450+ مليون ترانزستور/مم² • جيل الذكاء الاصطناعي القادم" }
+                { name: "14nm FinFET", density: "37M ترانزستور/مم² • 48 TOPS" },
+                { name: "7nm DUV", density: "96M ترانزستور/مم² • 180 TOPS" },
+                { name: "3nm GAAFET", density: "290M ترانزستور/مم² • 850 TOPS" },
+                { name: "2nm Angstrom", density: "460M+ ترانزستور/مم² • 1500 AI TOPS" }
             ];
+
+            const drawWafer = () => {
+                const w = canvas.width, h = canvas.height;
+                const cx = w / 2, cy = h / 2, r = 122;
+                ctx.clearRect(0, 0, w, h);
+
+                // Cleanroom dark grid
+                ctx.fillStyle = "#020617";
+                ctx.fillRect(0, 0, w, h);
+
+                // Wafer base disc with iridescent gradient
+                const grad = ctx.createRadialGradient(cx - 35, cy - 35, 10, cx, cy, r);
+                if (stage === 0) {
+                    grad.addColorStop(0, "#475569"); grad.addColorStop(1, "#1e293b");
+                } else if (stage === 1) {
+                    grad.addColorStop(0, "#cbd5e1"); grad.addColorStop(0.5, "#64748b"); grad.addColorStop(1, "#334155");
+                } else if (stage === 2) {
+                    grad.addColorStop(0, "#38bdf8"); grad.addColorStop(0.6, "#1d4ed8"); grad.addColorStop(1, "#0f172a");
+                } else {
+                    grad.addColorStop(0, "#818cf8"); grad.addColorStop(0.4, "#06b6d4"); grad.addColorStop(0.8, "#7c3aed"); grad.addColorStop(1, "#0f172a");
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = grad;
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = stage >= 3 ? "#38bdf8" : "#64748b";
+                ctx.stroke();
+                ctx.clip();
+
+                // Die Grid (visible from stage 3+)
+                if (stage >= 3) {
+                    const step = 22;
+                    for (let x = cx - r; x < cx + r; x += step) {
+                        for (let y = cy - r; y < cy + r; y += step) {
+                            const isSel = selectedDie && selectedDie.x === x && selectedDie.y === y;
+                            ctx.fillStyle = isSel ? "rgba(251,191,36,0.65)" : (stage >= 4 ? "rgba(16,185,129,0.28)" : "rgba(56,189,248,0.22)");
+                            ctx.fillRect(x + 1, y + 1, step - 2, step - 2);
+                            ctx.strokeStyle = isSel ? "#fbbf24" : "rgba(255,255,255,0.28)";
+                            ctx.lineWidth = isSel ? 2 : 0.7;
+                            ctx.strokeRect(x + 1, y + 1, step - 2, step - 2);
+                        }
+                    }
+                }
+
+                // Spin coating swirl at stage 2
+                if (stage === 2) {
+                    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 45, spinAngle, spinAngle + 2.2);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 85, -spinAngle, -spinAngle + 2.2);
+                    ctx.stroke();
+                }
+
+                // EUV Laser sweep at stage 3
+                if (laserY >= 0 && laserY <= h) {
+                    ctx.fillStyle = "rgba(192,132,252,0.55)";
+                    ctx.fillRect(0, laserY - 4, w, 8);
+                    ctx.fillStyle = "#fff";
+                    ctx.fillRect(0, laserY - 1, w, 2);
+                }
+                ctx.restore();
+
+                // Microscope crosshair if die selected
+                if (selectedDie && stage >= 5) {
+                    ctx.strokeStyle = "#fbbf24";
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(selectedDie.x, selectedDie.y, 22, 22);
+                }
+            };
+
+            const setStage = (s, msg) => {
+                stage = s;
+                document.getElementById("fabHudOverlay").textContent = msg;
+                [1, 2, 3, 4, 5].forEach(i => {
+                    const b = document.getElementById("fabStep" + i);
+                    if (b) b.className = i === s ? "btn btn-primary" : "btn btn-outline";
+                });
+                if (s === 2) {
+                    let ticks = 0;
+                    const spin = () => {
+                        spinAngle += 0.35;
+                        drawWafer();
+                        if (++ticks < 24 && stage === 2) animReq = requestAnimationFrame(spin);
+                    };
+                    spin();
+                } else if (s === 3) {
+                    laserY = 20;
+                    const scan = () => {
+                        laserY += 6;
+                        drawWafer();
+                        if (laserY < 280 && stage === 3) animReq = requestAnimationFrame(scan);
+                        else { laserY = -1; drawWafer(); }
+                    };
+                    scan();
+                } else {
+                    drawWafer();
+                }
+            };
+
+            document.getElementById("fabStep1").onclick = () => setStage(1, "المرحلة 1/5: تم تقطيع البلورة إلى قرص ويفر 300mm وصقله كالمرآة!");
+            document.getElementById("fabStep2").onclick = () => setStage(2, "المرحلة 2/5: دوران 3000 RPM وطلاء الويفر بمادة حساسة للأشعة UV.");
+            document.getElementById("fabStep3").onclick = () => setStage(3, "المرحلة 3/5: ليزر EUV 13.5nm يطبع مليارات الترانزستورات على كل شريحة!");
+            document.getElementById("fabStep4").onclick = () => setStage(4, "المرحلة 4/5: تم حقن الأيونات وبناء بوابات CMOS وطبقات النحاس.");
+            document.getElementById("fabStep5").onclick = () => setStage(5, "المرحلة 5/5: ✅ القرص جاهز! اضغط على أي مربع (شريحة) على الويفر لفحصه بالمجهر.");
+
+            canvas.onclick = (ev) => {
+                const rect = canvas.getBoundingClientRect();
+                const sx = (ev.clientX - rect.left) * (canvas.width / rect.width);
+                const sy = (ev.clientY - rect.top) * (canvas.height / rect.height);
+                const cx = canvas.width / 2, cy = canvas.height / 2;
+                if (Math.hypot(sx - cx, sy - cy) <= 122 && stage >= 3) {
+                    const step = 22;
+                    const gx = cx - 122 + Math.floor((sx - (cx - 122)) / step) * step;
+                    const gy = cy - 122 + Math.floor((sy - (cy - 122)) / step) * step;
+                    selectedDie = { x: gx, y: gy };
+                    if (stage < 5) stage = 5;
+                    drawWafer();
+                    document.getElementById("fabHudOverlay").textContent = "🔬 تم تحديد الشريحة بنجاح — استكشف مكوناتها الداخلية على اليسار!";
+                }
+            };
+
+            const blkDetails = {
+                cpu: "🧠 <b>16x CPU Cores (28 مليار ترانزستور):</b> تنفيذ التعليمات المنطقية والحسابية (Fetch-Decode-Execute) بتردد 5.7GHz.",
+                npu: "⚡ <b>AI Tensor NPU (42 مليار ترانزستور):</b> مصفوفة ضرب المصفوفات لتسريع الشبكات العصبية والذكاء الاصطناعي التوليدي.",
+                gpu: "🎮 <b>GPU Shader Array (35 مليار ترانزستور):</b> آلاف الأنوية المتوازية للرسوميات 3D ومعالجة الفيديو.",
+                sram: "💾 <b>L3 Cache SRAM (128MB فائق السرعة):</b> ذاكرة ملاصقة للمعالج بزمن وصول أقل من 10 نانوثانية."
+            };
+            document.querySelectorAll("#fabDieBlocks button").forEach(b => {
+                b.onclick = () => {
+                    document.getElementById("fabBlockInfo").innerHTML = blkDetails[b.getAttribute("data-blk")];
+                };
+            });
+
             const updateNm = () => {
                 const idx = +document.getElementById("fabNmSlider").value;
                 document.getElementById("fabNmVal").textContent = nodes[idx].name;
                 document.getElementById("fabNmStats").textContent = "⚡ الكثافة: " + nodes[idx].density;
             };
             document.getElementById("fabNmSlider").oninput = updateNm;
-            renderFab();
             updateNm();
+            drawWafer();
         } else if (toolType === "edgeCloud") {
             tag.textContent = "📡 مختبر الحوسبة الطرفية (Edge Computing vs Cloud)";
             title.textContent = "محاكي الحوسبة الطرفية (Edge AI) مقابل السحابة";
