@@ -862,6 +862,7 @@ function injectProChatbotUI() {
         settingsDrawer.innerHTML = `
             <button type="button" class="pro-tool-btn" onclick="toggleAvatarPanel()">🖼️ صورة المساعد</button>
             <button type="button" class="pro-tool-btn" onclick="exportChatTranscript()">📄 تصدير المحادثة</button>
+            <button type="button" class="pro-tool-btn" onclick="testLiveCloudServers()">🌐 فحص السيرفرات</button>
             <button type="button" class="pro-tool-btn" onclick="toggleApiKeyPanel()">🔒 مفتاح API</button>
         `;
         chatWin.insertBefore(settingsDrawer, messagesBox);
@@ -882,7 +883,7 @@ function injectProChatbotUI() {
         apiPanel.id = 'proApiPanel';
         apiPanel.className = 'pro-api-panel';
         apiPanel.innerHTML = `
-            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini (AIza...) أو OpenAI (sk-...)">
+            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini (AIza) أو Groq (gsk_) أو OpenAI (sk-)">
             <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
             <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر Gemini أو OpenAI أو البروكسي">🔍 فحص</button>
             <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
@@ -1184,6 +1185,49 @@ function lockApiPanel() {
     const panel = document.getElementById('proApiPanel');
     if (panel) panel.classList.remove('open');
     appendSystemNotice('🔒 تم قفل لوحة API بنجاح.');
+}
+
+async function testLiveCloudServers() {
+    appendSystemNotice('🌐 جاري فحص اتصال السيرفرات المجانية من شبكتك...');
+    const checks = [
+        {
+            name: 'Pollinations GET',
+            run: () => fetchWithTimeout('https://text.pollinations.ai/hi?model=openai', { method: 'GET' }, 5000).then(r => r.ok)
+        },
+        {
+            name: 'Pollinations POST',
+            run: () => fetchWithTimeout('https://text.pollinations.ai/openai', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: 'openai', messages: [{ role: 'user', content: 'hi' }] })
+            }, 5000).then(r => r.ok)
+        },
+        {
+            name: 'LLM7 AI',
+            run: () => fetchWithTimeout('https://api.llm7.io/v1/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: 'gpt-4o-mini', messages: [{ role: 'user', content: 'hi' }], max_tokens: 10 })
+            }, 5000).then(r => r.ok)
+        },
+        {
+            name: 'HackClub AI',
+            run: () => fetchWithTimeout('https://ai.hackclub.com/chat/completions', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: 'qwen/qwen3-32b', messages: [{ role: 'user', content: 'hi' }], max_tokens: 10 })
+            }, 5000).then(r => r.ok)
+        }
+    ];
+    const results = await Promise.all(checks.map(async c => {
+        try {
+            const ok = await c.run();
+            return `${ok ? '✅' : '❌'} ${c.name}`;
+        } catch (_) {
+            return `❌ ${c.name}`;
+        }
+    }));
+    appendSystemNotice('نتيجة الفحص من جهازك:\n' + results.join(' | '));
 }
 
 async function testOpenAiApiKey() {
@@ -1698,6 +1742,22 @@ async function sendOpenAiRequest(modelName, apiKey, payload, stream, signal) {
         });
     }
 
+    const isGroqKey = Boolean(apiKey && apiKey.startsWith('gsk_'));
+    if (isGroqKey) {
+        return await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            signal,
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + apiKey
+            },
+            body: JSON.stringify({
+                ...payload,
+                model: 'llama-3.3-70b-versatile'
+            })
+        });
+    }
+
     const useProxy = Boolean(AI_PROXY_URL && !apiKey);
     const url = useProxy ? AI_PROXY_URL : 'https://api.openai.com/v1/chat/completions';
     const headers = { 'Content-Type': 'application/json' };
@@ -2160,7 +2220,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 15000 : 12000);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 18000 : 16000);
             let raced = null;
             try {
                 raced = await queryGlobalCloudRace(
