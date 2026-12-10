@@ -3338,86 +3338,167 @@ for msg, actual in samples:
             document.getElementById("devColorPicker").addEventListener("input", updateColor);
             updateColor();
         } else if (toolType === "pcBuilder") {
-            tag.textContent = "🖥️ الكيسة الحقيقية • جرافيك عالي";
-            title.textContent = "تجميع وتشغيل الكيسة الحقيقية (ركّب وشيل القطع بالصور الحقيقية)";
+            tag.textContent = "🖥️ محطة تجميع الهاردوير الحقيقية • Drag & Drop + BIOS + Telemetry";
+            title.textContent = "ورشة تجميع وتشغيل الكمبيوتر الحقيقية (سحب وإفلات + أصوات BIOS + ضغط AI)";
             body.innerHTML = `
                 <style>
-                    @keyframes pcRgbPulse { 0%,100% { box-shadow: 0 0 22px rgba(6,182,212,0.55), inset 0 0 18px rgba(139,92,246,0.35); } 50% { box-shadow: 0 0 36px rgba(236,72,153,0.7), inset 0 0 28px rgba(56,189,248,0.45); } }
+                    @keyframes pcFanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                    @keyframes pcRgbPulse { 0%,100% { box-shadow: 0 0 24px rgba(6,182,212,0.55); } 50% { box-shadow: 0 0 40px rgba(236,72,153,0.75); } }
+                    .pc-ws-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; align-items: start; }
+                    @media (max-width: 780px) { .pc-ws-grid { grid-template-columns: 1fr; } }
                     .pc-stage-on { animation: pcRgbPulse 2s infinite; border-color: #38bdf8 !important; }
-                    .pc-hot-slot { position: absolute; border-radius: 10px; border: 2px dashed rgba(255,255,255,0.45); background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all .22s ease; }
-                    .pc-hot-slot:hover { transform: scale(1.04); border-color: #38bdf8; }
-                    .pc-hot-slot.installed { border-style: solid; border-color: #10b981; background: rgba(6,78,59,0.55); box-shadow: 0 0 14px rgba(16,185,129,0.45); }
-                    .pc-hot-slot img { width: 100%; height: 100%; object-fit: cover; }
-                    .pc-hot-label { position: absolute; bottom: 2px; left: 4px; right: 4px; background: rgba(2,6,23,0.82); color: #fff; font-size: .62rem; font-weight: 800; text-align: center; border-radius: 5px; padding: 1px 3px; }
+                    .pc-hot-slot { position: absolute; border-radius: 10px; border: 2px dashed rgba(255,255,255,0.5); background: rgba(15,23,42,0.72); backdrop-filter: blur(4px); cursor: pointer; display: flex; align-items: center; justify-content: center; overflow: hidden; transition: all .2s ease; }
+                    .pc-hot-slot.drag-over { border-color: #fbbf24; background: rgba(251,191,36,0.28); transform: scale(1.06); }
+                    .pc-hot-slot.installed { border-style: solid; border-color: #10b981; background: rgba(6,78,59,0.55); box-shadow: 0 0 16px rgba(16,185,129,0.5); }
+                    .pc-hot-slot img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+                    .pc-hot-label { position: absolute; bottom: 2px; left: 3px; right: 3px; background: rgba(2,6,23,0.86); color: #fff; font-size: .62rem; font-weight: 800; text-align: center; border-radius: 4px; padding: 1px 3px; pointer-events: none; }
+                    .pc-fan-overlay { position: absolute; width: 46px; height: 46px; border-radius: 50%; border: 2px solid rgba(56,189,248,0.4); display: flex; align-items: center; justify-content: center; pointer-events: none; opacity: 0.35; }
+                    .pc-fan-overlay.spinning { opacity: 1; border-color: #38bdf8; box-shadow: 0 0 14px rgba(56,189,248,0.7); }
+                    .pc-fan-overlay.spinning svg { animation: pcFanSpin var(--fan-spd, 0.5s) linear infinite; }
+                    .pc-led-row { display: flex; gap: 8px; flex-wrap: wrap; padding: 7px 10px; background: #020617; border-radius: 10px; border: 1px solid #1e293b; font-size: .72rem; font-family: monospace; color: #94a3b8; }
+                    .pc-led-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-left: 4px; background: #334155; }
+                    .pc-led-dot.ok { background: #10b981; box-shadow: 0 0 8px #10b981; }
+                    .pc-led-dot.err { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
                 </style>
-                <div id="pcRealStage" style="position:relative;width:100%;height:265px;border-radius:16px;overflow:hidden;border:2px solid #334155;background:#020617 url('https://modecom.com/cdn/shop/files/Stellar_Plus_8F_Black_0C_glowne_f17b846e-d2e3-42e6-9133-b92e3e77e9c8.jpg?v=1777979287') center/cover no-repeat;margin-bottom:10px;">
-                    <div style="position:absolute;inset:0;background:radial-gradient(circle at center, rgba(15,23,42,0.25), rgba(2,6,23,0.78));pointer-events:none;"></div>
-                    <!-- CPU Slot -->
-                    <div class="pc-hot-slot" data-slot="cpu" id="hotCpu" style="top:22%;left:32%;width:72px;height:66px;" title="تركيب / فك المعالج CPU"></div>
-                    <!-- RAM Slot -->
-                    <div class="pc-hot-slot" data-slot="ram" id="hotRam" style="top:20%;left:52%;width:52px;height:74px;" title="تركيب / فك الرامات DDR5"></div>
-                    <!-- NVMe SSD Slot -->
-                    <div class="pc-hot-slot" data-slot="ssd" id="hotSsd" style="top:50%;left:32%;width:108px;height:30px;" title="تركيب / فك قرص NVMe SSD"></div>
-                    <!-- GPU RTX Slot -->
-                    <div class="pc-hot-slot" data-slot="gpu" id="hotGpu" style="top:64%;left:22%;width:168px;height:52px;" title="تركيب / فك كرت الشاشة RTX"></div>
-                    <!-- PSU Slot -->
-                    <div class="pc-hot-slot" data-slot="psu" id="hotPsu" style="bottom:8px;left:12px;width:118px;height:46px;" title="تركيب / فك مزود الطاقة PSU"></div>
-                    <!-- Power Button -->
-                    <button type="button" id="pcCasePowerBtn" style="position:absolute;bottom:10px;right:12px;z-index:5;padding:9px 14px;border-radius:999px;border:2px solid #fbbf24;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-family:inherit;font-size:.8rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.5);">⏻ تشغيل الكيسة</button>
+                <div class="pc-ws-grid">
+                    <div>
+                        <div id="pcRealStage" style="position:relative;width:100%;height:330px;border-radius:16px;overflow:hidden;border:2px solid #334155;background:#020617 url('https://modecom.com/cdn/shop/files/Stellar_Plus_8F_Black_0C_glowne_f17b846e-d2e3-42e6-9133-b92e3e77e9c8.jpg?v=1777979287') center/cover no-repeat;margin-bottom:8px;">
+                            <div style="position:absolute;inset:0;background:radial-gradient(circle at center, rgba(15,23,42,0.18), rgba(2,6,23,0.75));pointer-events:none;"></div>
+                            <!-- Spinning Fan Overlays -->
+                            <div class="pc-fan-overlay" id="pcFan1" style="top:14%;right:12%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#38bdf8"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
+                            <div class="pc-fan-overlay" id="pcFan2" style="top:38%;right:12%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#a855f7"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
+                            <div class="pc-fan-overlay" id="pcFan3" style="top:20%;left:6%;"><svg viewBox="0 0 24 24" width="32" height="32" fill="#ec4899"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
+                            <!-- Hardware Slots (Click OR Drop) -->
+                            <div class="pc-hot-slot" data-slot="cpu" id="hotCpu" style="top:22%;left:30%;width:82px;height:74px;"></div>
+                            <div class="pc-hot-slot" data-slot="ram" id="hotRam" style="top:20%;left:51%;width:58px;height:80px;"></div>
+                            <div class="pc-hot-slot" data-slot="ssd" id="hotSsd" style="top:49%;left:30%;width:120px;height:32px;"></div>
+                            <div class="pc-hot-slot" data-slot="gpu" id="hotGpu" style="top:62%;left:20%;width:190px;height:58px;"></div>
+                            <div class="pc-hot-slot" data-slot="psu" id="hotPsu" style="bottom:10px;left:12px;width:130px;height:50px;"></div>
+                            <!-- Power & Stress Buttons -->
+                            <div style="position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:5;">
+                                <button type="button" id="pcStressBtn" style="padding:8px 10px;border-radius:999px;border:1.5px solid #f97316;background:#431407;color:#fdba74;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;display:none;">🔥 ضغط AI</button>
+                                <button type="button" id="pcCasePowerBtn" style="padding:8px 14px;border-radius:999px;border:2px solid #fbbf24;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;font-family:inherit;font-size:.78rem;font-weight:900;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,0.6);">⏻ تشغيل الكيسة</button>
+                            </div>
+                        </div>
+                        <div class="pc-led-row" id="pcDiagLeds">
+                            <span><i class="pc-led-dot" id="ledCpu"></i>CPU</span>
+                            <span><i class="pc-led-dot" id="ledRam"></i>DRAM</span>
+                            <span><i class="pc-led-dot" id="ledGpu"></i>VGA</span>
+                            <span><i class="pc-led-dot" id="ledSsd"></i>BOOT</span>
+                            <span style="margin-right:auto;color:#38bdf8;" id="pcTelemetryTxt">⚡ 0W | 🌡️ 26°C | 🌀 0 RPM</span>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-size:.78rem;font-weight:800;color:var(--text-muted);margin-bottom:6px;">اسحب القطعة للكيسة أو اضغط لتركيبها / فكها:</div>
+                        <div style="display:grid;gap:7px;margin-bottom:8px;" id="pcPartsGrid"></div>
+                        <div id="pcConsoleOut" style="padding:10px;border-radius:12px;background:#020617;color:#38bdf8;font-family:monospace;font-size:.74rem;line-height:1.55;border:1px solid #334155;min-height:92px;"></div>
+                    </div>
                 </div>
-                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px;margin-bottom:10px;" id="pcPartsGrid"></div>
-                <div id="pcConsoleOut" style="padding:10px 12px;border-radius:12px;background:#0f172a;color:#38bdf8;font-family:monospace;font-size:.78rem;line-height:1.55;border:1px solid #334155;"></div>
             `;
+
+            const playHwBeep = (freq, dur, count = 1) => {
+                try {
+                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    for (let i = 0; i < count; i++) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = "square";
+                        osc.frequency.value = freq;
+                        gain.gain.setValueAtTime(0.05, ctx.currentTime + i * (dur + 0.08));
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * (dur + 0.08) + dur);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(ctx.currentTime + i * (dur + 0.08));
+                        osc.stop(ctx.currentTime + i * (dur + 0.08) + dur);
+                    }
+                } catch (_) {}
+            };
+
             const parts = [
-                { id: "cpu", hotId: "hotCpu", label: "معالج Ryzen 9000", spec: "16-Core AI CPU", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=600&auto=format&fit=crop" },
-                { id: "ram", hotId: "hotRam", label: "رامات DDR5 RGB", spec: "32GB 6000MT/s", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460" },
-                { id: "gpu", hotId: "hotGpu", label: "كرت RTX 4090 AI", spec: "1300+ AI TOPS", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" },
-                { id: "ssd", hotId: "hotSsd", label: "قرص NVMe SSD", spec: "M.2 PCIe Gen4", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png" },
-                { id: "psu", hotId: "hotPsu", label: "باور سبلاي PSU", spec: "850W Modular", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg" }
+                { id: "cpu", hotId: "hotCpu", watts: 120, label: "معالج Ryzen 9 9950X", spec: "16-Core • 120W", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=600&auto=format&fit=crop" },
+                { id: "ram", hotId: "hotRam", watts: 18, label: "رامات DDR5 RGB 32GB", spec: "6000MT/s • 18W", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460" },
+                { id: "gpu", hotId: "hotGpu", watts: 340, label: "كرت RTX 4090 AI", spec: "1321 TOPS • 340W", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" },
+                { id: "ssd", hotId: "hotSsd", watts: 8, label: "قرص NVMe Gen4 2TB", spec: "7400MB/s • 8W", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png" },
+                { id: "psu", hotId: "hotPsu", watts: 0, label: "باور MSI 850W Gold", spec: "ATX 3.0 Modular", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg" }
             ];
             const state = { cpu: false, ram: false, gpu: false, ssd: false, psu: false };
             let poweredOn = false;
+            let stressOn = false;
 
             const renderCase = (msg) => {
                 const count = Object.values(state).filter(Boolean).length;
                 if (count < 5 && poweredOn) {
                     poweredOn = false;
-                    msg = "⚠️ BEEP ERROR! تم فك قطعة أثناء التشغيل — تم فصل الطاقة فوراً لحماية القطع!";
+                    stressOn = false;
+                    playHwBeep(320, 0.14, 3);
+                    msg = "⚠️ BEEP x3! تم فك قطعة أثناء التشغيل — فصل الحماية تلقائياً!";
                 }
                 const stage = document.getElementById("pcRealStage");
                 if (stage) stage.classList.toggle("pc-stage-on", poweredOn);
+                const sBtn = document.getElementById("pcStressBtn");
+                if (sBtn) {
+                    sBtn.style.display = poweredOn ? "inline-block" : "none";
+                    sBtn.textContent = stressOn ? "❄️ إيقاف الضغط" : "🔥 ضغط AI";
+                }
                 const pBtn = document.getElementById("pcCasePowerBtn");
                 if (pBtn) {
                     pBtn.textContent = poweredOn ? "🟢 شغّال (إيقاف ⏻)" : "⏻ تشغيل الكيسة";
                     pBtn.style.borderColor = poweredOn ? "#10b981" : (count === 5 ? "#fbbf24" : "#ef4444");
                 }
+                [1, 2, 3].forEach(i => {
+                    const f = document.getElementById("pcFan" + i);
+                    if (f) {
+                        f.classList.toggle("spinning", poweredOn);
+                        f.style.setProperty("--fan-spd", stressOn ? "0.18s" : "0.55s");
+                    }
+                });
+                ["Cpu", "Ram", "Gpu", "Ssd"].forEach(k => {
+                    const dot = document.getElementById("led" + k);
+                    if (dot) dot.className = "pc-led-dot " + (poweredOn ? "ok" : (state[k.toLowerCase()] ? "" : "err"));
+                });
+                const watts = poweredOn ? (stressOn ? 510 : 145) : 0;
+                const temp = poweredOn ? (stressOn ? 74 : 38) : 26;
+                const rpm = poweredOn ? (stressOn ? 2400 : 1100) : 0;
+                const tel = document.getElementById("pcTelemetryTxt");
+                if (tel) tel.textContent = `⚡ ${watts}W | 🌡️ ${temp}°C | 🌀 ${rpm} RPM`;
+
                 parts.forEach(p => {
                     const slot = document.getElementById(p.hotId);
                     if (!slot) return;
                     slot.classList.toggle("installed", state[p.id]);
                     slot.innerHTML = state[p.id]
                         ? `<img src="${p.img}" alt="${p.label}"><span class="pc-hot-label">✅ ${p.label}</span>`
-                        : `<span style="color:#e2e8f0;font-size:.66rem;font-weight:800;text-align:center;padding:2px;">➕ ${p.label}</span>`;
+                        : `<span style="color:#e2e8f0;font-size:.66rem;font-weight:800;text-align:center;padding:2px;">➕ ${p.id.toUpperCase()}</span>`;
                 });
+
                 const grid = document.getElementById("pcPartsGrid");
                 grid.innerHTML = parts.map(p => `
-                    <button type="button" data-part="${p.id}" style="display:flex;align-items:center;gap:7px;padding:6px;border-radius:10px;border:1.5px solid ${state[p.id] ? '#10b981' : 'var(--border-color)'};background:${state[p.id] ? 'rgba(16,185,129,0.12)' : 'var(--bg-subcard)'};color:var(--text-main);cursor:pointer;text-align:right;font-family:inherit;">
-                        <img src="${p.img}" alt="${p.label}" style="width:38px;height:38px;object-fit:cover;border-radius:7px;flex-shrink:0;background:#0f172a;">
-                        <div style="min-width:0;">
-                            <div style="font-size:.73rem;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${state[p.id] ? '✅ ' : '➕ '}${p.label}</div>
-                            <div style="font-size:.64rem;color:var(--text-muted);">${state[p.id] ? 'اضغط للفك' : p.spec}</div>
+                    <div draggable="true" data-part="${p.id}" style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:10px;border:1.5px solid ${state[p.id] ? '#10b981' : 'var(--border-color)'};background:${state[p.id] ? 'rgba(16,185,129,0.12)' : 'var(--bg-subcard)'};color:var(--text-main);cursor:grab;user-select:none;">
+                        <img src="${p.img}" alt="${p.label}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;flex-shrink:0;background:#0f172a;pointer-events:none;">
+                        <div style="min-width:0;flex:1;">
+                            <div style="font-size:.76rem;font-weight:800;">${state[p.id] ? '✅ ' : '➕ '}${p.label}</div>
+                            <div style="font-size:.66rem;color:var(--text-muted);">${state[p.id] ? 'مركّب (اضغط للفك)' : p.spec}</div>
                         </div>
-                    </button>
+                    </div>
                 `).join("");
-                grid.querySelectorAll("button").forEach(b => {
-                    b.onclick = () => { state[b.getAttribute("data-part")] = !state[b.getAttribute("data-part")]; renderCase(); };
+                grid.querySelectorAll("[data-part]").forEach(el => {
+                    el.onclick = () => {
+                        const id = el.getAttribute("data-part");
+                        state[id] = !state[id];
+                        playHwBeep(state[id] ? 1200 : 600, 0.05, 1);
+                        renderCase();
+                    };
+                    el.ondragstart = (ev) => ev.dataTransfer.setData("text/plain", el.getAttribute("data-part"));
                 });
+
                 const con = document.getElementById("pcConsoleOut");
                 if (msg) con.innerHTML = msg;
                 else if (poweredOn) {
-                    con.innerHTML = `<span style="color:#34d399;">[POST OK • 100%]</span> Ryzen CPU ✓ | DDR5 32GB ✓ | NVMe ✓ | RTX 4090 AI ✓<br><span style="color:#fbbf24;">[LIVE]</span> الكيسة تعمل الآن بكامل طاقتها — المراوح والـ RGB مفعلة!`;
+                    con.innerHTML = stressOn
+                        ? `<span style="color:#fb923c;">[AI STRESS TEST 100%]</span> تدريب شبكة عصبية على RTX 4090<br>Tensor Cores: <b>99% Load</b> | سرعة المراوح: <b>2400 RPM</b>`
+                        : `<span style="color:#34d399;">[UEFI BIOS v2.9 • POST OK]</span><br>• CPU: Ryzen 9 9950X ✓ | RAM: 32GB DDR5 ✓<br>• GPU: RTX 4090 ✓ | Boot: NVMe Gen4 ✓`;
                 } else {
-                    con.innerHTML = `[STATUS] القطع المركّبة داخل الكيسة: ${count} / 5 ${count === 5 ? '— جاهز للتشغيل! اضغط ⏻' : '— اضغط على القطع أو أماكنها لتركيبها'}`;
+                    con.innerHTML = `[WORKSTATION] القطع المركبة: ${count} / 5 ${count === 5 ? '— اضغط زر ⏻ التشغيل داخل الكيسة!' : '— اسحب القطع أو اضغط لتركيبها'}`;
                 }
             };
 
@@ -3425,18 +3506,42 @@ for msg, actual in samples:
                 el.onclick = () => {
                     const id = el.getAttribute("data-slot");
                     state[id] = !state[id];
+                    playHwBeep(state[id] ? 1200 : 600, 0.05, 1);
                     renderCase();
+                };
+                el.ondragover = (ev) => { ev.preventDefault(); el.classList.add("drag-over"); };
+                el.ondragleave = () => el.classList.remove("drag-over");
+                el.ondrop = (ev) => {
+                    ev.preventDefault();
+                    el.classList.remove("drag-over");
+                    const dragged = ev.dataTransfer.getData("text/plain");
+                    const slotId = el.getAttribute("data-slot");
+                    if (dragged === slotId) {
+                        state[slotId] = true;
+                        playHwBeep(1350, 0.06, 1);
+                        renderCase();
+                    } else {
+                        playHwBeep(280, 0.1, 2);
+                        renderCase(`<span style="color:#fbbf24;">⚠️ هذا المكان مخصص لـ ${slotId.toUpperCase()} وليس ${dragged.toUpperCase()}!</span>`);
+                    }
                 };
             });
             document.getElementById("pcCasePowerBtn").onclick = () => {
                 const missing = parts.filter(p => !state[p.id]).map(p => p.label);
                 if (missing.length) {
                     poweredOn = false;
-                    renderCase(`<span style="color:#f87171;">[NO POST • BEEP]</span> الكيسة لن تعمل! ينقصك: ${missing.join(" ، ")}`);
+                    playHwBeep(350, 0.14, 3);
+                    renderCase(`<span style="color:#f87171;">[BEEP ERROR x3 • NO POST]</span> ينقصك: ${missing.join(" ، ")}`);
                 } else {
                     poweredOn = !poweredOn;
+                    if (!poweredOn) stressOn = false;
+                    playHwBeep(poweredOn ? 920 : 400, 0.12, 1);
                     renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة بأمان.");
                 }
+            };
+            document.getElementById("pcStressBtn").onclick = () => {
+                stressOn = !stressOn;
+                renderCase();
             };
             renderCase();
         } else if (toolType === "chipFab") {
@@ -4027,6 +4132,141 @@ for msg, actual in samples:
                 if (typeof window.askBot === "function") window.askBot("اشرح لي بتوسع كيف تعمل وكيف تُصنع تكنولوجيا " + topic);
             };
             renderDomain();
+        } else if (toolType === "cpuArchLab") {
+            tag.textContent = "⚙️ محاكي معمارية المعالج الحقيقي (Von Neumann CPU)";
+            title.textContent = "كيف ينفذ المعالج الأوامر؟ (Fetch → Decode → Execute)";
+            body.innerHTML = `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <select id="cpuProgSel" style="flex:1;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                        <option value="add">برنامج 1: جمع رقمين (5 + 9)</option>
+                        <option value="mul">برنامج 2: مضاعفة القيمة (7 + 7 + 7)</option>
+                    </select>
+                    <button type="button" class="btn btn-primary" id="cpuStepBtn">⏭️ دورة ساعة واحدة (Step)</button>
+                    <button type="button" class="btn btn-outline" id="cpuResetBtn">↺ تصفير</button>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div style="background:#020617;color:#e2e8f0;padding:12px;border-radius:14px;border:1.5px solid #38bdf8;font-family:monospace;font-size:.82rem;">
+                        <div style="color:#38bdf8;font-weight:800;margin-bottom:8px;">🖥️ مسجلات المعالج (CPU Registers)</div>
+                        <div id="cpuPhaseBadge" style="padding:5px 8px;border-radius:8px;background:#1e293b;color:#fbbf24;font-weight:900;margin-bottom:8px;text-align:center;">PHASE: READY</div>
+                        <div>PC (عداد البرنامج): <b id="regPc" style="color:#34d399;">0x00</b></div>
+                        <div>IR (سجل الأمر): <b id="regIr" style="color:#c084fc;">NOP</b></div>
+                        <div>ACC (المراكم/ALU): <b id="regAcc" style="color:#fbbf24;font-size:1.1rem;">0</b></div>
+                    </div>
+                    <div style="background:#020617;color:#e2e8f0;padding:12px;border-radius:14px;border:1.5px solid #334155;font-family:monospace;font-size:.78rem;">
+                        <div style="color:#34d399;font-weight:800;margin-bottom:6px;">💾 الذاكرة العشوائية (RAM)</div>
+                        <div id="cpuRamList" style="display:grid;gap:4px;"></div>
+                    </div>
+                </div>
+                <div id="cpuLogBox" style="margin-top:10px;padding:10px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.84rem;font-weight:700;">اضغط <b>دورة ساعة واحدة</b> لترى كيف يجلب المعالج الأمر من الـ RAM ويفك شفرته وينفذه بالـ ALU.</div>
+            `;
+            const progs = {
+                add: [
+                    { op: "LOAD 5", val: 5, desc: "جلب الرقم 5 إلى المراكم ACC" },
+                    { op: "ADD 9", val: 9, desc: "جمع 9 داخل وحدة الحساب والمنطق ALU" },
+                    { op: "STORE [0x07]", val: 0, desc: "حفظ الناتج (14) في الذاكرة RAM" },
+                    { op: "HALT", val: 0, desc: "انتهاء تنفيذ البرنامج بنجاح" }
+                ],
+                mul: [
+                    { op: "LOAD 7", val: 7, desc: "تحميل الرقم 7 إلى ACC" },
+                    { op: "ADD 7", val: 7, desc: "الجمع الأول (+7 = 14)" },
+                    { op: "ADD 7", val: 7, desc: "الجمع الثاني (+7 = 21)" },
+                    { op: "HALT", val: 0, desc: "انتهاء البرنامج (النتيجة 21)" }
+                ]
+            };
+            let pc = 0, phase = 0, acc = 0, ir = "NOP", memOut = 0;
+            const renderCpu = (msg) => {
+                const p = progs[document.getElementById("cpuProgSel").value];
+                const phNames = ["1. FETCH (جلب الأمر من RAM)", "2. DECODE (فك الشفرة في CU)", "3. EXECUTE (تنفيذ في ALU)"];
+                document.getElementById("cpuPhaseBadge").textContent = pc >= p.length ? "HALTED (مكتمل)" : phNames[phase];
+                document.getElementById("regPc").textContent = "0x0" + pc;
+                document.getElementById("regIr").textContent = ir;
+                document.getElementById("regAcc").textContent = acc;
+                document.getElementById("cpuRamList").innerHTML = p.map((ins, i) => `
+                    <div style="padding:3px 6px;border-radius:6px;background:${i === pc ? '#1d4ed8' : '#0f172a'};color:${i === pc ? '#fff' : '#94a3b8'};">0x0${i}: ${ins.op}</div>
+                `).join("") + `<div style="padding:3px 6px;border-radius:6px;background:#064e3b;color:#34d399;">0x07 (DATA): ${memOut}</div>`;
+                if (msg) document.getElementById("cpuLogBox").innerHTML = msg;
+            };
+            document.getElementById("cpuStepBtn").onclick = () => {
+                const p = progs[document.getElementById("cpuProgSel").value];
+                if (pc >= p.length) { renderCpu("✅ البرنامج انتهى بالفعل — اضغط تصفير للإعادة."); return; }
+                const cur = p[pc];
+                if (phase === 0) {
+                    ir = cur.op;
+                    phase = 1;
+                    renderCpu(`📥 <b>Fetch:</b> المعالج سحب الأمر <code>${ir}</code> من العنوان <code>0x0${pc}</code> في الرام إلى سجل IR.`);
+                } else if (phase === 1) {
+                    phase = 2;
+                    renderCpu(`🧩 <b>Decode:</b> وحدة التحكم (CU) فكّت شفرة <code>${ir}</code> وجهّزت مسارات الـ ALU.`);
+                } else {
+                    if (cur.op.startsWith("LOAD")) acc = cur.val;
+                    else if (cur.op.startsWith("ADD")) acc += cur.val;
+                    else if (cur.op.startsWith("STORE")) memOut = acc;
+                    phase = 0;
+                    pc++;
+                    renderCpu(`⚡ <b>Execute:</b> ${cur.desc} — القيمة في ACC الآن = <b>${acc}</b>.`);
+                }
+            };
+            const resetCpu = () => { pc = 0; phase = 0; acc = 0; ir = "NOP"; memOut = 0; renderCpu("تم تصفير المعالج والذاكرة."); };
+            document.getElementById("cpuResetBtn").onclick = resetCpu;
+            document.getElementById("cpuProgSel").onchange = resetCpu;
+            renderCpu();
+        } else if (toolType === "visionAiLab") {
+            tag.textContent = "👁️ مختبر الرؤية الحاسوبية (Computer Vision CNN)";
+            title.textContent = "ارسم بيدك وشاهد الشبكة العصبية تتعرف على الرقم لحظياً";
+            body.innerHTML = `
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <button type="button" class="btn btn-outline" id="cvPreset1">1️⃣ رقم 1</button>
+                    <button type="button" class="btn btn-outline" id="cvPreset0">0️⃣ رقم 0</button>
+                    <button type="button" class="btn btn-outline" id="cvPresetX">❌ حرف X</button>
+                    <button type="button" class="btn btn-outline" id="cvClear">🗑️ مسح اللوحة</button>
+                </div>
+                <div style="display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;">
+                    <div id="cvGrid" style="display:grid;grid-template-columns:repeat(7,28px);gap:3px;padding:8px;background:#020617;border-radius:12px;border:2px solid #38bdf8;direction:ltr;"></div>
+                    <div style="background:#0f172a;color:#e2e8f0;padding:12px;border-radius:14px;border:1px solid #334155;">
+                        <div style="font-size:.82rem;font-weight:800;color:#38bdf8;margin-bottom:8px;">📊 مخرجات طبقة Softmax (التوقع اللحظي):</div>
+                        <div id="cvProbs" style="display:grid;gap:7px;font-size:.8rem;"></div>
+                    </div>
+                </div>
+            `;
+            let grid = Array(49).fill(0);
+            const templates = {
+                "1": [0,0,0,1,0,0,0, 0,0,1,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,0,0,1,0,0,0, 0,1,1,1,1,1,0],
+                "0": [0,1,1,1,1,1,0, 1,1,0,0,0,1,1, 1,0,0,0,0,0,1, 1,0,0,0,0,0,1, 1,0,0,0,0,0,1, 1,1,0,0,0,1,1, 0,1,1,1,1,1,0],
+                "X": [1,0,0,0,0,0,1, 0,1,0,0,0,1,0, 0,0,1,0,1,0,0, 0,0,0,1,0,0,0, 0,0,1,0,1,0,0, 0,1,0,0,0,1,0, 1,0,0,0,0,0,1]
+            };
+            const simScore = (tpl) => {
+                let match = 0;
+                for (let i = 0; i < 49; i++) if (grid[i] === tpl[i]) match++;
+                return Math.max(1, Math.round((match / 49) * 100));
+            };
+            const renderCv = () => {
+                const box = document.getElementById("cvGrid");
+                box.innerHTML = grid.map((v, i) => `
+                    <div data-ci="${i}" style="width:28px;height:28px;border-radius:5px;cursor:pointer;background:${v ? '#38bdf8' : '#1e293b'};box-shadow:${v ? '0 0 8px #38bdf8' : 'none'};"></div>
+                `).join("");
+                box.querySelectorAll("[data-ci]").forEach(c => {
+                    c.onclick = () => { const idx = +c.getAttribute("data-ci"); grid[idx] = grid[idx] ? 0 : 1; renderCv(); };
+                });
+                const s1 = simScore(templates["1"]), s0 = simScore(templates["0"]), sX = simScore(templates["X"]);
+                const sum = s1 + s0 + sX;
+                const rows = [
+                    { name: "رقم 1 (Vertical Edge)", p: Math.round((s1 / sum) * 100), col: "#38bdf8" },
+                    { name: "رقم 0 (Loop Contour)", p: Math.round((s0 / sum) * 100), col: "#10b981" },
+                    { name: "حرف X (Diagonal Cross)", p: Math.round((sX / sum) * 100), col: "#a855f7" }
+                ];
+                document.getElementById("cvProbs").innerHTML = rows.map(r => `
+                    <div>
+                        <div style="display:flex;justify-content:space-between;"><span>${r.name}</span><b>${r.p}%</b></div>
+                        <div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px;"><div style="width:${r.p}%;height:100%;background:${r.col};transition:width .2s;"></div></div>
+                    </div>
+                `).join("");
+            };
+            document.getElementById("cvPreset1").onclick = () => { grid = [...templates["1"]]; renderCv(); };
+            document.getElementById("cvPreset0").onclick = () => { grid = [...templates["0"]]; renderCv(); };
+            document.getElementById("cvPresetX").onclick = () => { grid = [...templates["X"]]; renderCv(); };
+            document.getElementById("cvClear").onclick = () => { grid = Array(49).fill(0); renderCv(); };
+            grid = [...templates["1"]];
+            renderCv();
         } else if (toolType === "glossary") {
             tag.textContent = "📚 مزيد من المعلومات";
             title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
@@ -4178,6 +4418,8 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
                 <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات</button>
                 <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
+                <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية المعالج</button>
+                <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
                 <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
             </div>
 
@@ -4233,6 +4475,8 @@ for msg, actual in samples:
         drawer.querySelector("#jTechGates").addEventListener("click", () => { closeDrawer(); openDevToolModal("logicGates"); });
         drawer.querySelector("#jTechInv").addEventListener("click", () => { closeDrawer(); openDevToolModal("techInventions"); });
         drawer.querySelector("#jTechNeural").addEventListener("click", () => { closeDrawer(); openDevToolModal("neuralSim"); });
+        drawer.querySelector("#jTechCpuArch").addEventListener("click", () => { closeDrawer(); openDevToolModal("cpuArchLab"); });
+        drawer.querySelector("#jTechVision").addEventListener("click", () => { closeDrawer(); openDevToolModal("visionAiLab"); });
         drawer.querySelector("#jTechBinary").addEventListener("click", () => { closeDrawer(); openDevToolModal("binaryLab"); });
         drawer.querySelector("#jDevSandbox").addEventListener("click", () => { closeDrawer(); openDevToolModal("sandbox"); });
         drawer.querySelector("#jDevJson").addEventListener("click", () => { closeDrawer(); openDevToolModal("json"); });
