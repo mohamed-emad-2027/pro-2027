@@ -3338,66 +3338,268 @@ for msg, actual in samples:
             document.getElementById("devColorPicker").addEventListener("input", updateColor);
             updateColor();
         } else if (toolType === "pcBuilder") {
-            tag.textContent = "🖥️ مختبر الهاردوير التفاعلي";
-            title.textContent = "محاكي تركيب شريحة الكمبيوتر والمكونات (Interactive PC & Chip Lab)";
+            tag.textContent = "🖥️ معمل الكيسة الحقيقية • تركيب وفك وتشغيل";
+            title.textContent = "كيسة الكمبيوتر التفاعلية (ركّب وشيل القطع وشغّل الجهاز)";
             body.innerHTML = `
-                <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:10px;">اضغط على كل قطعة بالترتيب أو بحرية لتركيبها داخل اللوحة الأم وشاهد وظيفتها في تشغيل الذكاء الاصطناعي:</p>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                    <strong id="pcBuildStatus">نسبة التجميع: 0 / 5</strong>
-                    <button type="button" class="btn btn-outline" id="pcBuildReset" style="font-size:0.76rem;padding:4px 10px;">↺ إعادة فك القطع</button>
+                <style>
+                    @keyframes pcFanSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                    .pc-fan-spin { transform-box: fill-box; transform-origin: center; animation: pcFanSpin 0.45s linear infinite; }
+                    .pc-slot-hit { cursor: pointer; transition: opacity .2s, filter .2s; }
+                    .pc-slot-hit:hover { filter: brightness(1.25); }
+                </style>
+                <div style="display:flex;gap:10px;align-items:center;background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;">
+                    <img src="https://elyamamastore.com/cdn/shop/files/1-MSI-B850-GAMING-PLUS-WIFI.jpg?v=1768122729&width=1214" alt="مكونات كمبيوتر حقيقية" style="width:76px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">
+                    <div style="font-size:.8rem;line-height:1.45;">
+                        <strong>اضغط على أي قطعة أو مكانها داخل الكيسة لتركيبها أو فكّها!</strong><br>
+                        <span style="color:var(--text-muted);">بعد تركيب الـ 5 قطع اضغط زر الباور ⏻ وشاهد المراوح والإقلاع الحي.</span>
+                    </div>
                 </div>
-                <div id="pcMotherboard" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;padding:12px;border-radius:14px;background:#0f172a;border:2px solid #334155;color:#e2e8f0;margin-bottom:12px;">
-                    <div class="pc-slot" data-part="cpu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ مقبس المعالج (CPU)</div>
-                    <div class="pc-slot" data-part="ram" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ فتحة الذاكرة (RAM)</div>
-                    <div class="pc-slot" data-part="gpu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ منفذ الشريحة (GPU/NPU)</div>
-                    <div class="pc-slot" data-part="ssd" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ منفذ التخزين (NVMe)</div>
-                    <div class="pc-slot" data-part="psu" style="padding:10px;border-radius:10px;border:1.5px dashed #64748b;text-align:center;font-size:0.8rem;">⬜ الطاقة والتبريد (PSU)</div>
+                <div style="background:#070d19;border-radius:16px;padding:10px;border:2px solid #1e293b;margin-bottom:10px;position:relative;">
+                    <svg id="pcCaseSvg" viewBox="0 0 460 250" style="width:100%;height:auto;display:block;">
+                        <defs>
+                            <linearGradient id="caseGlass" x1="0" y1="0" x2="1" y2="1">
+                                <stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/>
+                            </linearGradient>
+                            <linearGradient id="rgbGlow" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#06b6d4"/><stop offset="50%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#ec4899"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Outer Chassis -->
+                        <rect x="10" y="10" width="440" height="230" rx="14" fill="url(#caseGlass)" stroke="#475569" stroke-width="3"/>
+                        <!-- Motherboard PCB -->
+                        <rect x="75" y="22" width="265" height="165" rx="8" fill="#0b1324" stroke="#334155" stroke-width="1.5"/>
+                        <path d="M120 45 H280 M120 70 H230 M165 110 V175" stroke="#1e3a5f" stroke-width="1.2" stroke-dasharray="4 3" fill="none"/>
+                        <!-- Rear Exhaust Fan -->
+                        <g id="pcRearFan" transform="translate(26,34)">
+                            <rect width="38" height="44" rx="6" fill="#0f172a" stroke="#334155"/>
+                            <circle id="pcFanRing0" cx="19" cy="22" r="14" fill="none" stroke="#334155" stroke-width="2.5"/>
+                            <g id="pcFanBlades0"><path d="M19 10 L22 22 L19 34 L16 22 Z M7 22 L19 19 L31 22 L19 25 Z" fill="#64748b"/></g>
+                        </g>
+                        <!-- Front 2 RGB Fans -->
+                        <g transform="translate(392,26)">
+                            <rect width="42" height="150" rx="8" fill="#0f172a" stroke="#334155"/>
+                            <circle id="pcFanRing1" cx="21" cy="40" r="16" fill="none" stroke="#334155" stroke-width="3"/>
+                            <g id="pcFanBlades1"><path d="M21 26 L24 40 L21 54 L18 40 Z M7 40 L21 37 L35 40 L21 43 Z" fill="#64748b"/></g>
+                            <circle id="pcFanRing2" cx="21" cy="108" r="16" fill="none" stroke="#334155" stroke-width="3"/>
+                            <g id="pcFanBlades2"><path d="M21 94 L24 108 L21 122 L18 108 Z M7 108 L21 105 L35 108 L21 111 Z" fill="#64748b"/></g>
+                        </g>
+                        <!-- SLOT 1: CPU -->
+                        <g class="pc-slot-hit" data-slot="cpu">
+                            <rect id="slotCpu" x="145" y="42" width="64" height="58" rx="6" fill="#172554" stroke="#60a5fa" stroke-width="1.8" stroke-dasharray="4 3"/>
+                            <text x="177" y="75" text-anchor="middle" fill="#93c5fd" font-size="10" font-weight="bold">CPU</text>
+                        </g>
+                        <!-- SLOT 2: RAM -->
+                        <g class="pc-slot-hit" data-slot="ram">
+                            <rect id="slotRam" x="232" y="38" width="44" height="66" rx="5" fill="#172554" stroke="#34d399" stroke-width="1.8" stroke-dasharray="4 3"/>
+                            <text x="254" y="75" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="bold">RAM</text>
+                        </g>
+                        <!-- SLOT 3: NVMe SSD -->
+                        <g class="pc-slot-hit" data-slot="ssd">
+                            <rect id="slotSsd" x="145" y="108" width="90" height="18" rx="4" fill="#172554" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 3"/>
+                            <text x="190" y="121" text-anchor="middle" fill="#fde68a" font-size="9" font-weight="bold">NVMe M.2</text>
+                        </g>
+                        <!-- SLOT 4: GPU / NPU -->
+                        <g class="pc-slot-hit" data-slot="gpu">
+                            <rect id="slotGpu" x="105" y="136" width="195" height="36" rx="6" fill="#172554" stroke="#c084fc" stroke-width="1.8" stroke-dasharray="4 3"/>
+                            <text x="202" y="158" text-anchor="middle" fill="#e9d5ff" font-size="10" font-weight="bold">GPU / AI NPU (PCIe)</text>
+                        </g>
+                        <!-- SLOT 5: PSU Shroud -->
+                        <g class="pc-slot-hit" data-slot="psu">
+                            <rect id="slotPsu" x="24" y="194" width="150" height="36" rx="6" fill="#172554" stroke="#f87171" stroke-width="1.8" stroke-dasharray="4 3"/>
+                            <text x="99" y="216" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="bold">PSU 850W + تبريد</text>
+                        </g>
+                        <!-- Case Power Button -->
+                        <g class="pc-slot-hit" id="pcCasePowerBtn" transform="translate(360,194)">
+                            <rect width="74" height="36" rx="9" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+                            <circle id="pcPwrLed" cx="18" cy="18" r="6" fill="#ef4444"/>
+                            <text x="46" y="22" text-anchor="middle" fill="#f8fafc" font-size="10" font-weight="bold">⏻ تشغيل</text>
+                        </g>
+                    </svg>
                 </div>
-                <div id="pcPartsTray" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-                    <button type="button" class="btn btn-primary pc-part-btn" data-part="cpu">🧠 تركيب المعالج (CPU)</button>
-                    <button type="button" class="btn btn-primary pc-part-btn" data-part="ram">⚡ تركيب الذاكرة (RAM)</button>
-                    <button type="button" class="btn btn-primary pc-part-btn" data-part="gpu">🚀 تركيب GPU / NPU</button>
-                    <button type="button" class="btn btn-primary pc-part-btn" data-part="ssd">💾 تركيب NVMe SSD</button>
-                    <button type="button" class="btn btn-primary pc-part-btn" data-part="psu">🔌 تركيب الطاقة والتبريد</button>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px;margin-bottom:10px;" id="pcPartsGrid"></div>
+                <div id="pcConsoleOut" style="padding:10px 12px;border-radius:12px;background:#0f172a;color:#38bdf8;font-family:monospace;font-size:.78rem;line-height:1.55;border:1px solid #334155;">
+                    [CASE] الكيسة جاهزة — ركّب القطع الـ 5 واضغط زر التشغيل ⏻ داخل الكيسة!
                 </div>
-                <div id="pcPartExplain" class="modal-paper-section" style="margin:0;">اختر أي شريحة أو مكون لتركيبه ومعرفة دوره الهندسي.</div>
             `;
-            const PART_INFO = {
-                cpu: { label: "✅ معالج CPU مركّب", info: "🧠 المعالج (CPU): عقل الحاسوب الذي ينفذ التعليمات المنطقية والحسابية ويقود نظام التشغيل." },
-                ram: { label: "✅ ذاكرة RAM مركّبة", info: "⚡ الذاكرة (RAM): تخزين فائق السرعة للبيانات النشطة والنماذج أثناء المعالجة الفورية." },
-                gpu: { label: "✅ شريحة GPU/NPU مركّبة", info: "🚀 شريحة GPU / NPU: آلاف الأنوية المتوازية لتدريب الشبكات العصبية (DL) وتشغيل الذكاء الاصطناعي التوليدي!" },
-                ssd: { label: "✅ قرص NVMe مركّب", info: "💾 التخزين (NVMe SSD): يحفظ نظام التشغيل وملايين البيانات المسماة بسرعة قراءة عالية." },
-                psu: { label: "✅ الطاقة والتبريد مركّبان", info: "🔌 مزود الطاقة والتبريد (PSU): يمد الشرائح بالجهد المستقر ويمنع ارتفاع حرارتها أثناء الحسابات الثقيلة." }
-            };
-            const installed = new Set();
-            const updateBoard = (lastKey) => {
-                document.getElementById("pcBuildStatus").textContent = `نسبة التجميع: ${installed.size} / 5 (${installed.size * 20}%)`;
-                const explain = document.getElementById("pcPartExplain");
-                if (installed.size === 5) {
-                    document.getElementById("pcMotherboard").style.borderColor = "#10b981";
-                    explain.innerHTML = `<strong>🎉 تم تشغيل الجهاز بنجاح (POST OK • AI Ready)!</strong><br>${PART_INFO[lastKey]?.info || ''}`;
-                } else if (lastKey && PART_INFO[lastKey]) {
-                    explain.textContent = PART_INFO[lastKey].info;
+            const parts = [
+                { id: "cpu", slotId: "slotCpu", label: "🧠 معالج CPU", spec: "Ryzen/Core 16-Core", color: "#2563eb" },
+                { id: "ram", slotId: "slotRam", label: "⚡ رامات DDR5", spec: "32GB 6000MHz", color: "#059669" },
+                { id: "gpu", slotId: "slotGpu", label: "🎮 كرت GPU/NPU", spec: "RTX AI 1200 TOPS", color: "#7c3aed" },
+                { id: "ssd", slotId: "slotSsd", label: "💾 قرص NVMe", spec: "2TB Gen4 7GB/s", color: "#d97706" },
+                { id: "psu", slotId: "slotPsu", label: "🔌 باور وتبريد", spec: "850W Gold + RGB", color: "#dc2626" }
+            ];
+            const state = { cpu: false, ram: false, gpu: false, ssd: false, psu: false };
+            let poweredOn = false;
+
+            const renderCase = (msg) => {
+                const count = Object.values(state).filter(Boolean).length;
+                if (count < 5 && poweredOn) {
+                    poweredOn = false;
+                    msg = "⚠️ BEEP! تم فك قطعة أثناء التشغيل — تم فصل الباور لحماية اللوحة الأم!";
+                }
+                parts.forEach(p => {
+                    const rect = document.getElementById(p.slotId);
+                    if (rect) {
+                        rect.setAttribute("fill", state[p.id] ? p.color : "#172554");
+                        rect.setAttribute("stroke-dasharray", state[p.id] ? "none" : "4 3");
+                    }
+                });
+                [0, 1, 2].forEach(i => {
+                    const blades = document.getElementById("pcFanBlades" + i);
+                    const ring = document.getElementById("pcFanRing" + i);
+                    if (blades) blades.setAttribute("class", poweredOn ? "pc-fan-spin" : "");
+                    if (ring) ring.setAttribute("stroke", poweredOn ? "url(#rgbGlow)" : "#334155");
+                });
+                const led = document.getElementById("pcPwrLed");
+                if (led) led.setAttribute("fill", poweredOn ? "#10b981" : (count === 5 ? "#fbbf24" : "#ef4444"));
+
+                const grid = document.getElementById("pcPartsGrid");
+                grid.innerHTML = parts.map(p => `
+                    <button type="button" data-part="${p.id}" style="padding:7px 8px;border-radius:10px;border:1.5px solid ${state[p.id] ? '#10b981' : 'var(--border-color)'};background:${state[p.id] ? 'rgba(16,185,129,0.12)' : 'var(--bg-subcard)'};color:var(--text-main);cursor:pointer;text-align:right;font-family:inherit;">
+                        <div style="font-size:.78rem;font-weight:800;">${state[p.id] ? '✅ ' : '➕ '}${p.label}</div>
+                        <div style="font-size:.68rem;color:var(--text-muted);">${state[p.id] ? 'اضغط للفك (Remove)' : p.spec}</div>
+                    </button>
+                `).join("");
+                grid.querySelectorAll("button").forEach(b => {
+                    b.onclick = () => togglePart(b.getAttribute("data-part"));
+                });
+
+                const con = document.getElementById("pcConsoleOut");
+                if (msg) con.innerHTML = msg;
+                else if (poweredOn) {
+                    con.innerHTML = `<span style="color:#34d399;">[POST OK]</span> CPU ✓ | 32GB DDR5 ✓ | NVMe ✓ | GPU/NPU ✓<br><span style="color:#fbbf24;">[BOOT]</span> تشغيل نظام البكالوريا AI Studio بنجاح — المراوح والـ RGB تعمل!`;
+                } else {
+                    con.innerHTML = `[STATUS] القطع المركّبة: ${count} / 5 ${count === 5 ? '— جاهز! اضغط زر ⏻ تشغيل داخل الكيسة' : '— ركّب باقي القطع'}`;
                 }
             };
-            body.querySelectorAll(".pc-part-btn").forEach(btn => {
-                btn.onclick = () => {
-                    const k = btn.dataset.part;
-                    installed.add(k);
-                    btn.disabled = true;
-                    btn.style.opacity = "0.55";
-                    const slot = body.querySelector(`.pc-slot[data-part="${k}"]`);
-                    if (slot) {
-                        slot.textContent = PART_INFO[k].label;
-                        slot.style.borderStyle = "solid";
-                        slot.style.borderColor = "#38bdf8";
-                        slot.style.background = "rgba(56, 189, 248, 0.14)";
-                    }
-                    updateBoard(k);
-                };
+
+            const togglePart = (id) => {
+                state[id] = !state[id];
+                renderCase();
+            };
+
+            document.querySelectorAll("#pcCaseSvg .pc-slot-hit[data-slot]").forEach(el => {
+                el.onclick = () => togglePart(el.getAttribute("data-slot"));
             });
-            document.getElementById("pcBuildReset").onclick = () => openDevToolModal("pcBuilder");
-        } else if (toolType === "logicGates") {
+            document.getElementById("pcCasePowerBtn").onclick = () => {
+                const missing = parts.filter(p => !state[p.id]).map(p => p.label);
+                if (missing.length) {
+                    poweredOn = false;
+                    renderCase(`<span style="color:#f87171;">[NO POST • BEEP ERROR]</span> الجهاز لا يعمل! ينقصك تركيب: ${missing.join(" ، ")}`);
+                } else {
+                    poweredOn = !poweredOn;
+                    renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة بأمان.");
+                }
+            };
+            renderCase();
+        } else if (toolType === "chipFab") {
+            tag.textContent = "🏭 مصنع أشباه الموصلات (Semiconductor Fab)";
+            title.textContent = "كيف تُصنع الشرائح الإلكترونية؟ (من الرمل إلى معالج 3nm)";
+            body.innerHTML = `
+                <div style="display:flex;gap:10px;align-items:center;background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;">
+                    <img src="https://cdn.prod.website-files.com/60a3c1fc44c5715c395770e7/6643184f48aeb19697cf5a38_From%20Wafer%20Manufacturing%20to%20Microchips.webp" alt="رقاقة سيليكون حقيقية" style="width:82px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">
+                    <div style="font-size:.8rem;line-height:1.45;">
+                        <strong>خط تصنيع الرقائق (Fab Pipeline)</strong><br>
+                        <span style="color:var(--text-muted);">اضغط على أي مرحلة لتشاهد كيف يتحول رمل الكوارتز إلى مليارات الترانزستورات:</span>
+                    </div>
+                </div>
+                <div id="fabSteps" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"></div>
+                <div id="fabDetail" style="padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1.5px solid #38bdf8;font-size:.84rem;line-height:1.6;margin-bottom:10px;"></div>
+                <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                    <label style="font-size:.82rem;font-weight:800;">🔬 دقة التصنيع (Process Node): <span id="fabNmVal">3nm (GAAFET)</span>
+                        <input type="range" id="fabNmSlider" min="0" max="3" step="1" value="2" style="width:100%;margin-top:4px;">
+                    </label>
+                    <div id="fabNmStats" style="font-size:.78rem;color:var(--primary);font-weight:700;margin-top:4px;"></div>
+                </div>
+            `;
+            const stages = [
+                { n: "1. تنقية الرمل", desc: "⛰️ استخلاص السيليكون من رمل الكوارتز وصهره عند 1425°C لتكوين بلورة نقية بنسبة 99.9999999%." },
+                { n: "2. تقطيع الويفر", desc: "💿 تقطيع البلورة إلى أقراص رقيقة جداً (Silicon Wafer 300mm) وصقلها لتصبح كالمرآة." },
+                { n: "3. الطباعة الضوئية", desc: "🔦 إسقاط أشعة فوق بنفسجية فائقة (EUV 13.5nm) عبر قناع الدوائر لطباعة مليارات الترانزستورات." },
+                { n: "4. الحفر والتطعيم", desc: "⚗️ إزالة الأجزاء الزائدة بالبلازما وحقن أيونات الفوسفور والبورون لتكوين بوابات (0 و 1)." },
+                { n: "5. طبقات النحاس", desc: "🔌 بناء أكثر من 80 طبقة أسلاك نحاسية مجهرية تربط الترانزستورات معاً كمدينة عملاقة." },
+                { n: "6. التغليف والاختبار", desc: "📦 تقطيع القرص إلى شرائح فردية (Dies)، اختبارها، وتغليفها في المعالج النهائي الجاهز للكيسة." }
+            ];
+            let cur = 0;
+            const renderFab = () => {
+                document.getElementById("fabSteps").innerHTML = stages.map((s, i) => `
+                    <button type="button" data-fi="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === cur ? '#38bdf8' : 'var(--border-color)'};background:${i === cur ? 'rgba(56,189,248,0.16)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.74rem;font-weight:800;cursor:pointer;">${s.n}</button>
+                `).join("");
+                document.getElementById("fabDetail").innerHTML = `<strong style="color:#38bdf8;">${stages[cur].n}:</strong><br>${stages[cur].desc}`;
+                document.querySelectorAll("#fabSteps button").forEach(b => {
+                    b.onclick = () => { cur = +b.getAttribute("data-fi"); renderFab(); };
+                });
+            };
+            const nodes = [
+                { name: "14nm (2015)", density: "37 مليون ترانزستور/مم² • أداء تقليدي" },
+                { name: "7nm (2019)", density: "96 مليون ترانزستور/مم² • كفاءة طاقة عالية" },
+                { name: "3nm GAAFET (2025)", density: "290 مليون ترانزستور/مم² • سرعة فائقة للـ AI" },
+                { name: "2nm Angstrom (2027)", density: "450+ مليون ترانزستور/مم² • جيل الذكاء الاصطناعي القادم" }
+            ];
+            const updateNm = () => {
+                const idx = +document.getElementById("fabNmSlider").value;
+                document.getElementById("fabNmVal").textContent = nodes[idx].name;
+                document.getElementById("fabNmStats").textContent = "⚡ الكثافة: " + nodes[idx].density;
+            };
+            document.getElementById("fabNmSlider").oninput = updateNm;
+            renderFab();
+            updateNm();
+        } else if (toolType === "edgeCloud") {
+            tag.textContent = "📡 مختبر الحوسبة الطرفية (Edge Computing vs Cloud)";
+            title.textContent = "محاكي الحوسبة الطرفية (Edge AI) مقابل السحابة";
+            body.innerHTML = `
+                <div style="display:flex;gap:10px;align-items:center;background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;">
+                    <img src="https://tps-elektronik.com/wp-content/uploads/2026/11/Data-Center-Server-Rack-Cabinet-for-Factory-Edge-Computing-1-1.jpg" alt="سيرفر الحوسبة الطرفية" style="width:76px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">
+                    <div style="font-size:.8rem;line-height:1.45;">
+                        <strong>الحوسبة الطرفية (Edge Computing):</strong> تعني معالجة بيانات الذكاء الاصطناعي داخل الجهاز أو السيرفر القريب بدلاً من إرسالها لسحابة بعيدة لتقليل التأخير وحماية الخصوصية.
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+                    <select id="ecMode" style="padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                        <option value="edge">⚡ معالجة طرفية (Edge NPU)</option>
+                        <option value="cloud">☁️ معالجة سحابية (Cloud GPU)</option>
+                    </select>
+                    <select id="ecNet" style="padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                        <option value="online">🟢 الإنترنت متصل (5G)</option>
+                        <option value="offline">🔴 الإنترنت مقطوع (Offline)</option>
+                    </select>
+                </div>
+                <div style="background:#0f172a;border-radius:14px;padding:12px;border:1.5px solid #38bdf8;margin-bottom:10px;">
+                    <svg viewBox="0 0 420 90" style="width:100%;height:auto;display:block;">
+                        <line x1="75" y1="45" x2="210" y2="45" stroke="#334155" stroke-width="3" stroke-dasharray="5 4"/>
+                        <line x1="210" y1="45" x2="345" y2="45" stroke="#334155" stroke-width="3" stroke-dasharray="5 4"/>
+                        <circle id="ecPacket" cx="75" cy="45" r="7" fill="#10b981"/>
+                        <rect x="20" y="20" width="60" height="50" rx="10" fill="#1e293b" stroke="#38bdf8"/>
+                        <text x="50" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">📱 Edge</text>
+                        <rect x="180" y="20" width="60" height="50" rx="10" fill="#1e293b" stroke="#fbbf24"/>
+                        <text x="210" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">📡 5G</text>
+                        <rect x="335" y="20" width="65" height="50" rx="10" fill="#1e293b" stroke="#a855f7"/>
+                        <text x="367" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">☁️ Cloud</text>
+                    </svg>
+                </div>
+                <button type="button" class="btn btn-primary" id="ecRunBtn" style="width:100%;margin-bottom:8px;">🚀 إرسال مهمة ذكاء اصطناعي الآن</button>
+                <div id="ecOut" class="guide-item" style="font-size:.84rem;">اختر الوضع واضغط تشغيل لمقارنة زمن الاستجابة (Latency) والخصوصية.</div>
+            `;
+            document.getElementById("ecRunBtn").onclick = () => {
+                const mode = document.getElementById("ecMode").value;
+                const net = document.getElementById("ecNet").value;
+                const pkt = document.getElementById("ecPacket");
+                const out = document.getElementById("ecOut");
+                if (mode === "edge") {
+                    pkt.setAttribute("cx", "75");
+                    pkt.setAttribute("fill", "#10b981");
+                    out.innerHTML = `✅ <strong>نجحت المعالجة الطرفية (Edge AI)!</strong><br>• زمن الاستجابة: <b>3 ms</b> (فوري لفرملة السيارات والروبوتات)<br>• الخصوصية: <b>100% محلي</b> (لم تغادر البيانات جهازك)<br>• حالة الإنترنت: يعمل بكفاءة حتى مع انقطاع الشبكة!`;
+                } else if (net === "offline") {
+                    pkt.setAttribute("cx", "145");
+                    pkt.setAttribute("fill", "#ef4444");
+                    out.innerHTML = `❌ <strong>فشلت السحابة!</strong> الإنترنت مقطوع ولا يمكن الوصول لسيرفر Cloud GPU. هنا تظهر أهمية الحوسبة الطرفية (Edge).`;
+                } else {
+                    pkt.setAttribute("cx", "345");
+                    pkt.setAttribute("fill", "#a855f7");
+                    out.innerHTML = `☁️ <strong>تمت المعالجة السحابية (Cloud AI):</strong><br>• زمن الاستجابة: <b>120 ms</b> (رحلة ذهاب وعودة عبر الشبكة)<br>• الميزة: قدرة حوسبية ضخمة لتدريب النماذج العملاقة (LLMs).`;
+                }
+            };
+        } else if (toolType === "logicGates") {        } else if (toolType === "logicGates") {
             tag.textContent = "⚡ محاكي الدوائر الرقمية";
             title.textContent = "كيف تفكر شريحة الكمبيوتر؟ (البوابات المنطقية 0 و 1)";
             body.innerHTML = `
@@ -3775,7 +3977,11 @@ for msg, actual in samples:
             </a>
 
             <span class="j-opt-label">🔬 مختبرات التكنولوجيا والهاردوير</span>
-            <button type="button" class="j-opt-btn" id="jTechPc"><span>🖥️ تركيب شريحة الكمبيوتر (تفاعلي)</span><span>⚡</span></button>
+            <button type="button" class="j-opt-btn" id="jTechPc"><span>🖥️ الكيسة الحقيقية (تركيب وفك وتشغيل)</span><span>⚡</span></button>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
+                <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
+            </div>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
                 <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات</button>
@@ -3828,6 +4034,8 @@ for msg, actual in samples:
         drawer.querySelector("#jDevJs").addEventListener("click", () => { closeDrawer(); openDevToolModal("jsEditor"); });
         drawer.querySelector("#jDevPy").addEventListener("click", () => { closeDrawer(); openDevToolModal("pythonEditor"); });
         drawer.querySelector("#jTechPc").addEventListener("click", () => { closeDrawer(); openDevToolModal("pcBuilder"); });
+        drawer.querySelector("#jTechFab").addEventListener("click", () => { closeDrawer(); openDevToolModal("chipFab"); });
+        drawer.querySelector("#jTechEdge").addEventListener("click", () => { closeDrawer(); openDevToolModal("edgeCloud"); });
         drawer.querySelector("#jTechGates").addEventListener("click", () => { closeDrawer(); openDevToolModal("logicGates"); });
         drawer.querySelector("#jTechInv").addEventListener("click", () => { closeDrawer(); openDevToolModal("techInventions"); });
         drawer.querySelector("#jTechNeural").addEventListener("click", () => { closeDrawer(); openDevToolModal("neuralSim"); });
