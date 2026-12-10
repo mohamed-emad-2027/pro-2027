@@ -2728,7 +2728,10 @@ function selectReviewKeyword(kwKey, btn) {
             modal.className = "modal-overlay";
             modal.innerHTML = `
                 <div class="modal-box" style="max-width:760px;">
-                    <button type="button" class="modal-close" onclick="document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                    <div style="display:flex;gap:6px;align-items:center;position:absolute;top:14px;left:14px;">
+                        <button type="button" class="modal-close" style="position:static;" onclick="document.querySelector('#proDevToolModal .modal-box').classList.toggle('pro-ide-full')" title="ملء الشاشة" aria-label="تكبير">⛶</button>
+                        <button type="button" class="modal-close" style="position:static;" onclick="document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                    </div>
                     <span class="axis-tag" id="devToolTag">💻 أداة برمجية</span>
                     <h2 id="devToolTitle">أداة المبرمج</h2>
                     <div class="modal-body" id="devToolBody" style="margin-top:12px;"></div>
@@ -2744,7 +2747,373 @@ function selectReviewKeyword(kwKey, btn) {
         const title = document.getElementById("devToolTitle");
         const body = document.getElementById("devToolBody");
 
-        if (toolType === "sandbox") {
+        if (!document.getElementById("proIdeStyle")) {
+            const st = document.createElement("style");
+            st.id = "proIdeStyle";
+            st.textContent = `
+                .modal-box.pro-ide-full {
+                    width: 98vw !important; max-width: 98vw !important;
+                    height: 94vh !important; max-height: 94vh !important;
+                    overflow-y: auto !important;
+                }
+                .pro-ace-box {
+                    width: 100%; height: 270px; border-radius: 12px;
+                    border: 1px solid #334155; overflow: hidden;
+                    font-size: 14px; direction: ltr;
+                }
+                .modal-box.pro-ide-full .pro-ace-box { height: 44vh; }
+            `;
+            document.head.appendChild(st);
+        }
+
+        function loadAceIdeScripts() {
+            if (window.ace && window.__proAceLangToolsReady) return Promise.resolve(true);
+            return new Promise((resolve) => {
+                const loadScript = (src) => new Promise((res) => {
+                    const s = document.createElement("script");
+                    s.src = src;
+                    s.onload = () => res(true);
+                    s.onerror = () => res(false);
+                    document.head.appendChild(s);
+                });
+                (async () => {
+                    const base = "https://cdn.jsdelivr.net/npm/ace-builds@1.36.2/src-min-noconflict";
+                    if (!window.ace) {
+                        const ok = await loadScript(base + "/ace.js");
+                        if (!ok) return resolve(false);
+                    }
+                    if (!window.__proAceLangToolsReady) {
+                        await loadScript(base + "/ext-language_tools.js");
+                        window.__proAceLangToolsReady = true;
+                    }
+                    resolve(true);
+                })();
+            });
+        }
+
+        function mountProCodeEditor(textareaId, aceMode, onInputCb) {
+            const ta = document.getElementById(textareaId);
+            if (!ta) return { getValue: () => "", setValue: () => {} };
+            let aceEditor = null;
+            const host = document.createElement("div");
+            host.className = "pro-ace-box";
+            host.id = textareaId + "_ace";
+            ta.parentNode.insertBefore(host, ta);
+            ta.style.display = "block";
+            host.style.display = "none";
+
+            loadAceIdeScripts().then((ready) => {
+                if (!ready || !window.ace || !document.body.contains(host)) return;
+                ta.style.display = "none";
+                host.style.display = "block";
+                aceEditor = window.ace.edit(host.id);
+                aceEditor.setTheme("ace/theme/one_dark");
+                aceEditor.session.setMode("ace/mode/" + aceMode);
+                aceEditor.setValue(ta.value, -1);
+                aceEditor.setOptions({
+                    fontSize: "14px",
+                    enableBasicAutocompletion: true,
+                    enableLiveAutocompletion: true,
+                    enableSnippets: true,
+                    showPrintMargin: false,
+                    tabSize: 2,
+                    useSoftTabs: true,
+                    wrap: true
+                });
+                aceEditor.session.on("change", () => {
+                    ta.value = aceEditor.getValue();
+                    if (typeof onInputCb === "function") onInputCb(ta.value);
+                });
+            });
+
+            return {
+                getValue: () => (aceEditor ? aceEditor.getValue() : ta.value),
+                setValue: (v) => {
+                    ta.value = v;
+                    if (aceEditor) aceEditor.setValue(v, -1);
+                }
+            };
+        }
+
+        function downloadDevFile(filename, content) {
+            const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(a.href);
+        }
+
+        if (toolType === "htmlEditor") {
+            tag.textContent = "🌐 محرر HTML5 المستقل";
+            title.textContent = "محرر HTML كامل مع معاينة حية وتحميل الملف";
+            body.innerHTML = `
+                <textarea id="devHtmlCode" dir="ltr" rows="9" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.86rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#e2e8f0;"><!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<body style="font-family:system-ui;padding:20px;background:#f8fafc;color:#0f172a;">
+  <h2 style="color:#1e4976;">مشروع البكالوريا 2027 🚀</h2>
+  <p>عدّل وسوم <b>HTML</b> هنا وشاهد النتيجة فوراً.</p>
+  <ul>
+    <li>الذكاء الاصطناعي (AI)</li>
+    <li>التعلم الآلي (ML)</li>
+  </ul>
+</body>
+</html></textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnRunHtml">▶ معاينة</button>
+                    <button type="button" class="btn btn-outline" id="btnCopyHtml">📋 نسخ</button>
+                    <button type="button" class="btn btn-outline" id="btnDlHtml">⬇️ تحميل index.html</button>
+                </div>
+                <iframe id="devHtmlFrame" title="معاينة HTML" style="width:100%;height:220px;border:1px solid var(--border-color);border-radius:12px;background:#fff;"></iframe>
+            `;
+            const htmlArea = document.getElementById("devHtmlCode");
+            const htmlFrame = document.getElementById("devHtmlFrame");
+            const htmlEd = mountProCodeEditor("devHtmlCode", "html", (val) => { htmlFrame.srcdoc = val; });
+            const renderHtml = () => { htmlFrame.srcdoc = htmlEd.getValue(); };
+            document.getElementById("btnRunHtml").onclick = renderHtml;
+            htmlArea.addEventListener("input", renderHtml);
+            document.getElementById("btnCopyHtml").onclick = () => {
+                navigator.clipboard?.writeText(htmlEd.getValue());
+                showProToast("✅ تم نسخ كود HTML");
+            };
+            document.getElementById("btnDlHtml").onclick = () => downloadDevFile("index.html", htmlEd.getValue());
+            renderHtml();
+        } else if (toolType === "cssEditor") {
+            tag.textContent = "🎨 محرر CSS3 المستقل";
+            title.textContent = "محرر CSS احترافي مع معاينة حية فورية";
+            body.innerHTML = `
+                <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="cssPresetGlass" style="font-size:0.76rem;padding:5px 10px;">✨ زجاجي</button>
+                    <button type="button" class="btn btn-outline" id="cssPresetGold" style="font-size:0.76rem;padding:5px 10px;">🏆 أكاديمي ذهبي</button>
+                    <button type="button" class="btn btn-outline" id="cssPresetNeon" style="font-size:0.76rem;padding:5px 10px;">⚡ نيون داكن</button>
+                </div>
+                <textarea id="devCssCode" dir="ltr" rows="8" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.86rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#38bdf8;">.demo-card {
+  background: linear-gradient(135deg, #0f2942, #1e4976);
+  color: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px solid #d4af37;
+  text-align: center;
+  box-shadow: 0 12px 28px rgba(15, 41, 66, 0.25);
+}
+.demo-btn {
+  background: #d4af37;
+  color: #0f172a;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: bold;
+  cursor: pointer;
+}</textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnCopyCss">📋 نسخ CSS</button>
+                    <button type="button" class="btn btn-outline" id="btnDlCss">⬇️ تحميل style.css</button>
+                </div>
+                <iframe id="devCssFrame" title="معاينة CSS" style="width:100%;height:190px;border:1px solid var(--border-color);border-radius:12px;background:#f8fafc;"></iframe>
+            `;
+            const cssArea = document.getElementById("devCssCode");
+            const cssFrame = document.getElementById("devCssFrame");
+            const renderCssVal = (val) => {
+                cssFrame.srcdoc = `<!DOCTYPE html><html lang="ar" dir="rtl"><head><style>body{font-family:system-ui;padding:16px;margin:0;}${val}</style></head><body><div class="demo-card"><h3>معاينة التنسيق الحي 🎨</h3><p>يتغير التصميم فوراً مع كل تعديل في كود CSS.</p><button class="demo-btn">زر تفاعلي</button></div></body></html>`;
+            };
+            const cssEd = mountProCodeEditor("devCssCode", "css", renderCssVal);
+            const renderCss = () => renderCssVal(cssEd.getValue());
+            cssArea.addEventListener("input", renderCss);
+            document.getElementById("cssPresetGlass").onclick = () => {
+                cssEd.setValue(`.demo-card {
+  background: rgba(14, 165, 233, 0.14);
+  backdrop-filter: blur(10px);
+  color: #0f172a;
+  padding: 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(14, 165, 233, 0.4);
+  text-align: center;
+}
+.demo-btn {
+  background: #0284c7;
+  color: #fff;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-weight: bold;
+}`);
+                renderCss();
+            };
+            document.getElementById("cssPresetGold").onclick = () => {
+                cssEd.setValue(`.demo-card {
+  background: linear-gradient(135deg, #0f2942, #1e4976);
+  color: #ffffff;
+  padding: 20px;
+  border-radius: 16px;
+  border: 2px solid #d4af37;
+  text-align: center;
+}
+.demo-btn {
+  background: #d4af37;
+  color: #0f172a;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: bold;
+}`);
+                renderCss();
+            };
+            document.getElementById("cssPresetNeon").onclick = () => {
+                cssEd.setValue(`body { background: #020617; }
+.demo-card {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1.5px solid #22d3ee;
+  box-shadow: 0 0 22px rgba(34, 211, 238, 0.35);
+  text-align: center;
+}
+.demo-btn {
+  background: #22d3ee;
+  color: #020617;
+  border: none;
+  padding: 8px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+}`);
+                renderCss();
+            };
+            document.getElementById("btnCopyCss").onclick = () => {
+                navigator.clipboard?.writeText(cssEd.getValue());
+                showProToast("✅ تم نسخ كود CSS");
+            };
+            document.getElementById("btnDlCss").onclick = () => downloadDevFile("style.css", cssEd.getValue());
+            renderCss();
+        } else if (toolType === "jsEditor") {
+            tag.textContent = "⚡ محرر JavaScript المستقل";
+            title.textContent = "محرر JavaScript حقيقي مع Console تفاعلي";
+            body.innerHTML = `
+                <textarea id="devJsCode" dir="ltr" rows="9" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.86rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#fde047;">// جرب كتابة كود JavaScript هنا
+const topics = ["AI", "Machine Learning", "Deep Learning", "GenAI"];
+topics.forEach((t, i) => {
+  console.log(\`\${i + 1}. \${t}\`);
+});
+
+function classifyEmail(text) {
+  const spamWords = ["جائزة", "اربح", "مليون"];
+  return spamWords.some(w => text.includes(w)) ? "Spam 🚫" : "Safe ✅";
+}
+console.log("نتيجة الفحص:", classifyEmail("مبروك اربح جائزة الآن"));</textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnRunJs">▶ تشغيل JS</button>
+                    <button type="button" class="btn btn-outline" id="btnClearJs">🧹 مسح المخرجات</button>
+                    <button type="button" class="btn btn-outline" id="btnCopyJs">📋 نسخ</button>
+                    <button type="button" class="btn btn-outline" id="btnDlJs">⬇️ تحميل script.js</button>
+                </div>
+                <pre id="devJsConsole" dir="ltr" style="background:#020617;color:#34d399;padding:12px;border-radius:12px;min-height:120px;max-height:220px;overflow:auto;font-family:monospace;font-size:0.82rem;border:1px solid #1e293b;">// اضغط "▶ تشغيل JS" لعرض مخرجات Console هنا</pre>
+            `;
+            const jsOut = document.getElementById("devJsConsole");
+            const jsEd = mountProCodeEditor("devJsCode", "javascript");
+            const runJs = () => {
+                const logs = [];
+                const fakeConsole = {
+                    log: (...a) => logs.push(a.map(x => typeof x === "object" ? JSON.stringify(x, null, 2) : String(x)).join(" ")),
+                    warn: (...a) => logs.push("⚠️ " + a.join(" ")),
+                    error: (...a) => logs.push("❌ " + a.join(" "))
+                };
+                const t0 = performance.now();
+                try {
+                    const fn = new Function("console", jsEd.getValue());
+                    const ret = fn(fakeConsole);
+                    if (ret !== undefined) logs.push("↳ Return: " + (typeof ret === "object" ? JSON.stringify(ret) : String(ret)));
+                    const ms = (performance.now() - t0).toFixed(2);
+                    jsOut.style.color = "#34d399";
+                    jsOut.textContent = (logs.length ? logs.join("\n") : "✅ تم التنفيذ بدون مخرجات") + `\n\n⏱️ زمن التنفيذ: ${ms} ms`;
+                } catch (err) {
+                    jsOut.style.color = "#f87171";
+                    jsOut.textContent = "❌ خطأ برمجي:\n" + err.name + ": " + err.message;
+                }
+            };
+            document.getElementById("btnRunJs").onclick = runJs;
+            document.getElementById("btnClearJs").onclick = () => { jsOut.textContent = ""; };
+            document.getElementById("btnCopyJs").onclick = () => {
+                navigator.clipboard?.writeText(jsEd.getValue());
+                showProToast("✅ تم نسخ كود JavaScript");
+            };
+            document.getElementById("btnDlJs").onclick = () => downloadDevFile("script.js", jsEd.getValue());
+            runJs();
+        } else if (toolType === "pythonEditor") {
+            tag.textContent = "🐍 محرر Python 3 الحقيقي";
+            title.textContent = "محرر وتشغيل Python 3 مباشرة داخل المتصفح";
+            body.innerHTML = `
+                <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="pyExBasic" style="font-size:0.76rem;padding:5px 10px;">📌 أساسيات بايثون</button>
+                    <button type="button" class="btn btn-outline" id="pyExSpam" style="font-size:0.76rem;padding:5px 10px;">🤖 تصنيف البريد ML</button>
+                </div>
+                <textarea id="devPyCode" dir="ltr" rows="9" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.86rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#7dd3fc;"># محرر بايثون 3 حقيقي — مدرسة الجعفرية 2027
+levels = ["AI", "Machine Learning", "Deep Learning", "Generative AI"]
+for idx, item in enumerate(levels, 1):
+    print(f"{idx}. {item}")
+
+scores = [92, 88, 95, 97]
+print("المتوسط الحسابي:", sum(scores) / len(scores))</textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnRunPy">▶ تشغيل Python</button>
+                    <button type="button" class="btn btn-outline" id="btnCopyPy">📋 نسخ</button>
+                    <button type="button" class="btn btn-outline" id="btnDlPy">⬇️ تحميل main.py</button>
+                </div>
+                <pre id="devPyOut" dir="ltr" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;min-height:120px;max-height:220px;overflow:auto;font-family:monospace;font-size:0.82rem;border:1px solid #1e293b;">🐍 اضغط "▶ تشغيل Python" لتشغيل الكود عبر محرك Pyodide (CPython 3)...</pre>
+            `;
+            const pyOut = document.getElementById("devPyOut");
+            const pyEd = mountProCodeEditor("devPyCode", "python");
+            document.getElementById("pyExBasic").onclick = () => {
+                pyEd.setValue(`# أساسيات بايثون
+for n in range(1, 6):
+    print(f"العدد {n} مربعه = {n ** 2}")`);
+            };
+            document.getElementById("pyExSpam").onclick = () => {
+                pyEd.setValue(`# محاكاة تصنيف البريد المزعج (Spam Filter)
+samples = [
+    ("اربح مليون جنيه اضغط الآن", "Spam"),
+    ("موعد تسليم بحث البكالوريا غداً", "Ham")
+]
+spam_keywords = {"اربح", "جائزة", "مليون", "اضغط"}
+for msg, actual in samples:
+    pred = "Spam" if any(k in msg for k in spam_keywords) else "Ham"
+    print(f"الرسالة: {msg} -> التوقع: {pred} (الفعلي: {actual})")`);
+            };
+            document.getElementById("btnCopyPy").onclick = () => {
+                navigator.clipboard?.writeText(pyEd.getValue());
+                showProToast("✅ تم نسخ كود Python");
+            };
+            document.getElementById("btnDlPy").onclick = () => downloadDevFile("main.py", pyEd.getValue());
+            document.getElementById("btnRunPy").onclick = async () => {
+                pyOut.style.color = "#38bdf8";
+                pyOut.textContent = "⏳ جاري تجهيز محرك Python 3 في المتصفح (أول مرة فقط)...";
+                try {
+                    if (!window.__proPyodideInstance) {
+                        if (typeof window.loadPyodide !== "function") {
+                            await new Promise((resolve, reject) => {
+                                const sc = document.createElement("script");
+                                sc.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
+                                sc.onload = resolve;
+                                sc.onerror = () => reject(new Error("تعذر تحميل محرك بايثون من الإنترنت"));
+                                document.head.appendChild(sc);
+                            });
+                        }
+                        window.__proPyodideInstance = await window.loadPyodide({
+                            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"
+                        });
+                    }
+                    const py = window.__proPyodideInstance;
+                    let captured = "";
+                    py.setStdout({ batched: (s) => { captured += s + "\n"; } });
+                    py.setStderr({ batched: (s) => { captured += "⚠️ " + s + "\n"; } });
+                    await py.runPythonAsync(pyEd.getValue());
+                    pyOut.style.color = "#34d399";
+                    pyOut.textContent = captured.trim() || "✅ تم تنفيذ كود Python بنجاح (بدون مخرجات طباعة).";
+                } catch (err) {
+                    pyOut.style.color = "#f87171";
+                    pyOut.textContent = "❌ خطأ Python:\n" + (err?.message || err);
+                }
+            };
+        } else if (toolType === "sandbox") {
             tag.textContent = "🧪 محرر الويب الحي";
             title.textContent = "محرر ومُشغّل أكواد HTML / CSS / JS الفوري";
             body.innerHTML = `
@@ -2991,9 +3360,20 @@ function selectReviewKeyword(kwKey, btn) {
             <button type="button" class="j-opt-btn" data-tab="conclusion"><span>🎯 الخلاصة والتقييم</span><span>←</span></button>
             <button type="button" class="j-opt-btn" data-tab="about"><span>👥 من نحن</span><span>←</span></button>
 
-            <span class="j-opt-label">💻 أدوات برمجية تفاعلية</span>
+            <span class="j-opt-label">💻 المحررات البرمجية الكاملة</span>
             <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 محرر HTML/JS</button>
+                <button type="button" class="j-opt-btn" id="jDevHtml">🌐 محرر HTML</button>
+                <button type="button" class="j-opt-btn" id="jDevCss">🎨 محرر CSS</button>
+                <button type="button" class="j-opt-btn" id="jDevJs">⚡ محرر JS</button>
+                <button type="button" class="j-opt-btn" id="jDevPy">🐍 محرر Python</button>
+            </div>
+            <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;">
+                <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
+            </a>
+
+            <span class="j-opt-label">🛠️ أدوات المبرمج السريعة</span>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 مدمج HTML/JS</button>
                 <button type="button" class="j-opt-btn" id="jDevJson">📦 فاحص JSON</button>
                 <button type="button" class="j-opt-btn" id="jDevSec">🔐 تشفير وباسورد</button>
                 <button type="button" class="j-opt-btn" id="jDevColors">🎨 ألوان HEX/RGB</button>
@@ -3043,6 +3423,10 @@ function selectReviewKeyword(kwKey, btn) {
             });
         });
 
+        drawer.querySelector("#jDevHtml").addEventListener("click", () => { closeDrawer(); openDevToolModal("htmlEditor"); });
+        drawer.querySelector("#jDevCss").addEventListener("click", () => { closeDrawer(); openDevToolModal("cssEditor"); });
+        drawer.querySelector("#jDevJs").addEventListener("click", () => { closeDrawer(); openDevToolModal("jsEditor"); });
+        drawer.querySelector("#jDevPy").addEventListener("click", () => { closeDrawer(); openDevToolModal("pythonEditor"); });
         drawer.querySelector("#jDevSandbox").addEventListener("click", () => { closeDrawer(); openDevToolModal("sandbox"); });
         drawer.querySelector("#jDevJson").addEventListener("click", () => { closeDrawer(); openDevToolModal("json"); });
         drawer.querySelector("#jDevSec").addEventListener("click", () => { closeDrawer(); openDevToolModal("security"); });
