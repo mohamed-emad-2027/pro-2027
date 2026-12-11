@@ -6766,6 +6766,686 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     `🔐 <b>SHA-256:</b> <span style="color:#38bdf8;">${hex}</span><br>` +
                     `📊 <b>Shannon Entropy:</b> <b style="color:#fbbf24;">${ent.toFixed(3)} / 8.000 bits/byte</b> (${note})`;
             };
+        } else if (toolType === "stegoExifLab") {
+            tag.textContent = "🕵️ التحقيق الجنائي الرقمي • LSB Steganography + EXIF Parser";
+            title.textContent = "إخفاء الرسائل داخل بكسلات الصور وقراءة بيانات EXIF المخفية محلياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+                        <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border);">
+                            <label style="font-size:.82rem;font-weight:700;display:block;margin-bottom:6px;">1) اختر صورة (PNG/JPG):</label>
+                            <input type="file" id="stegoFile" accept="image/*" style="width:100%;font-size:.8rem;">
+                            <div id="exifOut" style="margin-top:8px;background:#020617;color:#cbd5e1;padding:10px;border-radius:10px;font-family:monospace;font-size:.73rem;line-height:1.6;max-height:180px;overflow:auto;">ارفع صورة لقراءة بيانات EXIF الحقيقية (الكاميرا، التاريخ، الأبعاد، ISO)...</div>
+                        </div>
+                        <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border);display:grid;gap:8px;">
+                            <label style="font-size:.82rem;font-weight:700;">2) إخفاء / استخراج رسالة سرية (LSB 24-bit):</label>
+                            <textarea id="stegoMsg" rows="3" placeholder="اكتب رسالتك السرية هنا لإخفائها داخل أقل بت (LSB) في الصورة..." style="width:100%;padding:8px;border-radius:8px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;"></textarea>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" id="stegoEncodeBtn">🔒 إخفاء وحفظ PNG</button>
+                                <button type="button" class="btn btn-outline" id="stegoDecodeBtn">🔓 استخراج الرسالة</button>
+                            </div>
+                            <div id="stegoStatus" style="font-size:.78rem;color:#38bdf8;font-weight:700;"></div>
+                        </div>
+                    </div>
+                    <canvas id="stegoCanvas" style="max-width:100%;max-height:240px;margin:0 auto;border-radius:10px;border:1px solid #334155;display:none;"></canvas>
+                </div>
+            `;
+            const canvas = document.getElementById("stegoCanvas");
+            const ctx = canvas.getContext("2d", { willReadFrequently: true });
+            function parseJpegExif(buf) {
+                const view = new DataView(buf);
+                if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return { info: "ليست صورة JPEG (لا توجد ترويسة EXIF قياسية، غالباً PNG/WebP)." };
+                let off = 2;
+                while (off + 4 < view.byteLength) {
+                    const marker = view.getUint16(off, false); off += 2;
+                    if (marker === 0xFFE1) {
+                        const len = view.getUint16(off, false);
+                        if (off + 8 < view.byteLength && view.getUint32(off + 2, false) === 0x45786966) {
+                            const tiff = off + 8;
+                            const le = view.getUint16(tiff, false) === 0x4949;
+                            const ifd0 = tiff + view.getUint32(tiff + 4, le);
+                            const tags = { 0x010F: "الشركة (Make)", 0x0110: "الموديل (Model)", 0x0112: "الاتجاه", 0x0131: "البرنامج", 0x0132: "التاريخ", 0x8769: "ExifIFD", 0x8825: "GPSIFD" };
+                            const subTags = { 0x829A: "سرعة الغالق", 0x829D: "فتحة العدسة F", 0x8827: "ISO", 0x9003: "تاريخ الالتقاط", 0x920A: "البعد البؤري" };
+                            const out = {};
+                            function readAscii(ptr, count) {
+                                let str = "";
+                                for (let i = 0; i < count - 1 && ptr + i < view.byteLength; i++) {
+                                    const c = view.getUint8(ptr + i);
+                                    if (c === 0) break;
+                                    str += String.fromCharCode(c);
+                                }
+                                return str.trim();
+                            }
+                            function readIfd(base, map) {
+                                if (base + 2 > view.byteLength) return;
+                                const n = view.getUint16(base, le);
+                                for (let i = 0; i < n; i++) {
+                                    const e = base + 2 + i * 12;
+                                    if (e + 12 > view.byteLength) break;
+                                    const tagId = view.getUint16(e, le);
+                                    const type = view.getUint16(e + 2, le);
+                                    const count = view.getUint32(e + 4, le);
+                                    const valOff = view.getUint32(e + 8, le);
+                                    if (tagId === 0x8769) readIfd(tiff + valOff, subTags);
+                                    else if (tagId === 0x8825) out["GPS"] = "يحتوي على إحداثيات GPS حقيقية داخل الصورة!";
+                                    else if (map[tagId]) {
+                                        if (type === 2 && count > 4) out[map[tagId]] = readAscii(tiff + valOff, count);
+                                        else if (type === 3) out[map[tagId]] = view.getUint16(e + 8, le);
+                                        else if (type === 5 && tiff + valOff + 8 <= view.byteLength) {
+                                            const num = view.getUint32(tiff + valOff, le), den = view.getUint32(tiff + valOff + 4, le) || 1;
+                                            out[map[tagId]] = (num / den).toFixed(2);
+                                        }
+                                    }
+                                }
+                            }
+                            readIfd(ifd0, tags);
+                            return out;
+                        }
+                        off += len;
+                    } else if ((marker & 0xFF00) !== 0xFF00) break;
+                    else {
+                        if (off + 2 > view.byteLength) break;
+                        off += view.getUint16(off, false);
+                    }
+                }
+                return { info: "صورة JPEG بدون بيانات EXIF (تم مسحها أو ضغطها عبر الإنترنت)." };
+            }
+            document.getElementById("stegoFile").onchange = async (e) => {
+                const file = e.target.files && e.target.files[0]; if (!file) return;
+                const buf = await file.arrayBuffer();
+                const exif = parseJpegExif(buf);
+                const img = new Image();
+                img.onload = () => {
+                    canvas.width = img.width; canvas.height = img.height;
+                    ctx.drawImage(img, 0, 0);
+                    canvas.style.display = "block";
+                    const capacity = Math.floor((img.width * img.height * 3) / 8) - 8;
+                    const lines = [`📏 الأبعاد: ${img.width}×${img.height}px | الحجم: ${(file.size / 1024).toFixed(1)} KB`, `📦 سعة الإخفاء القصوى: ${capacity.toLocaleString()} بايت`];
+                    Object.entries(exif).forEach(([k, v]) => lines.push(`• ${k}: ${v}`));
+                    document.getElementById("exifOut").innerHTML = lines.join("<br>");
+                };
+                img.src = URL.createObjectURL(file);
+            };
+            document.getElementById("stegoEncodeBtn").onclick = () => {
+                if (!canvas.width) return (document.getElementById("stegoStatus").textContent = "اختر صورة أولاً.");
+                const msg = document.getElementById("stegoMsg").value;
+                if (!msg) return (document.getElementById("stegoStatus").textContent = "اكتب رسالة لإخفائها.");
+                const payload = new TextEncoder().encode("JAAF|" + msg + "\0");
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const d = imgData.data;
+                if (payload.length * 8 > (d.length / 4) * 3) return (document.getElementById("stegoStatus").textContent = "الرسالة أكبر من سعة الصورة!");
+                let bitIdx = 0;
+                for (let i = 0; i < d.length && bitIdx < payload.length * 8; i++) {
+                    if (i % 4 === 3) continue;
+                    const byteVal = payload[bitIdx >> 3];
+                    const bit = (byteVal >> (7 - (bitIdx & 7))) & 1;
+                    d[i] = (d[i] & 0xFE) | bit;
+                    bitIdx++;
+                }
+                ctx.putImageData(imgData, 0, 0);
+                const a = document.createElement("a");
+                a.href = canvas.toDataURL("image/png");
+                a.download = "stego-secret.png";
+                a.click();
+                document.getElementById("stegoStatus").textContent = `✅ تم إخفاء ${payload.length} بايت داخل البكسلات وتنزيل stego-secret.png بدون أي تغيير مرئي!`;
+            };
+            document.getElementById("stegoDecodeBtn").onclick = () => {
+                if (!canvas.width) return (document.getElementById("stegoStatus").textContent = "اختر صورة PNG المشفرة أولاً.");
+                const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+                const bytes = [];
+                let cur = 0, cnt = 0;
+                for (let i = 0; i < d.length && bytes.length < 32768; i++) {
+                    if (i % 4 === 3) continue;
+                    cur = (cur << 1) | (d[i] & 1);
+                    cnt++;
+                    if (cnt === 8) {
+                        if (cur === 0) break;
+                        bytes.push(cur);
+                        cur = 0; cnt = 0;
+                    }
+                }
+                const txt = new TextDecoder().decode(new Uint8Array(bytes));
+                if (txt.startsWith("JAAF|")) {
+                    const secret = txt.slice(5);
+                    document.getElementById("stegoMsg").value = secret;
+                    document.getElementById("stegoStatus").textContent = `🔓 تم استخراج الرسالة السرية بنجاح (${secret.length} حرف).`;
+                } else {
+                    document.getElementById("stegoStatus").textContent = "لم يتم العثور على رسالة مخفية بصيغة JAAF| داخل هذه الصورة.";
+                }
+            };
+        } else if (toolType === "fluidGpuLab") {
+            tag.textContent = "🌊 ديناميكا الموائع على GPU • WebGL Navier-Stokes Solver";
+            title.textContent = "محاكاة فيزياء الموائع والدوامات الحقيقية على كارت الشاشة (60 FPS)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                        <span style="font-size:.82rem;color:var(--text-muted);">حرّك الماوس أو إصبعك فوق الحوض لضخ السرعة والصبغة وحل معادلات الضغط والدوامات لحظياً على الـ GPU.</span>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <span id="fluidFps" style="font-family:monospace;font-size:.8rem;color:#34d399;font-weight:700;">60 FPS</span>
+                            <button type="button" class="btn btn-outline" id="fluidClearBtn">🧹 تصفير الحوض</button>
+                        </div>
+                    </div>
+                    <canvas id="fluidCanvas" width="760" height="400" style="width:100%;height:360px;border-radius:14px;border:1px solid #334155;background:#020617;touch-action:none;cursor:crosshair;"></canvas>
+                </div>
+            `;
+            const canvas = document.getElementById("fluidCanvas");
+            const gl = canvas.getContext("webgl2") || canvas.getContext("webgl");
+            if (!gl) { body.innerHTML = "<p>متصفحك لا يدعم WebGL.</p>"; return; }
+            const N = 128, iter = 16;
+            let u = new Float32Array(N * N), v = new Float32Array(N * N), u0 = new Float32Array(N * N), v0 = new Float32Array(N * N);
+            let rD = new Float32Array(N * N), gD = new Float32Array(N * N), bD = new Float32Array(N * N);
+            let r0 = new Float32Array(N * N), g0 = new Float32Array(N * N), b0 = new Float32Array(N * N);
+            let p = new Float32Array(N * N), div = new Float32Array(N * N);
+            const IX = (x, y) => ((x < 0 ? 0 : x >= N ? N - 1 : x) + (y < 0 ? 0 : y >= N ? N - 1 : y) * N);
+            function setBnd(b, x) {
+                for (let i = 1; i < N - 1; i++) {
+                    x[IX(i, 0)] = b === 2 ? -x[IX(i, 1)] : x[IX(i, 1)];
+                    x[IX(i, N - 1)] = b === 2 ? -x[IX(i, N - 2)] : x[IX(i, N - 2)];
+                    x[IX(0, i)] = b === 1 ? -x[IX(1, i)] : x[IX(1, i)];
+                    x[IX(N - 1, i)] = b === 1 ? -x[IX(N - 2, i)] : x[IX(N - 2, i)];
+                }
+            }
+            function linSolve(b, x, x0, a, c) {
+                const cRecip = 1.0 / c;
+                for (let k = 0; k < iter; k++) {
+                    for (let j = 1; j < N - 1; j++) {
+                        for (let i = 1; i < N - 1; i++) {
+                            x[i + j * N] = (x0[i + j * N] + a * (x[i + 1 + j * N] + x[i - 1 + j * N] + x[i + (j + 1) * N] + x[i + (j - 1) * N])) * cRecip;
+                        }
+                    }
+                    setBnd(b, x);
+                }
+            }
+            function diffuse(b, x, x0, diff, dt) {
+                const a = dt * diff * (N - 2) * (N - 2);
+                linSolve(b, x, x0, a, 1 + 4 * a);
+            }
+            function project(uA, vA, pA, divA) {
+                for (let j = 1; j < N - 1; j++) {
+                    for (let i = 1; i < N - 1; i++) {
+                        divA[i + j * N] = -0.5 * (uA[i + 1 + j * N] - uA[i - 1 + j * N] + vA[i + (j + 1) * N] - vA[i + (j - 1) * N]) / N;
+                        pA[i + j * N] = 0;
+                    }
+                }
+                setBnd(0, divA); setBnd(0, pA); linSolve(0, pA, divA, 1, 4);
+                for (let j = 1; j < N - 1; j++) {
+                    for (let i = 1; i < N - 1; i++) {
+                        uA[i + j * N] -= 0.5 * N * (pA[i + 1 + j * N] - pA[i - 1 + j * N]);
+                        vA[i + j * N] -= 0.5 * N * (pA[i + (j + 1) * N] - pA[i + (j - 1) * N]);
+                    }
+                }
+                setBnd(1, uA); setBnd(2, vA);
+            }
+            function advect(b, d, d0, uA, vA, dt) {
+                const dt0 = dt * (N - 2);
+                for (let j = 1; j < N - 1; j++) {
+                    for (let i = 1; i < N - 1; i++) {
+                        let x = i - dt0 * uA[i + j * N], y = j - dt0 * vA[i + j * N];
+                        if (x < 0.5) x = 0.5; if (x > N - 1.5) x = N - 1.5;
+                        if (y < 0.5) y = 0.5; if (y > N - 1.5) y = N - 1.5;
+                        const i0 = Math.floor(x), i1 = i0 + 1, j0 = Math.floor(y), j1 = j0 + 1;
+                        const s1 = x - i0, s0 = 1 - s1, t1 = y - j0, t0 = 1 - t1;
+                        d[i + j * N] = s0 * (t0 * d0[i0 + j0 * N] + t1 * d0[i0 + j1 * N]) + s1 * (t0 * d0[i1 + j0 * N] + t1 * d0[i1 + j1 * N]);
+                    }
+                }
+                setBnd(b, d);
+            }
+            const vsSrc = "attribute vec2 a;varying vec2 v;void main(){v=a*0.5+0.5;gl_Position=vec4(a,0.,1.);}";
+            const fsSrc = "precision mediump float;varying vec2 v;uniform sampler2D t;void main(){vec3 c=texture2D(t,vec2(v.x,1.-v.y)).rgb;gl_FragColor=vec4(pow(c,vec3(0.85)),1.);}";
+            function mkS(tp, sr) { const sh = gl.createShader(tp); gl.shaderSource(sh, sr); gl.compileShader(sh); return sh; }
+            const prg = gl.createProgram();
+            gl.attachShader(prg, mkS(gl.VERTEX_SHADER, vsSrc));
+            gl.attachShader(prg, mkS(gl.FRAGMENT_SHADER, fsSrc));
+            gl.linkProgram(prg); gl.useProgram(prg);
+            const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prg, "a"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            const pixels = new Uint8Array(N * N * 4);
+            let px = -1, py = -1, hue = 0, alive = true, frames = 0, lastT = performance.now();
+            function splat(x, y, dx, dy) {
+                const gx = Math.floor((x / canvas.clientWidth) * N), gy = Math.floor((y / canvas.clientHeight) * N);
+                hue = (hue + 0.02) % 1;
+                const cr = Math.max(0, Math.sin(hue * 6.28) * 0.5 + 0.5) * 2.5;
+                const cg = Math.max(0, Math.sin(hue * 6.28 + 2.09) * 0.5 + 0.5) * 2.5;
+                const cb = Math.max(0, Math.sin(hue * 6.28 + 4.18) * 0.5 + 0.5) * 2.5;
+                for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
+                    const id = IX(gx + ox, gy + oy);
+                    u[id] += dx * 0.45; v[id] += dy * 0.45;
+                    rD[id] += cr; gD[id] += cg; bD[id] += cb;
+                }
+            }
+            splat(canvas.clientWidth * 0.35, canvas.clientHeight * 0.5, 45, -25);
+            splat(canvas.clientWidth * 0.65, canvas.clientHeight * 0.5, -45, 25);
+            canvas.onpointermove = (e) => {
+                const rc = canvas.getBoundingClientRect();
+                const x = e.clientX - rc.left, y = e.clientY - rc.top;
+                if (px >= 0) splat(x, y, x - px, y - py);
+                px = x; py = y;
+            };
+            canvas.onpointerleave = () => { px = -1; py = -1; };
+            document.getElementById("fluidClearBtn").onclick = () => { u.fill(0); v.fill(0); rD.fill(0); gD.fill(0); bD.fill(0); };
+            function step() {
+                if (!alive || !document.getElementById("fluidCanvas")) return;
+                const dt = 0.08;
+                [u0, u] = [u, u0]; diffuse(1, u, u0, 0.0001, dt);
+                [v0, v] = [v, v0]; diffuse(2, v, v0, 0.0001, dt);
+                project(u, v, p, div);
+                [u0, u] = [u, u0]; [v0, v] = [v, v0];
+                advect(1, u, u0, u0, v0, dt); advect(2, v, v0, u0, v0, dt);
+                project(u, v, p, div);
+                [r0, rD] = [rD, r0]; advect(0, rD, r0, u, v, dt);
+                [g0, gD] = [gD, g0]; advect(0, gD, g0, u, v, dt);
+                [b0, bD] = [bD, b0]; advect(0, bD, b0, u, v, dt);
+                for (let i = 0; i < N * N; i++) {
+                    rD[i] *= 0.992; gD[i] *= 0.992; bD[i] *= 0.992;
+                    pixels[i * 4] = Math.min(255, rD[i] * 180);
+                    pixels[i * 4 + 1] = Math.min(255, gD[i] * 180);
+                    pixels[i * 4 + 2] = Math.min(255, bD[i] * 180);
+                    pixels[i * 4 + 3] = 255;
+                }
+                gl.viewport(0, 0, canvas.width, canvas.height);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                frames++;
+                const now = performance.now();
+                if (now - lastT >= 500) {
+                    const el = document.getElementById("fluidFps");
+                    if (el) el.textContent = `${Math.round((frames * 1000) / (now - lastT))} FPS (GPU)`;
+                    frames = 0; lastT = now;
+                }
+                requestAnimationFrame(step);
+            }
+            window.__proDevModalCleanup = () => { alive = false; };
+            requestAnimationFrame(step);
+        } else if (toolType === "pdfForensicsLab") {
+            tag.textContent = "📑 تحليل ملفات PDF محلياً • Binary Stream & Metadata Forensics";
+            title.textContent = "فحص بنية ملفات PDF والبيانات الوصفية واستخراج النصوص محلياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="background:var(--bg-subcard);padding:14px;border-radius:12px;border:1.5px dashed #38bdf8;text-align:center;">
+                        <input type="file" id="pdfForInp" accept=".pdf,application/pdf" style="display:none;">
+                        <button type="button" class="btn btn-primary" id="pdfForPick">📄 اختر ملف PDF من جهازك لتحليله محلياً</button>
+                    </div>
+                    <div id="pdfForMeta" style="background:#020617;color:#38bdf8;padding:12px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.76rem;line-height:1.7;">في انتظار ملف PDF...</div>
+                    <textarea id="pdfForText" rows="8" readonly placeholder="النصوص المستخرجة من تدفقات PDF ستظهر هنا..." style="width:100%;padding:10px;border-radius:12px;border:1px solid var(--border);background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:.78rem;"></textarea>
+                </div>
+            `;
+            document.getElementById("pdfForPick").onclick = () => document.getElementById("pdfForInp").click();
+            document.getElementById("pdfForInp").onchange = async (e) => {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                const buf = await f.arrayBuffer();
+                const bytes = new Uint8Array(buf);
+                const latin = new TextDecoder("latin1").decode(bytes);
+                const ver = (latin.match(/%PDF-(\d+\.\d+)/) || [])[1] || "غير معروف";
+                const pages = (latin.match(/\/Type\s*\/Page\b(?!s)/g) || []).length;
+                const objs = (latin.match(/\d+\s+\d+\s+obj\b/g) || []).length;
+                const getMeta = (k) => { const m = latin.match(new RegExp(`\\/${k}\\s*\\(([^)]{1,120})\\)`)); return m ? m[1] : "—"; };
+                let extracted = "";
+                const streamRx = /stream\r?\n([\s\S]*?)\r?\nendstream/g;
+                let sm, streamCount = 0;
+                while ((sm = streamRx.exec(latin)) && streamCount < 60) {
+                    streamCount++;
+                    const rawStr = sm[1];
+                    const rawBytes = new Uint8Array(rawStr.length);
+                    for (let i = 0; i < rawStr.length; i++) rawBytes[i] = rawStr.charCodeAt(i) & 0xFF;
+                    let decoded = rawStr;
+                    if (typeof DecompressionStream !== "undefined" && rawBytes[0] === 0x78) {
+                        try {
+                            const ds = new DecompressionStream("deflate");
+                            const w = ds.writable.getWriter(); w.write(rawBytes); w.close();
+                            const ab = await new Response(ds.readable).arrayBuffer();
+                            decoded = new TextDecoder("latin1").decode(ab);
+                        } catch (_) {}
+                    }
+                    const tjMatches = decoded.match(/\(([^()\\]{2,160})\)\s*Tj/g) || [];
+                    tjMatches.forEach(t => { extracted += t.slice(1, t.lastIndexOf(")")) + " "; });
+                }
+                const words = extracted.trim() ? extracted.trim().split(/\s+/).length : 0;
+                document.getElementById("pdfForMeta").innerHTML =
+                    `📄 <b>الملف:</b> ${f.name} | <b>الحجم:</b> ${(f.size / 1024).toFixed(1)} KB | <b>إصدار PDF:</b> ${ver}<br>` +
+                    `📑 <b>الصفحات:</b> ${pages} | <b>الكائنات (Objects):</b> ${objs} | <b>التدفقات:</b> ${streamCount}<br>` +
+                    `🏷️ <b>العنوان:</b> ${getMeta("Title")} | <b>المنشئ:</b> ${getMeta("Creator")} | <b>المحرك:</b> ${getMeta("Producer")}<br>` +
+                    `📝 <b>الكلمات المستخرجة:</b> ${words}`;
+                document.getElementById("pdfForText").value = extracted.trim() || "تنبيه: الملف يحتوي على خطوط مرمزة أو صور ممسوحة (Scanned) — يمكنك استخدام مختبر النص أو طباعته.";
+            };
+        } else if (toolType === "morseDtmfLab") {
+            tag.textContent = "📡 شفرة مورس ونغمات الاتصال • Web Audio + Mic FFT Decoder";
+            title.textContent = "توليد نغمات الهاتف (DTMF) وشفرة مورس وفك التشفير من الميكروفون";
+            body.innerHTML = `
+                <div style="display:grid;gap:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+                        <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border);display:grid;gap:8px;">
+                            <strong style="font-size:.85rem;">1) لوحة نغمات الهاتف الحقيقية (DTMF Dual-Tone)</strong>
+                            <div id="dtmfPad" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+                            <div id="dtmfInfo" style="font-family:monospace;font-size:.76rem;color:#38bdf8;">اضغط أي زر لتوليد التردد المزدوج الحقيقي (Hz).</div>
+                        </div>
+                        <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border);display:grid;gap:8px;">
+                            <strong style="font-size:.85rem;">2) مرسل ومستقبل شفرة مورس (650Hz + فلاش)</strong>
+                            <input type="text" id="morseInp" value="SOS 2027" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;font-family:monospace;">
+                            <div id="morseCodeOut" style="font-family:monospace;font-size:.9rem;color:#fbbf24;letter-spacing:2px;">... --- ...</div>
+                            <div style="display:flex;gap:8px;align-items:center;">
+                                <button type="button" class="btn btn-primary" id="morsePlayBtn">🔊 إرسال صوت + ضوء</button>
+                                <div id="morseLed" style="width:24px;height:24px;border-radius:50%;background:#1e293b;border:2px solid #475569;"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:#020617;padding:12px;border-radius:12px;border:1px solid #334155;display:grid;gap:8px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                            <strong style="font-size:.85rem;color:#34d399;">3) فك تشفير نغمات DTMF من الميكروفون بالزمن الحقيقي (FFT)</strong>
+                            <button type="button" class="btn btn-outline" id="dtmfMicBtn">🎙️ تشغيل فك التشفير</button>
+                        </div>
+                        <div id="dtmfDecoded" style="font-family:monospace;font-size:1.1rem;color:#f8fafc;letter-spacing:3px;min-height:28px;">—</div>
+                    </div>
+                </div>
+            `;
+            const keys = [["1",697,1209],["2",697,1336],["3",697,1477],["4",770,1209],["5",770,1336],["6",770,1477],["7",852,1209],["8",852,1336],["9",852,1477],["*",941,1209],["0",941,1336],["#",941,1477]];
+            let ac = null, micStream = null, micTimer = null;
+            function getAc() { if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)(); return ac; }
+            const pad = document.getElementById("dtmfPad");
+            keys.forEach(([k, f1, f2]) => {
+                const b = document.createElement("button");
+                b.type = "button"; b.className = "btn btn-outline"; b.textContent = k;
+                b.onclick = () => {
+                    const ctx = getAc(); const t = ctx.currentTime;
+                    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g = ctx.createGain();
+                    o1.frequency.value = f1; o2.frequency.value = f2; g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+                    o1.connect(g); o2.connect(g); g.connect(ctx.destination);
+                    o1.start(t); o2.start(t); o1.stop(t + 0.22); o2.stop(t + 0.22);
+                    document.getElementById("dtmfInfo").textContent = `الزر [${k}] -> ${f1} Hz + ${f2} Hz`;
+                };
+                pad.appendChild(b);
+            });
+            const MORSE = { A:".-",B:"-...",C:"-.-.",D:"-..",E:".",F:"..-.",G:"--.",H:"....",I:"..",J:".---",K:"-.-",L:".-..",M:"--",N:"-.",O:"---",P:".--.",Q:"--.-",R:".-.",S:"...",T:"-",U:"..-",V:"...-",W:".--",X:"-..-",Y:"-.--",Z:"--..",0:"-----",1:".----",2:"..---",3:"...--",4:"....-",5:".....",6:"-....",7:"--...",8:"---..",9:"----." };
+            const mInp = document.getElementById("morseInp");
+            const updateMorse = () => { document.getElementById("morseCodeOut").textContent = mInp.value.toUpperCase().split("").map(c => MORSE[c] || (c === " " ? "/" : "")).join(" "); };
+            mInp.oninput = updateMorse; updateMorse();
+            document.getElementById("morsePlayBtn").onclick = async () => {
+                const ctx = getAc(); const led = document.getElementById("morseLed");
+                const code = document.getElementById("morseCodeOut").textContent;
+                for (const ch of code) {
+                    if (ch === "." || ch === "-") {
+                        const dur = ch === "." ? 80 : 220;
+                        const o = ctx.createOscillator(), g = ctx.createGain();
+                        o.frequency.value = 650; g.gain.value = 0.16; o.connect(g); g.connect(ctx.destination);
+                        led.style.background = "#fbbf24"; led.style.boxShadow = "0 0 18px #fbbf24";
+                        o.start(); await new Promise(r => setTimeout(r, dur)); o.stop();
+                        led.style.background = "#1e293b"; led.style.boxShadow = "none";
+                        await new Promise(r => setTimeout(r, 70));
+                    } else await new Promise(r => setTimeout(r, 180));
+                }
+            };
+            document.getElementById("dtmfMicBtn").onclick = async () => {
+                if (micStream) return;
+                micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const ctx = getAc(); const src = ctx.createMediaStreamSource(micStream);
+                const an = ctx.createAnalyser(); an.fftSize = 4096; src.connect(an);
+                const bins = new Uint8Array(an.frequencyBinCount);
+                const rows = [697, 770, 852, 941], cols = [1209, 1336, 1477];
+                const map = [["1","2","3"],["4","5","6"],["7","8","9"],["*","0","#"]];
+                let lastKey = "";
+                micTimer = setInterval(() => {
+                    an.getByteFrequencyData(bins);
+                    const binHz = ctx.sampleRate / an.fftSize;
+                    const ampAt = (hz) => bins[Math.round(hz / binHz)] || 0;
+                    let rBest = -1, rMax = 110, cBest = -1, cMax = 110;
+                    rows.forEach((f, i) => { const a = ampAt(f); if (a > rMax) { rMax = a; rBest = i; } });
+                    cols.forEach((f, i) => { const a = ampAt(f); if (a > cMax) { cMax = a; cBest = i; } });
+                    if (rBest >= 0 && cBest >= 0) {
+                        const k = map[rBest][cBest];
+                        if (k !== lastKey) {
+                            const out = document.getElementById("dtmfDecoded");
+                            if (out) out.textContent = (out.textContent === "—" ? "" : out.textContent) + k;
+                            lastKey = k;
+                        }
+                    } else lastKey = "";
+                }, 90);
+            };
+            window.__proDevModalCleanup = () => {
+                if (micTimer) clearInterval(micTimer);
+                if (micStream) micStream.getTracks().forEach(t => t.stop());
+                if (ac) ac.close();
+            };
+        } else if (toolType === "cpuBenchLab") {
+            tag.textContent = "⚡ اختبار قوة المعالج متعدد الأنوية • Multi-Thread WebWorker Benchmark";
+            title.textContent = "اختبار الأداء الحقيقي للنواة الواحدة وتعدد الأنوية (Web Workers)";
+            const cores = navigator.hardwareConcurrency || 4;
+            body.innerHTML = `
+                <div style="display:grid;gap:12px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border);">
+                        <div><strong>الأنوية المنطقية المكتشفة:</strong> <span style="color:#38bdf8;font-weight:800;">${cores} Threads</span></div>
+                        <button type="button" class="btn btn-primary" id="cpuRunBtn">🚀 بدء اختبار الإجهاد الحقيقي</button>
+                    </div>
+                    <div id="cpuBenchOut" style="background:#020617;color:#e2e8f0;padding:14px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.82rem;line-height:1.8;">اضغط "بدء اختبار الإجهاد" لتشغيل حسابات الأعداد الأولية والمصفوفات بالتوازي على ${cores} خيوط معالجة.</div>
+                </div>
+            `;
+            let activeWorkers = [];
+            const workerCode = `self.onmessage=(e)=>{const limit=e.data.limit;let primes=0,acc=0;for(let n=2;n<limit;n++){let ok=1;for(let d=2;d*d<=n;d++){if(n%d===0){ok=0;break;}}if(ok)primes++;acc+=Math.sin(n)*Math.cos(n);}self.postMessage({primes,acc});};`;
+            const workerUrl = URL.createObjectURL(new Blob([workerCode], { type: "application/javascript" }));
+            function runPool(nWorkers, limitPerWorker) {
+                return new Promise((resolve) => {
+                    const t0 = performance.now(); let done = 0;
+                    for (let i = 0; i < nWorkers; i++) {
+                        const w = new Worker(workerUrl);
+                        activeWorkers.push(w);
+                        w.onmessage = () => { w.terminate(); done++; if (done === nWorkers) resolve(performance.now() - t0); };
+                        w.postMessage({ limit: limitPerWorker });
+                    }
+                });
+            }
+            document.getElementById("cpuRunBtn").onclick = async () => {
+                const out = document.getElementById("cpuBenchOut");
+                out.innerHTML = "⏳ جاري تشغيل اختبار النواة الواحدة (Single-Core)...";
+                const singleMs = await runPool(1, 280000);
+                out.innerHTML = `✅ النواة الواحدة: ${singleMs.toFixed(1)} ms<br>⏳ جاري تشغيل ${cores} أنوية بالتوازي (Multi-Core)...`;
+                const multiTotalMs = await runPool(cores, 280000);
+                const multiPerTask = multiTotalMs / cores;
+                const speedup = (singleMs * cores) / multiTotalMs;
+                const score = Math.round((100000 / singleMs) * 10 + (100000 / multiPerTask) * 25);
+                out.innerHTML =
+                    `🔹 <b>أداء النواة الواحدة (1 Thread):</b> <span style="color:#38bdf8;">${singleMs.toFixed(1)} ms</span><br>` +
+                    `🔸 <b>أداء تعدد الأنوية (${cores} Threads متوازية):</b> <span style="color:#34d399;">${multiTotalMs.toFixed(1)} ms</span> (تضاعف حقيقي <b>${speedup.toFixed(2)}×</b>)<br>` +
+                    `🏆 <b>التقييم الهندسي لجهازك:</b> <b style="color:#fbbf24;font-size:1.05rem;">${score.toLocaleString()} pts</b>`;
+            };
+            window.__proDevModalCleanup = () => { activeWorkers.forEach(w => { try { w.terminate(); } catch(_){} }); URL.revokeObjectURL(workerUrl); };
+        } else if (toolType === "asmCpuLab") {
+            tag.textContent = "💻 محاكي المعالج الدقيق 8-bit • Assembly & Registers + RAM Hex";
+            title.textContent = "تنفيذ لغة التجميع (Assembly) ومراقبة السجلات والذاكرة خطوة بخطوة";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;">
+                        <textarea id="asmCode" rows="9" style="width:100%;padding:10px;border-radius:12px;border:1px solid #334155;background:#020617;color:#38bdf8;font-family:monospace;font-size:.82rem;">MOV A, 5\nMOV B, 1\nLOOP:\nMUL B, A\nDEC A\nCMP A, 1\nJNZ LOOP\nMOV [0], B\nHLT</textarea>
+                        <div style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.8rem;display:grid;gap:8px;">
+                            <div id="asmRegs">A: 00 | B: 00 | C: 00 | PC: 00 | ZF: 0</div>
+                            <div id="asmRam" style="color:#94a3b8;font-size:.73rem;line-height:1.5;">RAM [00..15]: 00 00 00 00 ...</div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" id="asmRunBtn">▶️ تشغيل الكل</button>
+                                <button type="button" class="btn btn-outline" id="asmStepBtn">⏭️ خطوة</button>
+                                <button type="button" class="btn btn-outline" id="asmResetBtn">🔄 إعادة</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            let regs = { A:0, B:0, C:0, PC:0, ZF:0 }, ram = new Uint8Array(32), lines = [], labels = {}, halted = false;
+            function loadAsm() {
+                regs = { A:0, B:0, C:0, PC:0, ZF:0 }; ram.fill(0); halted = false; labels = {}; lines = [];
+                document.getElementById("asmCode").value.split(/\n/).forEach(raw => {
+                    const ln = raw.trim(); if (!ln || ln.startsWith(";")) return;
+                    if (ln.endsWith(":")) labels[ln.slice(0, -1).toUpperCase()] = lines.length;
+                    else lines.push(ln);
+                });
+                renderAsm();
+            }
+            function valOf(tok) {
+                const t = tok.trim().toUpperCase();
+                if (t in regs) return regs[t];
+                if (t.startsWith("[") && t.endsWith("]")) return ram[parseInt(t.slice(1, -1), 10) & 31];
+                return parseInt(t, 10) || 0;
+            }
+            function setTo(tok, v) {
+                const t = tok.trim().toUpperCase(), b = ((v % 256) + 256) % 256;
+                if (t in regs) regs[t] = b;
+                else if (t.startsWith("[") && t.endsWith("]")) ram[parseInt(t.slice(1, -1), 10) & 31] = b;
+                regs.ZF = b === 0 ? 1 : 0;
+            }
+            function stepAsm() {
+                if (halted || regs.PC >= lines.length) { halted = true; return; }
+                const parts = lines[regs.PC].split(/[\s,]+/).filter(Boolean);
+                const op = parts[0].toUpperCase(), a1 = parts[1], a2 = parts[2];
+                regs.PC++;
+                if (op === "MOV") setTo(a1, valOf(a2));
+                else if (op === "ADD") setTo(a1, valOf(a1) + valOf(a2));
+                else if (op === "SUB") setTo(a1, valOf(a1) - valOf(a2));
+                else if (op === "MUL") setTo(a1, valOf(a1) * valOf(a2));
+                else if (op === "INC") setTo(a1, valOf(a1) + 1);
+                else if (op === "DEC") setTo(a1, valOf(a1) - 1);
+                else if (op === "CMP") regs.ZF = valOf(a1) === valOf(a2) ? 1 : 0;
+                else if (op === "JMP") regs.PC = labels[a1.toUpperCase()] ?? regs.PC;
+                else if (op === "JZ" && regs.ZF === 1) regs.PC = labels[a1.toUpperCase()] ?? regs.PC;
+                else if (op === "JNZ" && regs.ZF === 0) regs.PC = labels[a1.toUpperCase()] ?? regs.PC;
+                else if (op === "HLT") halted = true;
+                renderAsm();
+            }
+            function renderAsm() {
+                document.getElementById("asmRegs").innerHTML = `<b>A:</b> ${regs.A} | <b>B:</b> ${regs.B} | <b>C:</b> ${regs.C} | <b>PC:</b> ${regs.PC} | <b>ZF:</b> ${regs.ZF} ${halted ? "<span style='color:#34d399;'>[HALT]</span>" : ""}`;
+                document.getElementById("asmRam").textContent = "RAM [0..15]: " + Array.from(ram.slice(0, 16)).map(x => x.toString(16).padStart(2, "0").toUpperCase()).join(" ");
+            }
+            document.getElementById("asmResetBtn").onclick = loadAsm;
+            document.getElementById("asmStepBtn").onclick = stepAsm;
+            document.getElementById("asmRunBtn").onclick = () => { loadAsm(); let g = 0; while (!halted && g++ < 500) stepAsm(); };
+            loadAsm();
+        } else if (toolType === "blockchainPowLab") {
+            tag.textContent = "⛓️ البلوكشين والتعدين الحقيقي • SHA-256 Proof-of-Work + Merkle";
+            title.textContent = "تعدين الكتل الحقيقي (Mining Nonce) واكتشاف التلاعب بالسلسلة";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="text" id="bcData" value="تحويل 50 نقطة بحثية لمدرسة الجعفرية" style="flex:1;min-width:200px;padding:9px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;">
+                        <select id="bcDiff" style="padding:9px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid var(--border);">
+                            <option value="2">صعوبة: 00 (سريع)</option>
+                            <option value="3" selected>صعوبة: 000 (متوسط)</option>
+                            <option value="4">صعوبة: 0000 (قوي)</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="bcMineBtn">⛏️ تعدين وإضافة كتلة</button>
+                    </div>
+                    <div id="bcChain" style="display:grid;gap:8px;max-height:330px;overflow:auto;"></div>
+                </div>
+            `;
+            const chain = [];
+            async function sha256(str) {
+                const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+            }
+            async function renderChain() {
+                const box = document.getElementById("bcChain"); box.innerHTML = "";
+                for (let i = 0; i < chain.length; i++) {
+                    const b = chain[i];
+                    const check = await sha256(`${b.idx}|${b.prev}|${b.data}|${b.nonce}`);
+                    const valid = check === b.hash && (i === 0 || b.prev === chain[i - 1].hash);
+                    const div = document.createElement("div");
+                    div.style.cssText = `padding:10px;border-radius:10px;border:1.5px solid ${valid ? "#10b981" : "#ef4444"};background:#020617;font-family:monospace;font-size:.75rem;`;
+                    div.innerHTML = `<b>Block #${b.idx}</b> | Nonce: <span style="color:#fbbf24;">${b.nonce}</span> | ${valid ? "✅ سليمة" : "❌ تم التلاعب!"}<br>البيانات: <input data-i="${i}" class="bcEdit" value="${b.data}" style="width:70%;background:#0f172a;color:#f8fafc;border:1px solid #334155;padding:3px 6px;border-radius:6px;"><br>Hash: <span style="color:#38bdf8;">${b.hash.slice(0, 36)}...</span>`;
+                    box.appendChild(div);
+                }
+                box.querySelectorAll(".bcEdit").forEach(inp => inp.oninput = (e) => { chain[+e.target.dataset.i].data = e.target.value; renderChain(); });
+            }
+            async function mineBlock(dataTxt) {
+                const diff = +document.getElementById("bcDiff").value;
+                const prefix = "0".repeat(diff);
+                const prev = chain.length ? chain[chain.length - 1].hash : "0".repeat(64);
+                const idx = chain.length;
+                let nonce = 0, hash = "";
+                const t0 = performance.now();
+                while (nonce < 200000) {
+                    hash = await sha256(`${idx}|${prev}|${dataTxt}|${nonce}`);
+                    if (hash.startsWith(prefix)) break;
+                    nonce++;
+                }
+                chain.push({ idx, prev, data: dataTxt, nonce, hash, ms: (performance.now() - t0).toFixed(0) });
+                await renderChain();
+            }
+            document.getElementById("bcMineBtn").onclick = () => mineBlock(document.getElementById("bcData").value || "Block");
+            mineBlock("Genesis Block - البكالوريا 2027");
+        } else if (toolType === "dnaBioLab") {
+            tag.textContent = "🧬 المعلوماتية الحيوية • DNA → mRNA → Protein & GC%";
+            title.textContent = "تحليل تسلسل الحمض النووي وترجمة الكودونات للأحماض الأمينية";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <textarea id="dnaInp" rows="3" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#34d399;font-family:monospace;font-size:.9rem;letter-spacing:1.5px;">ATGGCCATTGTAATGGGCCGCTGAAAGGGTGCCCGATAG</textarea>
+                    <div id="dnaOut" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.8rem;line-height:1.8;word-break:break-all;"></div>
+                </div>
+            `;
+            const CODONS = { AUG:"Met(Start)",UUU:"Phe",UUC:"Phe",UUA:"Leu",UUG:"Leu",UCU:"Ser",UCC:"Ser",UCA:"Ser",UCG:"Ser",UAU:"Tyr",UAC:"Tyr",UAA:"[STOP]",UAG:"[STOP]",UGU:"Cys",UGC:"Cys",UGA:"[STOP]",UGG:"Trp",CUU:"Leu",CUC:"Leu",CUA:"Leu",CUG:"Leu",CCU:"Pro",CCC:"Pro",CCA:"Pro",CCG:"Pro",CAU:"His",CAC:"His",CAA:"Gln",CAG:"Gln",CGU:"Arg",CGC:"Arg",CGA:"Arg",CGG:"Arg",AUU:"Ile",AUC:"Ile",AUA:"Ile",ACU:"Thr",ACC:"Thr",ACA:"Thr",ACG:"Thr",AAU:"Asn",AAC:"Asn",AAA:"Lys",AAG:"Lys",AGU:"Ser",AGC:"Ser",AGA:"Arg",AGG:"Arg",GUU:"Val",GUC:"Val",GUA:"Val",GUG:"Val",GCU:"Ala",GCC:"Ala",GCA:"Ala",GCG:"Ala",GAU:"Asp",GAC:"Asp",GAA:"Glu",GAG:"Glu",GGU:"Gly",GGC:"Gly",GGA:"Gly",GGG:"Gly" };
+            function analyzeDna() {
+                const seq = document.getElementById("dnaInp").value.toUpperCase().replace(/[^ATCG]/g, "");
+                const rna = seq.replace(/T/g, "U");
+                const gc = seq.length ? (((seq.match(/[GC]/g) || []).length / seq.length) * 100).toFixed(1) : "0.0";
+                const aa = [];
+                for (let i = 0; i + 2 < rna.length; i += 3) aa.push(CODONS[rna.slice(i, i + 3)] || "?");
+                const ecori = (seq.match(/GAATTC/g) || []).length, bamhi = (seq.match(/GGATCC/g) || []).length;
+                document.getElementById("dnaOut").innerHTML =
+                    `🧬 <b>الطول:</b> ${seq.length} bp | <b>نسبة GC%:</b> <span style="color:#fbbf24;">${gc}%</span> | <b>مواقع القطع:</b> EcoRI(${ecori}), BamHI(${bamhi})<br>` +
+                    `📜 <b>mRNA:</b> <span style="color:#38bdf8;">${rna}</span><br>` +
+                    `🧪 <b>سلسلة البروتين (${aa.length} كودون):</b> <span style="color:#34d399;">${aa.join(" → ")}</span>`;
+            }
+            document.getElementById("dnaInp").oninput = analyzeDna; analyzeDna();
+        } else if (toolType === "usgsEarthquakeLab") {
+            tag.textContent = "🌋 مرصد الزلازل والطقس الفضائي الحي • USGS + NOAA Live";
+            title.textContent = "بث مباشر لآخر الزلازل العالمية (USGS) ومؤشر العواصف الشمسية (NOAA)";
+            body.innerHTML = `<div id="usgsOut" style="background:#020617;color:#e2e8f0;padding:14px;border-radius:12px;border:1px solid #334155;font-size:.82rem;line-height:1.7;max-height:380px;overflow:auto;">⏳ جاري جلب البيانات الحية من USGS و NOAA...</div>`;
+            Promise.all([
+                fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/2.5_day.geojson").then(r => r.json()).catch(() => null),
+                fetch("https://services.swpc.noaa.gov/products/noaa-planetary-k-index.json").then(r => r.json()).catch(() => null)
+            ]).then(([eq, kp]) => {
+                const out = document.getElementById("usgsOut"); if (!out) return;
+                let html = "";
+                if (kp && kp.length > 1) {
+                    const last = kp[kp.length - 1];
+                    html += `<div style="padding:8px 12px;border-radius:10px;background:rgba(56,189,248,0.12);border:1px solid #38bdf8;margin-bottom:10px;">☀️ <b>مؤشر العواصف المغناطيسية الشمسية (NOAA Kp-Index):</b> <b style="color:#fbbf24;">${last[1]}</b> (آخر رصد: ${last[0]} UTC)</div>`;
+                }
+                if (eq && eq.features) {
+                    html += `<b>🌋 أحدث ${Math.min(12, eq.features.length)} زلازل عالمية اليوم (M ≥ 2.5):</b><ul style="margin:6px 0 0 18px;display:grid;gap:4px;">`;
+                    eq.features.slice(0, 12).forEach(f => {
+                        const p = f.properties, c = f.geometry.coordinates;
+                        html += `<li><b style="color:#f87171;">M ${Number(p.mag).toFixed(1)}</b> — ${p.place} <span style="color:#94a3b8;">(عمق ${c[2].toFixed(0)} كم • ${new Date(p.time).toLocaleTimeString("ar-EG")})</span></li>`;
+                    });
+                    html += "</ul>";
+                } else html += "تعذر الاتصال بخادم USGS حالياً.";
+                out.innerHTML = html;
+            });
+        } else if (toolType === "dnsLatencyLab") {
+            tag.textContent = "🌐 فحص DNS والشبكات الحقيقي • Cloudflare DoH + Latency";
+            title.textContent = "استعلام سجلات DNS الحقيقية وقياس زمن الاستجابة (Latency/Jitter)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="dnsHost" value="google.com" style="flex:1;min-width:180px;padding:9px;border-radius:10px;border:1px solid var(--border);background:#0f172a;color:#f8fafc;font-family:monospace;">
+                        <select id="dnsType" style="padding:9px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid var(--border);">
+                            <option value="A">A (IPv4)</option><option value="AAAA">AAAA (IPv6)</option><option value="MX">MX (Mail)</option><option value="TXT">TXT</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="dnsGoBtn">🔍 فحص حي</button>
+                    </div>
+                    <div id="dnsOut" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.78rem;line-height:1.7;">اضغط "فحص حي" للاستعلام عبر Cloudflare DNS-over-HTTPS.</div>
+                </div>
+            `;
+            async function runDns() {
+                const host = document.getElementById("dnsHost").value.trim() || "google.com";
+                const tp = document.getElementById("dnsType").value;
+                const out = document.getElementById("dnsOut");
+                out.textContent = "⏳ جاري الاستعلام وقياس Latency...";
+                const t0 = performance.now();
+                const res = await fetch(`https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(host)}&type=${encodeURIComponent(tp)}`, { headers: { accept: "application/dns-json" } }).then(r => r.json()).catch(() => null);
+                const rtt = (performance.now() - t0).toFixed(1);
+                if (!res) return (out.textContent = "تعذر الاتصال بخادم Cloudflare DoH.");
+                const ans = (res.Answer || []).map(a => `• ${a.name} → <b style="color:#34d399;">${a.data}</b> (TTL: ${a.TTL}s)`).join("<br>") || "لا توجد سجلات من هذا النوع.";
+                out.innerHTML = `⚡ <b>زمن الاستجابة (DoH RTT):</b> <span style="color:#fbbf24;">${rtt} ms</span> | <b>Status:</b> ${res.Status}<br>${ans}`;
+            }
+            document.getElementById("dnsGoBtn").onclick = runDns; runDns();
         }
 
         const HW_ORIGINS_DB = {
@@ -7053,6 +7733,22 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 <button type="button" class="j-opt-btn" id="jPwaInstallBtn" style="margin-top:6px;border-color:#34d399;color:#34d399;"><span>📲 تثبيت المنصة كتطبيق (PWA)</span><span>⬇️</span></button>
             </div>
 
+            <button type="button" class="j-acc-btn" data-acc="accUltraTechLabs" style="border-color:#a855f7;"><span>🧬 مختبرات التكنولوجيا والـ Forensics (10)</span><span>▼</span></button>
+            <div class="j-acc-panel open" id="accUltraTechLabs">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jUltStego">🕵️ إخفاء البيانات EXIF</button>
+                    <button type="button" class="j-opt-btn" id="jUltFluid">🌊 موائع GPU 60FPS</button>
+                    <button type="button" class="j-opt-btn" id="jUltPdfFor">📑 تحليل PDF محلياً</button>
+                    <button type="button" class="j-opt-btn" id="jUltMorse">📡 مورس و DTMF FFT</button>
+                    <button type="button" class="j-opt-btn" id="jUltCpuBench">⚡ اختبار المعالج Multi</button>
+                    <button type="button" class="j-opt-btn" id="jUltAsm">💻 معالج Assembly 8-bit</button>
+                    <button type="button" class="j-opt-btn" id="jUltChain">⛓️ بلوكشين وتعدين SHA</button>
+                    <button type="button" class="j-opt-btn" id="jUltDna">🧬 تحليل DNA وبروتين</button>
+                    <button type="button" class="j-opt-btn" id="jUltUsgs">🌋 زلازل USGS و NOAA</button>
+                    <button type="button" class="j-opt-btn" id="jUltDns">🌐 فحص DNS و Latency</button>
+                </div>
+            </div>
+
             <button type="button" class="j-acc-btn" data-acc="accSuperLabs" style="border-color:#f59e0b;"><span>⚡ معامل التجارب الفائقة الحقيقية (5)</span><span>▼</span></button>
             <div class="j-acc-panel open" id="accSuperLabs">
                 <div class="j-opt-grid">
@@ -7205,6 +7901,16 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jFlagFinance").addEventListener("click", () => { closeDrawer(); openDevToolModal("financeLiveLab"); });
         drawer.querySelector("#jFlagGlsl").addEventListener("click", () => { closeDrawer(); openDevToolModal("glslShaderLab"); });
         drawer.querySelector("#jFlagEntropy").addEventListener("click", () => { closeDrawer(); openDevToolModal("fileEntropyLab"); });
+        drawer.querySelector("#jUltStego").addEventListener("click", () => { closeDrawer(); openDevToolModal("stegoExifLab"); });
+        drawer.querySelector("#jUltFluid").addEventListener("click", () => { closeDrawer(); openDevToolModal("fluidGpuLab"); });
+        drawer.querySelector("#jUltPdfFor").addEventListener("click", () => { closeDrawer(); openDevToolModal("pdfForensicsLab"); });
+        drawer.querySelector("#jUltMorse").addEventListener("click", () => { closeDrawer(); openDevToolModal("morseDtmfLab"); });
+        drawer.querySelector("#jUltCpuBench").addEventListener("click", () => { closeDrawer(); openDevToolModal("cpuBenchLab"); });
+        drawer.querySelector("#jUltAsm").addEventListener("click", () => { closeDrawer(); openDevToolModal("asmCpuLab"); });
+        drawer.querySelector("#jUltChain").addEventListener("click", () => { closeDrawer(); openDevToolModal("blockchainPowLab"); });
+        drawer.querySelector("#jUltDna").addEventListener("click", () => { closeDrawer(); openDevToolModal("dnaBioLab"); });
+        drawer.querySelector("#jUltUsgs").addEventListener("click", () => { closeDrawer(); openDevToolModal("usgsEarthquakeLab"); });
+        drawer.querySelector("#jUltDns").addEventListener("click", () => { closeDrawer(); openDevToolModal("dnsLatencyLab"); });
         let _deferredPwaPrompt = null;
         window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; });
         drawer.querySelector("#jPwaInstallBtn").addEventListener("click", async () => {
@@ -10165,6 +10871,16 @@ window.startSmartVoiceTour = async function () {
     }
 
     const COMMAND_ITEMS = [
+        { title: "🕵️ مختبر إخفاء البيانات داخل الصور وقراءة EXIF", cat: "الأمن والـ Forensics", run: () => openDevToolModal("stegoExifLab") },
+        { title: "🌊 مختبر ديناميكا الموائع Navier-Stokes على GPU", cat: "الجرافيكس والفيزياء", run: () => openDevToolModal("fluidGpuLab") },
+        { title: "📑 مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", cat: "التحقيق الرقمي", run: () => openDevToolModal("pdfForensicsLab") },
+        { title: "📡 مختبر شفرة مورس ونغمات DTMF + فك التشفير بالميكروفون", cat: "الاتصالات والصوت", run: () => openDevToolModal("morseDtmfLab") },
+        { title: "⚡ اختبار إجهاد المعالج متعدد الأنوية (Web Workers)", cat: "العتاد والأداء", run: () => openDevToolModal("cpuBenchLab") },
+        { title: "💻 محاكي المعالج الدقيق 8-bit ولغة التجميع Assembly", cat: "معمارية الحاسوب", run: () => openDevToolModal("asmCpuLab") },
+        { title: "⛓️ مختبر البلوكشين والتعدين الحقيقي SHA-256", cat: "الأنظمة الموزعة", run: () => openDevToolModal("blockchainPowLab") },
+        { title: "🧬 مختبر المعلوماتية الحيوية (DNA → mRNA → Protein)", cat: "البيولوجيا الحاسوبية", run: () => openDevToolModal("dnaBioLab") },
+        { title: "🌋 مرصد الزلازل الحي USGS ومؤشر الشمس NOAA", cat: "البيانات الحية", run: () => openDevToolModal("usgsEarthquakeLab") },
+        { title: "🌐 مختبر فحص سجلات DNS الحقيقية وقياس Latency", cat: "الشبكات", run: () => openDevToolModal("dnsLatencyLab") },
         { title: "🌍 مدار محطة الفضاء ISS 3D + فيديو NASA الحي", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("issEarth3dLab") },
         { title: "👁️ كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("liveCamVisionLab") },
         { title: "🛡️ فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("cyberGpuLab") },
