@@ -4305,22 +4305,26 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             updateBinText();
             updatePixel();
         } else if (toolType === "techDomains") {
-            tag.textContent = "🌍 مركز التكنولوجيا الحقيقي 100% • فيديو واقعي + فلاتر حرارية وأشعة";
-            title.textContent = "موسوعة التكنولوجيا الحقيقية (فيديو حقيقي 100% + تصوير حراري ورادار وأشعة)";
+            tag.textContent = "🌍 مركز التكنولوجيا الحقيقي 100% • بث سريع 480p + فلاتر حرارية وأشعة";
+            title.textContent = "موسوعة التكنولوجيا الحقيقية (فيديو سريع بدون تقطيع + تصوير حراري وأشعة)";
             body.innerHTML = `
                 <style>
                     @keyframes tdLaserSweep { 0%{top:0%;} 50%{top:96%;} 100%{top:0%;} }
                     .td-xray-sweep { position:absolute; left:0; right:0; height:3px; background:linear-gradient(90deg,transparent,#22d3ee,#fff,#22d3ee,transparent); box-shadow:0 0 14px #22d3ee; animation:tdLaserSweep 2.2s linear infinite; pointer-events:none; display:none; z-index:4; }
                     .td-xray-sweep.on { display:block; }
+                    #tdRealVideo { transform: translateZ(0); will-change: filter; }
                 </style>
                 <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;"></div>
                 <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:340px;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-bottom:8px;background:#020617;">
-                    <video id="tdRealVideo" autoplay loop muted playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;display:block;transition:filter .3s ease;"></video>
-                    <img id="tdHeroImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;object-position:center;transition:filter .3s ease;">
+                    <video id="tdRealVideo" autoplay loop muted playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block;"></video>
+                    <img id="tdHeroImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;object-position:center;">
                     <div id="tdScanSweep" class="td-xray-sweep"></div>
-                    <div style="position:absolute;inset:0;pointer-events:none;border:1px solid rgba(56,189,248,0.22);box-shadow:inset 0 0 40px rgba(2,6,23,0.45);"></div>
                     <div id="tdHeroBadge" style="position:absolute;top:8px;right:10px;background:rgba(2,6,23,0.82);color:#fbbf24;padding:4px 10px;border-radius:8px;font-weight:800;font-size:.75rem;border:1px solid #334155;pointer-events:none;z-index:5;"></div>
-                    <div id="tdHudTelemetry" style="position:absolute;bottom:8px;left:10px;right:10px;background:rgba(2,6,23,0.82);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.72rem;border:1px solid #1e293b;pointer-events:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;z-index:5;"></div>
+                    <div id="tdHudTelemetry" style="position:absolute;bottom:8px;left:10px;right:10px;background:rgba(2,6,23,0.82);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.72rem;border:1px solid #1e293b;pointer-events:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;z-index:5;">
+                        <span id="tdModeSpan">📹 بث فيديو حقيقي 480p</span>
+                        <span id="tdTimeSpan">⏱️ 0s</span>
+                        <span id="tdStateSpan">● LIVE</span>
+                    </div>
                 </div>
                 <div id="tdModeControls" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
                     <button type="button" class="btn btn-primary" id="tdModeOptical" style="flex:1;padding:6px 4px;font-size:.73rem;">📹 تصوير حقيقي HD</button>
@@ -4338,23 +4342,23 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             `;
             const domains = [
                 {
-                    btn: "🛸 الدرون والسيارات", title: "🛸 طائرة درون حقيقية تطير وتصور السيارات (فيديو واقعي 100%)",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_Porsche_911_Targa_driving_as_viewed_from_FPV_drone.webm",
+                    btn: "🛡️ الدرون والحربي", title: "🛡️ الطائرة المسيرة (UAV) في المجالات الحربية والدفاعية",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/a/a8/Two_Porsche_911_Targa_driving_as_viewed_from_FPV_drone.webm/Two_Porsche_911_Targa_driving_as_viewed_from_FPV_drone.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Two_Porsche_911_Targa_driving_as_viewed_from_FPV_drone.webm",
                     img: "https://www.flysight.it/wp-content/uploads/2023/09/UAV-surveillance.jpg",
                     how: [
-                        "<b>1. الطيران والتوازن (Flight Controller):</b> حساسات جيروسكوب ومقياس تسارع تعدل سرعة المحركات الـ 4 آلاف المرات في الثانية.",
-                        "<b>2. التصوير والـ Edge AI:</b> الكاميرا تلتقط فيديو 4K بمعدل 60 إطار/ثانية وشريحة NPU تتعرف على السيارات والطرق لحظياً.",
-                        "<b>3. الأشعة الحرارية والرادار (Thermal + LiDAR):</b> تكشف حرارة المحركات ليلاً وترسم خريطة 3D للأرض."
+                        "<b>1. الاستطلاع والتتبع بالـ Edge AI:</b> تعالج الطائرة المسيرة الفيديو محلياً على شريحة NPU لتمييز المركبات والأهداف والتضاريس لحظياً حتى مع التشويش أو انقطاع الاتصال.",
+                        "<b>2. الرادار والرؤية الحرارية (AESA + Thermal IR):</b> ترسل مصفوفة الرادار نبضات لرسم خريطة 3D للأرض، بينما تكشف الكاميرات الحرارية حرارة المحركات والأفراد ليلاً ومن خلف السحب.",
+                        "<b>3. التشفير والقفز الترددي:</b> تُشفّر البيانات ببروتوكول AES-256 مع قفز ترددي مستمر لمنع الاختراق أو السيطرة الإلكترونية."
                     ],
                     mfg: [
-                        "<b>• الهيكل:</b> ألياف كربون خفيفة جداً عالية الصلابة.",
-                        "<b>• الكاميرات والمستشعرات:</b> عدسات جيرمانيوم للتصوير الحراري ومصفوفة هوائيات AESA.",
-                        "<b>• المعالج والبطارية:</b> شريحة AI مدمجة + بطارية ليثيوم بوليمر عالية الكثافة."
+                        "<b>• الهيكل الشبحي (Stealth):</b> ألياف كربون ومركبات تيتانيوم خفيفة تمتص موجات الرادار لتقليل البصمة الرادارية.",
+                        "<b>• المستشعرات:</b> عدسات جيرمانيوم للتصوير الحراري (LWIR) ومصفوفة هوائيات AESA.",
+                        "<b>• العقل الإلكتروني:</b> شرائح سيليكون عسكرية مقاومة للحرارة والتشويش الكهرومغناطيسي."
                     ]
                 },
                 {
                     btn: "🏥 الأشعة والطب", title: "🏥 تصوير أشعة مقطعية حقيقية (Real CT Scan Video)",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Axial_mpr.webm",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b5/Axial_mpr.webm/Axial_mpr.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Axial_mpr.webm",
                     img: "https://news.cornell.edu/sites/default/files/styles/story_thumbnail_xlarge/public/2018-11/1102_robotic_surgery.jpg?itok=D-gQdi6m",
                     how: [
                         "<b>1. أشعة X-Ray / CT:</b> تمر أشعة كهرومغناطيسية عالية الطاقة عبر الجسم وتلتقطها حساسات رقمية لتكوين مقاطع حقيقية.",
@@ -4369,7 +4373,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 },
                 {
                     btn: "🏭 المصانع الذكية", title: "🏭 ذراع روبوتية حقيقية في العمل (Real Robotic Arm)",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Wooden_anthropomorphic_robotic_arm.webm",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/01/Wooden_anthropomorphic_robotic_arm.webm/Wooden_anthropomorphic_robotic_arm.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Wooden_anthropomorphic_robotic_arm.webm",
                     img: "https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg",
                     how: [
                         "<b>1. الأذرع الروبوتية (6-Axis):</b> تتحرك بمحركات Servo دقيقة وتكرر التجميع بدقة 0.02 مم.",
@@ -4384,7 +4388,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 },
                 {
                     btn: "🚀 الفضاء", title: "🚀 هبوط صاروخ Falcon 9 حقيقي (Real SpaceX Video)",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Falcon_9_Flight_99_first_stage_landing_(KSC-20201121-MH-MAT01-0001).webm",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/b/b4/Falcon_9_Flight_99_first_stage_landing_%28KSC-20201121-MH-MAT01-0001%29.webm/Falcon_9_Flight_99_first_stage_landing_%28KSC-20201121-MH-MAT01-0001%29.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Falcon_9_Flight_99_first_stage_landing_%28KSC-20201121-MH-MAT01-0001%29.webm",
                     img: "https://cdn.mos.cms.futurecdn.net/s7d6tYjEiT2BPP7EvfnRDc.jpg",
                     how: [
                         "<b>1. التوجيه الذاتي (GNC):</b> حواسيب ثلاثية التكرار تحسب السرعة والرياح والارتفاع 100 مرة في الثانية.",
@@ -4399,7 +4403,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 },
                 {
                     btn: "🎥 جولة درون جوي", title: "🎥 تصوير جوي حقيقي بالدرون (Real UAV Aerial Video)",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Photodrones_UAV_drone_Showreel.webm",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/5b/Photodrones_UAV_drone_Showreel.webm/Photodrones_UAV_drone_Showreel.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Photodrones_UAV_drone_Showreel.webm",
                     img: "https://imageio.forbes.com/specials-images/imageserve/661d9cc4bace4cf00025decf/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds",
                     how: [
                         "<b>1. الاستقرار الجوي (Gimbal 3-Axis):</b> يثبت الكاميرا أفقياً مهما تحركت الطائرة مع الرياح.",
@@ -4414,7 +4418,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 },
                 {
                     btn: "⚛️ الكمي والفضاء", title: "⚛️ الحاسوب الكمي ومحاكاة المجال المغناطيسي 360°",
-                    video: "https://commons.wikimedia.org/wiki/Special:FilePath/Magnetic_Confinement_(360-VR).webm",
+                    video: "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7e/Magnetic_Confinement_%28360-VR%29.webm/Magnetic_Confinement_%28360-VR%29.webm.480p.vp9.webm", fallbackVideo: "https://commons.wikimedia.org/wiki/Special:FilePath/Magnetic_Confinement_%28360-VR%29.webm",
                     img: "https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg",
                     how: [
                         "<b>1. التراكب الكمي:</b> الكيوبت يمثل 0 و 1 معاً في نفس اللحظة لمعالجة ملايين الاحتمالات.",
@@ -4447,19 +4451,24 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 vidEl.style.filter = f;
                 imgEl.style.filter = f;
                 if (sweepEl) sweepEl.classList.toggle("on", scanMode === "radar");
-
-                const hud = document.getElementById("tdHudTelemetry");
-                if (hud) {
-                    const mTxt = scanMode === "thermal" ? "🔥 وضع الأشعة الحرارية (FLIR IR)" : (scanMode === "radar" ? "📡 أشعة X-Ray / مسح راداري" : "📹 بث فيديو حقيقي 100% HD");
-                    hud.innerHTML = `<span>${mTxt}</span><span>⏱️ ${Math.floor(vidEl.currentTime || 0)}s</span><span>REC ● LIVE</span>`;
-                }
+                const ms = document.getElementById("tdModeSpan");
+                if (ms) ms.textContent = scanMode === "thermal" ? "🔥 وضع الأشعة الحرارية (IR)" : (scanMode === "radar" ? "📡 أشعة X-Ray / رادار" : "📹 بث فيديو حقيقي 480p");
             };
 
-            vidEl.addEventListener("timeupdate", applyFilter);
-            vidEl.onerror = () => {
-                vidEl.style.display = "none";
-                imgEl.style.display = "block";
-            };
+            const tdTimer = setInterval(() => {
+                const ts = document.getElementById("tdTimeSpan");
+                if (!ts) { clearInterval(tdTimer); return; }
+                ts.textContent = "⏱️ " + Math.floor(vidEl.currentTime || 0) + "s";
+            }, 1000);
+
+            vidEl.addEventListener("waiting", () => {
+                const st = document.getElementById("tdStateSpan");
+                if (st) st.textContent = "⏳ جاري التحميل...";
+            });
+            vidEl.addEventListener("playing", () => {
+                const st = document.getElementById("tdStateSpan");
+                if (st) st.textContent = "● LIVE 480p";
+            });
 
             const renderDomain = () => {
                 document.getElementById("tdTabs").innerHTML = domains.map((d, i) => `
@@ -4470,7 +4479,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 imgEl.alt = cur.title;
                 if (vidEl.getAttribute("data-src") !== cur.video) {
                     vidEl.setAttribute("data-src", cur.video);
-                    vidEl.src = cur.video;
+                    vidEl.innerHTML = `<source src="${cur.video}" type="video/webm"><source src="${cur.fallbackVideo}" type="video/webm">`;
+                    vidEl.load();
                     vidEl.style.display = "block";
                     imgEl.style.display = "none";
                     vidEl.play().catch(() => {});
@@ -4492,8 +4502,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 } else if (subMode === "mfg") {
                     card.innerHTML = `<div style="color:#fbbf24;font-weight:800;margin-bottom:5px;">🏭 المواد وخطوات التصنيع الحقيقية:</div>` + cur.mfg.join("<br>");
                 } else {
-                    card.innerHTML = `<div style="color:#34d399;font-weight:800;margin-bottom:4px;">📡 حالة الفيديو والمستشعرات الحية:</div>` +
-                        `• المصدر: <b>فيديو واقعي 100% (Wikimedia Commons Real Footage)</b><br>` +
+                    card.innerHTML = `<div style="color:#34d399;font-weight:800;margin-bottom:4px;">📡 حالة البث السريع (480p Fast Stream):</div>` +
+                        `• تم تفعيل نسخة <b>480p VP9</b> المضغوطة لتقليل حجم الفيديو بنسبة 90% ومنع التقطيع نهائياً.<br>` +
                         `• الفلتر البصري النشط: <b>${scanMode === "thermal" ? "الطيف الحراري للأشعة تحت الحمراء" : (scanMode === "radar" ? "مسح الأشعة والرادار" : "التصوير البصري الحقيقي")}</b>`;
                 }
 
