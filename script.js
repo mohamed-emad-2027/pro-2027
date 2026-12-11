@@ -8071,57 +8071,76 @@ window.startSmartVoiceTour = async function () {
     window.stopSmartVoiceTour();
     const runId = (window.__tourRunId = (window.__tourRunId || 0) + 1);
     window.__tourActive = true;
-    let skipResolver = null;
+    let skipStepRequested = false;
+    let activeResolve = null;
 
     const hud = document.createElement('div');
     hud.id = 'smartTourHud';
-    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100020;width:min(94vw,620px);background:rgba(15,23,42,0.96);color:#f8fafc;border:2px solid #fbbf24;border-radius:16px;padding:12px 14px;box-shadow:0 18px 45px rgba(0,0,0,0.6);backdrop-filter:blur(14px);display:grid;gap:8px;direction:rtl;';
+    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100020;width:min(94vw,640px);background:rgba(15,23,42,0.97);color:#f8fafc;border:2px solid #fbbf24;border-radius:16px;padding:12px 14px;box-shadow:0 18px 45px rgba(0,0,0,0.65);backdrop-filter:blur(14px);display:grid;gap:8px;direction:rtl;';
     hud.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span id="tourStepBadge" style="font-size:.78rem;font-weight:900;color:#fbbf24;">🎙️ جولة المنصة الذكية</span>
+            <span id="tourStepBadge" style="font-size:.8rem;font-weight:900;color:#fbbf24;">🎙️ جولة المنصة الشاملة</span>
             <div style="display:flex;gap:6px;">
                 <button type="button" id="tourNextBtn" style="padding:5px 11px;border-radius:9px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer;">⏭️ التالي</button>
                 <button type="button" id="tourStopBtn" style="padding:5px 11px;border-radius:9px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer;">⏹ إنهاء</button>
             </div>
         </div>
-        <div id="tourSubText" style="font-size:.84rem;line-height:1.65;color:#e2e8f0;">جاري بدء الجولة...</div>
+        <div id="tourSubText" style="font-size:.84rem;line-height:1.68;color:#e2e8f0;">جاري بدء الشرح الكامل للمنصة...</div>
     `;
     document.body.appendChild(hud);
     document.getElementById('tourStopBtn').onclick = () => window.stopSmartVoiceTour();
     document.getElementById('tourNextBtn').onclick = () => {
+        skipStepRequested = true;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-        if (skipResolver) { const fn = skipResolver; skipResolver = null; fn(); }
+        if (activeResolve) { const fn = activeResolve; activeResolve = null; fn(); }
     };
 
-    const speakAndWait = (text) => new Promise((resolve) => {
-        skipResolver = resolve;
-        const estMs = Math.max(4500, Math.min(18000, text.length * 72));
-        const fallbackTimer = setTimeout(() => {
-            if (skipResolver === resolve) { skipResolver = null; resolve(); }
-        }, estMs);
+    const speakSingleSentence = (sentence) => new Promise((resolve) => {
+        if (!window.__tourActive || window.__tourRunId !== runId || skipStepRequested) {
+            resolve();
+            return;
+        }
+        activeResolve = resolve;
+        const maxWait = Math.max(3800, sentence.length * 130);
+        const safetyTimer = setTimeout(() => {
+            if (activeResolve === resolve) { activeResolve = null; resolve(); }
+        }, maxWait);
 
         if ('speechSynthesis' in window) {
             try {
-                window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance(text);
+                const u = new SpeechSynthesisUtterance(sentence);
                 u.lang = 'ar-EG';
-                u.rate = 1.02;
+                u.rate = 0.98;
                 const voices = window.speechSynthesis.getVoices();
                 const arVoice = voices.find(v => /ar/i.test(v.lang));
                 if (arVoice) u.voice = arVoice;
                 u.onend = () => {
-                    clearTimeout(fallbackTimer);
-                    if (skipResolver === resolve) { skipResolver = null; resolve(); }
+                    clearTimeout(safetyTimer);
+                    if (activeResolve === resolve) { activeResolve = null; resolve(); }
                 };
                 u.onerror = () => {
-                    clearTimeout(fallbackTimer);
-                    if (skipResolver === resolve) { skipResolver = null; resolve(); }
+                    clearTimeout(safetyTimer);
+                    if (activeResolve === resolve) { activeResolve = null; resolve(); }
                 };
                 window.speechSynthesis.speak(u);
                 return;
             } catch (_) {}
         }
     });
+
+    const speakFullText = async (fullText) => {
+        skipStepRequested = false;
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        const sentences = fullText
+            .split(/(?<=[.،!؟])\s+/)
+            .map(s => s.trim())
+            .filter(Boolean);
+        for (const s of sentences) {
+            if (!window.__tourActive || window.__tourRunId !== runId || skipStepRequested) break;
+            await speakSingleSentence(s);
+            await new Promise(r => setTimeout(r, 110));
+        }
+    };
 
     const drawer = document.getElementById('jaafariaOptionalSidebar');
     const backdrop = document.getElementById('jOptBackdrop');
@@ -8133,78 +8152,91 @@ window.startSmartVoiceTour = async function () {
 
     const steps = [
         {
-            title: '1/12 • الترحيب والشريط العلوي',
+            title: '1/14 • الشريط العلوي وأزرار التحكم',
             tab: 'home',
-            sel: '.hero',
-            text: 'أهلاً بكم في بوابة أبحاث البكالوريا ألفين سبعة وعشرين بمدرسة الجعفرية الثانوية المشتركة. في الشريط العلوي توجد أزرار التنقل بين الأقسام الخمسة، وزر تبديل الوضع الليلي والنهاري، وتكبير الخط، والترجمة الفورية للعربية والإنجليزية، والبحث السريع، وإعدادات المنصة.'
+            sel: '.navbar',
+            text: 'أهلاً وسهلاً بكم في بوابة أبحاث البكالوريا ألفين سبعة وعشرين، بمدرسة الجعفرية الثانوية المشتركة، إدارة أبو حماد التعليمية. في الشريط العلوي تجدون أزرار التنقل الرئيسية: الرئيسية، فريق البحث، الإحصاءات، الخلاصة، وعن المنصة. وبجانبها زر الميكروفون الذي يشغل هذه الجولة الصوتية، وزر تبديل الوضع الليلي والنهاري، وأزرار تكبير وتصغير الخط، وزر الترجمة الفورية بين العربية والإنجليزية، وزر الإعدادات.'
         },
         {
-            title: '2/12 • شريط Gemini الفوري والعرض السينمائي',
+            title: '2/14 • واجهة الترحيب والعرض السينمائي',
+            tab: 'home',
+            sel: '.hero-cta',
+            text: 'في واجهة الترحيب الرئيسية توجد ثلاثة أزرار رئيسية: زر استكشاف البحث وطباعته لفتح ملف البحث الكامل، وزر تصفح الأبحاث الفردية الخمسة لأعضاء الفريق، وزر ابدأ العرض التقديمي الذي يعرض اثنتي عشرة شريحة سينمائية بالصوت التلقائي.'
+        },
+        {
+            title: '3/14 • شريط الذكاء الفوري والإطلاق السريع',
             tab: 'home',
             sel: '.gemini-spotlight-wrap',
-            text: 'هنا شريط الذكاء الاصطناعي الفوري، يمكنك كتابة أي سؤال أو التحدث بالمايكروفون ليرد عليك المساعد السحابي فوراً. وفوقه أزرار فتح ملف البحث وطباعته، وأزرار العرض التقديمي السينمائي المكون من اثنتي عشرة شريحة بالصوت.'
+            text: 'أسفلها مباشرة يوجد شريط الذكاء الاصطناعي الفوري، حيث يمكنكم كتابة أي سؤال أو الضغط على الميكروفون للتحدث بالصوت ليرد عليكم المساعد السحابي فوراً. وتحته أربعة أزرار للوصول السريع إلى المساعد الذكي، والمختبر الفائق، وبطاقات الاستذكار، وشهادة البحث، مع شريط إحصاءات العينة الميدانية.'
         },
         {
-            title: '3/12 • المقدمة والمنهجية وتكامل الفريق',
+            title: '4/14 • المقدمة والمنهجية وتكامل الفريق',
             tab: 'home',
             sel: '[data-home-group="intro"]',
-            text: 'في قسم الرئيسية نبدأ بمقدمة البحث وسؤال البحث الرئيس حول الفارق بين البرمجة التقليدية والتعلم الآلي، ثم المنهجية العلمية والأبعاد الأربعة للذكاء الاصطناعي وتكامل المحاور الخمسة.'
+            text: 'ننتقل الآن إلى بطاقات المقدمة في الصفحة الرئيسية، وتضم سؤال البحث الرئيس حول الفارق بين كتابة القواعد الصريحة في البرمجة التقليدية وبين تدريب نماذج التعلم الآلي على تصنيف البريد المزعج، ثم المنهجية العلمية، والأبعاد الأربعة: الذكاء الاصطناعي، والتعلم الآلي، والتعلم العميق، والذكاء التوليدي، وتكامل رحلة الفريق في المحاور الخمسة.'
         },
         {
-            title: '4/12 • مركز الأدوات الموحد (35+ أداة)',
+            title: '5/14 • مركز الأدوات والمختبرات الموحد',
             tab: 'home',
             sel: '#unifiedToolsHub',
-            text: 'هذا هو مركز الأدوات والمختبرات الموحد، ويجمع أكثر من خمس وثلاثين أداة في أربعة تبويبات مرتبة: الذكاء والتفوق، مختبرات الهاردوير والتقنية، محررات عشر لغات برمجة، والمعامل والمصادر.'
+            text: 'هذا هو مركز الأدوات والمختبرات الموحد، ويجمع أكثر من خمس وثلاثين أداة في أربعة تبويبات منظمة: تبويب الذكاء والتفوق، وتبويب الهاردوير والتقنية، وتبويب لغات البرمجة العشر، وتبويب المعامل والمصادر، مع شريط يعرض حالة السيرفر والشبكة لحظياً.'
         },
         {
-            title: '5/12 • المستكشف التفاعلي ومختبر الكود الحي',
+            title: '6/14 • المستكشف التفاعلي ومختبر الكود الحي',
             tab: 'home',
             sel: '#hierarchyExplorerCard',
-            text: 'في المستكشف التفاعلي تتنقل بين طبقات الذكاء الاصطناعي ثم التعلم الآلي ثم العميق وصولاً للتوليدي، وأسفله مختبر مقارنة الكود الحي لتصنيف البريد المزعج عملياً.'
+            text: 'بعد المركز الموحد نجد المستكشف التفاعلي الذي يشرح الفرق بين الطبقات الأربع ودور المبرمج في كل طبقة. وأسفله مختبر مقارنة الكود الحي، حيث تختبرون رسائل بريد حقيقية لتشاهدوا عملياً الفرق بين أسلوب الشروط الثابتة وأسلوب التعلم الآلي والتوليدي.'
         },
         {
-            title: '6/12 • أبحاث فريق العمل (5 محاور)',
+            title: '7/14 • أبحاث الفريق (المحاور الخمسة)',
             tab: 'team',
             sel: '#team',
-            text: 'ننتقل الآن إلى قسم أبحاث الفريق. كل بطاقة تمثل محوراً بحثياً مستقلاً لأحد أعضاء الفريق الخمسة، وعند الضغط على أي بطاقة يفتح لك البحث الكامل مع أدوات القراءة الصوتية والملخص.'
+            text: 'نفتح الآن قسم فريق البحث الذي يضم خمسة محاور بحثية كاملة: المحور الأول لقائد الفريق ومطور المنصة المبرمج محمد عماد عباس عن الذكاء الاصطناعي وتصنيف البريد المزعج، والمحور الثاني لفوزي حسين عن التعلم الآلي وجودة البيانات، والمحور الثالث لمازن أبو صابر عن الشبكات العصبية في التعلم العميق، والمحور الرابع لمحمد أحمد عن مقارنة دور المبرمج واستطلاع مئة طالب، والمحور الخامس لمحمد عماد عن الهلوسة والتحقق والخلاصة. الضغط على أي بطاقة يفتح بحثها الكامل.'
         },
         {
-            title: '7/12 • الإحصاءات التفاعلية والاستبيان الحي',
+            title: '8/14 • قسم الإحصاءات والاستبيان الحي',
             tab: 'analytics',
             sel: '#analytics',
-            text: 'في قسم الإحصاءات تشاهد رسوماً بيانية حية لاستطلاع مئة طالب، ومقارنة الشعبة العلمية والأدبية، واستبياناً تفاعلياً يتحدث فوراً، ومحاكي التحقق من الهلوسة.'
+            text: 'في قسم الإحصاءات التفاعلية تشاهدون مقارنة الشعبة العلمية والأدبية، والرسوم البيانية لعينة مئة طالب، ومقارنة رادارية بين الأنماط الأربعة. كما يمكن لأي زائر المشاركة في الاستبيان الحي لتتحدث الرسوم البيانية فوراً، أو تجربة محاكي التحقق من الهلوسة.'
         },
         {
-            title: '8/12 • الخلاصة والاختبار ولجنة التحكيم',
+            title: '9/14 • قسم الخلاصة والاختبار ولجنة التحكيم',
             tab: 'conclusion',
             sel: '#conclusion',
-            text: 'في قسم الخلاصة تجد التوصيات النهائية، والاختبار التفاعلي السريع، والمراجع العلمية الموثقة بروابطها، وبوابة لجنة التحكيم لإصدار شهادة الاعتماد.'
+            text: 'في قسم الخلاصة نعرض التوصيات النهائية للبحث، ثم الاختبار التفاعلي السريع لقياس الفهم، وقائمة المراجع العلمية الموثقة بروابطها، وأخيراً بوابة تقييم لجنة التحكيم التي تصدر شهادة الاعتماد الرسمية باسم المقيم.'
         },
         {
-            title: '9/12 • عن المنصة وفريق التطوير',
+            title: '10/14 • قسم عن المنصة وفريق العمل',
             tab: 'about',
             sel: '#about',
-            text: 'وفي تبويب عن المنصة تتعرف على قيادة الفريق وأعضائه بمدرسة الجعفرية الثانوية المشتركة بإدارة أبو حماد التعليمية.'
+            text: 'وفي قسم عن المنصة تتعرفون على فريق العمل الكامل بمدرسة الجعفرية الثانوية المشتركة ودور كل عضو في إعداد البحث والبرمجة والتدقيق.'
         },
         {
-            title: '10/12 • البطاقة الرقمية السريعة (QR Code)',
+            title: '11/14 • البطاقة الرقمية السريعة (الكيو آر كود)',
             tab: 'home',
             sel: '.qr-box',
-            text: 'هذه هي بطاقة الكيو آر كود السريعة. فائدتها أن أي زائر أو محكّم يوجّه كاميرا هاتفه إليها ليفتح ملف ملخص البحث الرسمي بصيغة بي دي إف فوراً على جهازه بدون كتابة أي رابط.'
+            text: 'هنا في الأسفل توجد بطاقة الكيو آر كود السريعة. فائدتها العملية أن أي معلم أو طالب أو عضو لجنة تحكيم يوجّه كاميرا هاتفه نحو هذا الرمز، فيفتح له ملف ملخص البحث الرسمي بصيغة بي دي إف مباشرة على هاتفه بدون كتابة أي رابط.'
         },
         {
-            title: '11/12 • القائمة الجانبية الذكية ومختبرات التكنولوجيا',
+            title: '12/14 • القائمة الجانبية: الذكاء والتفوق',
             tab: 'home',
             openDrawer: true,
             sel: '#jaafariaOptionalSidebar',
-            text: 'نفتح الآن القائمة الجانبية الذكية. تحتوي على شريط بحث فوري للوصول لأي أداة، والمختبر الفائق ثلاثي الأبعاد، وستة عشر مختبراً للهاردوير مثل الكيسة الحقيقية والحاسوب الكمي والذراع الروبوتية وترانزستور اثنين نانومتر وتصنيع الشرائح، بالإضافة لعشر لغات برمجة، وبطاقات الاستذكار، وهندسة الأوامر، ومولد الشهادات.'
+            text: 'نفتح الآن القائمة الجانبية الذكية. في أعلاها شريط بحث فوري يصفّي جميع الأدوات أثناء الكتابة، ثم زر المختبر الفائق ثلاثي الأبعاد. وفي قسم الذكاء والتفوق نجد المساعد الذكي، ومختبر تدريب الشبكة العصبية الحي، ومعركة تصنيف البريد، وبطاقات الاستذكار ثلاثية الأبعاد، ومختبر هندسة الأوامر وكشف الهلوسة، ومولد الشهادات.'
         },
         {
-            title: '12/12 • المساعد الذكي Cloud AI وختام الجولة',
+            title: '13/14 • القائمة الجانبية: الهاردوير والبرمجة',
+            tab: 'home',
+            openDrawer: true,
+            sel: '#jaafariaOptionalSidebar',
+            text: 'وفي نفس القائمة الجانبية تجدون ستة عشر مختبراً للهاردوير والتكنولوجيا، منها تركيب الكيسة الحقيقية، ومجالات التكنولوجيا الستة، والحاسوب الكمي، والذراع الروبوتية، وترانزستور اثنين نانومتر، وتصنيع الشرائح، والبوابات المنطقية، والإنترنت والفضاء. وتحتها محررات عشر لغات برمجة حقيقية، ومعامل الاختبار والمصادر.'
+        },
+        {
+            title: '14/14 • المساعد الذكي السحابي وختام الجولة',
             tab: 'home',
             openDrawer: false,
             sel: '#aiChatFab, .chat-fab, #proAiFab',
-            text: 'وأخيراً زر المساعد الذكي السحابي في أسفل الشاشة، يجيب عن أي سؤال في المنهج أو البرمجة بالكتابة أو الصوت أو تحليل الصور. انتهت الجولة التعريفية، ونتمنى لكم تجربة ممتعة!'
+            text: 'وأخيراً نصل إلى زر المساعد الذكي السحابي في أسفل الشاشة. يعتمد على جوجل جيميناي السحابي للإجابة عن أي سؤال طويل أو قصير، مع دعم التحدث بالصوت، وإرفاق الصور لتحليلها، وأزرار لتبسيط أي إجابة أو تلخيصها أو قراءتها صوتياً. شكراً لمتابعتكم، ونتمنى لكم جولة ممتعة ومفيدة داخل المنصة!'
         }
     ];
 
@@ -8233,11 +8265,11 @@ window.startSmartVoiceTour = async function () {
         if (badgeEl) badgeEl.textContent = '🎙️ ' + s.title;
         if (subEl) subEl.textContent = s.text;
 
-        await speakAndWait(s.text);
+        await speakFullText(s.text);
         if (!window.__tourActive || window.__tourRunId !== runId) return;
     }
 
     setDrawerOpen(false);
     window.stopSmartVoiceTour();
-    if (typeof showProToast === 'function') showProToast('✅ اكتملت الجولة التعريفية الكاملة للمنصة!');
+    if (typeof showProToast === 'function') showProToast('✅ اكتملت الجولة الصوتية الشاملة للمنصة بنجاح!');
 };
