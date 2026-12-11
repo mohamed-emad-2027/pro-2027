@@ -3728,6 +3728,7 @@ for msg, actual in samples:
                 </div>
                 <div id="lgCircuitBox" style="padding:16px;border-radius:14px;background:#0f172a;color:#e2e8f0;text-align:center;font-family:monospace;font-size:1rem;border:2px solid #38bdf8;"></div>
                 <div id="lgTruthNote" class="modal-paper-section" style="margin-top:10px;"></div>
+                <div id="lgTruthTable" style="margin-top:10px;background:#020617;border:1px solid #334155;border-radius:12px;padding:10px;font-family:monospace;font-size:.78rem;color:#e2e8f0;"></div>
             `;
             let valA = 1, valB = 0;
             const calcGate = () => {
@@ -3748,6 +3749,12 @@ for msg, actual in samples:
                     NAND: "أساس ذاكرة الفلاش (SSD) — عكس بوابة AND."
                 };
                 document.getElementById("lgTruthNote").textContent = "📌 القاعدة: " + desc[g];
+                const fnMap = { AND: (a,b)=>a&b, OR: (a,b)=>a|b, XOR: (a,b)=>a^b, NAND: (a,b)=>(a&b)?0:1 };
+                const tbl = [[0,0],[0,1],[1,0],[1,1]].map(([a,b]) => {
+                    const o = fnMap[g](a,b), act = (a===valA && b===valB);
+                    return `<div style="display:flex;justify-content:space-between;padding:4px 8px;border-radius:6px;background:${act?'rgba(56,189,248,0.22)':'transparent'};color:${act?'#38bdf8':'#94a3b8'};"><span>A=${a} , B=${b}</span><b>OUT = ${o}</b></div>`;
+                }).join("");
+                document.getElementById("lgTruthTable").innerHTML = `<div style="color:#fbbf24;font-weight:800;margin-bottom:4px;">📊 جدول الحقيقة الكامل لبوابة ${g}:</div>` + tbl;
             };
             document.getElementById("lgBtnA").onclick = () => { valA = valA ? 0 : 1; calcGate(); };
             document.getElementById("lgBtnB").onclick = () => { valB = valB ? 0 : 1; calcGate(); };
@@ -4520,6 +4527,96 @@ for msg, actual in samples:
                     <div class="guide-item"><strong>⚠️ Hallucination (الهلوسة):</strong> إنتاج النموذج لمعلومة غير دقيقة بثقة عالية، مما يتطلب مراجعة المبرمج وتحققاً مستمراً.</div>
                 </div>
             `;
+        }
+
+        const HW_ORIGINS_DB = {
+            pcBuilder: {
+                origin: "بدأ الحاسوب الشخصي (PC) مع Altair 8800 عام 1975 ثم IBM PC عام 1981 بمعمارية مفتوحة تسمح بتركيب وتطوير القطع.",
+                materials: "اللوحة الأم من ألياف الزجاج (FR-4) والنحاس، المعالج من السيليكون النقي (Si)، نقاط التلامس مطلية بالذهب (Au)، والهيكل من الفولاذ والألومنيوم.",
+                how: "تتواصل القطع عبر مسارات نحاسية فائقة السرعة (PCIe 5.0 وDDR5) ينظمها الجسر المركزي ومزود الطاقة (PSU) لتحويل 220V إلى 12V/5V/3.3V.",
+                megaTab: "pc"
+            },
+            chipFab: {
+                origin: "اخترعت الدائرة المتكاملة (IC) عام 1958 على يد جاك كيلبي وروبرت نويس، وتطورت من بضعة ترانزستورات إلى 100+ مليار ترانزستور اليوم.",
+                materials: "رمل الكوارتز (SiO₂) المنقى لسيليكون 99.9999999%، غازات البلازما، الهافنيوم (HfO₂) للعزل الذري، والنحاس والكوبالت للأسلاك المجهرية.",
+                how: "تُطبع الدوائر بأشعة ليزر ZEISS EUV بطول موجي 13.5 نانومتر في غرف نظافة خالية تماماً من الغبار بدقة 2 نانومتر.",
+                megaTab: "fab"
+            },
+            zeroOneLab: {
+                origin: "وضع جورج بول الجبر البولياني (1847)، وأثبت كلود شانون عام 1937 أن الدوائر الكهربائية (مغلق/مفتوح) تمثل 0 و 1.",
+                materials: "ترانزستورات CMOS من السيليكون المشوّب بالفسفور (N-type) والبورون (P-type) لتمرير أو منع الجهد الكهربائي.",
+                how: "كل جهد مرتفع (0.8V–1.1V) يُقرأ كـ (1) والجهد المنخفض (0V) كـ (0)، وبدمج 8 بت نحصل على البايت الذي يمثل الحروف والألوان والذكاء الاصطناعي.",
+                megaTab: "fab"
+            },
+            techDomains: {
+                origin: "بدأت الثورة الرقمية من آلة تورنج (1936) والترانزستور (1947) لتتحول التكنولوجيا اليوم إلى ركيزة في الطب والفضاء والصناعة والدفاع.",
+                materials: "سبائك التيتانيوم وألياف الكربون للفضاء والروبوتات، الموصلات الفائقة (النيوبيوم) للحواسيب الكمية، ورقائق السيليكون للحساسات.",
+                how: "تجمع الأنظمة الحديثة بين الحساسات المادية (Sensors) ومعالجات الحافة والذكاء الاصطناعي لتنفيذ مهام دقيقة خلال أجزاء من الثانية.",
+                megaTab: "robotics"
+            },
+            edgeCloud: {
+                origin: "انطلقت الحوسبة السحابية عام 2006 (AWS) ثم ظهرت الحوسبة الطرفية (Edge AI) لتقليل زمن التأخير في السيارات ذاتية القيادة.",
+                materials: "خوادم مراكز البيانات من فولاذ وألياف ضوئية، ومعالجات Edge NPU منخفضة الطاقة مدمجة في الكاميرات والهواتف.",
+                how: "تعالج Edge البيانات محلياً في 4 مللي ثانية، بينما تتولى السحابة تدريب النماذج العملاقة وتخزين البيانات الضخمة.",
+                megaTab: "net"
+            },
+            logicGates: {
+                origin: "نشأت البوابات المنطقية من أبحاث كلود شانون (1937) وتحولت من صمامات مفرغة ضخمة إلى مليارات البوابات داخل شريحة ظفر الإصبع.",
+                materials: "سيليكون نقي، أكسيد السيليكون، وبوابات معدنية مجهرية (FinFET / GAAFET).",
+                how: "بوابة NAND وحدها تكفي لبناء أي دائرة منطقية في العالم، من جمع الأرقام إلى الذاكرة الفلاشية SSD.",
+                megaTab: "fab"
+            },
+            techInventions: {
+                origin: "رحلة متصلة من الترانزستور (1947) ← الإنترنت (1969/1989) ← المحولات Transformers (2017) ← الحاسوب الكمي 2027.",
+                materials: "من الزجاج النقي للألياف الضوئية إلى الذهب والنيوبيوم فائق التبريد في المعالجات الكمية.",
+                how: "كل اختراع يبني فوق سابقه: الترانزستور صنع المعالج، والمعالج صنع الشبكات العصبية، والشبكات صنعت GenAI.",
+                megaTab: "quantum"
+            },
+            neuralSim: {
+                origin: "صمم فرانك روزنبلات أول خلية عصبية اصطناعية (Perceptron) عام 1958 محاكاةً لعصبونات الدماغ البشري.",
+                materials: "تُنفذ رياضياً عبر مصفوفات داخل نوى Tensor في بطاقات RTX ومسرعات NPU السيليكونية.",
+                how: "تُضرب المدخلات في الأوزان (Weights)، يُضاف الانحياز (Bias)، وتمر بدالة التنشيط (Sigmoid/ReLU) لإخراج القرار.",
+                megaTab: "cnn"
+            },
+            cpuArchLab: {
+                origin: "اقترح جون فون نيومان (1945) معمارية الحاسوب المخزّن للبرامج، وأنتجت إنتل أول معالج دقيق (4004) عام 1971.",
+                materials: "رقاقة سيليكون، ذاكرة كاش SRAM فائقة السرعة، وغطاء تبريد نحاسي مطلي بالنيكل (IHS).",
+                how: "تعمل وحدة التحكم (CU) ووحدة الحساب والمنطق (ALU) والسجلّات (Registers) في دورة Fetch-Decode-Execute بسرعة مليارات المرات بالثانية.",
+                megaTab: "pc"
+            },
+            visionAiLab: {
+                origin: "تأسست الرؤية الحاسوبية الحديثة على يد يان لوكون (LeNet CNN 1989) وثورة AlexNet عام 2012.",
+                materials: "حساسات كاميرا CMOS تلتقط الفوتونات وتحولها لجهد رقمي تعالجه معالجات GPU/NPU.",
+                how: "تحول الصورة لأرقام (0–255)، ثم تستخلص الحواف بمرشحات الالتفاف (Convolution) وتصنف الشكل النهائي.",
+                megaTab: "cnn"
+            },
+            binaryLab: {
+                origin: "طوّر غوتفريد لايبنتز نظام العد الثنائي (Binary) عام 1679، وأصبح لغة كل الحواسيب الحديثة.",
+                materials: "يُخزن الثنائي في خلايا شحن كهربائي (DRAM/SSD) أو نبضات ضوئية في الألياف البصرية.",
+                how: "يمثل كل رمز في نظام ASCII أو Unicode بسلسلة فريدة من الأصفار والآحاد ليفهمها المعالج.",
+                megaTab: "pc"
+            },
+            internetLab: {
+                origin: "بدأ الإنترنت عام 1969 بشبكة ARPANET، وابتكر تشارلز كاو الألياف الضوئية (1966)، وتيم بيرنرز لي الويب (1989).",
+                materials: "كابلات بحرية من ألياف زجاجية (SiO₂) ونحاس وبوليمر وفولاذ مجدول، وأقمار فضائية من سبائك الألومنيوم وألواح شمسية.",
+                how: "تتحول البيانات لحزم TCP/IP تسافر كنبضات ليزر تحت المحيطات أو بموجات الراديو والليزر بين أقمار LEO الفضائية.",
+                megaTab: "net"
+            }
+        };
+        if (HW_ORIGINS_DB[toolType]) {
+            const info = HW_ORIGINS_DB[toolType];
+            const extra = document.createElement("div");
+            extra.style.cssText = "margin-top:14px;padding:14px;border-radius:14px;background:linear-gradient(135deg,#0f172a,#1e293b);border:1.5px solid #fbbf24;color:#f8fafc;display:grid;gap:8px;font-size:.8rem;line-height:1.6;";
+            extra.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <strong style="color:#fbbf24;font-size:.9rem;">📜 النشأة التاريخية والمواد الخام المصنوعة منها</strong>
+                    <button type="button" class="btn btn-primary" style="padding:5px 11px;font-size:.74rem;" onclick="document.getElementById('proDevToolModal').classList.remove('open'); openMegaTechLab('${info.megaTab}');">🏛️ افتح في المختبر الفائق</button>
+                </div>
+                <div><b style="color:#38bdf8;">🕰️ كيف نشأت:</b> ${info.origin}</div>
+                <div><b style="color:#34d399;">⚗️ المادة المصنوعة منها:</b> ${info.materials}</div>
+                <div><b style="color:#c084fc;">🏭 كيف تُصنع وتعمل:</b> ${info.how}</div>
+            `;
+            body.appendChild(extra);
         }
 
         if (document.documentElement.lang === "en" && typeof window.translateAllPageNodes === "function") window.translateAllPageNodes("en");
