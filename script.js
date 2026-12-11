@@ -2240,7 +2240,7 @@ async function askBot(question, imageAttachment) {
     }, imageAttachment ? 20000 : 18000);
 
     let liveReply = null;
-    let sourceName = raced.source || '☁️ Cloud AI';
+    let sourceName = '☁️ Cloud AI';
 
     // 1) Try OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
