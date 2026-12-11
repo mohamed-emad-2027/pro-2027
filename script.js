@@ -4909,6 +4909,8 @@ for msg, actual in samples:
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
 
+            <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);"><span>🏛️ المختبر العالمي الفائق (ملء الشاشة 3D)</span><span>🚀</span></button>
+
             <span class="j-opt-label">💻 المحررات البرمجية الكاملة</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jDevHtml">🌐 محرر HTML</button>
@@ -4980,6 +4982,7 @@ for msg, actual in samples:
         backdrop.addEventListener("click", closeDrawer);
         drawer.querySelector("#jOptCloseBtn").addEventListener("click", closeDrawer);
 
+        drawer.querySelector("#jMegaLabBtn").addEventListener("click", () => { closeDrawer(); if (typeof window.openMegaTechLab === "function") window.openMegaTechLab("pc"); });
         drawer.querySelector("#jDevHtml").addEventListener("click", () => { closeDrawer(); openDevToolModal("htmlEditor"); });
         drawer.querySelector("#jDevCss").addEventListener("click", () => { closeDrawer(); openDevToolModal("cssEditor"); });
         drawer.querySelector("#jDevJs").addEventListener("click", () => { closeDrawer(); openDevToolModal("jsEditor"); });
@@ -6911,4 +6914,271 @@ document.addEventListener('keydown', (e) => {
             if (savedLang === 'en') window.setPlatformLanguage('en');
         } catch (_) {}
     });
+})();
+
+
+// ============== 20. المختبر العالمي الفائق ملء الشاشة (World Tech & Silicon Mega-Lab v36) ==============
+(function () {
+    let megaAudioMuted = false;
+    function megaBeep(freq, dur, count = 1) {
+        if (megaAudioMuted) return;
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            for (let i = 0; i < count; i++) {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = "triangle";
+                osc.frequency.value = freq;
+                g.gain.setValueAtTime(0.05, ctx.currentTime + i * (dur + 0.08));
+                g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * (dur + 0.08) + dur);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(ctx.currentTime + i * (dur + 0.08));
+                osc.stop(ctx.currentTime + i * (dur + 0.08) + dur);
+            }
+        } catch (_) {}
+    }
+
+    function ensureThree(cb) {
+        if (window.THREE) return cb();
+        const sc = document.createElement("script");
+        sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+        sc.onload = cb;
+        document.head.appendChild(sc);
+    }
+
+    window.openMegaTechLab = function (initialTab = "pc") {
+        let overlay = document.getElementById("proMegaLabOverlay");
+        if (!overlay) {
+            overlay = document.createElement("div");
+            overlay.id = "proMegaLabOverlay";
+            overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#020617;color:#f8fafc;display:flex;flex-direction:column;font-family:inherit;overflow:hidden;";
+            document.body.appendChild(overlay);
+        }
+        overlay.style.display = "flex";
+
+        overlay.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:1.5px solid #38bdf8;flex-wrap:wrap;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span style="font-size:1.25rem;">🏛️</span>
+                    <div>
+                        <div style="font-weight:900;font-size:.98rem;color:#38bdf8;">المختبر العالمي الفائق للتكنولوجيا والهاردوير • 2027</div>
+                        <div style="font-size:.7rem;color:#94a3b8;">بيئة محاكاة 3D كاملة بملء الشاشة — تجميع • تصنيع رقائق • رؤية حاسوبية • إنترنت فضائي</div>
+                    </div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;" id="megaTabs">
+                    <button type="button" data-mtab="pc" class="btn btn-primary" style="padding:7px 11px;font-size:.78rem;">🖥️ الكيسة 3D</button>
+                    <button type="button" data-mtab="fab" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">🏭 مصنع الشرائح 3D</button>
+                    <button type="button" data-mtab="cnn" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">👁️ الرؤية CNN</button>
+                    <button type="button" data-mtab="net" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">🌐 الإنترنت 3D</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" id="megaMuteBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fbbf24;cursor:pointer;font-size:.8rem;">🔊 الصوت</button>
+                    <button type="button" id="megaCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;font-weight:800;cursor:pointer;font-size:.8rem;">✕ إغلاق</button>
+                </div>
+            </div>
+            <div id="megaStageBody" style="flex:1;overflow-y:auto;padding:14px;display:grid;gap:12px;"></div>
+        `;
+
+        document.getElementById("megaMuteBtn").onclick = (e) => {
+            megaAudioMuted = !megaAudioMuted;
+            e.target.textContent = megaAudioMuted ? "🔇 صامت" : "🔊 الصوت";
+        };
+        document.getElementById("megaCloseBtn").onclick = () => {
+            try { if (window.__mega3dRenderer) window.__mega3dRenderer.dispose(); } catch (_) {}
+            overlay.style.display = "none";
+        };
+
+        const renderTab = (tab) => {
+            document.querySelectorAll("#megaTabs button").forEach(b => {
+                const act = b.getAttribute("data-mtab") === tab;
+                b.className = act ? "btn btn-primary" : "btn btn-outline";
+                if (!act) { b.style.color = "#e2e8f0"; b.style.borderColor = "#475569"; }
+                else { b.style.color = ""; b.style.borderColor = ""; }
+            });
+            try { if (window.__mega3dRenderer) window.__mega3dRenderer.dispose(); } catch (_) {}
+            const body = document.getElementById("megaStageBody");
+
+            if (tab === "pc") {
+                body.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1.6fr 1fr;gap:14px;height:100%;min-height:460px;" class="pc-ws-grid">
+                        <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#0b162c;min-height:430px;">
+                            <canvas id="megaPcCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                            <div style="position:absolute;top:10px;right:10px;background:rgba(2,6,23,0.84);color:#38bdf8;padding:5px 10px;border-radius:8px;font-size:.75rem;font-weight:800;">🖱️ اسحب لتدوير الكيسة 360° • قرّب بالماوس</div>
+                            <div id="megaPcTel" style="position:absolute;top:10px;left:10px;background:rgba(2,6,23,0.88);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.76rem;border:1px solid #334155;">⚡ 0W | 🌡️ 26°C | 🌀 0 RPM</div>
+                            <div style="position:absolute;bottom:12px;right:12px;display:flex;gap:8px;">
+                                <button type="button" id="mPcStress" class="btn btn-outline" style="display:none;background:#431407;color:#fdba74;border-color:#f97316;">🔥 اختبار ضغط AI</button>
+                                <button type="button" id="mPcPower" class="btn btn-primary" style="border:2px solid #fbbf24;">⏻ تشغيل الكيسة</button>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px;background:#0f172a;padding:12px;border-radius:16px;border:1px solid #334155;">
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🧩 القطع والكابلات الحقيقية</div>
+                            <div id="mPcList" style="display:grid;gap:6px;"></div>
+                            <div id="mPcConsole" style="margin-top:auto;padding:10px;border-radius:10px;background:#020617;color:#38bdf8;font-family:monospace;font-size:.75rem;line-height:1.55;border:1px solid #334155;min-height:90px;"></div>
+                        </div>
+                    </div>
+                `;
+                const items = [
+                    { id: "cpu", label: "🧠 معالج Ryzen 9 9950X", spec: "16-Core AI CPU" },
+                    { id: "paste", label: "🧴 معجون حراري (Thermal Paste)", spec: "يمنع احتراق المعالج (98°C)" },
+                    { id: "ram", label: "⚡ رامات DDR5 RGB 32GB", spec: "6000 MT/s EXPO" },
+                    { id: "gpu", label: "🎮 كرت RTX 4090 AI", spec: "1321 AI TOPS" },
+                    { id: "ssd", label: "💾 قرص NVMe Gen4 2TB", spec: "7400 MB/s" },
+                    { id: "psu", label: "🔌 باور MSI 850W + الكابلات", spec: "24-Pin + 8-Pin + 12VHPWR" }
+                ];
+                const st = { cpu: false, paste: false, ram: false, gpu: false, ssd: false, psu: false };
+                let on = false, stress = false, meshes = {}, fans = [];
+
+                const sync = (msg) => {
+                    const cnt = Object.values(st).filter(Boolean).length;
+                    if ((!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) && on) { on = false; stress = false; megaBeep(320, 0.14, 3); msg = "⚠️ BEEP x3! تم فك قطعة أثناء التشغيل!"; }
+                    Object.keys(st).forEach(k => { if (meshes[k]) meshes[k].visible = st[k]; });
+                    const temp = on ? ((stress ? 74 : 38) + (!st.paste ? 44 : 0)) : 26;
+                    const watts = on ? (stress ? 520 : 145) : 0;
+                    const rpm = on ? (stress ? 2600 : 1200) : 0;
+                    document.getElementById("megaPcTel").textContent = `⚡ ${watts}W | 🌡️ ${temp}°C | 🌀 ${rpm} RPM`;
+                    if (temp >= 95 && on) { on = false; stress = false; megaBeep(260, 0.25, 2); msg = "🔥 THERMAL SHUTDOWN! فصل الجهاز لأنك نسيت المعجون الحراري!"; }
+                    document.getElementById("mPcStress").style.display = on ? "inline-block" : "none";
+                    document.getElementById("mPcPower").textContent = on ? "🟢 إيقاف ⏻" : "⏻ تشغيل الكيسة";
+                    document.getElementById("mPcList").innerHTML = items.map(it => `
+                        <button type="button" data-id="${it.id}" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;border:1.5px solid ${st[it.id] ? '#10b981' : '#334155'};background:${st[it.id] ? 'rgba(16,185,129,0.16)' : '#1e293b'};color:#f8fafc;cursor:pointer;text-align:right;font-family:inherit;">
+                            <span style="font-size:.78rem;font-weight:800;">${st[it.id] ? '✅ ' : '➕ '}${it.label}</span>
+                            <span style="font-size:.68rem;color:#94a3b8;">${it.spec}</span>
+                        </button>
+                    `).join("");
+                    document.querySelectorAll("#mPcList button").forEach(b => {
+                        b.onclick = () => { const id = b.getAttribute("data-id"); st[id] = !st[id]; megaBeep(st[id] ? 1150 : 550, 0.05, 1); sync(); };
+                    });
+                    document.getElementById("mPcConsole").innerHTML = msg || (on ? `<span style="color:#34d399;">[UEFI POST OK]</span> كل القطع تعمل بنجاح!${!st.paste ? '<br><span style="color:#fbbf24;">⚠️ تحذير: حرارة المعالج عالية بدون معجون!</span>' : ''}` : `[MEGA LAB] القطع الجاهزة: ${cnt} / 6 — ركّب القطع واضغط ⏻ تشغيل`);
+                };
+
+                document.getElementById("mPcPower").onclick = () => {
+                    if (!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) { megaBeep(340, 0.14, 3); return sync("<span style='color:#f87171;'>[NO POST]</span> ركّب المعالج والرام والكرت والهارد والباور أولاً!"); }
+                    on = !on; if (!on) stress = false; megaBeep(on ? 920 : 400, 0.12, 1); sync();
+                };
+                document.getElementById("mPcStress").onclick = () => { stress = !stress; sync(); };
+                sync();
+
+                requestAnimationFrame(() => ensureThree(() => {
+                    const c = document.getElementById("megaPcCanvas"); if (!c) return;
+                    const THREE = window.THREE;
+                    const w = Math.max(c.clientWidth || 0, 560), h = Math.max(c.clientHeight || 0, 430);
+                    const ren = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+                    window.__mega3dRenderer = ren;
+                    ren.setSize(w, h, false); ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0b162c);
+                    const cam = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+                    let th = 0.5, ph = 1.3, dist = 6.8;
+                    const uCam = () => { cam.position.set(dist*Math.sin(ph)*Math.sin(th), dist*Math.cos(ph), dist*Math.sin(ph)*Math.cos(th)); cam.lookAt(0,0,0); };
+                    uCam();
+                    sc.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.7));
+                    sc.add(new THREE.AmbientLight(0xffffff, 1.0));
+                    const dl = new THREE.DirectionalLight(0x38bdf8, 1.6); dl.position.set(5,6,5); sc.add(dl);
+                    const grp = new THREE.Group(); sc.add(grp);
+                    const fMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
+                    const back = new THREE.Mesh(new THREE.BoxGeometry(3.3,3.9,0.12), fMat); back.position.z=-0.8; grp.add(back);
+                    const top = new THREE.Mesh(new THREE.BoxGeometry(3.3,0.12,1.9), fMat); top.position.set(0,1.9,0.05); grp.add(top);
+                    const bot = new THREE.Mesh(new THREE.BoxGeometry(3.3,0.14,1.9), fMat); bot.position.set(0,-1.9,0.05); grp.add(bot);
+                    const mobo = new THREE.Mesh(new THREE.BoxGeometry(2.2,2.6,0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b })); mobo.position.set(-0.2,0.35,-0.68); grp.add(mobo);
+                    for (let i=0;i<3;i++) {
+                        const fg = new THREE.Group();
+                        const rg = new THREE.Mesh(new THREE.TorusGeometry(0.38,0.045,10,28), new THREE.MeshBasicMaterial({ color: 0x38bdf8 })); rg.rotation.y = Math.PI/2; fg.add(rg);
+                        fg.add(new THREE.Mesh(new THREE.BoxGeometry(0.06,0.6,0.12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 })));
+                        fg.position.set(1.5, 1.0 - i*0.95, 0.05); grp.add(fg); fans.push({ fg, rg });
+                    }
+                    meshes.cpu = new THREE.Mesh(new THREE.BoxGeometry(0.55,0.55,0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })); meshes.cpu.position.set(-0.35,0.75,-0.58); meshes.cpu.visible = st.cpu; grp.add(meshes.cpu);
+                    meshes.paste = new THREE.Mesh(new THREE.SphereGeometry(0.15,12,12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 })); meshes.paste.scale.set(1.5,1.5,0.3); meshes.paste.position.set(-0.35,0.75,-0.5); meshes.paste.visible = st.paste; grp.add(meshes.paste);
+                    meshes.ram = new THREE.Mesh(new THREE.BoxGeometry(0.24,0.75,0.28), new THREE.MeshStandardMaterial({ color: 0x10b981 })); meshes.ram.position.set(0.25,0.75,-0.48); meshes.ram.visible = st.ram; grp.add(meshes.ram);
+                    meshes.ssd = new THREE.Mesh(new THREE.BoxGeometry(0.65,0.18,0.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b })); meshes.ssd.position.set(-0.3,0.2,-0.6); meshes.ssd.visible = st.ssd; grp.add(meshes.ssd);
+                    meshes.gpu = new THREE.Mesh(new THREE.BoxGeometry(1.8,0.38,0.75), new THREE.MeshStandardMaterial({ color: 0x7c3aed })); meshes.gpu.position.set(-0.35,-0.25,-0.25); meshes.gpu.visible = st.gpu; grp.add(meshes.gpu);
+                    meshes.psu = new THREE.Mesh(new THREE.BoxGeometry(1.2,0.65,0.95), new THREE.MeshStandardMaterial({ color: 0x0f172a })); meshes.psu.position.set(-0.85,-1.45,-0.15); meshes.psu.visible = st.psu; grp.add(meshes.psu);
+
+                    let drag=false, lx=0, ly=0;
+                    c.onpointerdown = e => { drag=true; lx=e.clientX; ly=e.clientY; c.style.cursor="grabbing"; };
+                    window.addEventListener("pointerup", () => { drag=false; c.style.cursor="grab"; });
+                    c.onpointermove = e => { if(!drag) return; th-=(e.clientX-lx)*0.01; ph=Math.max(0.5,Math.min(2.3,ph-(e.clientY-ly)*0.01)); lx=e.clientX; ly=e.clientY; uCam(); };
+                    let t=0;
+                    const anim = () => {
+                        if (!document.getElementById("megaPcCanvas")) return;
+                        requestAnimationFrame(anim); t+=0.04;
+                        fans.forEach((f,i) => { f.fg.rotation.x += on ? (stress?0.42:0.18) : 0; f.rg.material.color.setHSL(on?((t*0.08+i*0.2)%1):0.55, on?0.9:0.2, 0.55); });
+                        ren.render(sc, cam);
+                    };
+                    anim();
+                }));
+            } else if (tab === "fab") {
+                body.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;min-height:450px;" class="pc-ws-grid">
+                        <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #fbbf24;background:#0c192c;min-height:420px;">
+                            <canvas id="megaFabCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
+                            <div id="mFabHud" style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(2,6,23,0.88);padding:8px;border-radius:10px;font-family:monospace;font-size:.78rem;color:#38bdf8;text-align:center;">غرفة النظافة العالمية 3D — اضغط 1←5 لتشغيل خط التصنيع!</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:8px;background:#0f172a;padding:12px;border-radius:16px;border:1px solid #334155;">
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🏭 مراحل تصنيع الشرائح (EUV 2nm)</div>
+                            <div style="display:grid;gap:6px;" id="mFabBtns">
+                                <button type="button" data-s="1" class="btn btn-primary">1️⃣ صقل قرص السيليكون 300mm</button>
+                                <button type="button" data-s="2" class="btn btn-outline" style="color:#e2e8f0;">2️⃣ الطلاء الضوئي (3000 RPM)</button>
+                                <button type="button" data-s="3" class="btn btn-outline" style="color:#e2e8f0;">3️⃣ ليزر ZEISS EUV 13.5nm</button>
+                                <button type="button" data-s="4" class="btn btn-outline" style="color:#e2e8f0;">4️⃣ بلازما الحفر وحقن الأيونات</button>
+                                <button type="button" data-s="5" class="btn btn-outline" style="color:#e2e8f0;">5️⃣ الشريحة جاهزة (460M ترانزستور/مم²)</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                let fs = 0, wm, gw, lb, pg;
+                document.querySelectorAll("#mFabBtns button").forEach(b => {
+                    b.onclick = () => {
+                        fs = +b.getAttribute("data-s"); megaBeep(800 + fs*120, 0.07, 1);
+                        document.getElementById("mFabHud").textContent = b.textContent + " — قيد التنفيذ داخل غرفة النظافة!";
+                        if (wm) {
+                            const cols = [0x94a3b8, 0xe2e8f0, 0x3b82f6, 0x6366f1, 0x06b6d4, 0x10b981];
+                            wm.material.color.setHex(cols[fs]);
+                            if (gw) gw.visible = fs >= 3;
+                        }
+                    };
+                });
+                requestAnimationFrame(() => ensureThree(() => {
+                    const c = document.getElementById("megaFabCanvas"); if (!c) return;
+                    const THREE = window.THREE;
+                    const w = Math.max(c.clientWidth || 0, 540), h = Math.max(c.clientHeight || 0, 420);
+                    const ren = new THREE.WebGLRenderer({ canvas: c, antialias: true });
+                    window.__mega3dRenderer = ren;
+                    ren.setSize(w, h, false); ren.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+                    const sc = new THREE.Scene(); sc.background = new THREE.Color(0x0c192c);
+                    const cam = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+                    cam.position.set(2.5, 2.8, 4.8); cam.lookAt(0,0.2,0);
+                    sc.add(new THREE.HemisphereLight(0xfef08a, 0x334155, 1.8));
+                    sc.add(new THREE.AmbientLight(0xffffff, 1.1));
+                    const fl = new THREE.Mesh(new THREE.PlaneGeometry(16,16), new THREE.MeshStandardMaterial({ color: 0x1e293b })); fl.rotation.x=-Math.PI/2; fl.position.y=-0.8; sc.add(fl);
+                    sc.add(new THREE.GridHelper(14,16,0x38bdf8,0x334155)).position.y=-0.79;
+                    const wg = new THREE.Group(); sc.add(wg);
+                    wm = new THREE.Mesh(new THREE.CylinderGeometry(1.45,1.45,0.1,64), new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.25, emissive: 0x0c4a6e, emissiveIntensity: 0.3 }));
+                    wg.add(wm);
+                    gw = new THREE.GridHelper(2.0, 12, 0x38bdf8, 0x34d399); gw.position.y=0.06; gw.visible=false; wg.add(gw);
+                    lb = new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.04,2.2,12), new THREE.MeshBasicMaterial({ color: 0xd946ef })); lb.position.y=1.1; lb.visible=false; sc.add(lb);
+                    pg = new THREE.Mesh(new THREE.CylinderGeometry(1.3,0.6,1.8,24,1,true), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.3, side: THREE.DoubleSide })); pg.position.y=0.9; pg.visible=false; sc.add(pg);
+                    let t=0;
+                    const anim = () => {
+                        if (!document.getElementById("megaFabCanvas")) return;
+                        requestAnimationFrame(anim); t+=0.04;
+                        wg.rotation.y += (fs===2 ? 0.28 : 0.01);
+                        lb.visible = (fs===3); if(fs===3){ lb.position.x=Math.sin(t*2.4)*0.9; lb.position.z=Math.cos(t*1.7)*0.6; }
+                        pg.visible = (fs===4);
+                        ren.render(sc, cam);
+                    };
+                    anim();
+                }));
+            } else if (tab === "cnn") {
+                overlay.style.display = "none";
+                openDevToolModal("visionAiLab");
+            } else if (tab === "net") {
+                overlay.style.display = "none";
+                openDevToolModal("internetLab");
+            }
+        };
+
+        document.querySelectorAll("#megaTabs button").forEach(b => {
+            b.onclick = () => renderTab(b.getAttribute("data-mtab"));
+        });
+        renderTab(initialTab);
+    };
 })();
