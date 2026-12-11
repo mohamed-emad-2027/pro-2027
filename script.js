@@ -1937,12 +1937,13 @@ async function fetchLiveWebContext(question, signal) {
         const res = await fetchWithTimeout(
             'https://api.duckduckgo.com/?q=' + encodeURIComponent(cleanQ) + '&format=json&no_html=1&skip_disambig=1',
             { method: 'GET', signal },
-            2500
+            4500
         );
         if (!res.ok) return;
         const d = await res.json();
-        if (d?.AbstractText) {
-            snippets.push(`- [DuckDuckGo](${d.AbstractURL || 'https://duckduckgo.com'}): ${d.AbstractText}`);
+        const ddgTxt = d?.AbstractText || d?.Answer || d?.RelatedTopics?.[0]?.Text || '';
+        if (ddgTxt) {
+            snippets.push(`- [DuckDuckGo](${d.AbstractURL || d?.RelatedTopics?.[0]?.FirstURL || 'https://duckduckgo.com'}): ${ddgTxt}`);
         }
     };
 
@@ -2000,7 +2001,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     max_tokens: 1500
                 })
             },
-            imageAttachment ? 14000 : 10000
+            imageAttachment ? 12000 : 7000
         );
         if (!res.ok) throw new Error('LLM7 HTTP ' + res.status);
         const data = await res.json();
@@ -2023,7 +2024,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     temperature: 0.65
                 })
             },
-            imageAttachment ? 14000 : 10000
+            imageAttachment ? 12000 : 7000
         );
         if (!res.ok) throw new Error('Poll POST HTTP ' + res.status);
         const rawText = await res.text();
@@ -2053,7 +2054,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     private: true
                 })
             },
-            10000
+            7000
         );
         if (!res.ok) throw new Error('Poll Root HTTP ' + res.status);
         const raw = await res.text();
@@ -2069,7 +2070,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
             '?model=' + encodeURIComponent(modelId) +
             '&system=' + encodeURIComponent(shortSys) +
             '&seed=' + randSeed;
-        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 10000);
+        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 7000);
         if (!res.ok) throw new Error('Poll GET HTTP ' + res.status);
         const raw = await res.text();
         const cleaned = cleanAIOutput(raw);
@@ -2117,15 +2118,40 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
         ]);
     }
 
-    return await Promise.any([
-        fetchLlm7Ai('gpt-4o-mini', '☁️ Cloud AI'),
-        fetchLlm7Ai('deepseek-v3', '☁️ Cloud AI'),
-        fetchHackClubAi().then(r => ({ text: r.text, source: '☁️ Cloud AI' })),
-        fetchPollinationsPost('openai', '☁️ Cloud AI'),
-        fetchPollinationsPost('mistral', '☁️ Cloud AI'),
-        fetchPollinationsRootPost('openai', '☁️ Cloud AI'),
-        fetchPollinationsGet('openai', '☁️ Cloud AI')
-    ]);
+    try {
+        return await Promise.any([
+            fetchLlm7Ai('gpt-4o-mini', '☁️ Cloud AI'),
+            fetchLlm7Ai('deepseek-v3', '☁️ Cloud AI'),
+            fetchHackClubAi().then(r => ({ text: r.text, source: '☁️ Cloud AI' })),
+            fetchPollinationsPost('openai', '☁️ Cloud AI'),
+            fetchPollinationsPost('mistral', '☁️ Cloud AI'),
+            fetchPollinationsRootPost('openai', '☁️ Cloud AI'),
+            fetchPollinationsGet('openai', '☁️ Cloud AI')
+        ]);
+    } catch (_) {
+        // Fallback to Live Internet Search APIs (DuckDuckGo + OpenAlex + Crossref + StackOverflow)
+        const parts = [];
+        try {
+            const ddg = await fetchDuckDuckGoInstant();
+            if (ddg && ddg.text) parts.push('### 🌐 ملخص مباشر من الإنترنت\n' + ddg.text);
+        } catch (_) {}
+        const webCtx = await fetchLiveWebContext(question, signal).catch(() => '');
+        if (webCtx) parts.push(webCtx.replace(/^\n+/, ''));
+        try {
+            const crRes = await fetchWithTimeout('https://api.crossref.org/works?rows=2&query=' + encodeURIComponent(question), { method: 'GET', signal }, 5000);
+            if (crRes.ok) {
+                const crData = await crRes.json();
+                const items = (crData?.message?.items || []).filter(it => it.title && it.title[0]);
+                if (items.length) {
+                    parts.push('### 📚 أبحاث علمية حية (Crossref)\n' + items.map(it => `- **${it.title[0]}** (${it.URL || ''})`).join('\n'));
+                }
+            }
+        } catch (_) {}
+        if (parts.length) {
+            return { text: parts.join('\n\n'), source: '☁️ Cloud AI (إنترنت حي)' };
+        }
+        throw new Error('All Cloud & Live Web endpoints unreachable');
+    }
 }
 
 async function askBot(question, imageAttachment) {
@@ -2157,10 +2183,10 @@ async function askBot(question, imageAttachment) {
 
     const qNorm = effectiveQuestion.toLowerCase();
     const isInstantLocal = !imageAttachment && (
-        qNorm.includes('رقم') ||
         qNorm.includes('واتس') ||
         qNorm.includes('تليفون') ||
         qNorm.includes('موبايل') ||
+        qNorm.includes('رقم محمد') ||
         trySolveMath(effectiveQuestion) !== null
     );
 
@@ -2211,10 +2237,10 @@ async function askBot(question, imageAttachment) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, imageAttachment ? 12000 : 7000);
+    }, imageAttachment ? 20000 : 18000);
 
     let liveReply = null;
-    let sourceName = '☁️ Cloud AI';
+    let sourceName = raced.source || '☁️ Cloud AI';
 
     // 1) Try OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
@@ -2270,7 +2296,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 10000 : 6500);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 19000 : 17000);
             const raced = await queryGlobalCloudRace(
                 systemPrompt,
                 effectiveQuestion,
@@ -2281,7 +2307,7 @@ async function askBot(question, imageAttachment) {
             clearTimeout(cloudTimer);
             if (raced && raced.text) {
                 liveReply = raced.text;
-                sourceName = '☁️ Cloud AI';
+                sourceName = raced.source || '☁️ Cloud AI';
                 if (!imageAttachment) {
                     aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
                 }
