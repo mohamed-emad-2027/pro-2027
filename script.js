@@ -4330,6 +4330,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="btn btn-primary" id="tdModeOptical" style="flex:1;padding:6px 4px;font-size:.73rem;">📹 تصوير حقيقي HD</button>
                     <button type="button" class="btn btn-outline" id="tdModeThermal" style="flex:1;padding:6px 4px;font-size:.73rem;">🔥 تصوير حراري (IR)</button>
                     <button type="button" class="btn btn-outline" id="tdModeRadar" style="flex:1;padding:6px 4px;font-size:.73rem;">📡 أشعة X-Ray / رادار</button>
+                    <button type="button" class="btn btn-outline" id="tdTogglePhoto" style="padding:6px 10px;font-size:.73rem;">🖼️ الصورة</button>
                     <button type="button" class="btn btn-outline" id="tdPlayPause" style="padding:6px 10px;font-size:.73rem;">⏸️ إيقاف</button>
                 </div>
                 <div style="display:flex;gap:6px;margin-bottom:8px;" id="tdSubTabs">
@@ -4436,6 +4437,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             let activeIdx = 0;
             let subMode = "how";
             let scanMode = "optical";
+            let showPhotoOnly = false;
 
             const vidEl = document.getElementById("tdRealVideo");
             const imgEl = document.getElementById("tdHeroImg");
@@ -4477,13 +4479,25 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 const cur = domains[activeIdx];
                 imgEl.src = cur.img;
                 imgEl.alt = cur.title;
+                imgEl.style.objectFit = "contain";
                 if (vidEl.getAttribute("data-src") !== cur.video) {
                     vidEl.setAttribute("data-src", cur.video);
                     vidEl.innerHTML = `<source src="${cur.video}" type="video/webm"><source src="${cur.fallbackVideo}" type="video/webm">`;
                     vidEl.load();
-                    vidEl.style.display = "block";
+                }
+                if (showPhotoOnly) {
+                    vidEl.pause();
+                    vidEl.style.display = "none";
+                    imgEl.style.display = "block";
+                } else {
                     imgEl.style.display = "none";
+                    vidEl.style.display = "block";
                     vidEl.play().catch(() => {});
+                }
+                const tpBtn = document.getElementById("tdTogglePhoto");
+                if (tpBtn) {
+                    tpBtn.className = showPhotoOnly ? "btn btn-primary" : "btn btn-outline";
+                    tpBtn.textContent = showPhotoOnly ? "🎬 الفيديو" : "🖼️ الصورة";
                 }
                 document.getElementById("tdHeroBadge").textContent = cur.title;
 
@@ -4513,6 +4527,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 applyFilter();
             };
 
+            document.getElementById("tdTogglePhoto").onclick = () => { showPhotoOnly = !showPhotoOnly; renderDomain(); };
             document.getElementById("tdModeOptical").onclick = () => { scanMode = "optical"; renderDomain(); };
             document.getElementById("tdModeThermal").onclick = () => { scanMode = "thermal"; renderDomain(); };
             document.getElementById("tdModeRadar").onclick = () => { scanMode = "radar"; renderDomain(); };
