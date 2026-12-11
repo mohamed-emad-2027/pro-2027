@@ -4305,179 +4305,426 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             updateBinText();
             updatePixel();
         } else if (toolType === "techDomains") {
-            tag.textContent = "🌍 مركز التكنولوجيا الفائق • صور + آلية العمل + التصنيع + محاكاة";
-            title.textContent = "موسوعة التكنولوجيا الحقيقية (كيف تعمل وكيف تُصنع؟)";
+            tag.textContent = "🌍 مركز التكنولوجيا التفاعلي • محاكاة حية كالفيديو + أشعة ورادار + تصوير";
+            title.textContent = "موسوعة التكنولوجيا الحقيقية (عرض تفاعلي حي 60fps + أشعة وكاميرات)";
             body.innerHTML = `
-                <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"></div>
-                <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:190px;max-height:310px;border-radius:14px;overflow:hidden;border:1.5px solid #38bdf8;margin-bottom:10px;background:radial-gradient(circle at center,#0f172a 0%,#020617 100%);">
-                    <img id="tdHeroImg" src="" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;display:block;">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.88) 0%, rgba(2,6,23,0.12) 45%, transparent 100%);pointer-events:none;"></div>
-                    <div id="tdHeroBadge" style="position:absolute;bottom:10px;right:12px;left:12px;color:#fff;font-weight:900;font-size:.96rem;text-shadow:0 2px 8px rgba(0,0,0,0.9);"></div>
+                <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;"></div>
+                <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:330px;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-bottom:8px;background:#020617;">
+                    <canvas id="tdLiveCanvas" width="640" height="360" style="width:100%;height:100%;display:block;cursor:crosshair;"></canvas>
+                    <img id="tdHeroImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:contain;object-position:center;background:#020617;">
+                    <div id="tdHeroBadge" style="position:absolute;top:8px;right:10px;background:rgba(2,6,23,0.84);color:#fbbf24;padding:4px 10px;border-radius:8px;font-weight:800;font-size:.76rem;border:1px solid #334155;pointer-events:none;"></div>
+                    <div id="tdHudTelemetry" style="position:absolute;bottom:8px;left:10px;right:10px;background:rgba(2,6,23,0.85);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.72rem;border:1px solid #1e293b;pointer-events:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;"></div>
+                </div>
+                <div id="tdModeControls" style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                    <button type="button" class="btn btn-primary" id="tdModeOptical" style="flex:1;padding:6px 4px;font-size:.73rem;">📹 تصوير وكاميرا AI</button>
+                    <button type="button" class="btn btn-outline" id="tdModeThermal" style="flex:1;padding:6px 4px;font-size:.73rem;">🔥 تصوير حراري (IR)</button>
+                    <button type="button" class="btn btn-outline" id="tdModeRadar" style="flex:1;padding:6px 4px;font-size:.73rem;">📡 أشعة رادار / X-Ray</button>
+                    <button type="button" class="btn btn-outline" id="tdTogglePhoto" style="padding:6px 10px;font-size:.73rem;">🖼️ الصورة</button>
                 </div>
                 <div style="display:flex;gap:6px;margin-bottom:8px;" id="tdSubTabs">
                     <button type="button" class="btn btn-primary" data-sub="how" style="flex:1;padding:6px 4px;font-size:.76rem;">⚙️ كيف تعمل؟</button>
                     <button type="button" class="btn btn-outline" data-sub="mfg" style="flex:1;padding:6px 4px;font-size:.76rem;">🏭 كيف تُصنع؟</button>
-                    <button type="button" class="btn btn-outline" data-sub="sim" style="flex:1;padding:6px 4px;font-size:.76rem;">⚡ محاكاة حية</button>
+                    <button type="button" class="btn btn-outline" data-sub="sim" style="flex:1;padding:6px 4px;font-size:.76rem;">📊 قراءة الحساسات</button>
                 </div>
-                <div id="tdCard" style="padding:12px 14px;border-radius:14px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-size:.83rem;line-height:1.68;margin-bottom:10px;"></div>
+                <div id="tdCard" style="padding:10px 12px;border-radius:14px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-size:.82rem;line-height:1.65;margin-bottom:8px;"></div>
                 <button type="button" class="btn btn-primary" id="tdAskAi" style="width:100%;">🤖 اسأل المساعد الذكي عن تفاصيل هذا المجال</button>
             `;
             const domains = [
                 {
-                    btn: "🛡️ الحربي", title: "🛡️ التكنولوجيا في المجال الحربي والدفاعي",
+                    btn: "🛸 الدرون والحربي", title: "🛸 الطائرة المسيرة (Drone UAV) • تصوير + رادار + أشعة",
                     img: "https://www.flysight.it/wp-content/uploads/2023/09/UAV-surveillance.jpg",
                     how: [
-                        "<b>1. الاستشعار والرادار (AESA):</b> ترسل مصفوفة هوائيات آلاف النبضات وتحلل الارتداد لتحديد سرعة واتجاه الهدف في مللي ثانية.",
-                        "<b>2. الرؤية الحاسوبية (Edge AI):</b> تعالج الطائرة المسيرة الفيديو محلياً على شريحة NPU لتمييز المركبات والتضاريس دون الحاجة للإنترنت.",
-                        "<b>3. التشفير والأمن السيبراني:</b> تتبادل الوحدات بياناتها بتشفير AES-256 وقنوات قفز ترددي لمنع الاختراق والتشويش."
+                        "<b>1. الطيران والتوازن (Flight Controller):</b> حساسات جيروسكوب ومقياس تسارع تعدل سرعة المحركات الـ 4 آلاف المرات في الثانية.",
+                        "<b>2. التصوير والـ Edge AI:</b> الكاميرا تلتقط 60 إطار/ثانية وشريحة NPU تحدد الأهداف والمركبات وتتعقبها تلقائياً بدون إنترنت.",
+                        "<b>3. الأشعة الحرارية والرادار (Thermal + LiDAR):</b> تكشف الحرارة ليلاً وتطلق نبضات ليزر/رادار لرسم خريطة 3D للأرض."
                     ],
                     mfg: [
-                        "<b>• الهيكل:</b> يُصنع من ألياف الكربون والتيتانيوم ليكون خفيفاً جداً ومخفياً عن موجات الرادار (Stealth).",
-                        "<b>• العقل الإلكتروني:</b> شرائح سيليكون عسكرية تتحمل الحرارة الشديدة والتشويش الكهرومغناطيسي.",
-                        "<b>• الكاميرات الحرارية:</b> عدسات جيرمانيوم تكشف الحرارة ليلاً من مسافات تتجاوز 20 كم."
-                    ],
-                    simLabel: "📡 تشغيل مسح رادار AI فوري",
-                    simRun: () => {
-                        const targets = Math.floor(Math.random() * 4) + 2;
-                        const lat = (Math.random() * 2 + 1.2).toFixed(1);
-                        return `🟢 <b>[RADAR + EDGE AI SCAN]</b><br>• تم رصد <b>${targets}</b> أهداف متحركة على مسافة 42 كم<br>• زمن التحليل والتصنيف بالـ NPU: <b>${lat} ms</b><br>• حالة التشفير: <b>AES-256 مؤمّن</b>`;
-                    }
+                        "<b>• الهيكل:</b> ألياف كربون خفيفة جداً تمتص موجات الرادار (Stealth).",
+                        "<b>• الكاميرات والمستشعرات:</b> عدسات جيرمانيوم للتصوير الحراري ومصفوفة هوائيات AESA.",
+                        "<b>• المعالج والبطارية:</b> شريحة AI مدمجة + بطارية ليثيوم بوليمر عالية الكثافة."
+                    ]
                 },
                 {
-                    btn: "🎓 التعليمي", title: "🎓 التكنولوجيا والواقع الافتراضي في التعليم",
-                    img: "https://imageio.forbes.com/specials-images/imageserve/661d9cc4bace4cf00025decf/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds",
-                    how: [
-                        "<b>1. الواقع الافتراضي (VR/AR):</b> شاشات Micro-OLED عالية التردد تعرض بيئة 3D تفاعلية مع تتبع حركة الرأس واليدين.",
-                        "<b>2. المعلم الذكي (Adaptive AI):</b> يحلل إجابات الطالب ويكيف صعوبة الأسئلة والشرح حسب نقاط قوته وضعفه.",
-                        "<b>3. المحاكاة الآمنة:</b> تشغيل تجارب كيميائية وهندسية فيزيائياً داخل المتصفح أو النظارة بدون أي مخاطر."
-                    ],
-                    mfg: [
-                        "<b>• النظارات التعليمية:</b> عدسات Pancake رقيقة، مستشعرات جيروسكوب 6-DoF، ومعالج رسوميات مدمج.",
-                        "<b>• السيرفرات التعليمية:</b> منصات ويب سحابية (Cloud + PWA) تعمل على أي هاتف أو تابلت مدرسي.",
-                        "<b>• نماذج التقييم:</b> تدريب نماذج لغوية على المناهج الدراسية الموثقة لمنع الهلوسة."
-                    ],
-                    simLabel: "🧠 اختبار ضبط مستوى الطالب بالـ AI",
-                    simRun: () => {
-                        const score = Math.floor(Math.random() * 25) + 75;
-                        return `🎓 <b>[AI TUTOR ENGINE]</b><br>• نسبة استيعاب الطالب الحالية: <b>${score}%</b><br>• التوصية التلقائية: <b>فتح معمل المحاكاة المتقدم + مراجعة سريعة</b>`;
-                    }
-                },
-                {
-                    btn: "🏭 الصناعي", title: "🏭 المصانع الذكية والروبوتات (Industry 4.0)",
-                    img: "https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg",
-                    how: [
-                        "<b>1. الأذرع الروبوتية (6-Axis):</b> تتحرك بمحركات Servo دقيقة متصلة بوحدة تحكم PLC وتكرر نفس الحركة بدقة 0.02 مم.",
-                        "<b>2. الصيانة التنبؤية:</b> حساسات اهتزاز وحرارة ترسل البيانات لنموذج ML يتنبأ بالعطل قبل حدوثه بأيام.",
-                        "<b>3. التوأم الرقمي:</b> نسخة 3D حية من المصنع لاختبار التعديلات قبل إيقاف خط الإنتاج."
-                    ],
-                    mfg: [
-                        "<b>• المفاصل والمحركات:</b> سبائك ألمنيوم وفولاذ مقوّى مع تروس Harmonic Drive خالية من الاهتزاز.",
-                        "<b>• الحساسات الصناعية:</b> أجهزة LiDAR وكاميرات فحص ليزري تكشف أي عيب تصنيع في 5 مللي ثانية.",
-                        "<b>• الشبكة الصناعية:</b> اتصال 5G خاص داخل المصنع لضمان استجابة لحظية."
-                    ],
-                    simLabel: "⚙️ فحص خط الإنتاج بالصيانة التنبؤية",
-                    simRun: () => {
-                        const temp = (Math.random() * 14 + 42).toFixed(1);
-                        const ok = parseFloat(temp) < 52;
-                        return `🏭 <b>[PREDICTIVE AI SENSOR]</b><br>• حرارة المحرك #4: <b>${temp}°C</b> | الاهتزاز: <b>طبيعي</b><br>• القرار: <b>${ok ? '✅ الخط يعمل بكفاءة 99.4%' : '⚠️ تحذير مبكر: جدول صيانة خلال 48 ساعة'}</b>`;
-                    }
-                },
-                {
-                    btn: "🏥 الطبي", title: "🏥 الجراحة الروبوتية والذكاء الاصطناعي الطبي",
+                    btn: "🏥 الأشعة والطب", title: "🏥 التصوير بالأشعة (X-Ray / CT) والجراحة الروبوتية",
                     img: "https://news.cornell.edu/sites/default/files/styles/story_thumbnail_xlarge/public/2018-11/1102_robotic_surgery.jpg?itok=D-gQdi6m",
                     how: [
-                        "<b>1. الجراحة الروبوتية:</b> يجلس الجراح أمام وحدة تحكم 3D مكبرة 10x، وتُترجم حركة يده إلى حركة مجهرية خالية من الرعشة.",
-                        "<b>2. تشخيص الأشعة بالـ DL:</b> الشبكات العصبية الالتفافية (CNN) تفحص صور الأشعة المقطعية لاكتشاف الأورام بدقة عالية.",
-                        "<b>3. اكتشاف الأدوية:</b> نماذج الذكاء الاصطناعي تحاكي ارتباط الجزيئات بالبروتينات لاختصار سنوات البحث."
+                        "<b>1. أشعة X-Ray / CT:</b> تمر أشعة كهرومغناطيسية عالية الطاقة عبر الجسم وتلتقطها حساسات رقمية لتكوين صورة مقطعية.",
+                        "<b>2. تحليل الشبكات العصبية (CNN):</b> يفحص الذكاء الاصطناعي آلاف المقاطع في أقل من ثانية لاكتشاف أي بؤرة غير طبيعية.",
+                        "<b>3. الجراحة الروبوتية:</b> ذراع دقيقة تزيل رعشة يد الجراح وتنفذ الغرز بدقة 0.1 ملم."
                     ],
                     mfg: [
-                        "<b>• الأذرع الجراحية:</b> تيتانيوم طبي مقاوم للتآكل والتعقيم مع كابلات ألياف بصرية وكاميرا 3D مزدوجة.",
-                        "<b>• قواعد البيانات الطبية:</b> ملايين صور الأشعة المشفرة والمراجعة من أطباء متخصصين لتدريب النموذج.",
-                        "<b>• معايير الأمان:</b> أنظمة طوارئ مزدوجة تمنع أي حركة مفاجئة أثناء العملية."
-                    ],
-                    simLabel: "🩺 محاكاة دقة الذراع الجراحية وفحص الأشعة",
-                    simRun: () => {
-                        return `🏥 <b>[SURGICAL AI ASSIST]</b><br>• تثبيت رعشة اليد: <b>نشط (دقة 0.1 مم)</b><br>• فحص الأشعة بالشبكة العصبية: <b>مكتمل في 0.4 ثانية</b>`;
-                    }
+                        "<b>• أنبوب الأشعة:</b> تنجستن عالي التحمل مع دروع رصاص لتوجيه حزمة الأشعة بدقة.",
+                        "<b>• الأذرع الجراحية:</b> تيتانيوم طبي مقاوم للتآكل مع كاميرا 3D مزدوجة.",
+                        "<b>• نماذج التشخيص:</b> مدربة على ملايين صور الأشعة المشفرة والمعتمدة طبياً."
+                    ]
                 },
                 {
-                    btn: "🚀 الفضاء", title: "🚀 استكشاف الفضاء والصواريخ ذاتية الهبوط",
+                    btn: "🏭 المصانع الذكية", title: "🏭 الروبوتات الصناعية والفحص بالليزر",
+                    img: "https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg",
+                    how: [
+                        "<b>1. الأذرع الروبوتية (6-Axis):</b> تتحرك بمحركات Servo دقيقة وتكرر التجميع بدقة 0.02 مم.",
+                        "<b>2. المسح الليزري (LiDAR QC):</b> أشعة ليزر تفحص كل منتج على خط السير وتفرز العيوب في 5 مللي ثانية.",
+                        "<b>3. الصيانة التنبؤية:</b> حساسات الحرارة والاهتزاز تتنبأ بالأعطال قبل حدوثها."
+                    ],
+                    mfg: [
+                        "<b>• المفاصل:</b> سبائك ألمنيوم وفولاذ مقوّى مع تروس Harmonic Drive.",
+                        "<b>• الحساسات:</b> كاميرات صناعية عالية السرعة وماسحات ليزرية.",
+                        "<b>• الشبكة:</b> اتصال 5G صناعي فائق السرعة داخل المصنع."
+                    ]
+                },
+                {
+                    btn: "🚀 الفضاء", title: "🚀 الصواريخ ذاتية الهبوط والتوجيه الفضائي",
                     img: "https://cdn.mos.cms.futurecdn.net/s7d6tYjEiT2BPP7EvfnRDc.jpg",
                     how: [
                         "<b>1. التوجيه الذاتي (GNC):</b> حواسيب ثلاثية التكرار تحسب السرعة والرياح والارتفاع 100 مرة في الثانية.",
-                        "<b>2. الدفع العكسي:</b> يُعاد إشعال المحرك وتتحرك الزعانف الشبكية (Grid Fins) لتوجيه الصاروخ لمنصة الهبوط.",
-                        "<b>3. الطاقة النظيفة والزراعة:</b> أقمار الاستشعار تراقب رطوبة التربة والطقس لتوجيه شبكات الري والطاقة."
+                        "<b>2. الدفع العكسي:</b> يُعاد إشعال المحرك وتتحرك الزعانف الشبكية لتوجيه الصاروخ لمنصة الهبوط.",
+                        "<b>3. رادار الارتفاع:</b> يقيس المسافة الدقيقة عن الأرض لحظة الملامسة."
                     ],
                     mfg: [
-                        "<b>• الخزانات:</b> سبائك ألمنيوم-ليثيوم وألياف كربون تتحمل ضغطاً وحرارة تتجاوز 3000°C.",
-                        "<b>• المحركات:</b> تُطبع أجزاء غرف الاحتراق بتقنية الطباعة ثلاثية الأبعاد للمعادن (Inconel).",
-                        "<b>• الحواسيب الفضائية:</b> معالجات محمية ضد الإشعاع الكوني (Radiation-Hardened)."
-                    ],
-                    simLabel: "🚀 محاكاة هبوط صاروخ ذاتياً (Auto-Land)",
-                    simRun: () => {
-                        return `🚀 <b>[FALCON GNC TELEMETRY]</b><br>• الارتفاع: <b>0.0 m</b> | السرعة الرأسية: <b>1.1 m/s</b><br>• النتيجة: <b>✅ هبوط مثالي على المنصة بدقة 0.3 متر!</b>`;
-                    }
+                        "<b>• الخزانات:</b> سبائك ألمنيوم-ليثيوم وألياف كربون تتحمل حرارة 3000°C.",
+                        "<b>• المحركات:</b> طباعة ثلاثية الأبعاد للمعادن المقاومة للحرارة (Inconel).",
+                        "<b>• المعالجات:</b> شرائح محمية ضد الإشعاع الكوني."
+                    ]
                 },
                 {
-                    btn: "✨ المستحيل", title: "✨ الحوسبة الكمية وصنع المستحيل",
-                    img: "https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg",
+                    btn: "🎓 التعليم الذكي", title: "🎓 الواقع الافتراضي (VR/AR) والتصوير ثلاثي الأبعاد",
+                    img: "https://imageio.forbes.com/specials-images/imageserve/661d9cc4bace4cf00025decf/0x0.jpg?format=jpg&height=900&width=1600&fit=bounds",
                     how: [
-                        "<b>1. التراكب الكمي (Superposition):</b> عكس الـ Bit العادي (0 أو 1)، الـ Qubit يكون 0 و 1 معاً في نفس اللحظة.",
-                        "<b>2. التشابك الكمي (Entanglement):</b> ربط الـ Qubits معاً لمعالجة ملايين الاحتمالات بالتوازي الفائق.",
-                        "<b>3. واجهات الدماغ (BCI):</b> أقطاب دقيقة تقرأ الإشارات العصبية وتترجمها لأوامر رقمية بالذكاء الاصطناعي."
+                        "<b>1. الواقع الافتراضي (VR):</b> شاشات Micro-OLED تعرض مجسمات 3D تفاعلية مع تتبع حركة الرأس واليدين.",
+                        "<b>2. المعلم الذكي:</b> يحلل إجابات الطالب ويكيف الشرح حسب مستواه.",
+                        "<b>3. المعامل الآمنة:</b> إجراء التجارب الخطرة افتراضياً بفيزياء حقيقية."
                     ],
                     mfg: [
-                        "<b>• التبريد الفائق (Dilution Fridge):</b> ثريا من النحاس المطلي بالذهب تبرد المعالج الكمي لـ <b>-273.13°C</b> (أبرد من الفضاء!).",
-                        "<b>• الشريحة الكمية:</b> مصنوعة من الألومنيوم فائق التوصيل أو النيوبيوم على رقاقة سيليكون نقية.",
-                        "<b>• العزل التام:</b> دروع مغناطيسية تحمي الـ Qubits من أي اهتزاز أو إشارة خارجية."
+                        "<b>• النظارات:</b> عدسات Pancake خفيفة ومستشعرات جيروسكوب 6-DoF.",
+                        "<b>• المنصات:</b> تطبيقات ويب سحابية تعمل على أي هاتف أو كمبيوتر.",
+                        "<b>• النماذج اللغوية:</b> مدربة على المناهج الموثقة لمنع الهلوسة."
+                    ]
+                },
+                {
+                    btn: "⚛️ الكمي والمستقبل", title: "⚛️ الحاسوب الكمي وواجهات الدماغ",
+                    img: "https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg",
+                    how: [
+                        "<b>1. التراكب الكمي:</b> الكيوبت يمثل 0 و 1 معاً في نفس اللحظة لمعالجة ملايين الاحتمالات.",
+                        "<b>2. التشابك الكمي:</b> ربط الكيوبتات لإجراء حسابات كيميائية وتشفيرية مستحيلة على الحواسيب العادية.",
+                        "<b>3. واجهات الدماغ (BCI):</b> أقطاب دقيقة تقرأ الإشارات العصبية وتترجمها لأوامر."
                     ],
-                    simLabel: "⚛️ حساب قوة الحوسبة الكمية (Qubit Power)",
-                    simRun: () => {
-                        const q = 50;
-                        return `⚛️ <b>[QUANTUM PROCESSOR]</b><br>• عدد الكيوبتات: <b>${q} Qubits</b><br>• الحالات المتوازية (2⁵⁰): <b>1,125,899,906,842,624 حالة في لحظة واحدة!</b>`;
-                    }
+                    mfg: [
+                        "<b>• التبريد الفائق:</b> ثلاجة تخفيف نحاسية مطلية بالذهب تبرد الشريحة لـ -273.13°C.",
+                        "<b>• الشريحة:</b> ألومنيوم فائق التوصيل على رقاقة سيليكون نقية.",
+                        "<b>• العزل:</b> دروع مغناطيسية تمنع أي تداخل خارجي."
+                    ]
                 }
             ];
+
             let activeIdx = 0;
             let subMode = "how";
+            let scanMode = "optical"; // optical | thermal | radar
+            let showPhotoOnly = false;
+            let animId = null;
+            let tTick = 0;
+            let pointerX = 0.5, pointerY = 0.32, userControlling = false;
+
+            const canvas = document.getElementById("tdLiveCanvas");
+            const ctx = canvas.getContext("2d");
+
+            canvas.onpointermove = (e) => {
+                const r = canvas.getBoundingClientRect();
+                pointerX = Math.max(0.1, Math.min(0.9, (e.clientX - r.left) / r.width));
+                pointerY = Math.max(0.12, Math.min(0.65, (e.clientY - r.top) / r.height));
+                userControlling = true;
+            };
+            canvas.onpointerleave = () => { userControlling = false; };
+
+            const drawScene = () => {
+                if (!document.getElementById("tdLiveCanvas")) {
+                    if (animId) cancelAnimationFrame(animId);
+                    return;
+                }
+                tTick += 0.03;
+                const W = canvas.width, H = canvas.height;
+                const hud = document.getElementById("tdHudTelemetry");
+
+                // Background palette changes realistically based on scanMode!
+                if (scanMode === "thermal") {
+                    const g = ctx.createLinearGradient(0, 0, 0, H);
+                    g.addColorStop(0, "#1e0538");
+                    g.addColorStop(1, "#3b0764");
+                    ctx.fillStyle = g;
+                } else if (scanMode === "radar") {
+                    ctx.fillStyle = "#021310";
+                } else {
+                    const g = ctx.createLinearGradient(0, 0, 0, H);
+                    g.addColorStop(0, "#09152b");
+                    g.addColorStop(1, "#0f172a");
+                    ctx.fillStyle = g;
+                }
+                ctx.fillRect(0, 0, W, H);
+
+                // Grid floor for perspective
+                ctx.strokeStyle = scanMode === "radar" ? "rgba(16,185,129,0.22)" : (scanMode === "thermal" ? "rgba(249,115,22,0.2)" : "rgba(56,189,248,0.16)");
+                ctx.lineWidth = 1;
+                for (let x = 0; x <= W; x += 40) {
+                    ctx.beginPath(); ctx.moveTo(x, H * 0.58); ctx.lineTo((x - W/2) * 1.8 + W/2, H); ctx.stroke();
+                }
+                for (let y = H * 0.58; y <= H; y += 22) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+                }
+
+                if (activeIdx === 0) {
+                    // 🛸 LIVE DRONE UAV SIMULATION (Flying + Camera Cone + Thermal + Radar/X-Ray!)
+                    const dx = userControlling ? pointerX * W : (W * 0.5 + Math.sin(tTick * 0.7) * 185);
+                    const dy = userControlling ? pointerY * H : (95 + Math.cos(tTick * 1.1) * 26);
+                    const bank = userControlling ? 0 : Math.cos(tTick * 0.7) * 0.12;
+
+                    // Moving ground targets (trucks/buildings)
+                    const car1X = ((tTick * 55) % (W + 80)) - 40;
+                    const car2X = W - (((tTick * 38) % (W + 80)) - 40);
+                    const targets = [
+                        { x: car1X, y: 278, w: 46, h: 20, label: "مركبة متحركة", conf: "98.4%" },
+                        { x: car2X, y: 315, w: 54, h: 22, label: "شاحنة إمداد", conf: "96.1%" },
+                        { x: 295, y: 245, w: 68, h: 42, label: "منشأة طاقة", conf: "99.2%" }
+                    ];
+
+                    // Draw ground targets
+                    targets.forEach(tg => {
+                        if (scanMode === "thermal") {
+                            const grad = ctx.createRadialGradient(tg.x + tg.w/2, tg.y + tg.h/2, 4, tg.x + tg.w/2, tg.y + tg.h/2, tg.w * 0.9);
+                            grad.addColorStop(0, "#fef08a");
+                            grad.addColorStop(0.5, "#ef4444");
+                            grad.addColorStop(1, "rgba(124,58,237,0)");
+                            ctx.fillStyle = grad;
+                            ctx.fillRect(tg.x - 15, tg.y - 15, tg.w + 30, tg.h + 30);
+                        } else if (scanMode === "radar") {
+                            ctx.strokeStyle = "#34d399";
+                            ctx.lineWidth = 1.5;
+                            ctx.strokeRect(tg.x, tg.y, tg.w, tg.h);
+                            ctx.fillStyle = "rgba(16,185,129,0.22)";
+                            ctx.fillRect(tg.x, tg.y, tg.w, tg.h);
+                        } else {
+                            ctx.fillStyle = "#334155";
+                            ctx.fillRect(tg.x, tg.y, tg.w, tg.h);
+                            ctx.fillStyle = "#38bdf8";
+                            ctx.fillRect(tg.x + 6, tg.y + 4, tg.w - 12, 6);
+                        }
+                    });
+
+                    // Camera / Thermal / Radar Sweep Cone from Drone to Ground
+                    ctx.save();
+                    if (scanMode === "radar") {
+                        // Radar / X-Ray Pulse Rings & LiDAR Beams
+                        const pulseR = ((tTick * 90) % 240);
+                        ctx.strokeStyle = "rgba(52,211,153,0.75)";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath(); ctx.arc(dx, dy + 10, pulseR, 0.25, Math.PI - 0.25); ctx.stroke();
+                        ctx.beginPath(); ctx.arc(dx, dy + 10, (pulseR + 120) % 240, 0.25, Math.PI - 0.25); ctx.stroke();
+                        // LiDAR scan rays
+                        for (let a = -0.5; a <= 0.5; a += 0.12) {
+                            ctx.strokeStyle = "rgba(34,211,238,0.45)";
+                            ctx.beginPath();
+                            ctx.moveTo(dx, dy + 12);
+                            ctx.lineTo(dx + Math.sin(a + Math.sin(tTick)*0.2) * 240, 340);
+                            ctx.stroke();
+                        }
+                    } else {
+                        const coneGrad = ctx.createLinearGradient(dx, dy, dx, 330);
+                        coneGrad.addColorStop(0, scanMode === "thermal" ? "rgba(249,115,22,0.45)" : "rgba(56,189,248,0.38)");
+                        coneGrad.addColorStop(1, "rgba(0,0,0,0.03)");
+                        ctx.fillStyle = coneGrad;
+                        ctx.beginPath();
+                        ctx.moveTo(dx, dy + 12);
+                        ctx.lineTo(dx - 110, 335);
+                        ctx.lineTo(dx + 110, 335);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    // AI Detection Bounding Boxes on Targets inside Drone FOV
+                    targets.forEach(tg => {
+                        const inCone = Math.abs((tg.x + tg.w/2) - dx) < 125;
+                        if (inCone || scanMode === "radar") {
+                            ctx.strokeStyle = scanMode === "thermal" ? "#fde047" : "#10b981";
+                            ctx.lineWidth = 2;
+                            ctx.strokeRect(tg.x - 4, tg.y - 4, tg.w + 8, tg.h + 8);
+                            ctx.fillStyle = "rgba(2,6,23,0.85)";
+                            ctx.fillRect(tg.x - 4, tg.y - 22, 118, 16);
+                            ctx.fillStyle = "#34d399";
+                            ctx.font = "bold 10px monospace";
+                            ctx.fillText(`AI: ${tg.label} ${tg.conf}`, tg.x, tg.y - 10);
+                        }
+                    });
+
+                    // Draw Quadcopter Drone Body with spinning rotors
+                    ctx.save();
+                    ctx.translate(dx, dy);
+                    ctx.rotate(bank);
+                    // Arms
+                    ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 4;
+                    ctx.beginPath(); ctx.moveTo(-42, -4); ctx.lineTo(42, -4); ctx.stroke();
+                    // Body
+                    ctx.fillStyle = "#1e293b"; ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.roundRect(-20, -10, 40, 16, 6); ctx.fill(); ctx.stroke();
+                    // Gimbal Camera under drone
+                    ctx.fillStyle = scanMode === "thermal" ? "#f97316" : (scanMode === "radar" ? "#10b981" : "#38bdf8");
+                    ctx.beginPath(); ctx.arc(0, 10, 6, 0, Math.PI * 2); ctx.fill();
+                    // Spinning propellers
+                    const propW = 18 + Math.sin(tTick * 18) * 14;
+                    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2.5;
+                    ctx.beginPath(); ctx.moveTo(-42 - propW, -9); ctx.lineTo(-42 + propW, -9); ctx.stroke();
+                    ctx.beginPath(); ctx.moveTo(42 - propW, -9); ctx.lineTo(42 + propW, -9); ctx.stroke();
+                    ctx.restore();
+
+                    if (hud) {
+                        const modeTxt = scanMode === "thermal" ? "🔥 وضع الأشعة الحرارية (LWIR)" : (scanMode === "radar" ? "📡 رادار AESA + أشعة LiDAR" : "📹 كاميرا بصرية + تتبع AI");
+                        hud.innerHTML = `<span>${modeTxt}</span><span>الارتفاع: 1,240m | السرعة: 68 km/h</span><span>🎯 تحريك بالماوس</span>`;
+                    }
+                } else if (activeIdx === 1) {
+                    // 🏥 LIVE MEDICAL X-RAY / CT SCANNER + SURGICAL AI
+                    const scanY = 55 + ((Math.sin(tTick * 1.4) + 1) / 2) * 230;
+                    // Draw stylized ribcage / CT cross-section
+                    ctx.strokeStyle = scanMode === "thermal" ? "#fb923c" : "#94a3b8";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.ellipse(W/2, H/2, 95, 115, 0, 0, Math.PI*2); ctx.stroke();
+                    for (let r = -65; r <= 65; r += 26) {
+                        ctx.beginPath(); ctx.ellipse(W/2, H/2 + r, 72 - Math.abs(r)*0.3, 12, 0, 0, Math.PI); ctx.stroke();
+                    }
+                    // Highlighted AI anomaly spot
+                    const pulse = 1 + Math.sin(tTick * 5) * 0.25;
+                    ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
+                    ctx.strokeRect(W/2 + 22, H/2 - 28, 36, 36);
+                    ctx.fillStyle = "rgba(239,68,68,0.28)";
+                    ctx.beginPath(); ctx.arc(W/2 + 40, H/2 - 10, 10 * pulse, 0, Math.PI*2); ctx.fill();
+                    // Active X-Ray / Laser Scan Beam
+                    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(110, scanY); ctx.lineTo(W - 110, scanY); ctx.stroke();
+                    ctx.fillStyle = "rgba(34,211,238,0.14)";
+                    ctx.fillRect(110, scanY - 14, W - 220, 28);
+                    ctx.fillStyle = "#34d399"; ctx.font = "bold 11px monospace";
+                    ctx.fillText("CNN AI Detection: 99.3% Accuracy", W/2 + 65, H/2 - 12);
+                    if (hud) hud.innerHTML = `<span>🩻 مسح أشعة مقطعية حي (CT + CNN)</span><span>دقة الكشف: 99.3%</span><span>⚡ 0.4s Scan</span>`;
+                } else if (activeIdx === 2) {
+                    // 🏭 SMART FACTORY ROBOTIC ARM + LASER QC
+                    const bx = 220, by = 290;
+                    const j1x = bx + Math.cos(-1.1 + Math.sin(tTick)*0.35) * 95;
+                    const j1y = by + Math.sin(-1.1 + Math.sin(tTick)*0.35) * 95;
+                    const j2x = j1x + Math.cos(-0.2 + Math.cos(tTick*1.2)*0.45) * 85;
+                    const j2y = j1y + Math.sin(-0.2 + Math.cos(tTick*1.2)*0.45) * 85;
+                    // Conveyor belt & moving parts
+                    ctx.fillStyle = "#1e293b"; ctx.fillRect(60, 290, 520, 22);
+                    for (let i = 0; i < 4; i++) {
+                        const px = ((tTick * 60 + i * 140) % 500) + 70;
+                        ctx.fillStyle = scanMode === "thermal" ? "#f97316" : "#38bdf8";
+                        ctx.fillRect(px, 268, 34, 22);
+                    }
+                    // Robotic Arm
+                    ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 10; ctx.lineCap = "round";
+                    ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(j1x, j1y); ctx.lineTo(j2x, j2y); ctx.stroke();
+                    ctx.fillStyle = "#ef4444"; ctx.beginPath(); ctx.arc(j2x, j2y, 7, 0, Math.PI*2); ctx.fill();
+                    // Laser QC beam
+                    ctx.strokeStyle = "#10b981"; ctx.lineWidth = 2;
+                    ctx.beginPath(); ctx.moveTo(460, 80); ctx.lineTo(460 + Math.sin(tTick*4)*25, 268); ctx.stroke();
+                    if (hud) hud.innerHTML = `<span>🏭 ذراع 6-Axis + فحص ليزري (LiDAR QC)</span><span>الدقة: 0.02 mm</span><span>الكفاءة: 99.4%</span>`;
+                } else if (activeIdx === 3) {
+                    // 🚀 SELF-LANDING ROCKET GNC SIMULATION
+                    const prog = (Math.sin(tTick * 0.55) + 1) / 2; // 0 (bottom) to 1 (top)
+                    const ry = 70 + (1 - prog) * 185;
+                    const rx = W/2 + Math.sin(tTick * 1.3) * (prog * 35);
+                    // Landing pad
+                    ctx.fillStyle = "#334155"; ctx.fillRect(W/2 - 70, 305, 140, 14);
+                    ctx.strokeStyle = "#fbbf24"; ctx.strokeRect(W/2 - 70, 305, 140, 14);
+                    // Rocket body
+                    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(rx - 10, ry - 45, 20, 70);
+                    ctx.fillStyle = "#0f172a"; ctx.fillRect(rx - 12, ry - 45, 24, 8); // Grid fins
+                    // Thruster flame
+                    const fl = 22 + Math.random() * 16;
+                    ctx.fillStyle = "#f97316";
+                    ctx.beginPath(); ctx.moveTo(rx - 7, ry + 25); ctx.lineTo(rx + 7, ry + 25); ctx.lineTo(rx, ry + 25 + fl); ctx.closePath(); ctx.fill();
+                    // Radar altimeter beam
+                    ctx.strokeStyle = "rgba(52,211,153,0.6)"; ctx.setLineDash([4,4]);
+                    ctx.beginPath(); ctx.moveTo(rx, ry + 25); ctx.lineTo(W/2, 305); ctx.stroke(); ctx.setLineDash([]);
+                    const alt = Math.round(prog * 450);
+                    if (hud) hud.innerHTML = `<span>🚀 هبوط ذاتي (GNC + Radar)</span><span>الارتفاع: ${alt} m</span><span>الدفع العكسي: نشط</span>`;
+                } else if (activeIdx === 4) {
+                    // 🎓 VR 3D HOLOGRAPHIC ATOM & NETWORK
+                    ctx.save(); ctx.translate(W/2, H/2);
+                    for (let i = 0; i < 3; i++) {
+                        ctx.save(); ctx.rotate(tTick * 0.7 + i * Math.PI / 3);
+                        ctx.strokeStyle = i === 0 ? "#38bdf8" : (i === 1 ? "#a855f7" : "#34d399");
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath(); ctx.ellipse(0, 0, 110, 36, 0, 0, Math.PI*2); ctx.stroke();
+                        const ex = Math.cos(tTick * 2.5 + i) * 110, ey = Math.sin(tTick * 2.5 + i) * 36;
+                        ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(ex, ey, 6, 0, Math.PI*2); ctx.fill();
+                        ctx.restore();
+                    }
+                    ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI*2); ctx.fill();
+                    ctx.restore();
+                    if (hud) hud.innerHTML = `<span>🥽 محاكاة VR 3D تفاعلية (6-DoF)</span><span>90 FPS Micro-OLED</span><span>تفاعل حي</span>`;
+                } else {
+                    // ⚛️ QUANTUM PROCESSOR & BCI WAVES
+                    for (let i = 0; i < 8; i++) {
+                        const x1 = W/2 + Math.cos(tTick + i * Math.PI/4) * 95;
+                        const y1 = H/2 + Math.sin(tTick + i * Math.PI/4) * 75;
+                        ctx.strokeStyle = "rgba(168,85,247,0.45)";
+                        ctx.beginPath(); ctx.moveTo(W/2, H/2); ctx.lineTo(x1, y1); ctx.stroke();
+                        ctx.fillStyle = i % 2 ? "#38bdf8" : "#c084fc";
+                        ctx.beginPath(); ctx.arc(x1, y1, 8, 0, Math.PI*2); ctx.fill();
+                    }
+                    // Live EEG/Quantum wave
+                    ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2; ctx.beginPath();
+                    for (let x = 30; x < W - 30; x += 6) {
+                        const y = 310 + Math.sin(x * 0.04 + tTick * 4) * 14 * Math.cos(x * 0.015);
+                        if (x === 30) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                    }
+                    ctx.stroke();
+                    if (hud) hud.innerHTML = `<span>⚛️ تشابك كمي + إشارات BCI</span><span>التبريد: -273.13°C</span><span>2⁵⁰ حالة متوازية</span>`;
+                }
+
+                animId = requestAnimationFrame(drawScene);
+            };
+
             const renderDomain = () => {
                 document.getElementById("tdTabs").innerHTML = domains.map((d, i) => `
-                    <button type="button" data-di="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === activeIdx ? '#38bdf8' : 'var(--border-color)'};background:${i === activeIdx ? 'rgba(56,189,248,0.18)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.75rem;font-weight:800;cursor:pointer;">${d.btn}</button>
+                    <button type="button" data-di="${i}" style="padding:7px 4px;border-radius:10px;border:1.5px solid ${i === activeIdx ? '#38bdf8' : 'var(--border-color)'};background:${i === activeIdx ? 'rgba(56,189,248,0.18)' : 'var(--bg-subcard)'};color:var(--text-main);font-size:.73rem;font-weight:800;cursor:pointer;">${d.btn}</button>
                 `).join("");
                 const cur = domains[activeIdx];
                 const imgEl = document.getElementById("tdHeroImg");
-                imgEl.onerror = function() {
-                    if (this.dataset.fbApplied) return;
-                    this.dataset.fbApplied = "1";
-                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><g stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.85"><circle cx="400" cy="210" r="110" stroke-dasharray="8 6"/><circle cx="400" cy="210" r="55"/><path d="M220 180 L345 210 L455 210 L580 180 M310 140 L400 185 L490 140 M355 235 L445 235 L425 270 L375 270 Z"/></g><text x="400" y="340" fill="#e2e8f0" font-family="sans-serif" font-size="26" font-weight="bold" text-anchor="middle">${cur.btn}</text></svg>`;
-                    this.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-                };
-                delete imgEl.dataset.fbApplied;
                 imgEl.src = cur.img;
                 imgEl.alt = cur.title;
+                imgEl.style.display = showPhotoOnly ? "block" : "none";
+                canvas.style.display = showPhotoOnly ? "none" : "block";
                 document.getElementById("tdHeroBadge").textContent = cur.title;
 
                 document.querySelectorAll("#tdSubTabs button").forEach(b => {
                     const isAct = b.getAttribute("data-sub") === subMode;
                     b.className = isAct ? "btn btn-primary" : "btn btn-outline";
                 });
+                ["tdModeOptical","tdModeThermal","tdModeRadar"].forEach(id => {
+                    const b = document.getElementById(id);
+                    const m = id === "tdModeOptical" ? "optical" : (id === "tdModeThermal" ? "thermal" : "radar");
+                    if (b) b.className = (!showPhotoOnly && scanMode === m) ? "btn btn-primary" : "btn btn-outline";
+                });
+                document.getElementById("tdTogglePhoto").className = showPhotoOnly ? "btn btn-primary" : "btn btn-outline";
 
                 const card = document.getElementById("tdCard");
                 if (subMode === "how") {
-                    card.innerHTML = `<div style="color:#38bdf8;font-weight:800;margin-bottom:6px;">⚙️ آلية العمل والتشغيل:</div>` + cur.how.join("<br>");
+                    card.innerHTML = `<div style="color:#38bdf8;font-weight:800;margin-bottom:5px;">⚙️ آلية العمل والتشغيل:</div>` + cur.how.join("<br>");
                 } else if (subMode === "mfg") {
-                    card.innerHTML = `<div style="color:#fbbf24;font-weight:800;margin-bottom:6px;">🏭 المواد وخطوات التصنيع الحقيقية:</div>` + cur.mfg.join("<br>");
+                    card.innerHTML = `<div style="color:#fbbf24;font-weight:800;margin-bottom:5px;">🏭 المواد وخطوات التصنيع الحقيقية:</div>` + cur.mfg.join("<br>");
                 } else {
-                    card.innerHTML = `<button type="button" class="btn btn-primary" id="tdSimBtn" style="width:100%;margin-bottom:8px;">${cur.simLabel}</button><div id="tdSimOut" style="font-family:monospace;font-size:.8rem;color:#34d399;">اضغط لتشغيل المحاكاة الحية لهذا المجال...</div>`;
-                    document.getElementById("tdSimBtn").onclick = () => {
-                        document.getElementById("tdSimOut").innerHTML = cur.simRun();
-                    };
+                    card.innerHTML = `<div style="color:#34d399;font-weight:800;margin-bottom:4px;">📡 حالة المستشعرات الحية الآن:</div>` +
+                        `• الكاميرا/المستشعر النشط: <b>${scanMode === "thermal" ? "التصوير الحراري بالأشعة تحت الحمراء (LWIR)" : (scanMode === "radar" ? "مسح الرادار / الأشعة والليدار (Radar & X-Ray)" : "التصوير البصري + تتبع الذكاء الاصطناعي")}</b><br>` +
+                        `• التفاعل المباشر: حرّك مؤشر الماوس أو إصبعك فوق الشاشة لتوجيه الطائرة المسيرة والمستشعرات!`;
                 }
 
                 document.querySelectorAll("#tdTabs button").forEach(b => {
-                    b.onclick = () => { activeIdx = +b.getAttribute("data-di"); renderDomain(); };
+                    b.onclick = () => { activeIdx = +b.getAttribute("data-di"); showPhotoOnly = false; renderDomain(); };
                 });
             };
+
+            document.getElementById("tdModeOptical").onclick = () => { showPhotoOnly = false; scanMode = "optical"; renderDomain(); };
+            document.getElementById("tdModeThermal").onclick = () => { showPhotoOnly = false; scanMode = "thermal"; renderDomain(); };
+            document.getElementById("tdModeRadar").onclick = () => { showPhotoOnly = false; scanMode = "radar"; renderDomain(); };
+            document.getElementById("tdTogglePhoto").onclick = () => { showPhotoOnly = !showPhotoOnly; renderDomain(); };
             document.querySelectorAll("#tdSubTabs button").forEach(b => {
                 b.onclick = () => { subMode = b.getAttribute("data-sub"); renderDomain(); };
             });
@@ -4488,6 +4735,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 if (typeof window.askBot === "function") window.askBot("اشرح لي بتوسع كيف تعمل وكيف تُصنع تكنولوجيا " + topic);
             };
             renderDomain();
+            if (animId) cancelAnimationFrame(animId);
+            animId = requestAnimationFrame(drawScene);
         } else if (toolType === "cpuArchLab") {
             tag.textContent = "⚙️ محاكي معمارية المعالج الحقيقي (Von Neumann CPU)";
             title.textContent = "كيف ينفذ المعالج الأوامر؟ (Fetch → Decode → Execute)";
