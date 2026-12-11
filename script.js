@@ -3353,13 +3353,13 @@ for msg, actual in samples:
                 </style>
                 <div class="pc-ws-grid">
                     <div>
-                        <div style="position:relative;width:100%;height:345px;border-radius:16px;overflow:hidden;border:2px solid #334155;background:radial-gradient(circle at center,#0f172a,#020617);">
+                        <div style="position:relative;width:100%;height:345px;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:linear-gradient(135deg,#0f172a,#1e293b);">
                             <canvas id="pc3dCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
-                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.78);color:#38bdf8;padding:4px 9px;border-radius:8px;font-size:.7rem;font-weight:800;pointer-events:none;">🖱️ اسحب لتدوير الكيسة 360°</div>
+                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.82);color:#38bdf8;padding:4px 9px;border-radius:8px;font-size:.7rem;font-weight:800;pointer-events:none;">🖱️ اسحب لتدوير الكيسة 360°</div>
                             <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
-                                <button type="button" id="pcCamReset" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">↺ زاوية</button>
-                                <button type="button" id="pcCamZoomIn" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">+</button>
-                                <button type="button" id="pcCamZoomOut" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.85);color:#fff;font-size:.7rem;cursor:pointer;">-</button>
+                                <button type="button" id="pcCamReset" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#fff;font-size:.7rem;cursor:pointer;">↺ زاوية</button>
+                                <button type="button" id="pcCamZoomIn" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#fff;font-size:.7rem;cursor:pointer;">+</button>
+                                <button type="button" id="pcCamZoomOut" style="padding:4px 8px;border-radius:7px;border:1px solid #475569;background:rgba(15,23,42,0.9);color:#fff;font-size:.7rem;cursor:pointer;">-</button>
                             </div>
                             <div style="position:absolute;bottom:10px;right:10px;display:flex;gap:6px;z-index:5;">
                                 <button type="button" id="pcBiosOpenBtn" style="padding:7px 11px;border-radius:999px;border:1.5px solid #38bdf8;background:#0c4a6e;color:#e0f2fe;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;display:none;">⚙️ شاشة BIOS</button>
@@ -3428,19 +3428,21 @@ for msg, actual in samples:
             let poweredOn = false, stressOn = false, biosOpen = false;
             let meshes = {}, fans3d = [];
 
-            // Setup 3D Three.js Scene inside PC Case Canvas
             const init3dCase = () => {
                 const canvas = document.getElementById("pc3dCanvas");
                 if (!canvas || !window.THREE) return;
+                try { if (window.__modal3dRenderer) window.__modal3dRenderer.dispose(); } catch (_) {}
                 const THREE = window.THREE;
-                const w = canvas.clientWidth || 480, h = canvas.clientHeight || 345;
-                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                const w = Math.max(canvas.clientWidth || 0, 440), h = Math.max(canvas.clientHeight || 0, 345);
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+                window.__modal3dRenderer = renderer;
                 renderer.setSize(w, h, false);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
                 const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0f172a);
                 const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-                let camTheta = 0.45, camPhi = 1.35, camDist = 7.4;
+                let camTheta = 0.45, camPhi = 1.35, camDist = 7.2;
                 const updateCam = () => {
                     camera.position.set(
                         camDist * Math.sin(camPhi) * Math.sin(camTheta),
@@ -3451,115 +3453,71 @@ for msg, actual in samples:
                 };
                 updateCam();
 
-                scene.add(new THREE.AmbientLight(0xffffff, 0.65));
-                const dirL = new THREE.DirectionalLight(0x38bdf8, 1.4);
-                dirL.position.set(4, 6, 5);
-                scene.add(dirL);
-                const pLight = new THREE.PointLight(0xa855f7, 1.5, 12);
-                pLight.position.set(0, 0.5, 1.5);
-                scene.add(pLight);
+                scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x334155, 1.5));
+                scene.add(new THREE.AmbientLight(0xffffff, 0.9));
+                const dirL = new THREE.DirectionalLight(0x38bdf8, 1.6); dirL.position.set(4, 6, 5); scene.add(dirL);
+                const pLight = new THREE.PointLight(0xa855f7, 2.0, 14); pLight.position.set(0, 0.5, 2.0); scene.add(pLight);
 
                 const caseGrp = new THREE.Group();
                 scene.add(caseGrp);
 
-                // Outer Metallic Frame + Glass
-                const frameMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.75, roughness: 0.3 });
-                const backPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 0.12), frameMat);
-                backPlate.position.set(0, 0, -0.8);
-                caseGrp.add(backPlate);
-                const topPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.8), frameMat);
-                topPlate.position.set(0, 1.85, 0.05);
-                caseGrp.add(topPlate);
-                const botPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.8), frameMat);
-                botPlate.position.set(0, -1.85, 0.05);
-                caseGrp.add(botPlate);
-                const glass = new THREE.Mesh(
-                    new THREE.BoxGeometry(3.18, 3.6, 0.04),
-                    new THREE.MeshPhysicalMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.12, roughness: 0.08, metalness: 0.2 })
-                );
-                glass.position.set(0, 0, 0.94);
-                caseGrp.add(glass);
+                const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.3, roughness: 0.45 });
+                const backPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.8, 0.12), frameMat); backPlate.position.set(0, 0, -0.8); caseGrp.add(backPlate);
+                const topPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.12, 1.8), frameMat); topPlate.position.set(0, 1.85, 0.05); caseGrp.add(topPlate);
+                const botPlate = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.14, 1.8), frameMat); botPlate.position.set(0, -1.85, 0.05); caseGrp.add(botPlate);
+                const glass = new THREE.Mesh(new THREE.BoxGeometry(3.18, 3.6, 0.04), new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.1 }));
+                glass.position.set(0, 0, 0.94); caseGrp.add(glass);
 
-                // Motherboard PCB
-                const mobo = new THREE.Mesh(
-                    new THREE.BoxGeometry(2.1, 2.5, 0.08),
-                    new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.4, roughness: 0.5 })
-                );
-                mobo.position.set(-0.25, 0.35, -0.68);
-                caseGrp.add(mobo);
+                const mobo = new THREE.Mesh(new THREE.BoxGeometry(2.1, 2.5, 0.08), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 }));
+                mobo.position.set(-0.25, 0.35, -0.68); caseGrp.add(mobo);
 
-                // 3 Front RGB Fans
                 for (let i = 0; i < 3; i++) {
                     const fGrp = new THREE.Group();
                     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.04, 10, 28), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-                    ring.rotation.y = Math.PI / 2;
-                    fGrp.add(ring);
-                    const hub = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.12), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-                    const hub2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.56), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
-                    fGrp.add(hub, hub2);
-                    fGrp.position.set(1.48, 1.0 - i * 0.95, 0.05);
-                    caseGrp.add(fGrp);
+                    ring.rotation.y = Math.PI / 2; fGrp.add(ring);
+                    const hub = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.56, 0.12), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+                    const hub2 = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 0.56), new THREE.MeshStandardMaterial({ color: 0xcbd5e1 }));
+                    fGrp.add(hub, hub2); fGrp.position.set(1.48, 1.0 - i * 0.95, 0.05); caseGrp.add(fGrp);
                     fans3d.push({ grp: fGrp, ring });
                 }
 
-                // Component 3D Meshes (initially hidden until installed)
-                const cpuMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.12), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.9, roughness: 0.2 }));
-                cpuMesh.position.set(-0.35, 0.75, -0.58);
-                cpuMesh.visible = false;
-                caseGrp.add(cpuMesh);
+                const cpuMesh = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.12), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.35, roughness: 0.3 }));
+                cpuMesh.position.set(-0.35, 0.75, -0.58); cpuMesh.visible = state.cpu; caseGrp.add(cpuMesh);
 
-                const pasteMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 }));
-                pasteMesh.scale.set(1.5, 1.5, 0.3);
-                pasteMesh.position.set(-0.35, 0.75, -0.50);
-                pasteMesh.visible = false;
-                caseGrp.add(pasteMesh);
+                const pasteMesh = new THREE.Mesh(new THREE.SphereGeometry(0.14, 14, 14), new THREE.MeshStandardMaterial({ color: 0x94a3b8 }));
+                pasteMesh.scale.set(1.5, 1.5, 0.3); pasteMesh.position.set(-0.35, 0.75, -0.50); pasteMesh.visible = phys.paste; caseGrp.add(pasteMesh);
 
                 const ramMesh = new THREE.Group();
                 for (let i = 0; i < 2; i++) {
-                    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.28), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                    const stick = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.28), new THREE.MeshStandardMaterial({ color: 0x334155 }));
                     const rgbBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.72, 0.06), new THREE.MeshBasicMaterial({ color: 0x10b981 }));
-                    rgbBar.position.z = 0.16;
-                    stick.add(rgbBar);
-                    stick.position.set(0.18 + i * 0.14, 0.75, -0.48);
-                    ramMesh.add(stick);
+                    rgbBar.position.z = 0.16; stick.add(rgbBar); stick.position.set(0.18 + i * 0.14, 0.75, -0.48); ramMesh.add(stick);
                 }
-                ramMesh.visible = false;
-                caseGrp.add(ramMesh);
+                ramMesh.visible = state.ram; caseGrp.add(ramMesh);
 
-                const ssdMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7 }));
-                ssdMesh.position.set(-0.3, 0.2, -0.60);
-                ssdMesh.visible = false;
-                caseGrp.add(ssdMesh);
+                const ssdMesh = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.18, 0.06), new THREE.MeshStandardMaterial({ color: 0xf59e0b }));
+                ssdMesh.position.set(-0.3, 0.2, -0.60); ssdMesh.visible = state.ssd; caseGrp.add(ssdMesh);
 
                 const gpuMesh = new THREE.Group();
-                const gpuBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 0.72), new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.8, roughness: 0.25 }));
-                const gpuStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: 0xa855f7 }));
-                gpuStrip.position.set(0, 0.15, 0.37);
-                gpuMesh.add(gpuBody, gpuStrip);
-                gpuMesh.position.set(-0.35, -0.25, -0.25);
-                gpuMesh.visible = false;
-                caseGrp.add(gpuMesh);
+                const gpuBody = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 0.72), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.35 }));
+                const gpuStrip = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.06, 0.04), new THREE.MeshBasicMaterial({ color: 0xc084fc }));
+                gpuStrip.position.set(0, 0.15, 0.37); gpuMesh.add(gpuBody, gpuStrip);
+                gpuMesh.position.set(-0.35, -0.25, -0.25); gpuMesh.visible = state.gpu; caseGrp.add(gpuMesh);
 
-                const psuMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.95), new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.6 }));
-                psuMesh.position.set(-0.85, -1.42, -0.15);
-                psuMesh.visible = false;
-                caseGrp.add(psuMesh);
+                const psuMesh = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.65, 0.95), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+                psuMesh.position.set(-0.85, -1.42, -0.15); psuMesh.visible = state.psu; caseGrp.add(psuMesh);
 
-                // Curved 3D Cables (TubeGeometry)
-                const mkCable = (pts, col) => {
+                const mkCable = (pts, col, vis) => {
                     const curve = new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p)));
-                    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.035, 8, false), new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 }));
-                    m.visible = false;
-                    caseGrp.add(m);
-                    return m;
+                    const m = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, 0.035, 8, false), new THREE.MeshBasicMaterial({ color: col }));
+                    m.visible = vis; caseGrp.add(m); return m;
                 };
-                const c24Mesh = mkCable([[-0.4, -1.2, -0.1], [0.65, -0.5, -0.3], [0.62, 0.35, -0.58]], 0x38bdf8);
-                const c8Mesh = mkCable([[-0.7, -1.1, -0.2], [-0.95, 0.2, -0.55], [-0.75, 1.35, -0.62]], 0xfbbf24);
-                const cpcieMesh = mkCable([[-0.3, -1.2, 0.1], [0.1, -0.8, 0.25], [0.15, -0.25, 0.15]], 0xc084fc);
+                const c24Mesh = mkCable([[-0.4, -1.2, -0.1], [0.65, -0.5, -0.3], [0.62, 0.35, -0.58]], 0x38bdf8, phys.c24);
+                const c8Mesh = mkCable([[-0.7, -1.1, -0.2], [-0.95, 0.2, -0.55], [-0.75, 1.35, -0.62]], 0xfbbf24, phys.c8);
+                const cpcieMesh = mkCable([[-0.3, -1.2, 0.1], [0.1, -0.8, 0.25], [0.15, -0.25, 0.15]], 0xc084fc, phys.cpcie);
 
                 meshes = { cpu: cpuMesh, paste: pasteMesh, ram: ramMesh, ssd: ssdMesh, gpu: gpuMesh, psu: psuMesh, c24: c24Mesh, c8: c8Mesh, cpcie: cpcieMesh };
 
-                // Drag to rotate 360
                 let dragging = false, lx = 0, ly = 0;
                 canvas.onpointerdown = (e) => { dragging = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = "grabbing"; };
                 window.addEventListener("pointerup", () => { dragging = false; canvas.style.cursor = "grab"; });
@@ -3567,10 +3525,9 @@ for msg, actual in samples:
                     if (!dragging) return;
                     camTheta -= (e.clientX - lx) * 0.01;
                     camPhi = Math.max(0.5, Math.min(2.3, camPhi - (e.clientY - ly) * 0.01));
-                    lx = e.clientX; ly = e.clientY;
-                    updateCam();
+                    lx = e.clientX; ly = e.clientY; updateCam();
                 };
-                document.getElementById("pcCamReset").onclick = () => { camTheta = 0.45; camPhi = 1.35; camDist = 7.4; updateCam(); };
+                document.getElementById("pcCamReset").onclick = () => { camTheta = 0.45; camPhi = 1.35; camDist = 7.2; updateCam(); };
                 document.getElementById("pcCamZoomIn").onclick = () => { camDist = Math.max(4.2, camDist - 0.8); updateCam(); };
                 document.getElementById("pcCamZoomOut").onclick = () => { camDist = Math.min(11, camDist + 0.8); updateCam(); };
 
@@ -3583,9 +3540,9 @@ for msg, actual in samples:
                     const fanSpd = poweredOn ? (stressOn || turbo ? 0.42 : 0.18) : 0;
                     fans3d.forEach((f, idx) => {
                         f.grp.rotation.x += fanSpd;
-                        f.ring.material.color.setHSL(poweredOn ? ((t * 0.08 + idx * 0.2) % 1) : 0.56, poweredOn ? 0.9 : 0.2, poweredOn ? 0.55 : 0.25);
+                        f.ring.material.color.setHSL(poweredOn ? ((t * 0.08 + idx * 0.2) % 1) : 0.56, poweredOn ? 0.9 : 0.25, poweredOn ? 0.55 : 0.35);
                     });
-                    pLight.intensity = poweredOn ? (1.6 + Math.sin(t) * 0.4) : 0.2;
+                    pLight.intensity = poweredOn ? (2.0 + Math.sin(t) * 0.4) : 0.6;
                     renderer.render(scene, camera);
                 };
                 animate();
@@ -3624,7 +3581,7 @@ for msg, actual in samples:
                 if (temp >= 95 && poweredOn) {
                     poweredOn = false; stressOn = false;
                     playHwBeep(250, 0.25, 2);
-                    msg = "🔥 THERMAL SHUTDOWN (98°C)! المعالج سخن وفصل لأنك نسيت وضع المعجون الحراري (Thermal Paste)!";
+                    msg = "🔥 THERMAL SHUTDOWN (98°C)! المعالج سخن وفصل لأنك نسيت وضع المعجون الحراري!";
                 }
 
                 const pGrid = document.getElementById("pcPartsGrid");
@@ -3654,61 +3611,48 @@ for msg, actual in samples:
 
                 const con = document.getElementById("pcConsoleOut");
                 if (msg) con.innerHTML = msg;
-                else if (poweredOn) {
-                    con.innerHTML = `<span style="color:#34d399;">[UEFI POST OK]</span> كل القطع والكابلات متصلة بنجاح!${!phys.paste ? '<br><span style="color:#fbbf24;">⚠️ تحذير: لا يوجد معجون حراري — الحرارة مرتفعة!</span>' : ''}`;
-                } else {
-                    con.innerHTML = `[3D WORKSTATION] القطع: ${count}/5 | الكابلات والمعجون: ${cableCount}/4`;
-                }
+                else if (poweredOn) con.innerHTML = `<span style="color:#34d399;">[UEFI POST OK]</span> كل القطع والكابلات متصلة بنجاح!${!phys.paste ? '<br><span style="color:#fbbf24;">⚠️ تحذير: لا يوجد معجون حراري — الحرارة مرتفعة!</span>' : ''}`;
+                else con.innerHTML = `[3D WORKSTATION] القطع: ${count}/5 | الكابلات والمعجون: ${cableCount}/4`;
             };
 
             document.getElementById("pcTabParts").onclick = () => {
-                document.getElementById("pcPartsGrid").style.display = "grid";
-                document.getElementById("pcCablesGrid").style.display = "none";
-                document.getElementById("pcTabParts").className = "btn btn-primary";
-                document.getElementById("pcTabCables").className = "btn btn-outline";
+                document.getElementById("pcPartsGrid").style.display = "grid"; document.getElementById("pcCablesGrid").style.display = "none";
+                document.getElementById("pcTabParts").className = "btn btn-primary"; document.getElementById("pcTabCables").className = "btn btn-outline";
             };
             document.getElementById("pcTabCables").onclick = () => {
-                document.getElementById("pcPartsGrid").style.display = "none";
-                document.getElementById("pcCablesGrid").style.display = "grid";
-                document.getElementById("pcTabCables").className = "btn btn-primary";
-                document.getElementById("pcTabParts").className = "btn btn-outline";
+                document.getElementById("pcPartsGrid").style.display = "none"; document.getElementById("pcCablesGrid").style.display = "grid";
+                document.getElementById("pcTabCables").className = "btn btn-primary"; document.getElementById("pcTabParts").className = "btn btn-outline";
             };
-            document.getElementById("pcBiosOpenBtn").onclick = () => {
-                biosOpen = !biosOpen;
-                document.getElementById("pcBiosPanel").style.display = biosOpen ? "block" : "none";
-            };
+            document.getElementById("pcBiosOpenBtn").onclick = () => { biosOpen = !biosOpen; document.getElementById("pcBiosPanel").style.display = biosOpen ? "block" : "none"; };
             document.getElementById("biosExpo").onchange = () => renderCase();
             document.getElementById("biosTurbo").onchange = () => renderCase();
             document.getElementById("pcCasePowerBtn").onclick = () => {
-                if (!Object.values(state).every(Boolean)) {
-                    playHwBeep(350, 0.14, 3);
-                    renderCase(`<span style="color:#f87171;">[NO POST]</span> ركّب جميع القطع الـ 5 أولاً!`);
-                } else if (!phys.c24 || !phys.c8 || !phys.cpcie) {
-                    playHwBeep(350, 0.14, 3);
-                    renderCase(`<span style="color:#f87171;">[NO POWER]</span> افتح تبويب "المعجون والكابلات" ووصل كابلات الطاقة (24-Pin / 8-Pin / PCIe)!`);
-                } else {
+                if (!Object.values(state).every(Boolean)) { playHwBeep(350, 0.14, 3); renderCase(`<span style="color:#f87171;">[NO POST]</span> ركّب جميع القطع الـ 5 أولاً!`); }
+                else if (!phys.c24 || !phys.c8 || !phys.cpcie) { playHwBeep(350, 0.14, 3); renderCase(`<span style="color:#f87171;">[NO POWER]</span> افتح تبويب "المعجون والكابلات" ووصل كابلات الطاقة!`); }
+                else {
                     poweredOn = !poweredOn;
                     if (!poweredOn) { stressOn = false; biosOpen = false; document.getElementById("pcBiosPanel").style.display = "none"; }
-                    playHwBeep(poweredOn ? 920 : 400, 0.12, 1);
-                    renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة.");
+                    playHwBeep(poweredOn ? 920 : 400, 0.12, 1); renderCase(poweredOn ? null : "[POWER OFF] تم إيقاف تشغيل الكيسة.");
                 }
             };
             document.getElementById("pcStressBtn").onclick = () => { stressOn = !stressOn; renderCase(); };
             renderCase();
-            if (window.THREE) init3dCase();
-            else {
-                const sc = document.createElement("script");
-                sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
-                sc.onload = init3dCase;
-                document.head.appendChild(sc);
-            }
+            requestAnimationFrame(() => {
+                if (window.THREE) init3dCase();
+                else {
+                    const sc = document.createElement("script");
+                    sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+                    sc.onload = init3dCase;
+                    document.head.appendChild(sc);
+                }
+            });
         } else if (toolType === "chipFab") {
             tag.textContent = "🏭 غرفة نظافة أشباه الموصلات 3D • دخول جوه المعمل";
             title.textContent = "ادخل جوه معمل التصنيع الحقيقي (Cleanroom 3D + ماكينة EUV + فحص الشريحة)";
             body.innerHTML = `
                 <div class="pc-ws-grid">
                     <div>
-                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #fbbf24;overflow:hidden;height:335px;">
+                        <div style="position:relative;background:linear-gradient(135deg,#0c192c,#1e293b);border-radius:16px;border:2px solid #fbbf24;overflow:hidden;height:335px;">
                             <canvas id="fab3dCanvas" style="width:100%;height:100%;display:block;cursor:grab;"></canvas>
                             <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.82);color:#fbbf24;padding:4px 8px;border-radius:8px;font-size:.7rem;font-weight:800;">🟡 Cleanroom Class-1 • اسحب 360°</div>
                             <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
@@ -3763,104 +3707,99 @@ for msg, actual in samples:
             const init3dCleanroom = () => {
                 const canvas = document.getElementById("fab3dCanvas");
                 if (!canvas || !window.THREE) return;
+                try { if (window.__modal3dRenderer) window.__modal3dRenderer.dispose(); } catch (_) {}
                 const THREE = window.THREE;
-                const w = canvas.clientWidth || 420, h = canvas.clientHeight || 335;
-                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                const w = Math.max(canvas.clientWidth || 0, 420), h = Math.max(canvas.clientHeight || 0, 335);
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+                window.__modal3dRenderer = renderer;
                 renderer.setSize(w, h, false);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
                 const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x0c192c);
                 const camera = new THREE.PerspectiveCamera(46, w / h, 0.1, 100);
-                let camTheta = 0.55, camPhi = 1.18, camDist = 6.2;
+                let camTheta = 0.55, camPhi = 1.18, camDist = 6.0;
                 const updateCam = () => {
                     camera.position.set(
                         camDist * Math.sin(camPhi) * Math.sin(camTheta),
                         camDist * Math.cos(camPhi) + 0.4,
                         camDist * Math.sin(camPhi) * Math.cos(camTheta)
                     );
-                    camera.lookAt(0, 0.2, 0);
+                    camera.lookAt(0, 0.25, 0);
                 };
                 updateCam();
 
-                // Cleanroom Ambient + Yellow Anti-UV Ceiling Lights
-                scene.add(new THREE.AmbientLight(0xfef08a, 0.45));
-                const l1 = new THREE.DirectionalLight(0x38bdf8, 1.4); l1.position.set(4, 6, 4); scene.add(l1);
-                const lYellow = new THREE.PointLight(0xfbbf24, 1.5, 14); lYellow.position.set(-2.5, 3.2, -2); scene.add(lYellow);
+                // Bright Cleanroom Lighting (prevents any dark/black appearance!)
+                scene.add(new THREE.HemisphereLight(0xfef08a, 0x334155, 1.8));
+                scene.add(new THREE.AmbientLight(0xffffff, 1.1));
+                const l1 = new THREE.DirectionalLight(0x38bdf8, 1.6); l1.position.set(4, 6, 4); scene.add(l1);
+                const l2 = new THREE.DirectionalLight(0xfbbf24, 1.2); l2.position.set(-4, 5, -3); scene.add(l2);
 
-                // Cleanroom Floor & Walls
+                // Cleanroom Floor + Glowing Grid
                 const floor = new THREE.Mesh(
-                    new THREE.PlaneGeometry(14, 14),
-                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.25, metalness: 0.4 })
+                    new THREE.PlaneGeometry(16, 16),
+                    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.15 })
                 );
-                floor.rotation.x = -Math.PI / 2;
-                floor.position.y = -0.8;
-                scene.add(floor);
-                const floorGrid = new THREE.GridHelper(12, 16, 0x334155, 0x1e293b);
-                floorGrid.position.y = -0.79;
-                scene.add(floorGrid);
+                floor.rotation.x = -Math.PI / 2; floor.position.y = -0.8; scene.add(floor);
+                const floorGrid = new THREE.GridHelper(14, 18, 0x38bdf8, 0x334155);
+                floorGrid.position.y = -0.79; scene.add(floorGrid);
 
-                // Pedestal & Chuck holding the Wafer
+                // Yellow Anti-UV Ceiling Light Panels
+                for (let i = -1; i <= 1; i += 2) {
+                    const panel = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.08, 0.5), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+                    panel.position.set(i * 2.2, 3.2, -1.5);
+                    scene.add(panel);
+                }
+
+                // Chuck Pedestal
                 const chuck = new THREE.Mesh(
-                    new THREE.CylinderGeometry(1.4, 1.65, 0.85, 32),
-                    new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.25 })
+                    new THREE.CylinderGeometry(1.42, 1.68, 0.85, 32),
+                    new THREE.MeshStandardMaterial({ color: 0x475569, metalness: 0.25, roughness: 0.4 })
                 );
-                chuck.position.y = -0.38;
-                scene.add(chuck);
+                chuck.position.y = -0.38; scene.add(chuck);
 
-                // EUV Lithography Scanner Head Overhead
+                // EUV Lithography Scanner Head
                 const euvHead = new THREE.Mesh(
                     new THREE.BoxGeometry(2.2, 0.9, 1.8),
-                    new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.2 })
+                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.25, roughness: 0.35 })
                 );
-                euvHead.position.set(0, 2.35, 0);
-                scene.add(euvHead);
+                euvHead.position.set(0, 2.35, 0); scene.add(euvHead);
                 const lensRing = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.45, 0.35, 0.3, 24),
-                    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.6 })
+                    new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
                 );
-                lensRing.position.set(0, 1.8, 0);
-                scene.add(lensRing);
+                lensRing.position.set(0, 1.8, 0); scene.add(lensRing);
 
                 // Robotic Wafer Handling Arm
                 robotArm = new THREE.Group();
-                const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8 }));
-                const armBeam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.22), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.7 }));
+                const armBase = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0xfbbf24, roughness: 0.35 }));
+                const armBeam = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 0.22), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
                 armBeam.position.set(-0.7, 0.55, 0);
-                robotArm.add(armBase, armBeam);
-                robotArm.position.set(2.4, -0.2, 0);
-                scene.add(robotArm);
+                robotArm.add(armBase, armBeam); robotArm.position.set(2.3, -0.2, 0); scene.add(robotArm);
 
-                // Silicon Wafer + Die Grid
+                // Brightly Lit Silicon Wafer (low metalness so it reflects vibrant color instead of black!)
                 const waferGrp = new THREE.Group();
                 scene.add(waferGrp);
                 waferMesh = new THREE.Mesh(
-                    new THREE.CylinderGeometry(1.35, 1.35, 0.08, 64),
-                    new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.94, roughness: 0.12 })
+                    new THREE.CylinderGeometry(1.35, 1.35, 0.09, 64),
+                    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.25, roughness: 0.25, emissive: 0x0c4a6e, emissiveIntensity: 0.35 })
                 );
-                waferMesh.position.y = 0.08;
-                waferGrp.add(waferMesh);
+                waferMesh.position.y = 0.08; waferGrp.add(waferMesh);
 
-                gridWire = new THREE.GridHelper(1.9, 12, 0x38bdf8, 0x10b981);
-                gridWire.position.y = 0.125;
-                gridWire.visible = false;
-                waferGrp.add(gridWire);
+                gridWire = new THREE.GridHelper(1.9, 12, 0x38bdf8, 0x34d399);
+                gridWire.position.y = 0.13; gridWire.visible = false; waferGrp.add(gridWire);
 
-                // EUV Laser Beam + Plasma Etching Cone
                 laserBeam = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.025, 0.025, 1.7, 12),
-                    new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.9 })
+                    new THREE.CylinderGeometry(0.035, 0.035, 1.7, 12),
+                    new THREE.MeshBasicMaterial({ color: 0xd946ef })
                 );
-                laserBeam.position.set(0, 0.95, 0);
-                laserBeam.visible = false;
-                scene.add(laserBeam);
+                laserBeam.position.set(0, 0.95, 0); laserBeam.visible = false; scene.add(laserBeam);
 
                 plasmaGlow = new THREE.Mesh(
                     new THREE.CylinderGeometry(1.3, 0.6, 1.6, 24, 1, true),
-                    new THREE.MeshBasicMaterial({ color: 0x06b6d4, transparent: true, opacity: 0.22, side: THREE.DoubleSide })
+                    new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.32, side: THREE.DoubleSide })
                 );
-                plasmaGlow.position.set(0, 0.9, 0);
-                plasmaGlow.visible = false;
-                scene.add(plasmaGlow);
+                plasmaGlow.position.set(0, 0.9, 0); plasmaGlow.visible = false; scene.add(plasmaGlow);
 
                 let drag = false, lx = 0, ly = 0;
                 canvas.onpointerdown = (e) => { drag = true; lx = e.clientX; ly = e.clientY; canvas.style.cursor = "grabbing"; };
@@ -3869,11 +3808,10 @@ for msg, actual in samples:
                     if (!drag) return;
                     camTheta -= (e.clientX - lx) * 0.01;
                     camPhi = Math.max(0.4, Math.min(1.45, camPhi - (e.clientY - ly) * 0.01));
-                    lx = e.clientX; ly = e.clientY;
-                    updateCam();
+                    lx = e.clientX; ly = e.clientY; updateCam();
                 };
-                document.getElementById("fabCamRoom").onclick = () => { camTheta = 0.55; camPhi = 1.18; camDist = 6.2; updateCam(); };
-                document.getElementById("fabCamWafer").onclick = () => { camTheta = 0.15; camPhi = 0.55; camDist = 3.2; updateCam(); };
+                document.getElementById("fabCamRoom").onclick = () => { camTheta = 0.55; camPhi = 1.18; camDist = 6.0; updateCam(); };
+                document.getElementById("fabCamWafer").onclick = () => { camTheta = 0.15; camPhi = 0.52; camDist = 3.1; updateCam(); };
 
                 let t = 0;
                 const loop = () => {
@@ -3899,10 +3837,10 @@ for msg, actual in samples:
                 document.getElementById("fabHudOverlay").textContent = msg;
                 [1,2,3,4,5].forEach(i => { const b = document.getElementById("fabStep" + i); if (b) b.className = i === s ? "btn btn-primary" : "btn btn-outline"; });
                 if (waferMesh) {
-                    if (s === 1) waferMesh.material.color.setHex(0xcbd5e1);
-                    else if (s === 2) waferMesh.material.color.setHex(0x2563eb);
-                    else if (s === 3) { waferMesh.material.color.setHex(0x4f46e5); gridWire.visible = true; }
-                    else if (s >= 4) { waferMesh.material.color.setHex(0x06b6d4); gridWire.visible = true; }
+                    if (s === 1) { waferMesh.material.color.setHex(0xe2e8f0); waferMesh.material.emissive.setHex(0x1e293b); }
+                    else if (s === 2) { waferMesh.material.color.setHex(0x3b82f6); waferMesh.material.emissive.setHex(0x1d4ed8); }
+                    else if (s === 3) { waferMesh.material.color.setHex(0x6366f1); waferMesh.material.emissive.setHex(0x4338ca); gridWire.visible = true; }
+                    else if (s >= 4) { waferMesh.material.color.setHex(0x06b6d4); waferMesh.material.emissive.setHex(0x0284c7); gridWire.visible = true; }
                 }
             };
             document.getElementById("fabStep1").onclick = () => setFab(1, "1/5: الذراع الآلية وضعت الويفر المصقول على الحامل!");
@@ -3928,13 +3866,15 @@ for msg, actual in samples:
             document.getElementById("fabNmSlider").oninput = updateNm;
             updateNm();
 
-            if (window.THREE) init3dCleanroom();
-            else {
-                const sc = document.createElement("script");
-                sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
-                sc.onload = init3dCleanroom;
-                document.head.appendChild(sc);
-            }
+            requestAnimationFrame(() => {
+                if (window.THREE) init3dCleanroom();
+                else {
+                    const sc = document.createElement("script");
+                    sc.src = "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.min.js";
+                    sc.onload = init3dCleanroom;
+                    document.head.appendChild(sc);
+                }
+            });
         } else if (toolType === "edgeCloud") {
             tag.textContent = "📡 مختبر الحوسبة الطرفية (Edge Computing vs Cloud)";
             title.textContent = "محاكي الحوسبة الطرفية (Edge AI) مقابل السحابة";
@@ -4747,12 +4687,15 @@ for msg, actual in samples:
                 const canvas = document.getElementById("net3dCanvas");
                 if (!canvas || !window.THREE) return;
                 const THREE = window.THREE;
-                const w = canvas.clientWidth || 400, h = canvas.clientHeight || 320;
-                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+                try { if (window.__modal3dRenderer) window.__modal3dRenderer.dispose(); } catch (_) {}
+                const w = Math.max(canvas.clientWidth || 0, 400), h = Math.max(canvas.clientHeight || 0, 320);
+                const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+                window.__modal3dRenderer = renderer;
                 renderer.setSize(w, h, false);
                 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
                 const scene = new THREE.Scene();
+                scene.background = new THREE.Color(0x071326);
                 const camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
                 camera.position.set(0, 1.4, 4.6);
                 camera.lookAt(0, 0, 0);
