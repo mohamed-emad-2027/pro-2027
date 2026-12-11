@@ -6026,6 +6026,434 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             });
             resetOrb();
             stepOrb();
+        } else if (toolType === "issEarth3dLab") {
+            tag.textContent = "🛰️ محطة الفضاء الدولية (ISS) • تتبع حي من NASA/NORAD + مجسم 3D تفاعلي";
+            title.textContent = "الكرة الأرضية 3D الحية وبث محطة الفضاء الدولية (Live Orbital Telemetry)";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button type="button" class="btn btn-primary" id="issMode3d" style="flex:1;font-size:.73rem;padding:6px;">🌍 مجسم 3D + مدار ISS الحي</button>
+                            <button type="button" class="btn btn-outline" id="issModeVid1" style="flex:1;font-size:.73rem;padding:6px;">🛰️ فيديو المدار (NASA)</button>
+                            <button type="button" class="btn btn-outline" id="issModeVid2" style="flex:1;font-size:.73rem;padding:6px;">🪟 جولة داخل المحطة</button>
+                        </div>
+                        <div id="iss3dWrap" style="background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;text-align:center;">
+                            <canvas id="issGlobeCanvas" width="360" height="300" style="width:100%;max-width:360px;height:auto;border-radius:12px;background:radial-gradient(circle at center,#0f172a,#020617);cursor:grab;display:block;margin:0 auto;"></canvas>
+                            <div style="font-size:.7rem;color:#94a3b8;margin-top:4px;">اسحب الكرة الأرضية بالماوس أو الإصبع لتدويرها 360° في الفضاء</div>
+                        </div>
+                        <div id="issVidWrap" style="display:none;background:#020617;border-radius:16px;border:2px solid #fbbf24;padding:10px;">
+                            <video id="issRealVideo" controls loop muted playsinline preload="metadata" style="width:100%;height:auto;max-height:300px;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:contain;display:block;"></video>
+                        </div>
+                    </div>
+                    <div style="display:grid;gap:8px;align-content:start;">
+                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #34d399;padding:12px;color:#f8fafc;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                                <strong style="color:#34d399;font-size:.86rem;">📡 بيانات التتبع الحية (wheretheiss.at)</strong>
+                                <button type="button" class="btn btn-primary" id="issRefreshBtn" style="font-size:.7rem;padding:4px 10px;">🔄 تحديث لحظي</button>
+                            </div>
+                            <div id="issTelemetryBox" style="font-family:monospace;font-size:.76rem;line-height:1.7;color:#e2e8f0;">جاري الاتصال بقمر محطة الفضاء الدولية...</div>
+                        </div>
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);font-size:.78rem;line-height:1.55;">
+                            <b>🚀 حقائق هندسية حقيقية:</b> تدور محطة الفضاء على ارتفاع ~420 كم بسرعة ~27,600 كم/س (تُكمل دورة كاملة حول الأرض كل 92 دقيقة)، وتُرسل هذه الإحداثيات الحية مباشرة من مدارها الآن.
+                        </div>
+                    </div>
+                </div>
+            `;
+            let issLat = 28.0, issLon = 31.0;
+            let rotY = 0.5, rotX = 0.35, dragging = false, lx = 0, ly = 0, issRaf = 0;
+            const c = document.getElementById("issGlobeCanvas");
+            const ctx = c.getContext("2d");
+
+            const fetchIss = async () => {
+                const box = document.getElementById("issTelemetryBox");
+                try {
+                    const r = await fetch("https://api.wheretheiss.at/v1/satellites/25544");
+                    const d = await r.json();
+                    issLat = d.latitude; issLon = d.longitude;
+                    if (box) {
+                        box.innerHTML =
+                            `خط العرض (Latitude): <b style="color:#38bdf8;">${d.latitude.toFixed(4)}°</b><br>` +
+                            `خط الطول (Longitude): <b style="color:#38bdf8;">${d.longitude.toFixed(4)}°</b><br>` +
+                            `الارتفاع الحقيقي: <b style="color:#34d399;">${d.altitude.toFixed(2)} km</b><br>` +
+                            `السرعة المدارية: <b style="color:#fbbf24;">${Math.round(d.velocity).toLocaleString()} km/h</b><br>` +
+                            `نطاق الرؤية (Footprint): <b style="color:#c084fc;">${Math.round(d.footprint).toLocaleString()} km</b> | الإضاءة: <b>${d.visibility}</b>`;
+                    }
+                } catch (_) {
+                    if (box) box.textContent = "تعذر جلب البث الحي الآن — تحقق من اتصال الإنترنت ثم اضغط تحديث.";
+                }
+            };
+
+            const proj = (latDeg, lonDeg, rad) => {
+                const phi = (90 - latDeg) * Math.PI / 180;
+                const theta = (lonDeg * Math.PI / 180) + rotY;
+                const x0 = rad * Math.sin(phi) * Math.cos(theta);
+                const y0 = rad * Math.cos(phi);
+                const z0 = rad * Math.sin(phi) * Math.sin(theta);
+                const y1 = y0 * Math.cos(rotX) - z0 * Math.sin(rotX);
+                const z1 = y0 * Math.sin(rotX) + z0 * Math.cos(rotX);
+                return { x: c.width / 2 + x0, y: c.height / 2 - y1, z: z1 };
+            };
+
+            const drawGlobe = () => {
+                if (!document.getElementById("issGlobeCanvas")) { cancelAnimationFrame(issRaf); return; }
+                if (!dragging) rotY += 0.004;
+                const W = c.width, H = c.height, cx = W / 2, cy = H / 2, R = 102;
+                ctx.clearRect(0, 0, W, H);
+                const g = ctx.createRadialGradient(cx, cy, R * 0.85, cx, cy, R * 1.25);
+                g.addColorStop(0, "rgba(56,189,248,0.28)");
+                g.addColorStop(1, "rgba(2,6,23,0)");
+                ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2); ctx.fill();
+
+                ctx.fillStyle = "#082f49"; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.5; ctx.stroke();
+
+                ctx.strokeStyle = "rgba(56,189,248,0.24)"; ctx.lineWidth = 0.8;
+                for (let lat = -60; lat <= 60; lat += 30) {
+                    ctx.beginPath(); let started = false;
+                    for (let lon = -180; lon <= 180; lon += 10) {
+                        const p = proj(lat, lon, R);
+                        if (p.z > 0) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+                        else started = false;
+                    }
+                    ctx.stroke();
+                }
+                for (let lon = -180; lon < 180; lon += 30) {
+                    ctx.beginPath(); let started = false;
+                    for (let lat = -85; lat <= 85; lat += 10) {
+                        const p = proj(lat, lon, R);
+                        if (p.z > 0) { if (!started) { ctx.moveTo(p.x, p.y); started = true; } else ctx.lineTo(p.x, p.y); }
+                        else started = false;
+                    }
+                    ctx.stroke();
+                }
+
+                ctx.strokeStyle = "rgba(251,191,36,0.55)"; ctx.lineWidth = 1.4; ctx.beginPath();
+                let oStarted = false;
+                for (let a = 0; a <= 360; a += 6) {
+                    const oLat = 51.6 * Math.sin(a * Math.PI / 180);
+                    const p = proj(oLat, a - 180, R + 16);
+                    if (p.z > -15) { if (!oStarted) { ctx.moveTo(p.x, p.y); oStarted = true; } else ctx.lineTo(p.x, p.y); }
+                    else oStarted = false;
+                }
+                ctx.stroke();
+
+                const issP = proj(issLat, issLon, R + 16);
+                ctx.fillStyle = issP.z > 0 ? "#fbbf24" : "rgba(251,191,36,0.35)";
+                ctx.beginPath(); ctx.arc(issP.x, issP.y, 6.5, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#fff"; ctx.font = "bold 10px monospace";
+                ctx.fillText("ISS", issP.x + 9, issP.y + 3);
+                issRaf = requestAnimationFrame(drawGlobe);
+            };
+
+            c.onpointerdown = (e) => { dragging = true; lx = e.clientX; ly = e.clientY; c.setPointerCapture(e.pointerId); };
+            c.onpointermove = (e) => { if (!dragging) return; rotY += (e.clientX - lx) * 0.01; rotX = Math.max(-1.2, Math.min(1.2, rotX + (e.clientY - ly) * 0.01)); lx = e.clientX; ly = e.clientY; };
+            c.onpointerup = () => { dragging = false; };
+
+            const setIssTab = (mode) => {
+                const w3 = document.getElementById("iss3dWrap"), wv = document.getElementById("issVidWrap"), v = document.getElementById("issRealVideo");
+                ["issMode3d","issModeVid1","issModeVid2"].forEach(id => document.getElementById(id).className = "btn btn-outline");
+                if (mode === "3d") {
+                    document.getElementById("issMode3d").className = "btn btn-primary";
+                    w3.style.display = "block"; wv.style.display = "none"; if (v) v.pause();
+                } else {
+                    w3.style.display = "none"; wv.style.display = "block";
+                    const is1 = mode === "v1";
+                    document.getElementById(is1 ? "issModeVid1" : "issModeVid2").className = "btn btn-primary";
+                    const s1 = is1 ? "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/53/Five_Minutes_in_Orbit_(154728).webm/Five_Minutes_in_Orbit_(154728).webm.480p.vp9.webm" : "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/0f/ISS_Fly-Through_to_Cupola_(8K).webm/ISS_Fly-Through_to_Cupola_(8K).webm.480p.vp9.webm";
+                    const fb = is1 ? "https://commons.wikimedia.org/wiki/Special:FilePath/Five_Minutes_in_Orbit_(154728).webm" : "https://commons.wikimedia.org/wiki/Special:FilePath/ISS_Fly-Through_to_Cupola_(8K).webm";
+                    v.innerHTML = `<source src="${s1}" type="video/webm"><source src="${fb}" type="video/webm">`;
+                    v.load(); v.play().catch(() => {});
+                }
+            };
+            document.getElementById("issMode3d").onclick = () => setIssTab("3d");
+            document.getElementById("issModeVid1").onclick = () => setIssTab("v1");
+            document.getElementById("issModeVid2").onclick = () => setIssTab("v2");
+            document.getElementById("issRefreshBtn").onclick = fetchIss;
+            window.__proDevModalCleanup = () => {
+                if (issRaf) cancelAnimationFrame(issRaf);
+                const v = document.getElementById("issRealVideo"); if (v) v.pause();
+            };
+            fetchIss();
+            drawGlobe();
+        } else if (toolType === "liveCamVisionLab") {
+            tag.textContent = "👁️ مختبر الرؤية الحاسوبية الحية • كاميرا حقيقية + مرشح Sobel 3×3";
+            title.textContent = "معالجة الفيديو والصور بالذكاء الاصطناعي لحظياً (Live CV Kernels)";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #22d3ee;padding:10px;text-align:center;">
+                        <video id="cvCamVideo" autoplay muted playsinline style="display:none;"></video>
+                        <canvas id="cvOutCanvas" width="380" height="250" style="width:100%;height:auto;border-radius:10px;background:#0f172a;display:block;"></canvas>
+                        <div id="cvStats" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#34d399;background:#0f172a;padding:7px;border-radius:8px;border:1px solid #334155;">اختر تشغيل الكاميرا الحية أو رفع صورة لتحليل البكسلات لحظياً</div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;align-content:start;">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <button type="button" class="btn btn-primary" id="cvStartCam">📷 تشغيل الكاميرا</button>
+                            <button type="button" class="btn btn-outline" id="cvUploadBtn">🖼️ رفع صورة</button>
+                            <input type="file" id="cvFileInp" accept="image/*" style="display:none;">
+                        </div>
+                        <label style="font-size:.76rem;font-weight:800;">🧠 نواة المعالجة (Convolution / LUT):</label>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <button type="button" class="btn btn-primary cv-mode" data-m="sobel">🎯 كشف الحواف Sobel</button>
+                            <button type="button" class="btn btn-outline cv-mode" data-m="thermal">🔥 حراري Thermal IR</button>
+                            <button type="button" class="btn btn-outline cv-mode" data-m="night">🌃 رؤية ليلية Gain</button>
+                            <button type="button" class="btn btn-outline cv-mode" data-m="raw">👁️ طبيعي + سطوع</button>
+                        </div>
+                        <button type="button" class="btn btn-outline" id="cvStopCam" style="border-color:#ef4444;color:#ef4444;">⏹️ إيقاف الكاميرا</button>
+                    </div>
+                </div>
+            `;
+            let cvMode = "sobel", camStream = null, cvRaf = 0, loadedImg = null;
+            const vid = document.getElementById("cvCamVideo");
+            const out = document.getElementById("cvOutCanvas");
+            const ctx = out.getContext("2d", { willReadFrequently: true });
+            const tmp = document.createElement("canvas");
+            tmp.width = out.width; tmp.height = out.height;
+            const tctx = tmp.getContext("2d", { willReadFrequently: true });
+
+            const processFrame = () => {
+                const t0 = performance.now();
+                if (camStream && vid.readyState >= 2) tctx.drawImage(vid, 0, 0, tmp.width, tmp.height);
+                else if (loadedImg) tctx.drawImage(loadedImg, 0, 0, tmp.width, tmp.height);
+                else return;
+
+                const imgData = tctx.getImageData(0, 0, tmp.width, tmp.height);
+                const d = imgData.data, w = tmp.width, h = tmp.height;
+                const outData = ctx.createImageData(w, h), od = outData.data;
+
+                if (cvMode === "raw") {
+                    od.set(d);
+                } else if (cvMode === "thermal") {
+                    for (let i = 0; i < d.length; i += 4) {
+                        const l = (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]);
+                        od[i] = Math.min(255, l * 1.6);
+                        od[i+1] = Math.max(0, (l - 100) * 1.5);
+                        od[i+2] = Math.max(0, 220 - l * 1.4);
+                        od[i+3] = 255;
+                    }
+                } else if (cvMode === "night") {
+                    for (let i = 0; i < d.length; i += 4) {
+                        const l = Math.min(255, (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]) * 1.75);
+                        od[i] = l * 0.15; od[i+1] = l; od[i+2] = l * 0.25; od[i+3] = 255;
+                    }
+                } else {
+                    const gray = new Float32Array(w * h);
+                    for (let i = 0, p = 0; i < d.length; i += 4, p++) gray[p] = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                    for (let y = 1; y < h - 1; y++) {
+                        for (let x = 1; x < w - 1; x++) {
+                            const i = y * w + x;
+                            const gx = -gray[i-w-1] + gray[i-w+1] - 2*gray[i-1] + 2*gray[i+1] - gray[i+w-1] + gray[i+w+1];
+                            const gy = -gray[i-w-1] - 2*gray[i-w] - gray[i-w+1] + gray[i+w-1] + 2*gray[i+w] + gray[i+w+1];
+                            const mag = Math.min(255, Math.hypot(gx, gy));
+                            const idx = i * 4;
+                            od[idx] = 0; od[idx+1] = mag; od[idx+2] = mag * 0.95; od[idx+3] = 255;
+                        }
+                    }
+                }
+                ctx.putImageData(outData, 0, 0);
+                const dt = (performance.now() - t0).toFixed(1);
+                const st = document.getElementById("cvStats");
+                if (st) st.textContent = `معالجة ${w}×${h} (${(w*h).toLocaleString()} بكسل) في ${dt} ms • النمط: ${cvMode.toUpperCase()}`;
+                if (camStream) cvRaf = requestAnimationFrame(processFrame);
+            };
+
+            const stopCam = () => {
+                if (cvRaf) { cancelAnimationFrame(cvRaf); cvRaf = 0; }
+                if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+            };
+            window.__proDevModalCleanup = stopCam;
+
+            document.getElementById("cvStartCam").onclick = async () => {
+                stopCam();
+                try {
+                    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    vid.srcObject = camStream;
+                    await vid.play();
+                    processFrame();
+                } catch (_) {
+                    document.getElementById("cvStats").textContent = "⚠️ تعذر فتح الكاميرا — يمكنك رفع صورة لاختبار خوارزميات الرؤية فوراً.";
+                }
+            };
+            document.getElementById("cvStopCam").onclick = stopCam;
+            document.getElementById("cvUploadBtn").onclick = () => document.getElementById("cvFileInp").click();
+            document.getElementById("cvFileInp").onchange = (e) => {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                stopCam();
+                const img = new Image();
+                img.onload = () => { loadedImg = img; processFrame(); };
+                img.src = URL.createObjectURL(f);
+            };
+            body.querySelectorAll(".cv-mode").forEach(b => {
+                b.onclick = () => {
+                    cvMode = b.dataset.m;
+                    body.querySelectorAll(".cv-mode").forEach(x => x.className = x === b ? "btn btn-primary cv-mode" : "btn btn-outline cv-mode");
+                    if (!camStream && loadedImg) processFrame();
+                };
+            });
+        } else if (toolType === "cyberGpuLab") {
+            tag.textContent = "🛡️ مركز العتاد الفائق WebGL + التوقيع الرقمي ECDSA P-256";
+            title.textContent = "فحص كرت الشاشة الحقيقي (GPU Benchmark) + التوقيع الرقمي";
+            const glCanvas = document.createElement("canvas");
+            const gl = glCanvas.getContext("webgl") || glCanvas.getContext("experimental-webgl");
+            let gpuName = "غير متاح";
+            if (gl) {
+                const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+                gpuName = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            }
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #a855f7;padding:10px;text-align:center;">
+                        <canvas id="gpuBenchCanvas" width="360" height="240" style="width:100%;height:auto;border-radius:10px;background:#020617;display:block;"></canvas>
+                        <div id="gpuBenchInfo" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.6;">
+                            🎮 GPU: <b style="color:#c084fc;">${gpuName}</b><br>
+                            ⚙️ CPU Cores: <b style="color:#38bdf8;">${navigator.hardwareConcurrency || "?"}</b> | RAM: <b style="color:#34d399;">${navigator.deviceMemory ? navigator.deviceMemory + " GB" : "محمي"}</b>
+                        </div>
+                    </div>
+                    <div style="display:grid;gap:8px;align-content:start;">
+                        <button type="button" class="btn btn-primary" id="gpuRunBenchBtn">🚀 تشغيل اختبار إجهاد WebGL GPU الحقيقي</button>
+                        <div style="background:#0f172a;padding:10px;border-radius:12px;border:1.5px solid #34d399;color:#f8fafc;display:grid;gap:6px;">
+                            <strong style="color:#34d399;font-size:.8rem;">✍️ التوقيع الرقمي ECDSA (Elliptic Curve P-256)</strong>
+                            <input id="ecdsaMsg" type="text" value="Jaafaria-Bac-2027-Authentic" style="padding:7px;border-radius:8px;border:1px solid #334155;background:#020617;color:#fff;font-size:.76rem;">
+                            <button type="button" class="btn btn-outline" id="ecdsaSignBtn" style="font-size:.74rem;">🔐 توليد مفتاح وتوقيع والتحقق منه</button>
+                            <div id="ecdsaOut" style="font-family:monospace;font-size:.68rem;word-break:break-all;color:#cbd5e1;line-height:1.45;"></div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            let gpuRaf = 0;
+            window.__proDevModalCleanup = () => { if (gpuRaf) cancelAnimationFrame(gpuRaf); };
+            document.getElementById("gpuRunBenchBtn").onclick = () => {
+                if (gpuRaf) cancelAnimationFrame(gpuRaf);
+                const gc = document.getElementById("gpuBenchCanvas");
+                const gctx = gc.getContext("webgl");
+                if (!gctx) return;
+                const vs = gctx.createShader(gctx.VERTEX_SHADER);
+                gctx.shaderSource(vs, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+                gctx.compileShader(vs);
+                const fs = gctx.createShader(gctx.FRAGMENT_SHADER);
+                gctx.shaderSource(fs, "precision mediump float;uniform float t;void main(){vec2 uv=gl_FragCoord.xy/vec2(360.,240.);float v=0.;for(float i=1.;i<12.;i++){v+=sin(uv.x*i*4.+t)*cos(uv.y*i*4.-t);}gl_FragColor=vec4(0.2+0.4*sin(v),0.5+0.4*cos(v*1.3),0.9,1.);}");
+                gctx.compileShader(fs);
+                const prog = gctx.createProgram();
+                gctx.attachShader(prog, vs); gctx.attachShader(prog, fs); gctx.linkProgram(prog); gctx.useProgram(prog);
+                const buf = gctx.createBuffer();
+                gctx.bindBuffer(gctx.ARRAY_BUFFER, buf);
+                gctx.bufferData(gctx.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gctx.STATIC_DRAW);
+                const loc = gctx.getAttribLocation(prog, "p");
+                gctx.enableVertexAttribArray(loc); gctx.vertexAttribPointer(loc, 2, gctx.FLOAT, false, 0, 0);
+                const tLoc = gctx.getUniformLocation(prog, "t");
+                let frames = 0, lastT = performance.now(), startT = performance.now();
+                const loop = (now) => {
+                    if (!document.getElementById("gpuBenchCanvas")) return;
+                    gctx.uniform1f(tLoc, (now - startT) * 0.002);
+                    gctx.drawArrays(gctx.TRIANGLE_STRIP, 0, 4);
+                    frames++;
+                    if (now - lastT >= 500) {
+                        const fps = (frames * 1000 / (now - lastT)).toFixed(1);
+                        document.getElementById("gpuBenchInfo").innerHTML =
+                            `🎮 GPU: <b style="color:#c084fc;">${gpuName}</b><br>⚡ الأداء الحي (WebGL Shader): <b style="color:#34d399;">${fps} FPS</b> | CPU: <b>${navigator.hardwareConcurrency || "?"} Cores</b>`;
+                        frames = 0; lastT = now;
+                    }
+                    gpuRaf = requestAnimationFrame(loop);
+                };
+                gpuRaf = requestAnimationFrame(loop);
+            };
+            document.getElementById("ecdsaSignBtn").onclick = async () => {
+                const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+                const data = new TextEncoder().encode(document.getElementById("ecdsaMsg").value);
+                const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, kp.privateKey, data);
+                const ok = await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, kp.publicKey, sig, data);
+                const hex = Array.from(new Uint8Array(sig)).map(b => b.toString(16).padStart(2, "0")).join("");
+                document.getElementById("ecdsaOut").innerHTML =
+                    `✅ <b>Verified:</b> <span style="color:#34d399;">${ok}</span><br>🔏 <b>Signature:</b> ${hex.slice(0, 72)}...`;
+            };
+        } else if (toolType === "cernParticleLab") {
+            tag.textContent = "⚛️ مصادم الهدرونات (CERN) وفيزياء الجسيمات 3D + فيديو حقيقي";
+            title.textContent = "مسارات الجسيمات في المجال المغناطيسي (Lorentz Force) + فيديو تصادم فعلي";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div>
+                        <div style="display:flex;gap:5px;margin-bottom:8px;">
+                            <button type="button" class="btn btn-primary" id="cernModeSim" style="flex:1;font-size:.73rem;">⚛️ محاكاة Lorentz الحية</button>
+                            <button type="button" class="btn btn-outline" id="cernModeVid1" style="flex:1;font-size:.73rem;">💥 فيديو تصادم (NASA)</button>
+                            <button type="button" class="btn btn-outline" id="cernModeVid2" style="flex:1;font-size:.73rem;">❄️ مختبر التبريد الفائق</button>
+                        </div>
+                        <div id="cernSimWrap" style="background:#020617;border-radius:16px;border:2px solid #f472b6;padding:10px;text-align:center;">
+                            <canvas id="cernCanvas" width="360" height="270" style="width:100%;max-width:360px;height:auto;border-radius:12px;background:#020617;display:block;margin:0 auto;"></canvas>
+                        </div>
+                        <div id="cernVidWrap" style="display:none;background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;">
+                            <video id="cernRealVideo" controls loop muted playsinline preload="metadata" style="width:100%;height:auto;max-height:290px;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:contain;display:block;"></video>
+                        </div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;align-content:start;">
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">🧲 شدة المجال المغناطيسي (Tesla B): <b id="cernBVal">3.8 T (CMS)</b></label>
+                            <input id="cernBInp" type="range" min="0.5" max="8.0" step="0.1" value="3.8" style="width:100%;">
+                        </div>
+                        <button type="button" class="btn btn-primary" id="cernCollideBtn">⚡ إطلاق حزمة بروتونات جديدة</button>
+                        <div id="cernInfo" style="font-family:monospace;font-size:.73rem;background:#0f172a;color:#e2e8f0;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                    </div>
+                </div>
+            `;
+            let cernRaf = 0, particles = [];
+            const spawn = () => {
+                particles = [];
+                for (let i = 0; i < 24; i++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const spd = 1.6 + Math.random() * 2.4;
+                    const q = (i % 3 === 0) ? 0 : (i % 2 === 0 ? 1 : -1);
+                    particles.push({ x: 180, y: 135, vx: Math.cos(ang)*spd, vy: Math.sin(ang)*spd, q, pts: [[180,135]], col: q > 0 ? "#38bdf8" : (q < 0 ? "#f472b6" : "#fbbf24") });
+                }
+            };
+            const drawCern = () => {
+                const cc = document.getElementById("cernCanvas");
+                if (!cc) { cancelAnimationFrame(cernRaf); return; }
+                const ctx = cc.getContext("2d");
+                const B = parseFloat(document.getElementById("cernBInp").value);
+                document.getElementById("cernBVal").textContent = B.toFixed(1) + " T";
+                ctx.fillStyle = "rgba(2,6,23,0.22)"; ctx.fillRect(0, 0, cc.width, cc.height);
+                ctx.strokeStyle = "rgba(148,163,184,0.2)"; ctx.beginPath(); ctx.arc(180, 135, 110, 0, Math.PI * 2); ctx.stroke();
+
+                particles.forEach(p => {
+                    const ax = p.q * B * 0.015 * p.vy;
+                    const ay = -p.q * B * 0.015 * p.vx;
+                    p.vx += ax; p.vy += ay;
+                    p.x += p.vx; p.y += p.vy;
+                    p.pts.push([p.x, p.y]);
+                    if (p.pts.length > 45) p.pts.shift();
+                    ctx.strokeStyle = p.col; ctx.lineWidth = 1.6; ctx.beginPath();
+                    p.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+                    ctx.stroke();
+                });
+                document.getElementById("cernInfo").innerHTML =
+                    `المجال المغناطيسي: <b style="color:#38bdf8;">${B.toFixed(1)} Tesla</b><br>` +
+                    `انحناء الشحنة الموجبة (أزرق) vs السالبة (وردي) vs الفوتون المحايد (أصفر).`;
+                cernRaf = requestAnimationFrame(drawCern);
+            };
+            const setCernTab = (m) => {
+                const sw = document.getElementById("cernSimWrap"), vw = document.getElementById("cernVidWrap"), v = document.getElementById("cernRealVideo");
+                ["cernModeSim","cernModeVid1","cernModeVid2"].forEach(id => document.getElementById(id).className = "btn btn-outline");
+                if (m === "sim") {
+                    document.getElementById("cernModeSim").className = "btn btn-primary";
+                    sw.style.display = "block"; vw.style.display = "none"; if (v) v.pause();
+                } else {
+                    sw.style.display = "none"; vw.style.display = "block";
+                    const is1 = m === "v1";
+                    document.getElementById(is1 ? "cernModeVid1" : "cernModeVid2").className = "btn btn-primary";
+                    const s1 = is1 ? "https://upload.wikimedia.org/wikipedia/commons/transcoded/e/ea/Positron-electron_Annihilation_(SVS182).webm/Positron-electron_Annihilation_(SVS182).webm.480p.vp9.webm" : "https://upload.wikimedia.org/wikipedia/commons/transcoded/5/55/BLUF-_Cryogenics_technicians_(956899).webm/BLUF-_Cryogenics_technicians_(956899).webm.480p.vp9.webm";
+                    const fb = is1 ? "https://commons.wikimedia.org/wiki/Special:FilePath/Positron-electron_Annihilation_(SVS182).webm" : "https://commons.wikimedia.org/wiki/Special:FilePath/BLUF-_Cryogenics_technicians_(956899).webm";
+                    v.innerHTML = `<source src="${s1}" type="video/webm"><source src="${fb}" type="video/webm">`;
+                    v.load(); v.play().catch(() => {});
+                }
+            };
+            document.getElementById("cernModeSim").onclick = () => setCernTab("sim");
+            document.getElementById("cernModeVid1").onclick = () => setCernTab("v1");
+            document.getElementById("cernModeVid2").onclick = () => setCernTab("v2");
+            document.getElementById("cernCollideBtn").onclick = spawn;
+            window.__proDevModalCleanup = () => {
+                if (cernRaf) cancelAnimationFrame(cernRaf);
+                const v = document.getElementById("cernRealVideo"); if (v) v.pause();
+            };
+            spawn();
+            drawCern();
         }
 
         const HW_ORIGINS_DB = {
@@ -6287,14 +6715,24 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             </div>
 
             <div class="j-opt-stat-bar">
-                <div><strong>45+</strong>أداة حية</div>
-                <div><strong>20</strong>مختبر تقني</div>
+                <div><strong>50+</strong>أداة حية</div>
+                <div><strong>24</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
             <input type="search" id="jDrawerSearch" placeholder="🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input, #0f172a);color:var(--text-main, #f8fafc);font-family:inherit;font-size:.78rem;margin:6px 0;">
 
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
+
+            <button type="button" class="j-acc-btn" data-acc="accFlagship" style="border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(124,58,237,0.14));"><span>🛰️ مختبرات الذروة 3D والبث الحي (4)</span><span>▲</span></button>
+            <div class="j-acc-panel open" id="accFlagship">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jFlagIss3d">🌍 مدار ISS 3D الحي</button>
+                    <button type="button" class="j-opt-btn" id="jFlagLiveCam">👁️ كاميرا AI الحية</button>
+                    <button type="button" class="j-opt-btn" id="jFlagCyberGpu">🛡️ فحص GPU و ECDSA</button>
+                    <button type="button" class="j-opt-btn" id="jFlagCern">⚛️ مصادم CERN 3D</button>
+                </div>
+            </div>
 
             <button type="button" class="j-acc-btn" data-acc="accSuperLabs" style="border-color:#f59e0b;"><span>⚡ معامل التجارب الفائقة الحقيقية (5)</span><span>▼</span></button>
             <div class="j-acc-panel open" id="accSuperLabs">
@@ -6439,6 +6877,10 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 });
             });
         }
+        drawer.querySelector("#jFlagIss3d").addEventListener("click", () => { closeDrawer(); openDevToolModal("issEarth3dLab"); });
+        drawer.querySelector("#jFlagLiveCam").addEventListener("click", () => { closeDrawer(); openDevToolModal("liveCamVisionLab"); });
+        drawer.querySelector("#jFlagCyberGpu").addEventListener("click", () => { closeDrawer(); openDevToolModal("cyberGpuLab"); });
+        drawer.querySelector("#jFlagCern").addEventListener("click", () => { closeDrawer(); openDevToolModal("cernParticleLab"); });
         drawer.querySelector("#jSupAudio").addEventListener("click", () => { closeDrawer(); openDevToolModal("audioWaveLab"); });
         drawer.querySelector("#jSupCrypto").addEventListener("click", () => { closeDrawer(); openDevToolModal("cryptoHashLab"); });
         drawer.querySelector("#jSupOptics").addEventListener("click", () => { closeDrawer(); openDevToolModal("opticsLaserLab"); });
