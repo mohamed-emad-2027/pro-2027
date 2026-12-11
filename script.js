@@ -2897,7 +2897,7 @@ function selectReviewKeyword(kwKey, btn) {
                 <div class="modal-box" style="max-width:1060px;">
                     <div style="display:flex;gap:6px;align-items:center;position:absolute;top:14px;left:14px;">
                         <button type="button" class="modal-close" style="position:static;" onclick="document.querySelector('#proDevToolModal .modal-box').classList.toggle('pro-ide-full')" title="ملء الشاشة" aria-label="تكبير">⛶</button>
-                        <button type="button" class="modal-close" style="position:static;" onclick="document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
+                        <button type="button" class="modal-close" style="position:static;" onclick="if(window.__proDevModalCleanup){try{window.__proDevModalCleanup();}catch(_){}}document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
                     </div>
                     <span class="axis-tag" id="devToolTag">💻 أداة برمجية</span>
                     <h2 id="devToolTitle">أداة المبرمج</h2>
@@ -2905,13 +2905,17 @@ function selectReviewKeyword(kwKey, btn) {
                 </div>
             `;
             modal.addEventListener("click", (ev) => {
-                if (ev.target === modal) modal.classList.remove("open");
+                if (ev.target === modal) {
+                    if (window.__proDevModalCleanup) { try { window.__proDevModalCleanup(); } catch (_) {} }
+                    modal.classList.remove("open");
+                }
             });
             document.body.appendChild(modal);
         }
 
         const tag = document.getElementById("devToolTag");
         const title = document.getElementById("devToolTitle");
+        if (window.__proDevModalCleanup) { try { window.__proDevModalCleanup(); } catch (_) {} window.__proDevModalCleanup = null; }
         const body = document.getElementById("devToolBody");
 
         if (!document.getElementById("proIdeStyle")) {
@@ -5552,6 +5556,476 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <div class="guide-item"><strong>⚠️ Hallucination (الهلوسة):</strong> إنتاج النموذج لمعلومة غير دقيقة بثقة عالية، مما يتطلب مراجعة المبرمج وتحققاً مستمراً.</div>
                 </div>
             `;
+        } else if (toolType === "audioWaveLab") {
+            tag.textContent = "🔊 مختبر الصوت والطيف الحقيقي • Web Audio API + FFT";
+            title.textContent = "مختبر الموجات الصوتية والميكروفون الحقيقي (Oscilloscope + FFT)";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:#38bdf8;font-weight:800;margin-bottom:6px;">
+                            <span>📈 راسم الذبذبات والطيف الترددي الحي (60fps)</span>
+                            <span id="awStateBadge" style="color:#fbbf24;">جاهز للتشغيل</span>
+                        </div>
+                        <canvas id="awScopeCanvas" width="420" height="145" style="width:100%;height:auto;border-radius:10px;background:#0f172a;border:1px solid #1e293b;display:block;margin-bottom:6px;"></canvas>
+                        <canvas id="awFftCanvas" width="420" height="120" style="width:100%;height:auto;border-radius:10px;background:#0f172a;border:1px solid #1e293b;display:block;"></canvas>
+                        <div id="awMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                    </div>
+                    <div style="display:grid;gap:8px;align-content:start;">
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;">
+                            <div>
+                                <label style="font-size:.75rem;font-weight:800;">🎵 شكل الموجة (Waveform):</label>
+                                <select id="awWaveType" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                                    <option value="sine">Sine (موجة جيبية نقية)</option>
+                                    <option value="square">Square (موجة مربعة رقمية)</option>
+                                    <option value="sawtooth">Sawtooth (موجة سن المنشار)</option>
+                                    <option value="triangle">Triangle (موجة مثلثية)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:.75rem;font-weight:800;">🎚️ التردد (Frequency): <b id="awFreqVal">440 Hz</b></label>
+                                <input id="awFreqInp" type="range" min="80" max="2000" step="1" value="440" style="width:100%;">
+                            </div>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline aw-note" data-f="261.63" style="flex:1;font-size:.7rem;padding:5px;">C4 (262Hz)</button>
+                                <button type="button" class="btn btn-outline aw-note" data-f="440" style="flex:1;font-size:.7rem;padding:5px;">A4 (440Hz)</button>
+                                <button type="button" class="btn btn-outline aw-note" data-f="523.25" style="flex:1;font-size:.7rem;padding:5px;">C5 (523Hz)</button>
+                                <button type="button" class="btn btn-outline aw-note" data-f="1000" style="flex:1;font-size:.7rem;padding:5px;">1 kHz</button>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                <button type="button" class="btn btn-primary" id="awPlayToneBtn">▶️ تشغيل الصوت الحقيقي</button>
+                                <button type="button" class="btn btn-outline" id="awMicBtn">🎤 تحليل الميكروفون الحي</button>
+                            </div>
+                            <button type="button" class="btn btn-outline" id="awStopBtn" style="border-color:#ef4444;color:#ef4444;">⏹️ إيقاف الصوت / الميكروفون</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            let actx = null, osc = null, gain = null, analyser = null, micStream = null, micSrc = null, rafId = 0;
+            const updateMetrics = () => {
+                const f = parseFloat(document.getElementById("awFreqInp").value);
+                document.getElementById("awFreqVal").textContent = f.toFixed(0) + " Hz";
+                const lambda = 343 / f;
+                const periodMs = 1000 / f;
+                document.getElementById("awMetrics").innerHTML =
+                    `التردد: <b style="color:#38bdf8;">${f.toFixed(1)} Hz</b> | الزمن الدوري (T): <b style="color:#fbbf24;">${periodMs.toFixed(2)} ms</b><br>` +
+                    `الطول الموجي في الهواء (λ = 343/f): <b style="color:#34d399;">${lambda.toFixed(3)} m</b> (${(lambda * 100).toFixed(1)} cm)`;
+            };
+            const stopAllAudio = () => {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                try { if (osc) { osc.stop(); osc.disconnect(); } } catch (_) {}
+                osc = null;
+                try { if (micSrc) micSrc.disconnect(); } catch (_) {}
+                micSrc = null;
+                if (micStream) { micStream.getTracks().forEach(t => t.stop()); micStream = null; }
+                const badge = document.getElementById("awStateBadge");
+                if (badge) badge.textContent = "متوقف";
+            };
+            window.__proDevModalCleanup = () => {
+                stopAllAudio();
+                if (actx) { try { actx.close(); } catch (_) {} actx = null; }
+            };
+            const drawLoop = () => {
+                if (!analyser) return;
+                const sc = document.getElementById("awScopeCanvas");
+                const fc = document.getElementById("awFftCanvas");
+                if (!sc || !fc) { stopAllAudio(); return; }
+                const sctx = sc.getContext("2d"), fctx = fc.getContext("2d");
+                const bufLen = analyser.fftSize;
+                const timeData = new Uint8Array(bufLen);
+                const freqData = new Uint8Array(analyser.frequencyBinCount);
+                analyser.getByteTimeDomainData(timeData);
+                analyser.getByteFrequencyData(freqData);
+
+                sctx.fillStyle = "#0f172a"; sctx.fillRect(0, 0, sc.width, sc.height);
+                sctx.strokeStyle = "#38bdf8"; sctx.lineWidth = 2; sctx.beginPath();
+                const sliceW = sc.width / bufLen;
+                for (let i = 0; i < bufLen; i++) {
+                    const y = (timeData[i] / 128.0) * (sc.height / 2);
+                    if (i === 0) sctx.moveTo(0, y); else sctx.lineTo(i * sliceW, y);
+                }
+                sctx.stroke();
+
+                fctx.fillStyle = "#0f172a"; fctx.fillRect(0, 0, fc.width, fc.height);
+                const bars = 64, step = Math.max(1, Math.floor(freqData.length / bars));
+                const bw = fc.width / bars;
+                for (let i = 0; i < bars; i++) {
+                    const v = freqData[i * step] / 255;
+                    const h = v * (fc.height - 10);
+                    fctx.fillStyle = `hsl(${195 - v * 135}, 90%, 55%)`;
+                    fctx.fillRect(i * bw + 1, fc.height - h, Math.max(2, bw - 2), h);
+                }
+                rafId = requestAnimationFrame(drawLoop);
+            };
+            const ensureCtx = async () => {
+                if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+                if (actx.state === "suspended") await actx.resume();
+                if (!analyser) { analyser = actx.createAnalyser(); analyser.fftSize = 1024; }
+            };
+            document.getElementById("awPlayToneBtn").onclick = async () => {
+                stopAllAudio();
+                await ensureCtx();
+                osc = actx.createOscillator();
+                gain = actx.createGain();
+                osc.type = document.getElementById("awWaveType").value;
+                osc.frequency.value = parseFloat(document.getElementById("awFreqInp").value);
+                gain.gain.value = 0.18;
+                osc.connect(gain); gain.connect(analyser); analyser.connect(actx.destination);
+                osc.start();
+                document.getElementById("awStateBadge").textContent = "● بث موجة حية";
+                drawLoop();
+            };
+            document.getElementById("awMicBtn").onclick = async () => {
+                stopAllAudio();
+                try {
+                    await ensureCtx();
+                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    micSrc = actx.createMediaStreamSource(micStream);
+                    micSrc.connect(analyser);
+                    document.getElementById("awStateBadge").textContent = "🎤 ميكروفون مباشر";
+                    drawLoop();
+                } catch (err) {
+                    document.getElementById("awStateBadge").textContent = "⚠️ الميكروفون غير متاح";
+                }
+            };
+            document.getElementById("awStopBtn").onclick = stopAllAudio;
+            document.getElementById("awFreqInp").oninput = () => {
+                updateMetrics();
+                if (osc && actx) osc.frequency.setValueAtTime(parseFloat(document.getElementById("awFreqInp").value), actx.currentTime);
+            };
+            document.getElementById("awWaveType").onchange = () => {
+                if (osc) osc.type = document.getElementById("awWaveType").value;
+            };
+            body.querySelectorAll(".aw-note").forEach(b => {
+                b.onclick = () => {
+                    document.getElementById("awFreqInp").value = b.dataset.f;
+                    updateMetrics();
+                    if (osc && actx) osc.frequency.setValueAtTime(parseFloat(b.dataset.f), actx.currentTime);
+                };
+            });
+            updateMetrics();
+        } else if (toolType === "cryptoHashLab") {
+            tag.textContent = "🔐 مختبر التشفير الكمي والرقمي • Web Crypto API الحقيقي";
+            title.textContent = "تشفير AES-GCM 256-bit وبصمات SHA-256 / SHA-512 الحقيقية";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                            <label style="font-size:.76rem;font-weight:800;">📝 النص الأصلي (A):</label>
+                            <textarea id="crInpA" rows="2" style="width:100%;margin-top:4px;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">Baccalaureate 2027</textarea>
+                            <div style="font-family:monospace;font-size:.68rem;word-break:break-all;color:#38bdf8;margin-top:6px;" id="crHashA"></div>
+                        </div>
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                            <label style="font-size:.76rem;font-weight:800;">📝 النص المعدّل (B) لاختبار Avalanche:</label>
+                            <textarea id="crInpB" rows="2" style="width:100%;margin-top:4px;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">Baccalaureate 2028</textarea>
+                            <div style="font-family:monospace;font-size:.68rem;word-break:break-all;color:#f472b6;margin-top:6px;" id="crHashB"></div>
+                        </div>
+                    </div>
+                    <div id="crAvalancheBox" style="background:#020617;color:#34d399;padding:10px;border-radius:12px;border:1.5px solid #34d399;font-family:monospace;font-size:.78rem;"></div>
+                    <div style="background:#0f172a;padding:12px;border-radius:12px;border:1.5px solid #fbbf24;color:#f8fafc;display:grid;gap:8px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                            <strong style="color:#fbbf24;font-size:.82rem;">🛡️ تشفير وفك تشفير حقيقي بمفتاح AES-GCM 256-bit</strong>
+                            <button type="button" class="btn btn-primary" id="crAesRunBtn" style="font-size:.74rem;padding:6px 12px;">⚡ ولّد مفتاح وشفّر النص A</button>
+                        </div>
+                        <div id="crAesOut" style="font-family:monospace;font-size:.72rem;word-break:break-all;color:#cbd5e1;line-height:1.55;">اضغط الزر لتوليد مفتاح عشوائي 256-bit وتنفيذ التشفير الفعلي في المتصفح.</div>
+                    </div>
+                </div>
+            `;
+            const toHex = (buf) => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+            const updateHashes = async () => {
+                const enc = new TextEncoder();
+                const aBuf = await crypto.subtle.digest("SHA-256", enc.encode(document.getElementById("crInpA").value));
+                const bBuf = await crypto.subtle.digest("SHA-256", enc.encode(document.getElementById("crInpB").value));
+                const aBytes = new Uint8Array(aBuf), bBytes = new Uint8Array(bBuf);
+                document.getElementById("crHashA").textContent = "SHA-256: " + toHex(aBuf);
+                document.getElementById("crHashB").textContent = "SHA-256: " + toHex(bBuf);
+                let diffBits = 0;
+                for (let i = 0; i < aBytes.length; i++) {
+                    let x = aBytes[i] ^ bBytes[i];
+                    while (x) { diffBits += x & 1; x >>= 1; }
+                }
+                const pct = ((diffBits / 256) * 100).toFixed(1);
+                document.getElementById("crAvalancheBox").innerHTML =
+                    `⚡ تأثير الانهيار الجليدي (Avalanche Effect): تغيّر <b style="color:#fbbf24;">${diffBits} من أصل 256 بت (${pct}%)</b> بمجرد تعديل بسيط!`;
+            };
+            document.getElementById("crInpA").oninput = updateHashes;
+            document.getElementById("crInpB").oninput = updateHashes;
+            document.getElementById("crAesRunBtn").onclick = async () => {
+                const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+                const iv = crypto.getRandomValues(new Uint8Array(12));
+                const plain = document.getElementById("crInpA").value;
+                const cipher = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(plain));
+                const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, cipher);
+                const rawKey = await crypto.subtle.exportKey("raw", key);
+                document.getElementById("crAesOut").innerHTML =
+                    `🔑 <b>Key (256-bit):</b> <span style="color:#38bdf8;">${toHex(rawKey)}</span><br>` +
+                    `🎲 <b>IV (96-bit):</b> <span style="color:#fbbf24;">${toHex(iv)}</span><br>` +
+                    `🔒 <b>Ciphertext:</b> <span style="color:#f472b6;">${toHex(cipher)}</span><br>` +
+                    `🔓 <b>Decrypted Verified:</b> <span style="color:#34d399;">${new TextDecoder().decode(decrypted)}</span>`;
+            };
+            updateHashes();
+        } else if (toolType === "opticsLaserLab") {
+            tag.textContent = "🔦 مختبر البصريات والليزر والفايبر • قانون سنيل الحقيقي";
+            title.textContent = "انكسار الليزر والانعكاس الكلي الداخلي في الألياف الضوئية";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #e879f9;padding:10px;text-align:center;">
+                        <canvas id="optCanvas" width="380" height="250" style="width:100%;height:auto;border-radius:10px;background:#0f172a;display:block;"></canvas>
+                        <div id="optMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;align-content:start;">
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">🧪 الوسط الأول (n₁):</label>
+                            <select id="optN1" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                                <option value="1.0003" selected>الهواء (n = 1.0003)</option>
+                                <option value="1.333">الماء (n = 1.333)</option>
+                                <option value="1.48">قلب الليف الضوئي (n = 1.48)</option>
+                                <option value="1.52">الزجاج (n = 1.52)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">💎 الوسط الثاني (n₂):</label>
+                            <select id="optN2" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                                <option value="1.0003">الهواء (n = 1.0003)</option>
+                                <option value="1.333">الماء (n = 1.333)</option>
+                                <option value="1.46">غلاف الفايبر Cladding (n = 1.46)</option>
+                                <option value="1.52" selected>الزجاج البصري (n = 1.52)</option>
+                                <option value="2.417">الألماس (n = 2.417)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">📐 زاوية السقوط (θ₁): <b id="optAngVal">35°</b></label>
+                            <input id="optAngInp" type="range" min="0" max="85" step="1" value="35" style="width:100%;">
+                        </div>
+                        <button type="button" class="btn btn-primary" id="optFiberPreset" style="width:100%;font-size:.76rem;">🌐 تجربة الألياف الضوئية (انعكاس كلي داخلي)</button>
+                    </div>
+                </div>
+            `;
+            const drawOptics = () => {
+                const n1 = parseFloat(document.getElementById("optN1").value);
+                const n2 = parseFloat(document.getElementById("optN2").value);
+                const th1Deg = parseFloat(document.getElementById("optAngInp").value);
+                document.getElementById("optAngVal").textContent = th1Deg + "°";
+                const th1 = th1Deg * Math.PI / 180;
+                const sinTh2 = (n1 / n2) * Math.sin(th1);
+                const isTIR = sinTh2 > 1;
+                const th2 = isTIR ? null : Math.asin(sinTh2);
+                const thCrit = n1 > n2 ? (Math.asin(n2 / n1) * 180 / Math.PI) : null;
+
+                const c = document.getElementById("optCanvas");
+                const ctx = c.getContext("2d");
+                const W = c.width, H = c.height, cx = W / 2, cy = H / 2;
+                ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = "rgba(30, 41, 59, 0.4)"; ctx.fillRect(0, 0, W, cy);
+                ctx.fillStyle = "rgba(56, 189, 248, 0.16)"; ctx.fillRect(0, cy, W, cy);
+                ctx.strokeStyle = "#475569"; ctx.setLineDash([5, 4]);
+                ctx.beginPath(); ctx.moveTo(cx, 10); ctx.lineTo(cx, H - 10); ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.strokeStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+
+                const L = 140;
+                const ix = cx - Math.sin(th1) * L, iy = cy - Math.cos(th1) * L;
+                ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+
+                // Reflected ray
+                const rx = cx + Math.sin(th1) * L, ry = cy - Math.cos(th1) * L;
+                ctx.strokeStyle = isTIR ? "#ef4444" : "rgba(239,68,68,0.45)";
+                ctx.lineWidth = isTIR ? 3 : 1.6;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+
+                // Refracted ray
+                if (!isTIR) {
+                    const tx = cx + Math.sin(th2) * L, ty = cy + Math.cos(th2) * L;
+                    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 3;
+                    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+                }
+
+                const v2 = (299792.458 / n2).toFixed(0);
+                document.getElementById("optMetrics").innerHTML =
+                    (isTIR
+                        ? `<b style="color:#fbbf24;">✨ انعكاس كلي داخلي (Total Internal Reflection)!</b> هكذا تسافر بيانات الإنترنت داخل الألياف الضوئية.<br>`
+                        : `زاوية الانكسار (θ₂): <b style="color:#22d3ee;">${(th2 * 180 / Math.PI).toFixed(2)}°</b> | `) +
+                    `الزاوية الحرجة: <b style="color:#fbbf24;">${thCrit ? thCrit.toFixed(2) + "°" : "غير متاحة (n₁ ≤ n₂)"}</b><br>` +
+                    `سرعة الضوء في الوسط الثاني: <b style="color:#34d399;">${Number(v2).toLocaleString()} km/s</b>`;
+            };
+            document.getElementById("optN1").onchange = drawOptics;
+            document.getElementById("optN2").onchange = drawOptics;
+            document.getElementById("optAngInp").oninput = drawOptics;
+            document.getElementById("optFiberPreset").onclick = () => {
+                document.getElementById("optN1").value = "1.48";
+                document.getElementById("optN2").value = "1.46";
+                document.getElementById("optAngInp").value = "82";
+                drawOptics();
+            };
+            drawOptics();
+        } else if (toolType === "rf5gRadarLab") {
+            tag.textContent = "📶 مختبر إشارات 5G والرادار الحقيقي • معادلات الموجات المليمترية";
+            title.textContent = "حساب مدى الرادار، الطول الموجي، وفقد المسار اللاسلكي (5G FSPL)";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #10b981;padding:10px;text-align:center;">
+                        <canvas id="rfCanvas" width="320" height="260" style="width:100%;max-width:320px;height:auto;border-radius:12px;background:#0f172a;display:block;margin:0 auto;"></canvas>
+                        <div id="rfMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;align-content:start;">
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">📡 التردد (Frequency): <b id="rfFreqVal">28 GHz (5G mmWave)</b></label>
+                            <input id="rfFreqInp" type="range" min="1" max="77" step="0.5" value="28" style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">📏 المسافة (Distance): <b id="rfDistVal">2.0 km</b></label>
+                            <input id="rfDistInp" type="range" min="0.1" max="50" step="0.1" value="2.0" style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">⚡ قدرة البث (Tx Power): <b id="rfPwrVal">40 dBm (10W)</b></label>
+                            <input id="rfPwrInp" type="range" min="20" max="60" step="1" value="40" style="width:100%;">
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline rf-preset" data-f="3.5" data-d="5" style="flex:1;font-size:.7rem;">5G Sub-6 (3.5GHz)</button>
+                            <button type="button" class="btn btn-outline rf-preset" data-f="28" data-d="1.5" style="flex:1;font-size:.7rem;">5G mmWave (28GHz)</button>
+                            <button type="button" class="btn btn-outline rf-preset" data-f="77" data-d="0.2" style="flex:1;font-size:.7rem;">رادار سيارات (77GHz)</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            const drawRf = () => {
+                const fGhz = parseFloat(document.getElementById("rfFreqInp").value);
+                const dKm = parseFloat(document.getElementById("rfDistInp").value);
+                const pDbm = parseFloat(document.getElementById("rfPwrInp").value);
+                document.getElementById("rfFreqVal").textContent = fGhz.toFixed(1) + " GHz";
+                document.getElementById("rfDistVal").textContent = dKm.toFixed(1) + " km";
+                document.getElementById("rfPwrVal").textContent = `${pDbm} dBm (${(Math.pow(10, (pDbm - 30) / 10)).toFixed(1)} W)`;
+
+                const fMhz = fGhz * 1000;
+                const fspl = 20 * Math.log10(dKm) + 20 * Math.log10(fMhz) + 32.4478;
+                const rxDbm = pDbm - fspl + 25; // +25 dBi combined antenna array gain
+                const lambdaMm = (299.792458 / fGhz);
+                const rttUs = (dKm * 1000 * 2 / 299792458) * 1e6;
+
+                const c = document.getElementById("rfCanvas");
+                const ctx = c.getContext("2d");
+                const W = c.width, H = c.height, cx = W / 2, cy = H / 2;
+                ctx.clearRect(0, 0, W, H);
+                for (let r = 30; r <= 120; r += 30) {
+                    ctx.strokeStyle = "rgba(16,185,129,0.28)";
+                    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+                }
+                const normDist = Math.min(1, dKm / 50);
+                const beamR = 25 + normDist * 95;
+                const grad = ctx.createRadialGradient(cx, cy, 4, cx, cy, beamR);
+                grad.addColorStop(0, "rgba(16,185,129,0.75)");
+                grad.addColorStop(1, "rgba(16,185,129,0.02)");
+                ctx.fillStyle = grad;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, beamR, -Math.PI * 0.7, -Math.PI * 0.3); ctx.closePath(); ctx.fill();
+                ctx.fillStyle = "#fbbf24";
+                ctx.beginPath(); ctx.arc(cx, cy - beamR * 0.85, 5, 0, Math.PI * 2); ctx.fill();
+
+                document.getElementById("rfMetrics").innerHTML =
+                    `الطول الموجي (λ): <b style="color:#38bdf8;">${lambdaMm.toFixed(2)} mm</b> | زمن ارتداد الرادار: <b style="color:#fbbf24;">${rttUs.toFixed(1)} µs</b><br>` +
+                    `فقد المسار (FSPL): <b style="color:#f87171;">${fspl.toFixed(1)} dB</b> | الإشارة المستقبلة: <b style="color:${rxDbm > -95 ? "#34d399" : "#f87171"};">${rxDbm.toFixed(1)} dBm</b>`;
+            };
+            document.getElementById("rfFreqInp").oninput = drawRf;
+            document.getElementById("rfDistInp").oninput = drawRf;
+            document.getElementById("rfPwrInp").oninput = drawRf;
+            body.querySelectorAll(".rf-preset").forEach(b => {
+                b.onclick = () => {
+                    document.getElementById("rfFreqInp").value = b.dataset.f;
+                    document.getElementById("rfDistInp").value = b.dataset.d;
+                    drawRf();
+                };
+            });
+            drawRf();
+        } else if (toolType === "gravityOrbitLab") {
+            tag.textContent = "🪐 مختبر الجاذبية والمدارات الفلكية • Velocity-Verlet Physics";
+            title.textContent = "محاكاة مدارات الأقمار الصناعية وسرعة الإفلات بالفيزياء الحقيقية";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #fbbf24;padding:10px;text-align:center;">
+                        <canvas id="orbCanvas" width="340" height="270" style="width:100%;max-width:340px;height:auto;border-radius:12px;background:#020617;display:block;margin:0 auto;"></canvas>
+                        <div id="orbMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;align-content:start;">
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">🌍 كتلة الجرم المركزي (GM): <b id="orbGmVal">4200</b></label>
+                            <input id="orbGmInp" type="range" min="1500" max="9000" step="100" value="4200" style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">🚀 السرعة المماسية الابتدائية (v₀): <b id="orbV0Val">6.8</b></label>
+                            <input id="orbV0Inp" type="range" min="2.5" max="12.0" step="0.1" value="6.8" style="width:100%;">
+                        </div>
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline orb-preset" data-gm="4200" data-v="6.8" style="flex:1;font-size:.7rem;">🛰️ مدار دائري</button>
+                            <button type="button" class="btn btn-outline orb-preset" data-gm="4200" data-v="8.5" style="flex:1;font-size:.7rem;">☄️ مدار إهليلجي</button>
+                            <button type="button" class="btn btn-outline orb-preset" data-gm="4200" data-v="10.2" style="flex:1;font-size:.7rem;">🚀 سرعة الإفلات</button>
+                        </div>
+                        <button type="button" class="btn btn-primary" id="orbResetBtn" style="width:100%;">🔄 إعادة إطلاق القمر الصناعي</button>
+                    </div>
+                </div>
+            `;
+            let orbRaf = 0, x = 0, y = -90, vx = 6.8, vy = 0, trail = [];
+            const resetOrb = () => {
+                x = 0; y = -90;
+                vx = parseFloat(document.getElementById("orbV0Inp").value);
+                vy = 0;
+                trail = [];
+            };
+            window.__proDevModalCleanup = () => { if (orbRaf) { cancelAnimationFrame(orbRaf); orbRaf = 0; } };
+            const stepOrb = () => {
+                const c = document.getElementById("orbCanvas");
+                if (!c) { window.__proDevModalCleanup(); return; }
+                const ctx = c.getContext("2d");
+                const gm = parseFloat(document.getElementById("orbGmInp").value);
+                document.getElementById("orbGmVal").textContent = gm;
+                document.getElementById("orbV0Val").textContent = parseFloat(document.getElementById("orbV0Inp").value).toFixed(1);
+
+                const dt = 0.28;
+                const r2 = Math.max(256, x * x + y * y);
+                const r = Math.sqrt(r2);
+                const ax = -gm * x / (r2 * r), ay = -gm * y / (r2 * r);
+                const xNew = x + vx * dt + 0.5 * ax * dt * dt;
+                const yNew = y + vy * dt + 0.5 * ay * dt * dt;
+                const r2New = Math.max(256, xNew * xNew + yNew * yNew);
+                const rNew = Math.sqrt(r2New);
+                const axNew = -gm * xNew / (r2New * rNew), ayNew = -gm * yNew / (r2New * rNew);
+                vx += 0.5 * (ax + axNew) * dt;
+                vy += 0.5 * (ay + ayNew) * dt;
+                x = xNew; y = yNew;
+
+                trail.push([x, y]);
+                if (trail.length > 160) trail.shift();
+
+                const cx = c.width / 2, cy = c.height / 2;
+                ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, c.width, c.height);
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1.6; ctx.beginPath();
+                trail.forEach((p, idx) => {
+                    if (idx === 0) ctx.moveTo(cx + p[0], cy + p[1]);
+                    else ctx.lineTo(cx + p[0], cy + p[1]);
+                });
+                ctx.stroke();
+
+                ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2); ctx.fill();
+                ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(cx + x, cy + y, 5, 0, Math.PI * 2); ctx.fill();
+
+                const speed = Math.hypot(vx, vy);
+                const vEsc = Math.sqrt(2 * gm / r);
+                const energy = 0.5 * speed * speed - gm / r;
+                document.getElementById("orbMetrics").innerHTML =
+                    `السرعة اللحظية: <b style="color:#38bdf8;">${speed.toFixed(2)}</b> | سرعة الإفلات: <b style="color:#fbbf24;">${vEsc.toFixed(2)}</b><br>` +
+                    `الحالة: <b style="color:${energy >= 0 ? "#f87171" : "#34d399"};">${energy >= 0 ? "🚀 أفلت من الجاذبية (Hyperbolic)" : "🛰️ مدار مستقر مغلق"}</b>`;
+                orbRaf = requestAnimationFrame(stepOrb);
+            };
+            document.getElementById("orbResetBtn").onclick = resetOrb;
+            document.getElementById("orbGmInp").oninput = resetOrb;
+            document.getElementById("orbV0Inp").oninput = resetOrb;
+            body.querySelectorAll(".orb-preset").forEach(b => {
+                b.onclick = () => {
+                    document.getElementById("orbGmInp").value = b.dataset.gm;
+                    document.getElementById("orbV0Inp").value = b.dataset.v;
+                    resetOrb();
+                };
+            });
+            resetOrb();
+            stepOrb();
         }
 
         const HW_ORIGINS_DB = {
@@ -5644,6 +6118,36 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 materials: "كابلات بحرية من ألياف زجاجية (SiO₂) ونحاس وبوليمر وفولاذ مجدول، وأقمار فضائية من سبائك الألومنيوم وألواح شمسية.",
                 how: "تتحول البيانات لحزم TCP/IP تسافر كنبضات ليزر تحت المحيطات أو بموجات الراديو والليزر بين أقمار LEO الفضائية.",
                 megaTab: "net"
+            },
+            audioWaveLab: {
+                origin: "تأسست معالجة الإشارات الرقمية على تحويل فورييه السريع (FFT) عام 1965 لتحليل الترددات الصوتية.",
+                materials: "حساسات الميكروفون الكهرومغناطيسية/MEMS من السيليكون ومحوّلات ADC التي تحول الضغط الصوتي إلى عينات رقمية.",
+                how: "يستقبل المتصفح عبر Web Audio API الإشارة بتردد أخذ عينات 48kHz ويحسب طيفها الترددي لحظياً.",
+                megaTab: "net"
+            },
+            cryptoHashLab: {
+                origin: "طوّر معهد NIST معايير SHA-256 وAES-256 لتأمين البنوك والإنترنت والحكومات ضد الاختراق.",
+                materials: "تُسرّع خوارزميات AES-NI وSHA داخل تعليمات معالجات السيليكون الحديثة في الهواتف والخوادم.",
+                how: "يضرب التشفير الكتل الثنائية بـ 14 جولة خلط غير خطية بمفتاح 256-bit بحيث يكفي تغيير بت واحد لتبديل نصف النتيجة.",
+                megaTab: "net"
+            },
+            opticsLaserLab: {
+                origin: "صاغ ويلبرورد سنيل قانون الانكسار عام 1621، وتطورت عليه تقنية الألياف الضوئية والليزر الحديث.",
+                materials: "زجاج السيليكا فائق النقاء (SiO₂) بقلب من الجيرمانيوم لرفع معامل الانكسار وحبس الضوء داخلياً.",
+                how: "عندما تسقط أشعة الليزر بزاوية أكبر من الزاوية الحرجة تنعكس كلياً داخل الليف الضوئي بسرعة ~200,000 كم/ث.",
+                megaTab: "net"
+            },
+            rf5gRadarLab: {
+                origin: "انطلق الرادار في الثلاثينيات ثم تطورت هوائيات المصفوفات الطورية (Phased Array) لشبكات 5G والرادارات الحديثة.",
+                materials: "أشباه موصلات نيتريد الغاليوم (GaN) وزرنيخيد الغاليوم لتحمل الترددات المليمترية العالية (28–77 GHz).",
+                how: "تركز الهوائيات حزم الموجات الكهرومغناطيسية وتقيس زمن ارتدادها وتغيّر دوبلر لتحديد المسافة والسرعة.",
+                megaTab: "net"
+            },
+            gravityOrbitLab: {
+                origin: "وضع إسحاق نيوتن قانون الجذب العام (1687) وحسابات المدارات التي أطلقت بها البشرية أول قمر صناعي (1957).",
+                materials: "أقمار صناعية من سبائك الألومنيوم والتيتانيوم وألواح خلايا شمسية من السيليكون والغاليوم.",
+                how: "يتوازن السقوط الحر نحو الأرض مع السرعة المماسية (~7.8 كم/ث للمدار المنخفض) ليبقى القمر في مدار مستقر.",
+                megaTab: "robotics"
             }
         };
         if (HW_ORIGINS_DB[toolType]) {
@@ -5783,14 +6287,25 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             </div>
 
             <div class="j-opt-stat-bar">
-                <div><strong>40+</strong>أداة حية</div>
-                <div><strong>15</strong>مختبر تقني</div>
+                <div><strong>45+</strong>أداة حية</div>
+                <div><strong>20</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
             <input type="search" id="jDrawerSearch" placeholder="🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input, #0f172a);color:var(--text-main, #f8fafc);font-family:inherit;font-size:.78rem;margin:6px 0;">
 
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
+
+            <button type="button" class="j-acc-btn" data-acc="accSuperLabs" style="border-color:#f59e0b;"><span>⚡ معامل التجارب الفائقة الحقيقية (5)</span><span>▼</span></button>
+            <div class="j-acc-panel open" id="accSuperLabs">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jSupAudio">🔊 الصوت والطيف FFT</button>
+                    <button type="button" class="j-opt-btn" id="jSupCrypto">🔐 التشفير AES/SHA</button>
+                    <button type="button" class="j-opt-btn" id="jSupOptics">🔦 الليزر والفايبر</button>
+                    <button type="button" class="j-opt-btn" id="jSup5gRadar">📶 إشارات 5G والرادار</button>
+                    <button type="button" class="j-opt-btn" id="jSupOrbit" style="grid-column:1 / -1;">🪐 الجاذبية والمدارات الفلكية (Verlet)</button>
+                </div>
+            </div>
 
             <button type="button" class="j-acc-btn" data-acc="accAi"><span>🤖 الذكاء الاصطناعي والتفوق (6)</span><span>▼</span></button>
             <div class="j-acc-panel" id="accAi">
@@ -5924,6 +6439,11 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 });
             });
         }
+        drawer.querySelector("#jSupAudio").addEventListener("click", () => { closeDrawer(); openDevToolModal("audioWaveLab"); });
+        drawer.querySelector("#jSupCrypto").addEventListener("click", () => { closeDrawer(); openDevToolModal("cryptoHashLab"); });
+        drawer.querySelector("#jSupOptics").addEventListener("click", () => { closeDrawer(); openDevToolModal("opticsLaserLab"); });
+        drawer.querySelector("#jSup5gRadar").addEventListener("click", () => { closeDrawer(); openDevToolModal("rf5gRadarLab"); });
+        drawer.querySelector("#jSupOrbit").addEventListener("click", () => { closeDrawer(); openDevToolModal("gravityOrbitLab"); });
         drawer.querySelector("#jTechQuantum").addEventListener("click", () => { closeDrawer(); openDevToolModal("quantumGateLab"); });
         drawer.querySelector("#jTechRobotics").addEventListener("click", () => { closeDrawer(); openDevToolModal("roboticsIkLab"); });
         drawer.querySelector("#jTechSilicon").addEventListener("click", () => { closeDrawer(); openDevToolModal("siliconTransistorLab"); });
