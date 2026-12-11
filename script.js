@@ -1110,6 +1110,24 @@ function toggleChatFullscreen() {
     win.classList.toggle('pro-fullscreen');
 }
 
+function runProCodeInEditor(btn) {
+    const wrap = btn?.closest('.pro-code-wrap');
+    const code = wrap?.querySelector('code')?.textContent || '';
+    const lang = (wrap?.querySelector('.pro-code-head span')?.textContent || '').toLowerCase();
+    if (!code) return;
+    if (typeof window.openDevToolModal !== 'function') return;
+    if (lang.includes('py')) {
+        window.openDevToolModal('pythonEditor');
+        setTimeout(() => { const ed = document.getElementById('pyCodeInput'); if (ed) ed.value = code; }, 120);
+    } else if (lang.includes('sql')) {
+        window.openDevToolModal('sqlEditor');
+        setTimeout(() => { const ed = document.getElementById('sqlCodeInput'); if (ed) ed.value = code; }, 120);
+    } else {
+        window.openDevToolModal('sandbox');
+        setTimeout(() => { const ed = document.getElementById('sbCodeInput'); if (ed) ed.value = code; }, 120);
+    }
+}
+
 function copyProCodeBlock(btn) {
     const codeEl = btn?.closest('.pro-code-wrap')?.querySelector('code');
     if (!codeEl) return;
@@ -6468,6 +6486,286 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             };
             spawn();
             drawCern();
+        } else if (toolType === "weatherSatLab") {
+            tag.textContent = "🌤️ مختبر الطقس والأقمار الجوية الحقيقي • Open-Meteo Live API";
+            title.textContent = "بيانات الطقس والضغط الجوي والرياح لحظياً لأي مدينة أو لموقعك";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                        <select id="wxCitySel" style="flex:1;min-width:180px;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                            <option value="30.5852,31.5020,الزقازيق / أبو حماد">🇪🇬 الشرقية / أبو حماد</option>
+                            <option value="30.0444,31.2357,القاهرة">🇪🇬 القاهرة</option>
+                            <option value="31.2001,29.9187,الإسكندرية">🇪🇬 الإسكندرية</option>
+                            <option value="24.7136,46.6753,الرياض">🇸🇦 الرياض</option>
+                            <option value="25.2048,55.2708,دبي">🇦🇪 دبي</option>
+                            <option value="51.5072,-0.1276,لندن">🇬🇧 لندن</option>
+                            <option value="35.6762,139.6503,طوكيو">🇯🇵 طوكيو</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="wxGeoBtn">📍 موقعي الحالي</button>
+                    </div>
+                    <div id="wxCard" style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:12px;color:#e2e8f0;font-family:monospace;font-size:.8rem;line-height:1.7;">جاري جلب بيانات الأرصاد الحية...</div>
+                    <canvas id="wxChart" width="520" height="170" style="width:100%;height:auto;border-radius:12px;background:#0f172a;border:1px solid #334155;"></canvas>
+                </div>
+            `;
+            const loadWx = async (lat, lon, label) => {
+                const card = document.getElementById("wxCard");
+                if (card) card.textContent = "⏳ جاري الاتصال بخادم Open-Meteo...";
+                try {
+                    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m,surface_pressure&hourly=temperature_2m&timezone=auto&forecast_days=1`;
+                    const r = await fetch(url);
+                    const d = await r.json();
+                    const cur = d.current;
+                    if (card) {
+                        card.innerHTML =
+                            `📍 <b>${label}</b> (${Number(lat).toFixed(2)}°, ${Number(lon).toFixed(2)}°)<br>` +
+                            `🌡️ الحرارة الآن: <b style="color:#fbbf24;">${cur.temperature_2m}°C</b> | 💧 الرطوبة: <b style="color:#38bdf8;">${cur.relative_humidity_2m}%</b><br>` +
+                            `💨 سرعة الرياح: <b style="color:#34d399;">${cur.wind_speed_10m} km/h</b> | ⏲️ الضغط الجوي: <b style="color:#c084fc;">${cur.surface_pressure} hPa</b>`;
+                    }
+                    const temps = (d.hourly && d.hourly.temperature_2m) ? d.hourly.temperature_2m.slice(0, 24) : [];
+                    const c = document.getElementById("wxChart");
+                    if (c && temps.length) {
+                        const ctx = c.getContext("2d");
+                        ctx.clearRect(0, 0, c.width, c.height);
+                        const minT = Math.min(...temps) - 2, maxT = Math.max(...temps) + 2;
+                        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2.5; ctx.beginPath();
+                        temps.forEach((t, i) => {
+                            const x = 24 + (i / 23) * (c.width - 48);
+                            const y = c.height - 24 - ((t - minT) / (maxT - minT || 1)) * (c.height - 48);
+                            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+                        });
+                        ctx.stroke();
+                        ctx.fillStyle = "#94a3b8"; ctx.font = "11px monospace";
+                        ctx.fillText(`24h Temp Range: ${Math.min(...temps)}°C - ${Math.max(...temps)}°C`, 24, 18);
+                    }
+                } catch (_) {
+                    if (card) card.textContent = "⚠️ تعذر جلب بيانات الطقس الآن — تحقق من الإنترنت.";
+                }
+            };
+            document.getElementById("wxCitySel").onchange = (e) => {
+                const [la, lo, nm] = e.target.value.split(",");
+                loadWx(la, lo, nm);
+            };
+            document.getElementById("wxGeoBtn").onclick = () => {
+                if (!navigator.geolocation) return;
+                navigator.geolocation.getCurrentPosition(
+                    (pos) => loadWx(pos.coords.latitude, pos.coords.longitude, "موقعك الفعلي GPS"),
+                    () => { document.getElementById("wxCard").textContent = "⚠️ لم يتم السماح بالوصول للموقع."; }
+                );
+            };
+            const [la0, lo0, nm0] = document.getElementById("wxCitySel").value.split(",");
+            loadWx(la0, lo0, nm0);
+        } else if (toolType === "financeLiveLab") {
+            tag.textContent = "📈 مختبر الأسواق والعملات الحقيقي • أسعار لحظية مباشرة";
+            title.textContent = "أسعار العملات والبيتكوين لحظياً مقابل الجنيه المصري والدولار";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div id="finLiveBox" style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:12px;color:#e2e8f0;font-family:monospace;font-size:.82rem;line-height:1.8;">⏳ جاري جلب الأسعار الحية من البورصة العالمية...</div>
+                    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                        <label style="font-size:.8rem;font-weight:800;">💵 المبلغ بالدولار (USD):</label>
+                        <input id="finUsdInp" type="number" value="100" min="1" style="width:120px;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:800;">
+                        <span id="finConvOut" style="font-weight:800;color:#34d399;"></span>
+                    </div>
+                </div>
+            `;
+            let egpRate = 50;
+            const loadFin = async () => {
+                const box = document.getElementById("finLiveBox");
+                try {
+                    const [fxRes, cgRes] = await Promise.all([
+                        fetch("https://open.er-api.com/v6/latest/USD"),
+                        fetch("https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=usd")
+                    ]);
+                    const fx = await fxRes.json();
+                    const cg = await cgRes.json();
+                    egpRate = (fx && fx.rates && fx.rates.EGP) ? fx.rates.EGP : 50;
+                    const eurRate = (fx && fx.rates && fx.rates.EUR) ? (egpRate / fx.rates.EUR) : 53;
+                    const sarRate = (fx && fx.rates && fx.rates.SAR) ? (egpRate / fx.rates.SAR) : 13.3;
+                    const btc = cg && cg.bitcoin ? cg.bitcoin.usd : null;
+                    const eth = cg && cg.ethereum ? cg.ethereum.usd : null;
+                    if (box) {
+                        box.innerHTML =
+                            `💵 <b>الدولار الأمريكي (USD):</b> <span style="color:#34d399;">${egpRate.toFixed(2)} ج.م</span><br>` +
+                            `💶 <b>اليورو (EUR):</b> <span style="color:#38bdf8;">${eurRate.toFixed(2)} ج.م</span> | 🇸🇦 <b>الريال السعودي (SAR):</b> <span style="color:#fbbf24;">${sarRate.toFixed(2)} ج.م</span><br>` +
+                            `₿ <b>Bitcoin (BTC):</b> <span style="color:#fbbf24;">${btc ? "$" + btc.toLocaleString() : "غير متاح"}</span> | Ξ <b>Ethereum:</b> <span style="color:#c084fc;">${eth ? "$" + eth.toLocaleString() : "غير متاح"}</span>`;
+                    }
+                    updateConv();
+                } catch (_) {
+                    if (box) box.textContent = "⚠️ تعذر الاتصال بمزود الأسعار اللحظية الآن.";
+                }
+            };
+            const updateConv = () => {
+                const v = parseFloat(document.getElementById("finUsdInp").value || 0);
+                document.getElementById("finConvOut").textContent = `= ${(v * egpRate).toFixed(2)} جنيه مصري`;
+            };
+            document.getElementById("finUsdInp").oninput = updateConv;
+            loadFin();
+        } else if (toolType === "edgeAiCamLab") {
+            tag.textContent = "🧠 تصنيف الأشياء الحقيقي بالذكاء الاصطناعي • TensorFlow.js + MobileNet";
+            title.textContent = "نموذج رؤية حاسوبية حقيقي يتعرف على الأشياء داخل متصفحك";
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #34d399;padding:10px;text-align:center;">
+                        <img id="mnPreviewImg" style="max-width:100%;max-height:240px;object-fit:contain;border-radius:10px;display:none;margin:0 auto;">
+                        <video id="mnCamVid" autoplay muted playsinline style="max-width:100%;max-height:240px;border-radius:10px;display:none;margin:0 auto;"></video>
+                        <div id="mnStatus" style="margin-top:8px;font-family:monospace;font-size:.76rem;color:#fbbf24;background:#0f172a;padding:8px;border-radius:10px;">اضغط تحميل النموذج ثم ارفع أي صورة أو افتح الكاميرا</div>
+                    </div>
+                    <div style="display:grid;gap:8px;align-content:start;">
+                        <button type="button" class="btn btn-primary" id="mnLoadBtn">⚡ تحميل شبكة MobileNet العصبية الحقيقية</button>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <button type="button" class="btn btn-outline" id="mnUploadBtn" disabled>🖼️ تصنيف صورة</button>
+                            <button type="button" class="btn btn-outline" id="mnCamBtn" disabled>📷 تصنيف بالكاميرا</button>
+                            <input type="file" id="mnFileInp" accept="image/*" style="display:none;">
+                        </div>
+                        <div id="mnResults" style="background:#0f172a;color:#e2e8f0;padding:10px;border-radius:12px;border:1px solid #334155;font-size:.8rem;line-height:1.7;">النتائج ستظهر هنا مع نسبة الثقة الحقيقية...</div>
+                    </div>
+                </div>
+            `;
+            let mnModel = null, mnStream = null, mnTimer = 0;
+            const loadScript = (srcUrl) => new Promise((res, rej) => {
+                if (document.querySelector(`script[src="${srcUrl}"]`)) return res();
+                const s = document.createElement("script"); s.src = srcUrl; s.onload = res; s.onerror = rej; document.head.appendChild(s);
+            });
+            const stopMn = () => {
+                if (mnTimer) { clearInterval(mnTimer); mnTimer = 0; }
+                if (mnStream) { mnStream.getTracks().forEach(t => t.stop()); mnStream = null; }
+            };
+            window.__proDevModalCleanup = stopMn;
+            document.getElementById("mnLoadBtn").onclick = async () => {
+                const st = document.getElementById("mnStatus");
+                st.textContent = "⏳ جاري تحميل TensorFlow.js + MobileNet v2 (~4MB)...";
+                try {
+                    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js");
+                    await loadScript("https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js");
+                    mnModel = await window.mobilenet.load();
+                    st.textContent = "✅ النموذج جاهز داخل متصفحك! اختر صورة أو كاميرا.";
+                    document.getElementById("mnUploadBtn").disabled = false;
+                    document.getElementById("mnCamBtn").disabled = false;
+                } catch (_) {
+                    st.textContent = "⚠️ تعذر تحميل نموذج MobileNet (تأكد من الإنترنت).";
+                }
+            };
+            const showPreds = (preds) => {
+                document.getElementById("mnResults").innerHTML = preds.map((p, i) =>
+                    `${i+1}. <b style="color:#38bdf8;">${p.className}</b> — <b style="color:#34d399;">${(p.probability * 100).toFixed(1)}%</b>`
+                ).join("<br>");
+            };
+            document.getElementById("mnUploadBtn").onclick = () => document.getElementById("mnFileInp").click();
+            document.getElementById("mnFileInp").onchange = (e) => {
+                const f = e.target.files && e.target.files[0]; if (!f || !mnModel) return;
+                stopMn();
+                const img = document.getElementById("mnPreviewImg");
+                document.getElementById("mnCamVid").style.display = "none";
+                img.style.display = "block";
+                img.onload = async () => { showPreds(await mnModel.classify(img)); };
+                img.src = URL.createObjectURL(f);
+            };
+            document.getElementById("mnCamBtn").onclick = async () => {
+                if (!mnModel) return;
+                stopMn();
+                try {
+                    mnStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    const v = document.getElementById("mnCamVid");
+                    document.getElementById("mnPreviewImg").style.display = "none";
+                    v.style.display = "block";
+                    v.srcObject = mnStream;
+                    await v.play();
+                    mnTimer = setInterval(async () => {
+                        if (v.readyState >= 2 && mnModel) showPreds(await mnModel.classify(v));
+                    }, 900);
+                } catch (_) {
+                    document.getElementById("mnStatus").textContent = "⚠️ تعذر تشغيل الكاميرا.";
+                }
+            };
+        } else if (toolType === "glslShaderLab") {
+            tag.textContent = "🎨 مختبر WebGL / GLSL Shader الحي • 60 FPS GPU";
+            title.textContent = "تعديل أكواد الرسوميات ثلاثية الأبعاد وتشغيلها مباشرة على كرت الشاشة";
+            const defaultGlsl = `precision mediump float;\nuniform float u_time;\nuniform vec2 u_res;\nvoid main() {\n  vec2 uv = (gl_FragCoord.xy - 0.5*u_res)/u_res.y;\n  float d = length(uv);\n  float wave = sin(d*18.0 - u_time*4.0);\n  vec3 col = vec3(0.1+0.5*sin(u_time+d*6.0), 0.4+0.4*wave, 0.85);\n  gl_FragColor = vec4(col * (0.35 / (abs(wave)+0.15)), 1.0);\n}`;
+            body.innerHTML = `
+                <div class="pc-ws-grid">
+                    <div style="background:#020617;border-radius:16px;border:2px solid #c084fc;padding:10px;text-align:center;">
+                        <canvas id="shCanvas" width="360" height="250" style="width:100%;height:auto;border-radius:10px;background:#000;display:block;"></canvas>
+                        <div id="shErr" style="margin-top:6px;font-family:monospace;font-size:.72rem;color:#34d399;">✅ يعمل على GPU مباشرة</div>
+                    </div>
+                    <div style="display:grid;gap:8px;align-content:start;">
+                        <textarea id="shCode" rows="9" dir="ltr" style="width:100%;padding:8px;border-radius:10px;border:1px solid #334155;background:#020617;color:#38bdf8;font-family:monospace;font-size:.75rem;">${defaultGlsl}</textarea>
+                        <button type="button" class="btn btn-primary" id="shCompileBtn">⚡ تشغيل Shader على كرت الشاشة</button>
+                    </div>
+                </div>
+            `;
+            let shRaf = 0;
+            const c = document.getElementById("shCanvas"), gl = c.getContext("webgl");
+            window.__proDevModalCleanup = () => { if (shRaf) cancelAnimationFrame(shRaf); };
+            const compileAndRun = () => {
+                if (!gl) return;
+                if (shRaf) cancelAnimationFrame(shRaf);
+                const vs = gl.createShader(gl.VERTEX_SHADER);
+                gl.shaderSource(vs, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}");
+                gl.compileShader(vs);
+                const fs = gl.createShader(gl.FRAGMENT_SHADER);
+                gl.shaderSource(fs, document.getElementById("shCode").value);
+                gl.compileShader(fs);
+                if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) {
+                    document.getElementById("shErr").style.color = "#f87171";
+                    document.getElementById("shErr").textContent = gl.getShaderInfoLog(fs);
+                    return;
+                }
+                const prog = gl.createProgram();
+                gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog); gl.useProgram(prog);
+                const buf = gl.createBuffer();
+                gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+                gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+                const loc = gl.getAttribLocation(prog, "p");
+                gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+                const tL = gl.getUniformLocation(prog, "u_time"), rL = gl.getUniformLocation(prog, "u_res");
+                document.getElementById("shErr").style.color = "#34d399";
+                document.getElementById("shErr").textContent = "✅ GLSL Shader Compiled (60 FPS)";
+                const t0 = performance.now();
+                const loop = (now) => {
+                    if (!document.getElementById("shCanvas")) return;
+                    gl.uniform1f(tL, (now - t0) * 0.001);
+                    gl.uniform2f(rL, c.width, c.height);
+                    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                    shRaf = requestAnimationFrame(loop);
+                };
+                shRaf = requestAnimationFrame(loop);
+            };
+            document.getElementById("shCompileBtn").onclick = compileAndRun;
+            compileAndRun();
+        } else if (toolType === "fileEntropyLab") {
+            tag.textContent = "🔬 فاحص سلامة الملفات • SHA-256 + Shannon Entropy محلياً";
+            title.textContent = "حساب البصمة الرقمية SHA-256 وعشوائية البيانات (Entropy) لأي ملف";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="background:var(--bg-subcard);padding:14px;border-radius:12px;border:1.5px dashed #38bdf8;text-align:center;">
+                        <input type="file" id="feFileInp" style="display:none;">
+                        <button type="button" class="btn btn-primary" id="fePickBtn">📁 اختر أي ملف من جهازك لفحصه محلياً</button>
+                        <div style="font-size:.74rem;color:var(--text-muted);margin-top:6px;">يتم الفحص 100% داخل متصفحك دون رفع الملف لأي خادم.</div>
+                    </div>
+                    <div id="feOut" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;border:1px solid #334155;font-family:monospace;font-size:.76rem;line-height:1.7;word-break:break-all;">في انتظار اختيار ملف...</div>
+                </div>
+            `;
+            document.getElementById("fePickBtn").onclick = () => document.getElementById("feFileInp").click();
+            document.getElementById("feFileInp").onchange = async (e) => {
+                const f = e.target.files && e.target.files[0]; if (!f) return;
+                const buf = await f.arrayBuffer();
+                const bytes = new Uint8Array(buf);
+                const hashBuf = await crypto.subtle.digest("SHA-256", buf);
+                const hex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, "0")).join("");
+                const freq = new Uint32Array(256);
+                for (let i = 0; i < bytes.length; i++) freq[bytes[i]]++;
+                let ent = 0;
+                for (let i = 0; i < 256; i++) {
+                    if (freq[i] > 0) {
+                        const p = freq[i] / bytes.length;
+                        ent -= p * Math.log2(p);
+                    }
+                }
+                const note = ent > 7.5 ? "مضغوط أو مشفر عالي العشوائية" : (ent > 5.0 ? "ملف ثنائي / وسائط عادية" : "نص برمجي أو بيانات قابلة للضغط");
+                document.getElementById("feOut").innerHTML =
+                    `📄 <b>الاسم:</b> ${f.name} | <b>الحجم:</b> ${(f.size / 1024).toFixed(2)} KB<br>` +
+                    `🔐 <b>SHA-256:</b> <span style="color:#38bdf8;">${hex}</span><br>` +
+                    `📊 <b>Shannon Entropy:</b> <b style="color:#fbbf24;">${ent.toFixed(3)} / 8.000 bits/byte</b> (${note})`;
+            };
         }
 
         const HW_ORIGINS_DB = {
@@ -6746,7 +7044,13 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="j-opt-btn" id="jFlagLiveCam">👁️ كاميرا AI الحية</button>
                     <button type="button" class="j-opt-btn" id="jFlagCyberGpu">🛡️ فحص GPU و ECDSA</button>
                     <button type="button" class="j-opt-btn" id="jFlagCern">⚛️ مصادم CERN 3D</button>
+                    <button type="button" class="j-opt-btn" id="jFlagEdgeMn">🧠 تصنيف MobileNet</button>
+                    <button type="button" class="j-opt-btn" id="jFlagWeather">🌤️ الطقس الحي GPS</button>
+                    <button type="button" class="j-opt-btn" id="jFlagFinance">📈 العملات والبيتكوين</button>
+                    <button type="button" class="j-opt-btn" id="jFlagGlsl">🎨 محرر GLSL 60FPS</button>
+                    <button type="button" class="j-opt-btn" id="jFlagEntropy" style="grid-column:1 / -1;">🔬 فاحص الملفات (SHA-256 + Entropy)</button>
                 </div>
+                <button type="button" class="j-opt-btn" id="jPwaInstallBtn" style="margin-top:6px;border-color:#34d399;color:#34d399;"><span>📲 تثبيت المنصة كتطبيق (PWA)</span><span>⬇️</span></button>
             </div>
 
             <button type="button" class="j-acc-btn" data-acc="accSuperLabs" style="border-color:#f59e0b;"><span>⚡ معامل التجارب الفائقة الحقيقية (5)</span><span>▼</span></button>
@@ -6896,6 +7200,22 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jFlagLiveCam").addEventListener("click", () => { closeDrawer(); openDevToolModal("liveCamVisionLab"); });
         drawer.querySelector("#jFlagCyberGpu").addEventListener("click", () => { closeDrawer(); openDevToolModal("cyberGpuLab"); });
         drawer.querySelector("#jFlagCern").addEventListener("click", () => { closeDrawer(); openDevToolModal("cernParticleLab"); });
+        drawer.querySelector("#jFlagEdgeMn").addEventListener("click", () => { closeDrawer(); openDevToolModal("edgeAiCamLab"); });
+        drawer.querySelector("#jFlagWeather").addEventListener("click", () => { closeDrawer(); openDevToolModal("weatherSatLab"); });
+        drawer.querySelector("#jFlagFinance").addEventListener("click", () => { closeDrawer(); openDevToolModal("financeLiveLab"); });
+        drawer.querySelector("#jFlagGlsl").addEventListener("click", () => { closeDrawer(); openDevToolModal("glslShaderLab"); });
+        drawer.querySelector("#jFlagEntropy").addEventListener("click", () => { closeDrawer(); openDevToolModal("fileEntropyLab"); });
+        let _deferredPwaPrompt = null;
+        window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; });
+        drawer.querySelector("#jPwaInstallBtn").addEventListener("click", async () => {
+            if (_deferredPwaPrompt) {
+                _deferredPwaPrompt.prompt();
+                await _deferredPwaPrompt.userChoice;
+                _deferredPwaPrompt = null;
+            } else {
+                alert("لتثبيت المنصة كتطبيق: افتح قائمة المتصفح (⋮) واختر (إضافة إلى الشاشة الرئيسية / Install App).");
+            }
+        });
         drawer.querySelector("#jSupAudio").addEventListener("click", () => { closeDrawer(); openDevToolModal("audioWaveLab"); });
         drawer.querySelector("#jSupCrypto").addEventListener("click", () => { closeDrawer(); openDevToolModal("cryptoHashLab"); });
         drawer.querySelector("#jSupOptics").addEventListener("click", () => { closeDrawer(); openDevToolModal("opticsLaserLab"); });
