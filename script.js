@@ -1081,9 +1081,27 @@ function appendUserMessageRow(text, imageDataUrl) {
     box.scrollTop = box.scrollHeight;
 }
 
+let _proSettingsUnlocked = false;
 function toggleProSettingsDrawer() {
     const d = document.getElementById('proSettingsDrawer');
-    if (d) d.classList.toggle('open');
+    if (!d) return;
+    if (d.classList.contains('open')) {
+        d.classList.remove('open');
+        const avPanel = document.getElementById('proAvatarPanel');
+        if (avPanel) avPanel.classList.remove('open');
+        const apiPanel = document.getElementById('proApiPanel');
+        if (apiPanel) apiPanel.classList.remove('open');
+        _proSettingsUnlocked = false;
+        return;
+    }
+    const enteredPass = prompt('أدخل كلمة السر لفتح إعدادات المساعد الذكي:');
+    if (enteredPass === null) return;
+    if (enteredPass !== API_PANEL_PASSCODE) {
+        appendSystemNotice('⛔ كلمة السر غير صحيحة! لا يُسمح بفتح إعدادات المساعد الذكي لغير المالك.');
+        return;
+    }
+    _proSettingsUnlocked = true;
+    d.classList.add('open');
 }
 
 function toggleChatFullscreen() {
@@ -1227,12 +1245,14 @@ function toggleApiKeyPanel() {
         return;
     }
 
-    const enteredPass = prompt('أدخل كلمة السر أولاً لفتح إعدادات API:');
-    if (enteredPass === null) return;
-
-    if (enteredPass !== API_PANEL_PASSCODE) {
-        appendSystemNotice('⛔ كلمة السر غير صحيحة! لا يُسمح بفتح إعدادات API لغير المالك.');
-        return;
+    if (!_proSettingsUnlocked) {
+        const enteredPass = prompt('أدخل كلمة السر أولاً لفتح إعدادات API:');
+        if (enteredPass === null) return;
+        if (enteredPass !== API_PANEL_PASSCODE) {
+            appendSystemNotice('⛔ كلمة السر غير صحيحة! لا يُسمح بفتح إعدادات API لغير المالك.');
+            return;
+        }
+        _proSettingsUnlocked = true;
     }
 
     panel.classList.add('open');
@@ -1243,9 +1263,12 @@ function toggleApiKeyPanel() {
 }
 
 function lockApiPanel() {
+    _proSettingsUnlocked = false;
     const panel = document.getElementById('proApiPanel');
     if (panel) panel.classList.remove('open');
-    appendSystemNotice('🔒 تم قفل لوحة API بنجاح.');
+    const drawer = document.getElementById('proSettingsDrawer');
+    if (drawer) drawer.classList.remove('open');
+    appendSystemNotice('🔒 تم قفل الإعدادات ولوحة API بنجاح.');
 }
 
 async function testLiveCloudServers() {
