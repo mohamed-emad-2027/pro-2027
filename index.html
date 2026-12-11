@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202783">
+    <link rel="stylesheet" href="style.css?v=202785">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -211,6 +211,7 @@
             <div class="nav-actions">
                 <button type="button" class="action-icon-btn" id="navVoiceTourBtn" onclick="if(typeof startSmartVoiceTour==='function')startSmartVoiceTour()" title="جولة صوتية شاملة بالمنصة" aria-label="جولة صوتية شاملة بالمنصة">🎙️</button>
                 <button class="action-icon-btn" id="proLangToggleBtn" onclick="togglePlatformLanguage()" title="تبديل اللغة عربي / إنجليزي" aria-label="تبديل اللغة">🌐 EN</button>
+                <button type="button" class="action-icon-btn" id="navCmdPaletteBtn" onclick="if(typeof openCommandPalette==='function')openCommandPalette()" title="لوحة الأوامر والبحث الشامل (Ctrl+K)" aria-label="لوحة الأوامر الشاملة">⌘K</button>
                 <button class="action-icon-btn" onclick="openGlobalSettingsModal()" title="إعدادات المنصة العالمية 🌐" aria-label="الإعدادات العالمية">⚙️</button>
                 <button class="action-icon-btn presentation-btn" onclick="openPresentation()" title="وضع العرض التقديمي السينمائي" aria-label="وضع العرض التقديمي">🎬 عرض</button>
                 <button class="action-icon-btn guide-btn" onclick="openGuideModal()" title="دليل المنصة الذكية ووظائف الأزرار" aria-label="دليل المنصة">⚡</button>
@@ -246,7 +247,14 @@
                     <button type="submit" class="gemini-spot-send">اسأل ✦</button>
                 </form>
             </div>
-            
+            <div id="livePlatformTelemetryBar" style="margin:10px auto 0;max-width:780px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;padding:8px 14px;border-radius:14px;background:rgba(15,23,42,0.72);backdrop-filter:blur(12px);border:1px solid rgba(56,189,248,0.35);color:#e2e8f0;font-size:.74rem;font-family:monospace;">
+                <span id="telHardware">⚙️ العتاد: جاري الفحص...</span>
+                <span style="opacity:.4;">|</span>
+                <span id="telIss" style="cursor:pointer;color:#fbbf24;" onclick="if(typeof openDevToolModal==='function')openDevToolModal('issEarth3dLab')">🛰️ ISS: جاري التتبع...</span>
+                <span style="opacity:.4;">|</span>
+                <span id="telPing" style="color:#34d399;">🌐 السحابة: -- ms</span>
+                <button type="button" onclick="if(typeof openCommandPalette==='function')openCommandPalette()" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border:none;border-radius:8px;padding:4px 10px;font-family:inherit;font-size:.72rem;font-weight:800;cursor:pointer;">⚡ كل المختبرات (Ctrl+K)</button>
+            </div>
 
             <div class="stats-ribbon">
                 <div class="stat-box">
@@ -1156,7 +1164,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202783"></script>
+    <script src="script.js?v=202785"></script>
 
     <script>
     (function () {
@@ -1636,212 +1644,7 @@
     })();
     </script>
 
-<!-- START: RORO12 DELIVERY LOCK SCRIPT -->
-<script id="roro12-delivery-lock">
-  (function () {
-    const pass = "RORO12";
-    const key = "roro12_unlocked";
-    const bioKey = "roro12_bio_cred_id";
 
-    if (sessionStorage.getItem(key) === "1") return;
-
-    function bufToB64(buf) {
-      const bytes = new Uint8Array(buf);
-      let str = "";
-      for (let i = 0; i < bytes.length; i++) str += String.fromCharCode(bytes[i]);
-      return btoa(str);
-    }
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes.buffer;
-    }
-
-    const screen = document.createElement("div");
-    screen.id = "roro12-screen";
-    screen.style.cssText =
-      "position:fixed;inset:0;z-index:2147483647;background:#0b1220;color:#ffffff;display:flex;align-items:center;justify-content:center;font-family:sans-serif;direction:rtl;padding:20px";
-
-    const card = document.createElement("div");
-    card.style.cssText =
-      "width:100%;max-width:350px;background:#111827;border:1px solid #d4af37;border-radius:16px;padding:22px;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.55)";
-
-    const bioIcon = document.createElement("div");
-    bioIcon.innerHTML = `<svg width="58" height="58" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="display:block;margin:0 auto 10px"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>`;
-
-    const title = document.createElement("div");
-    title.textContent = "🔐 فتح الموقع ببصمة اليد";
-    title.style.cssText = "font-size:16px;font-weight:bold;margin-bottom:6px;color:#f8fafc";
-
-    const subtitle = document.createElement("div");
-    const hasBio = !!localStorage.getItem(bioKey);
-    subtitle.textContent = hasBio
-      ? "استخدم حساس بصمة الإصبع أو الوجه على جهازك للدخول"
-      : "سجّل بصمة جهازك مباشرة (بدون حفظ كلمة مرور في المتصفح)";
-    subtitle.style.cssText = "font-size:12px;color:#94a3b8;margin-bottom:14px;line-height:1.5";
-
-    const bioBtn = document.createElement("button");
-    bioBtn.type = "button";
-    bioBtn.textContent = hasBio ? "👆 المس البصمة لفتح الموقع" : "👆 تسجيل بصمة اليد وفتح الموقع";
-    bioBtn.style.cssText =
-      "width:100%;padding:12px;border:none;border-radius:10px;background:linear-gradient(135deg,#d4af37,#f59e0b);color:#0b1220;font-weight:bold;font-size:14px;cursor:pointer;margin-bottom:10px";
-
-    const err = document.createElement("div");
-    err.style.cssText = "margin-top:4px;margin-bottom:8px;font-size:12px;color:#f87171;min-height:16px;line-height:1.4";
-
-    const fallbackWrap = document.createElement("div");
-    fallbackWrap.style.cssText = "display:none;margin-top:8px;padding-top:10px;border-top:1px solid #1f2937";
-
-    const input = document.createElement("input");
-    input.type = "password";
-    input.placeholder = "أدخل رمز الطوارئ";
-    input.autocomplete = "off";
-    input.style.cssText =
-      "width:100%;box-sizing:border-box;padding:10px;border-radius:8px;border:1px solid #374151;background:#0f172a;color:#fff;font-size:14px;margin-bottom:8px;outline:none";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.textContent = "فتح بالرمز";
-    btn.style.cssText =
-      "width:100%;padding:9px;border:none;border-radius:8px;background:#334155;color:#fff;font-weight:bold;font-size:13px;cursor:pointer";
-
-    const toggleFallback = document.createElement("button");
-    toggleFallback.type = "button";
-    toggleFallback.textContent = "استخدام رمز الطوارئ (بدون بصمة)";
-    toggleFallback.style.cssText =
-      "background:none;border:none;color:#94a3b8;font-size:11.5px;cursor:pointer;text-decoration:underline;margin-top:4px";
-    toggleFallback.onclick = function () {
-      fallbackWrap.style.display = fallbackWrap.style.display === "none" ? "block" : "none";
-      if (fallbackWrap.style.display === "block") input.focus();
-    };
-
-    function unlock() {
-      sessionStorage.setItem(key, "1");
-      screen.remove();
-    }
-
-    function check() {
-      if (input.value === pass) {
-        unlock();
-      } else {
-        err.textContent = "رمز الطوارئ غير صحيح";
-        input.value = "";
-        input.focus();
-      }
-    }
-
-    async function runBiometric() {
-      err.textContent = "";
-      if (!window.isSecureContext) {
-        err.textContent = "⚠️ حساس البصمة الحقيقي يعمل فقط على رابط HTTPS أو localhost (وليس file:// أو http://).";
-        fallbackWrap.style.display = "block";
-        return;
-      }
-      if (!window.PublicKeyCredential || !navigator.credentials) {
-        err.textContent = "⚠️ هذا المتصفح لا يدعم WebAuthn للبصمة — استخدم رمز الطوارئ بالأسفل.";
-        fallbackWrap.style.display = "block";
-        return;
-      }
-      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
-        const hasPlatformBio = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
-        if (!hasPlatformBio) {
-          err.textContent = "⚠️ لم يتم تفعيل حساس بصمة/وجه على هذا الجهاز في إعدادات النظام.";
-          fallbackWrap.style.display = "block";
-          return;
-        }
-      }
-      try {
-        const savedId = localStorage.getItem(bioKey);
-        if (!savedId) {
-          bioBtn.textContent = "⏳ ضع إصبعك على حساس البصمة...";
-          const challenge = new Uint8Array(32);
-          crypto.getRandomValues(challenge);
-          const userId = new Uint8Array(16);
-          crypto.getRandomValues(userId);
-          const cred = await navigator.credentials.create({
-            publicKey: {
-              challenge: challenge,
-              rp: { name: "بوابة أبحاث البكالوريا 2027" },
-              user: { id: userId, name: "owner@jaafaria2027", displayName: "مالك الموقع" },
-              pubKeyCredParams: [
-                { type: "public-key", alg: -7 },
-                { type: "public-key", alg: -257 }
-              ],
-              authenticatorSelection: {
-                authenticatorAttachment: "platform",
-                residentKey: "discouraged",
-                requireResidentKey: false,
-                userVerification: "required"
-              },
-              attestation: "none",
-              timeout: 60000
-            }
-          });
-          if (cred && cred.rawId) {
-            localStorage.setItem(bioKey, bufToB64(cred.rawId));
-            unlock();
-          }
-        } else {
-          bioBtn.textContent = "⏳ ضع إصبعك على حساس البصمة...";
-          const challenge = new Uint8Array(32);
-          crypto.getRandomValues(challenge);
-          const assertion = await navigator.credentials.get({
-            publicKey: {
-              challenge: challenge,
-              allowCredentials: [
-                { id: b64ToBuf(savedId), type: "public-key", transports: ["internal"] }
-              ],
-              userVerification: "required",
-              timeout: 60000
-            },
-            mediation: "optional"
-          });
-          if (assertion) unlock();
-        }
-      } catch (e) {
-        bioBtn.textContent = localStorage.getItem(bioKey) ? "👆 المس البصمة لفتح الموقع" : "👆 تسجيل بصمة اليد وفتح الموقع";
-        if (e && e.name === "NotAllowedError") {
-          err.textContent = "تم إلغاء البصمة أو لم تتطابق — اضغط الزر وجرّب البصمة مرة أخرى.";
-        } else {
-          err.textContent = "⚠️ تعذر الوصول لحساس البصمة (" + (e && e.name ? e.name : "خطأ") + ") — افتح برمز الطوارئ بالأسفل.";
-          fallbackWrap.style.display = "block";
-        }
-      }
-    }
-
-    bioBtn.onclick = runBiometric;
-    btn.onclick = check;
-    input.onkeydown = function (e) {
-      if (e.key === "Enter") check();
-    };
-
-    fallbackWrap.appendChild(input);
-    fallbackWrap.appendChild(btn);
-
-    card.appendChild(bioIcon);
-    card.appendChild(title);
-    card.appendChild(subtitle);
-    card.appendChild(bioBtn);
-    card.appendChild(err);
-    card.appendChild(toggleFallback);
-    card.appendChild(fallbackWrap);
-    screen.appendChild(card);
-
-    function mount() {
-      if (!document.body.contains(screen)) {
-        document.body.appendChild(screen);
-      }
-    }
-
-    if (document.body) {
-      mount();
-    } else {
-      document.addEventListener("DOMContentLoaded", mount);
-    }
-  })();
-</script>
-<!-- END: RORO12 DELIVERY LOCK SCRIPT -->
 <script>
 function toggleHomeSectionCard(bodyId, arrowId) {
     const b = document.getElementById(bodyId);

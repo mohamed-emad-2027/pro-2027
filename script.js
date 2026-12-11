@@ -6231,9 +6231,23 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                         od[i+3] = 255;
                     }
                 } else if (cvMode === "night") {
-                    for (let i = 0; i < d.length; i += 4) {
-                        const l = Math.min(255, (0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2]) * 1.75);
-                        od[i] = l * 0.15; od[i+1] = l; od[i+2] = l * 0.25; od[i+3] = 255;
+                    const n = w * h;
+                    const lums = new Float32Array(n);
+                    let maxL = 10;
+                    for (let i = 0, p = 0; i < d.length; i += 4, p++) {
+                        const l = 0.299 * d[i] + 0.587 * d[i+1] + 0.114 * d[i+2];
+                        lums[p] = l;
+                        if (l > maxL) maxL = l;
+                    }
+                    const autoGain = Math.min(18, 235 / maxL);
+                    for (let p = 0; p < n; p++) {
+                        const norm = Math.min(1, (lums[p] * autoGain) / 255);
+                        const boosted = Math.pow(norm, 0.42) * 255;
+                        const idx = p * 4;
+                        od[idx] = boosted * 0.16;
+                        od[idx+1] = boosted;
+                        od[idx+2] = boosted * 0.26;
+                        od[idx+3] = 255;
                     }
                 } else {
                     const gray = new Float32Array(w * h);
@@ -6719,6 +6733,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 <div><strong>24</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
+            <div id="jDrawerLiveHw" style="font-family:monospace;font-size:.69rem;color:#38bdf8;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:6px 8px;margin-top:6px;text-align:center;"></div>
             <input type="search" id="jDrawerSearch" placeholder="🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input, #0f172a);color:var(--text-main, #f8fafc);font-family:inherit;font-size:.78rem;margin:6px 0;">
 
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
@@ -6765,17 +6780,17 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="j-opt-btn" id="jTechQuantum">⚛️ الحاسوب الكمي</button>
                     <button type="button" class="j-opt-btn" id="jTechRobotics">🦾 الذراع الروبوتية</button>
                     <button type="button" class="j-opt-btn" id="jTechSilicon">🔋 ترانزستور 2nm</button>
-                    <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
-                    <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
+                    <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح 300mm</button>
+                    <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحافة vs السحابة (اختبار حي)</button>
                     <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
                     <button type="button" class="j-opt-btn" id="jTechZeroOne">🔌 لغة 0 و 1</button>
-                    <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
+                    <button type="button" class="j-opt-btn" id="jTechNeural">🧠 الخلية العصبية Perceptron</button>
                     <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية CPU</button>
-                    <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
-                    <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
+                    <button type="button" class="j-opt-btn" id="jTechVision">👁️ مرشحات CNN للصور</button>
+                    <button type="button" class="j-opt-btn" id="jTechInternet">🌐 فحص الشبكة GeoIP/DNS</button>
                     <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
                     <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات عالمية</button>
-                    <button type="button" class="j-opt-btn" id="jTechMega2">🏛️ المختبر 3D</button>
+                    <button type="button" class="j-opt-btn" id="jTechMega2">🧠 مختبر CNN 3D</button>
                 </div>
             </div>
 
@@ -6889,7 +6904,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jTechQuantum").addEventListener("click", () => { closeDrawer(); openDevToolModal("quantumGateLab"); });
         drawer.querySelector("#jTechRobotics").addEventListener("click", () => { closeDrawer(); openDevToolModal("roboticsIkLab"); });
         drawer.querySelector("#jTechSilicon").addEventListener("click", () => { closeDrawer(); openDevToolModal("siliconTransistorLab"); });
-        drawer.querySelector("#jTechMega2").addEventListener("click", () => { closeDrawer(); if (typeof window.openMegaTechLab === "function") window.openMegaTechLab("pc"); });
+        drawer.querySelector("#jTechMega2").addEventListener("click", () => { closeDrawer(); if (typeof window.openMegaTechLab === "function") window.openMegaTechLab("cnn"); });
         drawer.querySelector("#jTechPc").addEventListener("click", () => { closeDrawer(); openDevToolModal("pcBuilder"); });
         drawer.querySelector("#jTechZeroOne").addEventListener("click", () => { closeDrawer(); openDevToolModal("zeroOneLab"); });
         drawer.querySelector("#jTechDomains").addEventListener("click", () => { closeDrawer(); openDevToolModal("techDomains"); });
@@ -9782,3 +9797,126 @@ window.startSmartVoiceTour = async function () {
     setDrawerOpen(false);
     window.stopSmartVoiceTour();
 };
+
+
+// ============== 14. شريط القياس الحي + لوحة الأوامر الشاملة (v84 Command Center) ==============
+(function () {
+    function getRealGpuLabel() {
+        try {
+            const c = document.createElement("canvas");
+            const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+            if (!gl) return "WebGL";
+            const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            const raw = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+            return String(raw || "GPU").replace(/ANGLE \(|, Direct3D.*|\)/g, "").slice(0, 26);
+        } catch (_) { return "GPU"; }
+    }
+
+    async function initLivePlatformTelemetry() {
+        const hwEl = document.getElementById("telHardware");
+        const issEl = document.getElementById("telIss");
+        const pingEl = document.getElementById("telPing");
+        const drawerHw = document.getElementById("jDrawerLiveHw");
+        const cores = navigator.hardwareConcurrency || "?";
+        const ram = navigator.deviceMemory ? navigator.deviceMemory + "GB" : "Protected";
+        const gpu = getRealGpuLabel();
+
+        if (hwEl) hwEl.textContent = `⚙️ ${cores} Cores • ${ram} • 🎮 ${gpu}`;
+        if (drawerHw) drawerHw.textContent = `💻 ${cores} Cores | 🎮 ${gpu} | ${navigator.onLine ? "🟢 متصل" : "🔴 أوفلاين"}`;
+
+        try {
+            const t0 = performance.now();
+            await fetch("https://dns.google/resolve?name=google.com&type=A", { cache: "no-store" });
+            const rtt = Math.round(performance.now() - t0);
+            if (pingEl) pingEl.textContent = `🌐 السحابة: ${rtt} ms`;
+        } catch (_) {
+            if (pingEl) pingEl.textContent = "🌐 السحابة: وضع محلي";
+        }
+
+        try {
+            const res = await fetch("https://api.wheretheiss.at/v1/satellites/25544");
+            const d = await res.json();
+            if (issEl && d && typeof d.latitude === "number") {
+                issEl.textContent = `🛰️ ISS: ${d.latitude.toFixed(2)}°, ${d.longitude.toFixed(2)}° (${Math.round(d.velocity).toLocaleString()} km/h)`;
+            }
+        } catch (_) {
+            if (issEl) issEl.textContent = "🛰️ ISS: افتح المختبر 3D";
+        }
+    }
+
+    const COMMAND_ITEMS = [
+        { title: "🌍 مدار محطة الفضاء ISS 3D + فيديو NASA الحي", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("issEarth3dLab") },
+        { title: "👁️ كاميرا الذكاء الاصطناعي الحية (Sobel + Thermal)", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("liveCamVisionLab") },
+        { title: "🛡️ فحص كرت الشاشة WebGL GPU + التوقيع ECDSA P-256", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("cyberGpuLab") },
+        { title: "⚛️ مصادم الهدرونات CERN 3D + فيديو تصادم فعلي", cat: "مختبرات الذروة 3D", run: () => openDevToolModal("cernParticleLab") },
+        { title: "🏛️ المختبر الفائق الشامل (3D + Labs)", cat: "مركز القيادة", run: () => typeof openMegaTechLab === "function" && openMegaTechLab("pc") },
+        { title: "🔊 مختبر الصوت والميكروفون FFT (Web Audio)", cat: "التجارب الفائقة", run: () => openDevToolModal("audioWaveLab") },
+        { title: "🔐 مختبر التشفير SHA-256 و AES-GCM 256-bit", cat: "التجارب الفائقة", run: () => openDevToolModal("cryptoHashLab") },
+        { title: "🔦 مختبر البصريات والليزر والألياف الضوئية", cat: "التجارب الفائقة", run: () => openDevToolModal("opticsLaserLab") },
+        { title: "📶 مختبر إشارات 5G والرادار وفقد المسار", cat: "التجارب الفائقة", run: () => openDevToolModal("rf5gRadarLab") },
+        { title: "🪐 مختبر الجاذبية والمدارات الفلكية (Verlet)", cat: "التجارب الفائقة", run: () => openDevToolModal("gravityOrbitLab") },
+        { title: "🏭 مصنع الشرائح السيليكونية 300mm + فيديو التصنيع + EUV", cat: "الهاردوير", run: () => openDevToolModal("chipFab") },
+        { title: "🌍 مجالات التكنولوجيا الحقيقية (فيديو 480p + صور HD)", cat: "التكنولوجيا", run: () => openDevToolModal("techDomains") },
+        { title: "⚛️ مختبر الحاسوب الكمي والبوابات", cat: "التكنولوجيا", run: () => openDevToolModal("quantumGateLab") },
+        { title: "🦾 مختبر الذراع الروبوتية (Inverse Kinematics)", cat: "التكنولوجيا", run: () => openDevToolModal("roboticsIkLab") },
+        { title: "🔋 مختبر ترانزستور السيليكون 2nm", cat: "الهاردوير", run: () => openDevToolModal("siliconTransistorLab") },
+        { title: "🖥️ تجميع الكيسة الحقيقية", cat: "الهاردوير", run: () => openDevToolModal("pcBuilder") },
+        { title: "📡 مختبر الحوسبة الطرفية vs السحابية الحقيقي", cat: "الشبكات", run: () => openDevToolModal("edgeCloud") },
+        { title: "🌐 مختبر الإنترنت والأقمار والـ GeoIP الحقيقي", cat: "الشبكات", run: () => openDevToolModal("internetLab") },
+        { title: "🐍 محرر بايثون الحقيقي (Pyodide + NumPy)", cat: "البرمجة", run: () => openDevToolModal("pythonEditor") },
+        { title: "🗄️ محرر SQL الحقيقي (SQLite WebAssembly)", cat: "البرمجة", run: () => openDevToolModal("sqlEditor") },
+        { title: "🧬 تدريب الشبكة العصبية (Backpropagation)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("nnPlaygroundLab") },
+        { title: "🤖 المساعد الذكي (Cloud AI Gemini 2.5)", cat: "الذكاء الاصطناعي", run: () => typeof toggleChatBot === "function" && toggleChatBot() }
+    ];
+
+    window.openCommandPalette = function () {
+        let pal = document.getElementById("proCommandPalette");
+        if (!pal) {
+            pal = document.createElement("div");
+            pal.id = "proCommandPalette";
+            pal.className = "modal-overlay";
+            pal.innerHTML = `
+                <div class="modal-box" style="max-width:640px;padding:18px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                        <strong style="font-size:.95rem;color:#38bdf8;">⚡ لوحة الأوامر السريعة — الوصول الفوري لكل مختبرات المنصة</strong>
+                        <button type="button" class="modal-close" style="position:static;" id="cmdCloseBtn">✕</button>
+                    </div>
+                    <input type="search" id="cmdSearchInp" placeholder="ابحث عن أي مختبر: فضاء، كاميرا، شرائح، تشفير، بايثون، كمي، 5G..." style="width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid #38bdf8;background:#020617;color:#f8fafc;font-family:inherit;font-size:.9rem;outline:none;margin-bottom:10px;">
+                    <div id="cmdList" style="max-height:340px;overflow-y:auto;display:grid;gap:6px;"></div>
+                </div>
+            `;
+            pal.addEventListener("click", (e) => { if (e.target === pal) pal.classList.remove("open"); });
+            document.body.appendChild(pal);
+            pal.querySelector("#cmdCloseBtn").onclick = () => pal.classList.remove("open");
+            pal.querySelector("#cmdSearchInp").oninput = (e) => renderCmdList(e.target.value);
+        }
+        function renderCmdList(q) {
+            const list = document.getElementById("cmdList");
+            if (!list) return;
+            const term = (q || "").trim().toLowerCase();
+            const matched = COMMAND_ITEMS.filter(it => !term || it.title.toLowerCase().includes(term) || it.cat.toLowerCase().includes(term));
+            list.innerHTML = "";
+            matched.forEach(it => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.style.cssText = "display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 12px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer;text-align:right;";
+                btn.innerHTML = `<span>${it.title}</span><span style="font-size:.7rem;color:#38bdf8;background:rgba(56,189,248,0.12);padding:3px 8px;border-radius:999px;">${it.cat}</span>`;
+                btn.onclick = () => { pal.classList.remove("open"); it.run(); };
+                list.appendChild(btn);
+            });
+        }
+        renderCmdList("");
+        pal.classList.add("open");
+        setTimeout(() => document.getElementById("cmdSearchInp")?.focus(), 80);
+    };
+
+    document.addEventListener("keydown", (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            window.openCommandPalette();
+        }
+    });
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLivePlatformTelemetry);
+    else setTimeout(initLivePlatformTelemetry, 350);
+})();
