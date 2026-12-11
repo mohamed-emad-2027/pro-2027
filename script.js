@@ -9920,3 +9920,88 @@ window.startSmartVoiceTour = async function () {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initLivePlatformTelemetry);
     else setTimeout(initLivePlatformTelemetry, 350);
 })();
+
+
+// ============== 15. بطاقة مواصفات جهاز الزائر التلقائية (v86 Real Hardware Detection) ==============
+(function () {
+    function detectOsAndBrowser() {
+        const ua = navigator.userAgent || "";
+        let os = "نظام غير معروف";
+        if (/Android/i.test(ua)) os = "Android";
+        else if (/iPhone|iPad|iPod/i.test(ua)) os = "iOS / iPadOS";
+        else if (/Windows NT/i.test(ua)) os = "Windows";
+        else if (/Mac OS X/i.test(ua)) os = "macOS";
+        else if (/Linux/i.test(ua)) os = "Linux";
+
+        let br = "متصفح ويب";
+        if (/Edg\//i.test(ua)) br = "Microsoft Edge";
+        else if (/OPR\//i.test(ua)) br = "Opera";
+        else if (/Chrome\//i.test(ua)) br = "Google Chrome";
+        else if (/Firefox\//i.test(ua)) br = "Mozilla Firefox";
+        else if (/Safari\//i.test(ua)) br = "Apple Safari";
+        return { os, br };
+    }
+
+    function getGpuFull() {
+        try {
+            const c = document.createElement("canvas");
+            const gl = c.getContext("webgl") || c.getContext("experimental-webgl");
+            if (!gl) return "WebGL غير مدعوم";
+            const dbg = gl.getExtension("WEBGL_debug_renderer_info");
+            return String(dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+        } catch (_) { return "غير متاح"; }
+    }
+
+    window.showVisitorDeviceSpecsCard = async function (forceShow) {
+        if (!forceShow && sessionStorage.getItem("pro_visitor_specs_shown") === "1") return;
+        sessionStorage.setItem("pro_visitor_specs_shown", "1");
+
+        const existing = document.getElementById("proVisitorSpecsToast");
+        if (existing) existing.remove();
+
+        const { os, br } = detectOsAndBrowser();
+        const cores = navigator.hardwareConcurrency || "غير محدد";
+        const ram = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "محمي من المتصفح";
+        const gpu = getGpuFull();
+        const scr = `${window.screen.width}×${window.screen.height} (${window.devicePixelRatio || 1}x)`;
+        const touch = (navigator.maxTouchPoints > 0) ? `شاشة لمس (${navigator.maxTouchPoints} نقاط)` : "ماوس ولوحة مفاتيح";
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        const netTxt = conn ? `${(conn.effectiveType || "net").toUpperCase()} • ${conn.downlink || "?"} Mbps` : (navigator.onLine ? "متصل" : "غير متصل");
+
+        let batTxt = "غير متاح على هذا المتصفح";
+        if (typeof navigator.getBattery === "function") {
+            try {
+                const bat = await navigator.getBattery();
+                batTxt = `${Math.round(bat.level * 100)}% ${bat.charging ? "⚡ يشحن" : "🔋 على البطارية"}`;
+            } catch (_) {}
+        }
+
+        const box = document.createElement("div");
+        box.id = "proVisitorSpecsToast";
+        box.style.cssText = "position:fixed;bottom:18px;left:18px;z-index:99990;width:min(360px,calc(100vw - 36px));background:rgba(15,23,42,0.94);backdrop-filter:blur(14px);border:1.5px solid #38bdf8;border-radius:16px;padding:12px 14px;color:#f8fafc;box-shadow:0 16px 40px rgba(0,0,0,0.55);font-family:inherit;direction:rtl;pointer-events:none;transition:opacity .45s ease,transform .45s ease;";
+        box.innerHTML = `
+            <div style="margin-bottom:6px;">
+                <strong style="color:#38bdf8;font-size:.84rem;">💻 مواصفات جهازك المتصل بالمنصة</strong>
+            </div>
+            <div style="font-family:monospace;font-size:.72rem;line-height:1.65;color:#e2e8f0;background:#020617;padding:8px 10px;border-radius:10px;border:1px solid #1e293b;">
+                <div>📱 <b>النظام والمتصفح:</b> <span style="color:#fbbf24;">${os} • ${br}</span></div>
+                <div>⚙️ <b>المعالج (CPU):</b> <span style="color:#38bdf8;">${cores} أنوية</span> | 🧠 <b>RAM:</b> <span style="color:#34d399;">${ram}</span></div>
+                <div>🎮 <b>كرت الشاشة:</b> <span style="color:#c084fc;">${gpu}</span></div>
+                <div>🖥️ <b>الشاشة:</b> ${scr} • ${touch}</div>
+                <div>🔋 <b>البطارية:</b> ${batTxt} | 🌐 ${netTxt}</div>
+                <div>🕒 <b>المنطقة الزمنية:</b> ${tz}</div>
+            </div>
+        `;
+        document.body.appendChild(box);
+        setTimeout(() => {
+            box.style.opacity = "0";
+            box.style.transform = "translateY(14px)";
+            setTimeout(() => box.remove(), 450);
+        }, 5000);
+    };
+
+    window.addEventListener("load", () => {
+        setTimeout(() => window.showVisitorDeviceSpecsCard(false), 1600);
+    });
+})();
