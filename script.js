@@ -2836,7 +2836,7 @@ function selectReviewKeyword(kwKey, btn) {
             modal.id = "proDevToolModal";
             modal.className = "modal-overlay";
             modal.innerHTML = `
-                <div class="modal-box" style="max-width:760px;">
+                <div class="modal-box" style="max-width:1060px;">
                     <div style="display:flex;gap:6px;align-items:center;position:absolute;top:14px;left:14px;">
                         <button type="button" class="modal-close" style="position:static;" onclick="document.querySelector('#proDevToolModal .modal-box').classList.toggle('pro-ide-full')" title="ملء الشاشة" aria-label="تكبير">⛶</button>
                         <button type="button" class="modal-close" style="position:static;" onclick="document.getElementById('proDevToolModal').classList.remove('open')" aria-label="إغلاق">✕</button>
@@ -3362,9 +3362,35 @@ for msg, actual in samples:
                 </style>
                 <div class="pc-ws-grid">
                     <div>
-                        <div id="pcRealStage" style="position:relative;width:100%;height:345px;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#1e293b;">
-                            <img src="https://images.unsplash.com/photo-1529961172671-d48e8280f846?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="كيسة كمبيوتر حقيقية مفتوحة" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;">
-                            <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.55), rgba(2,6,23,0.08));pointer-events:none;"></div>
+                        <div id="pcRealStage" style="position:relative;width:100%;height:375px;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:radial-gradient(circle at center,#1e3a5f 0%,#0f172a 100%);perspective:1000px;">
+                            <div id="pc3dTiltWrap" style="position:absolute;inset:0;transform-style:preserve-3d;transition:transform .12s ease-out;">
+                                <!-- Guaranteed Offline/Instant Vector Motherboard & Case Backdrop (Never Black!) -->
+                                <svg viewBox="0 0 640 380" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;">
+                                    <rect x="14" y="14" width="612" height="352" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                                    <rect x="75" y="28" width="380" height="275" rx="10" fill="#0f291e" stroke="#10b981" stroke-width="2"/>
+                                    <g stroke="#34d399" stroke-opacity="0.28" stroke-width="1.5" fill="none">
+                                        <path d="M120 95 H260 M120 115 H260 M280 95 V210 M160 170 H370 M160 225 H380"/>
+                                    </g>
+                                    <rect x="130" y="58" width="84" height="76" rx="6" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+                                    <text x="172" y="100" fill="#fde047" font-size="12" font-weight="bold" text-anchor="middle">CPU SOCKET</text>
+                                    <rect x="255" y="54" width="12" height="84" rx="2" fill="#475569" stroke="#38bdf8"/>
+                                    <rect x="273" y="54" width="12" height="84" rx="2" fill="#475569" stroke="#38bdf8"/>
+                                    <rect x="291" y="54" width="12" height="84" rx="2" fill="#475569" stroke="#38bdf8"/>
+                                    <rect x="135" y="156" width="115" height="22" rx="4" fill="#334155" stroke="#f59e0b"/>
+                                    <rect x="115" y="200" width="195" height="16" rx="3" fill="#0284c7" stroke="#7dd3fc"/>
+                                    <rect x="75" y="312" width="180" height="44" rx="6" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+                                    <circle cx="535" cy="95" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                                    <circle cx="535" cy="195" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                                    <circle cx="535" cy="295" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                                </svg>
+                                <!-- Real Open PC Photo Layer with Multi-URL Fallback -->
+                                <img src="https://xoticpc.com/cdn/shop/files/FXURTS0MAIN.png?v=1768576684"
+                                     onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='https://images.unsplash.com/photo-1529961172671-d48e8280f846?fm=jpg&q=80&w=1200&auto=format&fit=crop';}else{this.style.display='none';}"
+                                     alt="كيسة كمبيوتر حقيقية مفتوحة"
+                                     style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:linear-gradient(135deg,rgba(241,245,249,0.92),rgba(203,213,225,0.88));display:block;">
+                                <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.45), transparent 45%);pointer-events:none;"></div>
+                            </div>
+                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.85);color:#38bdf8;padding:4px 9px;border-radius:8px;font-size:.7rem;font-weight:800;z-index:5;">🧊 حرّك الماوس لتدوير الكيسة 3D • اضغط للتركيب</div>
                             <!-- Spinning Fan Indicators when Powered On -->
                             <div class="pc-fan-spin-badge" id="pcFan1" style="top:16%;left:23%;"><svg viewBox="0 0 24 24" width="28" height="28" fill="#38bdf8"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
                             <div class="pc-fan-spin-badge" id="pcFan2" style="top:34%;right:14%;"><svg viewBox="0 0 24 24" width="28" height="28" fill="#10b981"><path d="M12 2L14 10L22 12L14 14L12 22L10 14L2 12L10 10Z"/></svg></div>
@@ -3537,6 +3563,17 @@ for msg, actual in samples:
                 }
             };
             document.getElementById("pcStressBtn").onclick = () => { stressOn = !stressOn; renderCase(); };
+            const pcStg = document.getElementById("pcRealStage");
+            const pcTilt = document.getElementById("pc3dTiltWrap");
+            if (pcStg && pcTilt) {
+                pcStg.onpointermove = (e) => {
+                    const r = pcStg.getBoundingClientRect();
+                    const rx = ((e.clientY - r.top) / r.height - 0.5) * -14;
+                    const ry = ((e.clientX - r.left) / r.width - 0.5) * 18;
+                    pcTilt.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.02)`;
+                };
+                pcStg.onpointerleave = () => { pcTilt.style.transform = "rotateX(0deg) rotateY(0deg) scale(1)"; };
+            }
             renderCase();
         } else if (toolType === "chipFab") {
             tag.textContent = "🏭 مصنع أشباه الموصلات الحقيقي • صور واقعية + ليزر EUV";
@@ -3550,7 +3587,12 @@ for msg, actual in samples:
                 <div class="pc-ws-grid">
                     <div>
                         <div style="position:relative;height:300px;border-radius:16px;overflow:hidden;border:2px solid #fbbf24;background:#0f172a;">
-                            <img id="fabMainPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="رقاقة سيليكون حقيقية" style="width:100%;height:100%;object-fit:cover;display:block;transition:filter .4s;">
+                            <svg viewBox="0 0 400 300" style="position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle,#1e293b,#0f172a);">
+                                <circle cx="200" cy="150" r="115" fill="url(#wGrad)" stroke="#38bdf8" stroke-width="3"/>
+                                <defs><linearGradient id="wGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
+                                <g stroke="#e2e8f0" stroke-opacity="0.35" stroke-width="1"><path d="M110 80 H290 M110 115 H290 M110 150 H290 M110 185 H290 M110 220 H290 M130 60 V240 M165 50 V250 M200 40 V260 M235 50 V250 M270 60 V240"/></g>
+                            </svg>
+                            <img id="fabMainPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" onerror="this.style.display='none'" alt="رقاقة سيليكون حقيقية" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transition:filter .4s;">
                             <div id="fabTintOverlay" style="position:absolute;inset:0;background:rgba(2,6,23,0.18);pointer-events:none;transition:background .4s;"></div>
                             <div id="fabLaserBar" class="euv-laser-bar"></div>
                             <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.84);color:#fbbf24;padding:4px 9px;border-radius:8px;font-size:.72rem;font-weight:800;">🟡 Cleanroom Class-1 • صور حقيقية</div>
@@ -4603,7 +4645,7 @@ for msg, actual in samples:
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
 
-            <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);"><span>🏛️ المختبر العالمي الفائق (ملء الشاشة 3D)</span><span>🚀</span></button>
+            <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);"><span>🏛️ المختبر العالمي الفائق (صور حقيقية + 3D + اختبار)</span><span>🚀</span></button>
 
             <span class="j-opt-label">💻 المحررات البرمجية الكاملة</span>
             <div class="j-opt-grid">
@@ -6666,11 +6708,13 @@ document.addEventListener('keydown', (e) => {
                     </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;" id="megaTabs">
-                    <button type="button" data-mtab="pc" class="btn btn-primary" style="padding:7px 11px;font-size:.78rem;">🖥️ الكيسة الحقيقية</button>
-                    <button type="button" data-mtab="fab" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">🏭 تصنيع الشرائح</button>
-                    <button type="button" data-mtab="net" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">🌐 الإنترنت والفضاء</button>
-                    <button type="button" data-mtab="cnn" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#e2e8f0;border-color:#475569;">👁️ الرؤية CNN</button>
-                    <button type="button" data-mtab="guide" class="btn btn-outline" style="padding:7px 11px;font-size:.78rem;color:#fbbf24;border-color:#fbbf24;">📘 التعريفات وكيف تُصنع</button>
+                    <button type="button" data-mtab="pc" class="btn btn-primary" style="padding:7px 10px;font-size:.76rem;">🖥️ الكيسة والهاردوير</button>
+                    <button type="button" data-mtab="fab" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🏭 تصنيع الشرائح 2nm</button>
+                    <button type="button" data-mtab="net" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🌐 الإنترنت والفضاء</button>
+                    <button type="button" data-mtab="cnn" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">👁️ الرؤية الحاسوبية CNN</button>
+                    <button type="button" data-mtab="quantum" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#c084fc;border-color:#a855f7;">⚛️ الحاسوب الكمي</button>
+                    <button type="button" data-mtab="robotics" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#38bdf8;border-color:#0284c7;">🤖 الروبوتات الحركية</button>
+                    <button type="button" data-mtab="guide" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#fbbf24;border-color:#fbbf24;">📘 الموسوعة وكيف تُصنع</button>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;">
                     <button type="button" id="megaMuteBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fbbf24;cursor:pointer;font-size:.8rem;">🔊 الصوت</button>
@@ -6693,8 +6737,8 @@ document.addEventListener('keydown', (e) => {
                 const act = b.getAttribute("data-mtab") === tab;
                 b.className = act ? "btn btn-primary" : "btn btn-outline";
                 if (!act) {
-                    b.style.color = b.getAttribute("data-mtab") === "guide" ? "#fbbf24" : "#e2e8f0";
-                    b.style.borderColor = b.getAttribute("data-mtab") === "guide" ? "#fbbf24" : "#475569";
+                    const tb = b.getAttribute("data-mtab"); b.style.color = tb === "guide" ? "#fbbf24" : (tb === "quantum" ? "#c084fc" : (tb === "robotics" ? "#38bdf8" : "#e2e8f0"));
+                    b.style.borderColor = tb === "guide" ? "#fbbf24" : (tb === "quantum" ? "#a855f7" : (tb === "robotics" ? "#0284c7" : "#475569"));
                 } else {
                     b.style.color = ""; b.style.borderColor = "";
                 }
@@ -6704,8 +6748,19 @@ document.addEventListener('keydown', (e) => {
             if (tab === "pc") {
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.55fr 1fr;gap:14px;min-height:480px;" class="pc-ws-grid">
-                        <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#0b162c;min-height:440px;">
-                            <img src="https://images.unsplash.com/photo-1529961172671-d48e8280f846?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="كيسة كمبيوتر حقيقية مفتوحة" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.88) contrast(1.06);">
+                        <div id="mPc3dStage" style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:radial-gradient(circle at center,#1e3a5f 0%,#0f172a 100%);min-height:440px;perspective:1100px;">
+                            <svg viewBox="0 0 640 380" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;opacity:0.95;">
+                                <rect x="14" y="14" width="612" height="352" rx="16" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+                                <rect x="75" y="28" width="380" height="275" rx="10" fill="#0f291e" stroke="#10b981" stroke-width="2"/>
+                                <rect x="130" y="58" width="84" height="76" rx="6" fill="#334155" stroke="#fbbf24" stroke-width="2"/>
+                                <rect x="115" y="200" width="195" height="16" rx="3" fill="#0284c7" stroke="#7dd3fc"/>
+                                <circle cx="535" cy="95" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                                <circle cx="535" cy="195" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                                <circle cx="535" cy="295" r="42" fill="#0f172a" stroke="#38bdf8" stroke-width="3"/>
+                            </svg>
+                            <img id="mPcRealImg" src="https://xoticpc.com/cdn/shop/files/FXURTS0MAIN.png?v=1768576684"
+                                 onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='https://images.unsplash.com/photo-1529961172671-d48e8280f846?fm=jpg&q=80&w=1200&auto=format&fit=crop';}else{this.style.display='none';}"
+                                 alt="كيسة كمبيوتر حقيقية مفتوحة" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:linear-gradient(135deg,rgba(241,245,249,0.92),rgba(203,213,225,0.88));transition:transform .14s ease-out;">
                             <div id="mPcGlow" style="position:absolute;inset:0;pointer-events:none;transition:all .4s;background:radial-gradient(circle at 45% 45%, rgba(56,189,248,0), transparent 70%);"></div>
                             <div style="position:absolute;top:10px;right:10px;background:rgba(2,6,23,0.88);color:#38bdf8;padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:800;border:1px solid #0284c7;">🖥️ كيسة حقيقية — اضغط على أي نقطة داخل الكيسة للتركيب أو الفك</div>
                             <div id="megaPcTel" style="position:absolute;top:10px;left:10px;background:rgba(2,6,23,0.9);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.76rem;border:1px solid #334155;">⚡ 0W | 🌡️ 26°C | 🌀 0 RPM</div>
@@ -6716,6 +6771,7 @@ document.addEventListener('keydown', (e) => {
                                     <button type="button" id="mPcClearBtn" class="btn btn-outline" style="background:rgba(15,23,42,0.92);color:#f87171;border-color:#ef4444;font-size:.76rem;">🔧 فك الكل</button>
                                 </div>
                                 <div style="display:flex;gap:8px;">
+                                    <button type="button" id="mPcBench" class="btn btn-outline" style="display:none;background:#0c4a6e;color:#7dd3fc;border-color:#38bdf8;">📊 قياس الأداء Benchmark</button>
                                     <button type="button" id="mPcStress" class="btn btn-outline" style="display:none;background:#431407;color:#fdba74;border-color:#f97316;">🔥 اختبار ضغط AI</button>
                                     <button type="button" id="mPcPower" class="btn btn-primary" style="border:2px solid #fbbf24;">⏻ تشغيل الكيسة</button>
                                 </div>
@@ -6752,6 +6808,7 @@ document.addEventListener('keydown', (e) => {
                     if (temp >= 95 && on) { on = false; stress = false; megaBeep(260, 0.25, 2); msg = "🔥 THERMAL SHUTDOWN! فصل الجهاز لأنك نسيت المعجون الحراري!"; }
                     document.getElementById("mPcGlow").style.background = on ? (stress ? "radial-gradient(circle at 48% 50%, rgba(249,115,22,0.34), transparent 68%)" : "radial-gradient(circle at 48% 50%, rgba(16,185,129,0.28), transparent 68%)") : "radial-gradient(circle at 48% 50%, rgba(56,189,248,0), transparent 70%)";
                     document.getElementById("mPcStress").style.display = on ? "inline-block" : "none";
+                    document.getElementById("mPcBench").style.display = on ? "inline-block" : "none";
                     document.getElementById("mPcPower").textContent = on ? "🟢 إيقاف ⏻" : "⏻ تشغيل الكيسة";
 
                     // Render hotspots directly on the real PC photo
@@ -6810,12 +6867,30 @@ document.addEventListener('keydown', (e) => {
                     on = !on; if (!on) stress = false; megaBeep(on ? 920 : 400, 0.12, 1); sync();
                 };
                 document.getElementById("mPcStress").onclick = () => { stress = !stress; sync(); };
+                document.getElementById("mPcBench").onclick = () => {
+                    megaBeep(1040, 0.08, 2);
+                    sync("<span style='color:#38bdf8;'>[BENCHMARK 2027]</span> 🚀 تدفق البيانات: NVMe (7.4 GB/s) ← RAM (96 GB/s) ← CPU (5.7 GHz) ← RTX 4090 (142 AI Tokens/sec) • التقييم: <b>99.4% Ultra</b>");
+                };
+                const mStg = document.getElementById("mPc3dStage"), mImg = document.getElementById("mPcRealImg");
+                if (mStg && mImg) {
+                    mStg.onpointermove = (e) => {
+                        const r = mStg.getBoundingClientRect();
+                        const rx = ((e.clientY - r.top) / r.height - 0.5) * -12;
+                        const ry = ((e.clientX - r.left) / r.width - 0.5) * 16;
+                        mImg.style.transform = `perspective(1000px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) scale(1.03)`;
+                    };
+                    mStg.onpointerleave = () => { mImg.style.transform = "none"; };
+                }
                 sync();
             } else if (tab === "fab") {
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;min-height:470px;" class="pc-ws-grid">
                         <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #fbbf24;background:#0c192c;min-height:430px;">
-                            <img id="mFabPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="قرص سيليكون حقيقي" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:all .4s;">
+                            <svg viewBox="0 0 500 420" style="position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle,#1e293b,#0c192c);">
+                                <circle cx="250" cy="210" r="155" fill="#1d4ed8" fill-opacity="0.4" stroke="#fbbf24" stroke-width="3"/>
+                                <g stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"><path d="M120 120 H380 M120 165 H380 M120 210 H380 M120 255 H380 M120 300 H380 M160 80 V340 M205 65 V355 M250 60 V360 M295 65 V355 M340 80 V340"/></g>
+                            </svg>
+                            <img id="mFabPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" onerror="this.style.display='none'" alt="قرص سيليكون حقيقي" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:all .4s;">
                             <div id="mFabLaser" style="display:none;position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,transparent,#d946ef,#38bdf8,#d946ef,transparent);box-shadow:0 0 24px #d946ef;animation:megaLaserSweep 1.6s ease-in-out infinite;"></div>
                             <div style="position:absolute;top:10px;right:10px;display:flex;gap:6px;">
                                 <button type="button" id="mFabToggleImg" class="btn btn-outline" style="background:rgba(2,6,23,0.88);color:#fbbf24;border-color:#fbbf24;font-size:.74rem;">🔬 تبديل لصورة غرفة النظافة ZEISS EUV</button>
@@ -6927,8 +7002,223 @@ document.addEventListener('keydown', (e) => {
                 document.getElementById("mNetFiberBtn").onclick = () => runNetSim("fiber");
                 document.getElementById("mNetSatBtn").onclick = () => runNetSim("sat");
             } else if (tab === "cnn") {
-                overlay.style.display = "none";
-                openDevToolModal("visionAiLab");
+                body.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
+                        <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;">
+                            <div style="font-weight:900;color:#38bdf8;font-size:.92rem;">👁️ لوحة الرسم المباشر للشبكة العصبية الالتفافية (CNN 14×14)</div>
+                            <canvas id="mCnnDraw" width="252" height="252" style="background:#020617;border:2px solid #334155;border-radius:12px;cursor:crosshair;touch-action:none;"></canvas>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
+                                <button type="button" id="mCnnClear" class="btn btn-outline" style="color:#f87171;border-color:#ef4444;font-size:.78rem;">🗑️ مسح اللوحة</button>
+                                <button type="button" id="mCnnPreset7" class="btn btn-outline" style="color:#38bdf8;border-color:#38bdf8;font-size:.78rem;">7️⃣ رسم رقم 7</button>
+                                <button type="button" id="mCnnPresetX" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;font-size:.78rem;">❌ رسم حرف X</button>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🔬 طبقات الاستخلاص الحية (Convolution + MaxPool + Softmax)</div>
+                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
+                                <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
+                                    <canvas id="mCnnV" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                                    <div style="font-size:.68rem;color:#38bdf8;margin-top:4px;">حواف رأسية (Sobel V)</div>
+                                </div>
+                                <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
+                                    <canvas id="mCnnH" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                                    <div style="font-size:.68rem;color:#a855f7;margin-top:4px;">حواف أفقية (Sobel H)</div>
+                                </div>
+                                <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
+                                    <canvas id="mCnnP" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
+                                    <div style="font-size:.68rem;color:#34d399;margin-top:4px;">تجميع MaxPool 2×2</div>
+                                </div>
+                            </div>
+                            <div id="mCnnPred" style="background:#020617;border:1px solid #38bdf8;border-radius:12px;padding:10px;font-family:monospace;font-size:.78rem;color:#e2e8f0;line-height:1.6;">
+                                ارسم أي رقم أو شكل على اللوحة لمشاهدة المرشحات الرياضية ونسب التنبؤ الفورية!
+                            </div>
+                        </div>
+                    </div>
+                `;
+                const cv = document.getElementById("mCnnDraw"), ctx = cv.getContext("2d");
+                const grid = Array.from({ length: 14 }, () => Array(14).fill(0));
+                const runCnn = () => {
+                    ctx.fillStyle = "#020617"; ctx.fillRect(0, 0, 252, 252);
+                    for (let r = 0; r < 14; r++) for (let c = 0; c < 14; c++) {
+                        if (grid[r][c] > 0) {
+                            ctx.fillStyle = `rgba(56,189,248,${grid[r][c]})`;
+                            ctx.fillRect(c * 18 + 1, r * 18 + 1, 16, 16);
+                        } else {
+                            ctx.strokeStyle = "rgba(51,65,85,0.45)";
+                            ctx.strokeRect(c * 18, r * 18, 18, 18);
+                        }
+                    }
+                    const drawMap = (id, fn, col) => {
+                        const o = document.getElementById(id).getContext("2d");
+                        o.fillStyle = "#020617"; o.fillRect(0, 0, 70, 70);
+                        for (let r = 1; r < 13; r++) for (let c = 1; c < 13; c++) {
+                            const v = Math.min(1, Math.abs(fn(r, c)));
+                            if (v > 0.1) { o.fillStyle = col(v); o.fillRect((c - 1) * 5.8, (r - 1) * 5.8, 5.8, 5.8); }
+                        }
+                    };
+                    drawMap("mCnnV", (r, c) => (grid[r][c+1] - grid[r][c-1]), v => `rgba(56,189,248,${v})`);
+                    drawMap("mCnnH", (r, c) => (grid[r+1][c] - grid[r-1][c]), v => `rgba(168,85,247,${v})`);
+                    drawMap("mCnnP", (r, c) => Math.max(grid[r][c], grid[r][c+1], grid[r+1][c], grid[r+1][c+1]), v => `rgba(52,211,153,${v})`);
+                    const topSum = grid.slice(0, 4).flat().reduce((a,b)=>a+b, 0);
+                    const diagSum = grid.reduce((a,row,i)=>a+row[i]+row[13-i], 0);
+                    const midSum = grid.slice(5, 9).flat().reduce((a,b)=>a+b, 0);
+                    const isX = diagSum > 6 && topSum < 8;
+                    const is7 = topSum >= 5 && diagSum >= 4 && midSum < 10;
+                    const label = isX ? "حرف X" : (is7 ? "رقم 7" : (midSum > 8 ? "رقم 0 / 3" : "رقم 1"));
+                    document.getElementById("mCnnPred").innerHTML = `<b style="color:#34d399;">🧠 التصنيف المتوقع (Softmax): ${label}</b><br>• طاقة الحواف الأفقية العليا: ${topSum.toFixed(1)}<br>• طاقة الأقطار المتقاطعة: ${diagSum.toFixed(1)}<br>• إجمالي البكسلات النشطة: ${grid.flat().filter(v=>v>0).length} / 196`;
+                };
+                let drawing = false;
+                const paint = (e) => {
+                    const r = cv.getBoundingClientRect();
+                    const x = Math.floor(((e.clientX - r.left) / r.width) * 14);
+                    const y = Math.floor(((e.clientY - r.top) / r.height) * 14);
+                    if (x >= 0 && x < 14 && y >= 0 && y < 14) { grid[y][x] = 1; runCnn(); }
+                };
+                cv.onpointerdown = (e) => { drawing = true; paint(e); };
+                window.addEventListener("pointerup", () => { drawing = false; });
+                cv.onpointermove = (e) => { if (drawing) paint(e); };
+                document.getElementById("mCnnClear").onclick = () => { grid.forEach(r => r.fill(0)); runCnn(); };
+                document.getElementById("mCnnPreset7").onclick = () => { grid.forEach(r => r.fill(0)); for(let i=2;i<11;i++){ grid[2][i]=1; grid[i][12-Math.floor(i*0.7)]=1; } runCnn(); };
+                document.getElementById("mCnnPresetX").onclick = () => { grid.forEach(r => r.fill(0)); for(let i=2;i<12;i++){ grid[i][i]=1; grid[i][13-i]=1; } runCnn(); };
+                runCnn();
+            } else if (tab === "quantum") {
+                body.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
+                        <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #a855f7;background:#090d1a;min-height:420px;">
+                            <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" onerror="this.style.display='none'" alt="حاسوب كمي فائق التبريد" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;">
+                            <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;">
+                                <div style="font-size:.82rem;font-weight:900;color:#e9d5ff;background:rgba(15,23,42,0.85);padding:5px 12px;border-radius:999px;border:1px solid #a855f7;margin-bottom:14px;">❄️ تبريد فائق: 15 ملي كلفن (-273.135°C)</div>
+                                <svg id="qBlochSvg" viewBox="0 0 220 220" width="220" height="220" style="filter:drop-shadow(0 0 20px rgba(168,85,247,0.45));">
+                                    <circle cx="110" cy="110" r="88" fill="rgba(15,23,42,0.75)" stroke="#a855f7" stroke-width="2.5"/>
+                                    <ellipse cx="110" cy="110" rx="88" ry="26" fill="none" stroke="#38bdf8" stroke-dasharray="5 4" stroke-width="1.5"/>
+                                    <line x1="110" y1="22" x2="110" y2="198" stroke="#64748b" stroke-width="1.2"/>
+                                    <text x="110" y="16" fill="#34d399" font-size="13" font-weight="bold" text-anchor="middle">|0⟩</text>
+                                    <text x="110" y="216" fill="#f87171" font-size="13" font-weight="bold" text-anchor="middle">|1⟩</text>
+                                    <line id="qVecLine" x1="110" y1="110" x2="110" y2="28" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
+                                    <circle id="qVecTip" cx="110" cy="28" r="7" fill="#fbbf24"/>
+                                </svg>
+                                <div id="qStateTxt" style="margin-top:12px;font-family:monospace;font-size:.86rem;color:#fbbf24;background:rgba(2,6,23,0.9);padding:8px 14px;border-radius:10px;border:1px solid #a855f7;">الحالة الكمية: |ψ⟩ = 1.00|0⟩ + 0.00|1⟩</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
+                            <div style="font-weight:900;color:#c084fc;font-size:.94rem;">⚛️ بوابات الحوسبة الكمية (Quantum Gates)</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                <button type="button" id="qGateH" class="btn btn-primary">🌀 بوابة Hadamard (H)<br><small>تراكب 50% |0⟩ و 50% |1⟩</small></button>
+                                <button type="button" id="qGateX" class="btn btn-outline" style="color:#f8fafc;border-color:#a855f7;">🔄 بوابة Pauli-X (NOT)<br><small>قلب الحالة الكمية</small></button>
+                                <button type="button" id="qGateMeas" class="btn btn-outline" style="color:#34d399;border-color:#10b981;">📏 قياس الكيوبت (Measure)<br><small>انهيار الدالة الموجية</small></button>
+                                <button type="button" id="qGateReset" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;">↺ إعادة للحالة |0⟩</button>
+                            </div>
+                            <div id="qProbBars" style="background:#020617;padding:12px;border-radius:12px;border:1px solid #334155;font-size:.8rem;line-height:1.7;"></div>
+                            <div style="margin-top:auto;background:#1e293b;padding:10px;border-radius:12px;border:1px solid #a855f7;font-size:.76rem;line-height:1.55;color:#e2e8f0;">
+                                <b>📘 كيف يعمل الحاسوب الكمي؟</b><br>بينما يأخذ البت التقليدي قيمة 0 أو 1 فقط، يستخدم <b>الكيوبت (Qubit)</b> التراكب الكمي لتمثيل 0 و 1 معاً، مما يمكّن 300 كيوبت فقط من تمثيل حالات أكثر من ذرات الكون!
+                            </div>
+                        </div>
+                    </div>
+                `;
+                let theta = 0; // 0 => |0>, PI/2 => superposition, PI => |1>
+                const updateQ = (msg) => {
+                    const p0 = Math.pow(Math.cos(theta / 2), 2);
+                    const p1 = Math.pow(Math.sin(theta / 2), 2);
+                    const tipX = 110 + Math.sin(theta) * 80;
+                    const tipY = 110 - Math.cos(theta) * 80;
+                    document.getElementById("qVecLine").setAttribute("x2", tipX.toFixed(1));
+                    document.getElementById("qVecLine").setAttribute("y2", tipY.toFixed(1));
+                    document.getElementById("qVecTip").setAttribute("cx", tipX.toFixed(1));
+                    document.getElementById("qVecTip").setAttribute("cy", tipY.toFixed(1));
+                    document.getElementById("qStateTxt").textContent = msg || `الحالة الكمية: |ψ⟩ = ${Math.sqrt(p0).toFixed(2)}|0⟩ + ${Math.sqrt(p1).toFixed(2)}|1⟩`;
+                    document.getElementById("qProbBars").innerHTML = `
+                        <div>احتمال انهيار الحالة إلى <b>|0⟩</b>: <b style="color:#34d399;">${(p0*100).toFixed(0)}%</b></div>
+                        <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${p0*100}%;background:#34d399;"></div></div>
+                        <div>احتمال انهيار الحالة إلى <b>|1⟩</b>: <b style="color:#f87171;">${(p1*100).toFixed(0)}%</b></div>
+                        <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;"><div style="height:100%;width:${p1*100}%;background:#f87171;"></div></div>
+                    `;
+                };
+                document.getElementById("qGateH").onclick = () => { theta = Math.abs(theta - Math.PI / 2) < 0.05 ? 0 : Math.PI / 2; megaBeep(960, 0.08, 1); updateQ(); };
+                document.getElementById("qGateX").onclick = () => { theta = Math.PI - theta; megaBeep(760, 0.08, 1); updateQ(); };
+                document.getElementById("qGateMeas").onclick = () => {
+                    const p1 = Math.pow(Math.sin(theta / 2), 2);
+                    const collapsed = Math.random() < p1 ? 1 : 0;
+                    theta = collapsed ? Math.PI : 0;
+                    megaBeep(collapsed ? 520 : 1240, 0.1, 1);
+                    updateQ(`📏 تم القياس! انهارت الدالة الموجية إلى الحالة |${collapsed}⟩`);
+                };
+                document.getElementById("qGateReset").onclick = () => { theta = 0; megaBeep(880, 0.06, 1); updateQ(); };
+                updateQ();
+            } else if (tab === "robotics") {
+                body.innerHTML = `
+                    <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
+                        <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#0f172a;padding:12px;display:flex;flex-direction:column;">
+                            <div style="font-weight:900;color:#38bdf8;font-size:.86rem;margin-bottom:8px;">🦾 محاكي الذراع الروبوتية الذكية (Inverse Kinematics 2-DOF) — انقر أو اسحب لتحريك الذراع</div>
+                            <canvas id="mRoboCanvas" width="540" height="350" style="width:100%;height:340px;background:#020617;border-radius:12px;border:1px solid #334155;cursor:crosshair;touch-action:none;"></canvas>
+                            <div id="mRoboTel" style="margin-top:8px;font-family:monospace;font-size:.76rem;color:#34d399;text-align:center;">θ1 = 45° | θ2 = 62° | الهدف: (320, 140)</div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
+                            <img src="https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg" onerror="this.style.display='none'" alt="روبوت صناعي" style="width:100%;height:145px;object-fit:cover;border-radius:12px;border:1px solid #38bdf8;">
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🏭 كيف يعمل الذكاء الفيزيائي والروبوتات؟</div>
+                            <p style="font-size:.78rem;color:#cbd5e1;line-height:1.6;margin:0;">
+                                يحسب متحكم الروبوت (MCU + AI Vision) <b>الكينماتيكا العكسية (Inverse Kinematics)</b> لتحويل إحداثيات الهدف (X, Y) إلى زوايا دقيقة للمحركات المؤازرة (Servo Motors) بدقة 0.02 ملم في خطوط إنتاج السيارات والجراحة الدقيقة!
+                            </p>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
+                                <button type="button" id="mRoboAuto" class="btn btn-primary" style="flex:1;">🤖 تشغيل مسار لحام آلي</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                const rc = document.getElementById("mRoboCanvas"), rctx = rc.getContext("2d");
+                let tx = 360, ty = 140, autoMode = false;
+                const drawArm = () => {
+                    if (!document.getElementById("mRoboCanvas")) return;
+                    const bx = 270, by = 300, L1 = 125, L2 = 110;
+                    const dx = tx - bx, dy = ty - by;
+                    const d = Math.min(L1 + L2 - 2, Math.max(25, Math.hypot(dx, dy)));
+                    const a = Math.atan2(dy, dx);
+                    const cosB = (L1*L1 + d*d - L2*L2) / (2 * L1 * d);
+                    const b = Math.acos(Math.max(-1, Math.min(1, cosB)));
+                    const t1 = a - b;
+                    const jx = bx + L1 * Math.cos(t1), jy = by + L1 * Math.sin(t1);
+                    const ex = jx + L2 * Math.cos(t1 + Math.acos(Math.max(-1, Math.min(1, (L1*L1 + L2*L2 - d*d) / (2*L1*L2)))));
+                    const ey = jy + L2 * Math.sin(t1 + Math.acos(Math.max(-1, Math.min(1, (L1*L1 + L2*L2 - d*d) / (2*L1*L2)))));
+
+                    rctx.fillStyle = "#020617"; rctx.fillRect(0, 0, 540, 350);
+                    rctx.strokeStyle = "rgba(56,189,248,0.12)"; rctx.lineWidth = 1;
+                    for (let i = 0; i < 540; i += 30) { rctx.beginPath(); rctx.moveTo(i, 0); rctx.lineTo(i, 350); rctx.stroke(); }
+                    for (let j = 0; j < 350; j += 30) { rctx.beginPath(); rctx.moveTo(0, j); rctx.lineTo(540, j); rctx.stroke(); }
+
+                    rctx.fillStyle = "#475569"; rctx.fillRect(bx - 40, by, 80, 26);
+                    rctx.lineWidth = 14; rctx.lineCap = "round"; rctx.strokeStyle = "#f59e0b";
+                    rctx.beginPath(); rctx.moveTo(bx, by); rctx.lineTo(jx, jy); rctx.stroke();
+                    rctx.lineWidth = 10; rctx.strokeStyle = "#38bdf8";
+                    rctx.beginPath(); rctx.moveTo(jx, jy); rctx.lineTo(tx, ty); rctx.stroke();
+
+                    [[bx, by, "#fbbf24"], [jx, jy, "#38bdf8"], [tx, ty, "#10b981"]].forEach(([px, py, col]) => {
+                        rctx.fillStyle = col; rctx.beginPath(); rctx.arc(px, py, 9, 0, Math.PI * 2); rctx.fill();
+                    });
+                    document.getElementById("mRoboTel").textContent = `θ1 = ${(t1 * 180 / Math.PI).toFixed(1)}° | المسافة = ${d.toFixed(0)}px | الهدف: (${Math.round(tx)}, ${Math.round(ty)})`;
+                };
+                const setTgt = (e) => {
+                    const r = rc.getBoundingClientRect();
+                    tx = ((e.clientX - r.left) / r.width) * 540;
+                    ty = Math.min(290, ((e.clientY - r.top) / r.height) * 350);
+                    autoMode = false; drawArm();
+                };
+                let rDrag = false;
+                rc.onpointerdown = (e) => { rDrag = true; setTgt(e); };
+                window.addEventListener("pointerup", () => { rDrag = false; });
+                rc.onpointermove = (e) => { if (rDrag) setTgt(e); };
+                document.getElementById("mRoboAuto").onclick = () => {
+                    autoMode = !autoMode;
+                    let ang = 0;
+                    const step = () => {
+                        if (!autoMode || !document.getElementById("mRoboCanvas")) return;
+                        ang += 0.06;
+                        tx = 270 + Math.cos(ang) * 140;
+                        ty = 150 + Math.sin(ang * 2) * 55;
+                        drawArm();
+                        requestAnimationFrame(step);
+                    };
+                    if (autoMode) step();
+                };
+                drawArm();
             } else if (tab === "guide") {
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;">
