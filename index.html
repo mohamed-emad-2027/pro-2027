@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202769">
+    <link rel="stylesheet" href="style.css?v=202770">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -746,28 +746,7 @@
                     </ul>
                 </article>
 
-                <!-- اختبار الفهم السريع التفاعلي (ميزة مضافة) -->
-                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard" style="padding:14px 18px;">
-                    <div class="card-top" onclick="toggleHomeSectionCard('quickQuizWrap','quickQuizArrow')" style="justify-content: space-between; flex-wrap: wrap; cursor:pointer; margin-bottom:0;">
-                        <div style="display:flex; align-items:center; gap:12px;">
-                            <span class="icon-badge">🧠</span>
-                            <div>
-                                <h2 style="margin:0;">اختبار الفهم السريع (تحدي البكالوريا 2027)</h2>
-                                <p class="sim-desc" style="margin:0;">اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية</p>
-                            </div>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:8px;">
-                            <span id="quickQuizScore" class="role-pill">النتيجة: 0 / 4</span>
-                            <button type="button" class="reset-mini-btn" onclick="event.stopPropagation();resetQuickQuiz()">↺ إعادة المحاولة</button>
-                            <span id="quickQuizArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
-                        </div>
-                    </div>
-                    <div id="quickQuizWrap" style="display:none;margin-top:12px;">
-                        <div id="quickQuizBody" class="quick-quiz-grid"></div>
-                    </div>
-                </article>
-
-                <article class="glass-card span-2 references-card">
+                                <article class="glass-card span-2 references-card">
                     <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
                         <div style="display:flex; align-items:center; gap:12px;">
                             <span class="icon-badge">📚</span>
@@ -903,6 +882,27 @@
                         </div>
                     </div>
                 
+                    </div>
+                </article>
+
+                <!-- اختبار الفهم السريع التفاعلي (ميزة مضافة) -->
+                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('quickQuizWrap','quickQuizArrow')" style="justify-content: space-between; flex-wrap: wrap; cursor:pointer; margin-bottom:0;">
+                        <div style="display:flex; align-items:center; gap:12px;">
+                            <span class="icon-badge">🧠</span>
+                            <div>
+                                <h2 style="margin:0;">اختبار الفهم السريع (تحدي البكالوريا 2027)</h2>
+                                <p class="sim-desc" style="margin:0;">اختبر استيعابك للتسلسل الهيكلي ودور المبرمج في 4 أسئلة تفاعلية</p>
+                            </div>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <span id="quickQuizScore" class="role-pill">النتيجة: 0 / 4</span>
+                            <button type="button" class="reset-mini-btn" onclick="event.stopPropagation();resetQuickQuiz()">↺ إعادة المحاولة</button>
+                            <span id="quickQuizArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
+                        </div>
+                    </div>
+                    <div id="quickQuizWrap" style="display:none;margin-top:12px;">
+                        <div id="quickQuizBody" class="quick-quiz-grid"></div>
                     </div>
                 </article>
 
@@ -1156,7 +1156,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202769"></script>
+    <script src="script.js?v=202770"></script>
 
     <script>
     (function () {
