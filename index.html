@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202780">
+    <link rel="stylesheet" href="style.css?v=202781">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1156,7 +1156,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202780"></script>
+    <script src="script.js?v=202781"></script>
 
     <script>
     (function () {
@@ -1677,8 +1677,8 @@
     const subtitle = document.createElement("div");
     const hasBio = !!localStorage.getItem(bioKey);
     subtitle.textContent = hasBio
-      ? "استخدم بصمة الإصبع أو الوجه (Touch ID / Face ID) للدخول"
-      : "سجّل بصمة يدك أو وجهك مرة واحدة لفتح الموقع بها دائماً";
+      ? "استخدم حساس بصمة الإصبع أو الوجه على جهازك للدخول"
+      : "سجّل بصمة جهازك مباشرة (بدون حفظ كلمة مرور في المتصفح)";
     subtitle.style.cssText = "font-size:12px;color:#94a3b8;margin-bottom:14px;line-height:1.5";
 
     const bioBtn = document.createElement("button");
@@ -1733,15 +1733,28 @@
 
     async function runBiometric() {
       err.textContent = "";
-      if (!window.PublicKeyCredential || !navigator.credentials) {
-        err.textContent = "⚠️ بصمة المتصفح تتطلب HTTPS أو localhost — افتح برمز الطوارئ بالأسفل.";
+      if (!window.isSecureContext) {
+        err.textContent = "⚠️ حساس البصمة الحقيقي يعمل فقط على رابط HTTPS أو localhost (وليس file:// أو http://).";
         fallbackWrap.style.display = "block";
         return;
+      }
+      if (!window.PublicKeyCredential || !navigator.credentials) {
+        err.textContent = "⚠️ هذا المتصفح لا يدعم WebAuthn للبصمة — استخدم رمز الطوارئ بالأسفل.";
+        fallbackWrap.style.display = "block";
+        return;
+      }
+      if (typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+        const hasPlatformBio = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().catch(() => false);
+        if (!hasPlatformBio) {
+          err.textContent = "⚠️ لم يتم تفعيل حساس بصمة/وجه على هذا الجهاز في إعدادات النظام.";
+          fallbackWrap.style.display = "block";
+          return;
+        }
       }
       try {
         const savedId = localStorage.getItem(bioKey);
         if (!savedId) {
-          bioBtn.textContent = "⏳ جاري تسجيل البصمة...";
+          bioBtn.textContent = "⏳ ضع إصبعك على حساس البصمة...";
           const challenge = new Uint8Array(32);
           crypto.getRandomValues(challenge);
           const userId = new Uint8Array(16);
@@ -1757,8 +1770,11 @@
               ],
               authenticatorSelection: {
                 authenticatorAttachment: "platform",
+                residentKey: "discouraged",
+                requireResidentKey: false,
                 userVerification: "required"
               },
+              attestation: "none",
               timeout: 60000
             }
           });
@@ -1767,7 +1783,7 @@
             unlock();
           }
         } else {
-          bioBtn.textContent = "⏳ جاري التحقق من البصمة...";
+          bioBtn.textContent = "⏳ ضع إصبعك على حساس البصمة...";
           const challenge = new Uint8Array(32);
           crypto.getRandomValues(challenge);
           const assertion = await navigator.credentials.get({
@@ -1778,16 +1794,17 @@
               ],
               userVerification: "required",
               timeout: 60000
-            }
+            },
+            mediation: "optional"
           });
           if (assertion) unlock();
         }
       } catch (e) {
         bioBtn.textContent = localStorage.getItem(bioKey) ? "👆 المس البصمة لفتح الموقع" : "👆 تسجيل بصمة اليد وفتح الموقع";
         if (e && e.name === "NotAllowedError") {
-          err.textContent = "تم إلغاء التحقق أو لم تتطابق البصمة — حاول مجدداً.";
+          err.textContent = "تم إلغاء البصمة أو لم تتطابق — اضغط الزر وجرّب البصمة مرة أخرى.";
         } else {
-          err.textContent = "⚠️ تعذر تشغيل البصمة على هذا الجهاز/الرابط — استخدم رمز الطوارئ بالأسفل.";
+          err.textContent = "⚠️ تعذر الوصول لحساس البصمة (" + (e && e.name ? e.name : "خطأ") + ") — افتح برمز الطوارئ بالأسفل.";
           fallbackWrap.style.display = "block";
         }
       }
