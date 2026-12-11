@@ -3743,18 +3743,51 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             }
             renderCase();
         } else if (toolType === "chipFab") {
-            tag.textContent = "🏭 مصنع أشباه الموصلات الحقيقي • خريطة رقاقة 300mm + نسبة النجاح (Yield)";
-            title.textContent = "مختبر تصنيع الشرائح السيليكونية الحقيقي (Wafer Die Map + EUV Layer Stack)";
+            tag.textContent = "🏭 مصنع أشباه الموصلات الحقيقي • فيديو التصنيع + خريطة رقاقة 300mm + صور EUV";
+            title.textContent = "مختبر تصنيع الشرائح السيليكونية الحقيقي (فيديو التصنيع + Wafer Die Map + EUV)";
             body.innerHTML = `
                 <div class="pc-ws-grid">
                     <div>
-                        <div style="background:#020617;border-radius:16px;border:2px solid #fbbf24;padding:10px;text-align:center;">
+                        <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                            <button type="button" class="btn btn-primary" id="fabModeWafer" style="flex:1;font-size:.72rem;padding:6px 4px;">🟡 خريطة الرقاقة 300mm</button>
+                            <button type="button" class="btn btn-outline" id="fabModeVideo" style="flex:1;font-size:.72rem;padding:6px 4px;">🎬 فيديو تصنيع الشريحة</button>
+                            <button type="button" class="btn btn-outline" id="fabModePhoto" style="flex:1;font-size:.72rem;padding:6px 4px;">🖼️ صور مصنع ZEISS EUV</button>
+                        </div>
+                        <div id="fabWaferPanel" style="background:#020617;border-radius:16px;border:2px solid #fbbf24;padding:10px;text-align:center;">
                             <div style="display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:#fbbf24;font-weight:800;margin-bottom:6px;">
                                 <span>🟡 خريطة قرص السيليكون الحي (Wafer Die Map)</span>
                                 <span id="fabYieldBadge" style="color:#34d399;">Yield: --%</span>
                             </div>
                             <canvas id="fabWaferCanvas" width="290" height="290" style="max-width:100%;height:auto;border-radius:50%;background:#0f172a;border:1.5px solid #334155;"></canvas>
                             <div id="fabWaferMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
+                        </div>
+                        <div id="fabVideoPanel" style="display:none;background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:10px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:#38bdf8;font-weight:800;margin-bottom:6px;">
+                                <span id="fabVidLabel">🎬 فيديو: من السيليكون إلى الشريحة (480p VP9)</span>
+                                <button type="button" class="btn btn-outline" id="fabVidFilterBtn" style="font-size:.66rem;padding:3px 8px;">⚡ وضع ليزر EUV</button>
+                            </div>
+                            <video id="fabRealVideo" controls loop muted playsinline preload="metadata" style="width:100%;max-height:245px;border-radius:10px;background:#000;object-fit:cover;display:block;">
+                                <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/How_a_Computer_Works_-_from_silicon_to_apps.webm/How_a_Computer_Works_-_from_silicon_to_apps.webm.480p.vp9.webm" type="video/webm">
+                                <source src="https://commons.wikimedia.org/wiki/Special:FilePath/How_a_Computer_Works_-_from_silicon_to_apps.webm" type="video/webm">
+                            </video>
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
+                                <button type="button" class="btn btn-primary fab-vid-pick" data-idx="0" style="flex:1;font-size:.68rem;padding:5px 4px;">🎞️ من السيليكون للشريحة</button>
+                                <button type="button" class="btn btn-outline fab-vid-pick" data-idx="1" style="flex:1;font-size:.68rem;padding:5px 4px;">🔬 الطباعة الضوئية</button>
+                                <button type="button" class="btn btn-outline fab-vid-pick" data-idx="2" style="flex:1;font-size:.68rem;padding:5px 4px;">🧤 الغرفة النظيفة</button>
+                            </div>
+                        </div>
+                        <div id="fabPhotoPanel" style="display:none;background:#020617;border-radius:16px;border:2px solid #a855f7;padding:10px;">
+                            <div style="font-size:.74rem;color:#e879f9;font-weight:800;margin-bottom:6px;">🖼️ صور حقيقية لرقاقة السيليكون وماكينة ZEISS High-NA EUV</div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                <div style="background:#0f172a;border-radius:10px;overflow:hidden;border:1px solid #334155;">
+                                    <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="رقاقة السيليكون الحقيقية" loading="lazy" style="width:100%;height:140px;object-fit:cover;display:block;">
+                                    <div style="padding:5px;font-size:.68rem;color:#cbd5e1;text-align:center;">قرص السيليكون النقي (Silicon Wafer)</div>
+                                </div>
+                                <div style="background:#0f172a;border-radius:10px;overflow:hidden;border:1px solid #334155;">
+                                    <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ماكينة ZEISS EUV" loading="lazy" style="width:100%;height:140px;object-fit:cover;display:block;">
+                                    <div style="padding:5px;font-size:.68rem;color:#cbd5e1;text-align:center;">عدسات ZEISS High-NA EUV</div>
+                                </div>
+                            </div>
                         </div>
                         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
                             <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.7rem;padding:6px 4px;">1️⃣ تقطيع السيليكون</button>
@@ -3911,6 +3944,68 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             document.getElementById("fabDieInp").oninput = () => drawWafer(probeCount);
             document.getElementById("fabDefInp").oninput = () => drawWafer(probeCount);
             document.getElementById("fabReprobeBtn").onclick = () => { probeCount++; drawWafer(probeCount); renderStack(5); };
+            const fabVideos = [
+                {
+                    label: "🎬 فيديو: من السيليكون إلى الشريحة (480p VP9)",
+                    src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/How_a_Computer_Works_-_from_silicon_to_apps.webm/How_a_Computer_Works_-_from_silicon_to_apps.webm.480p.vp9.webm",
+                    fb: "https://commons.wikimedia.org/wiki/Special:FilePath/How_a_Computer_Works_-_from_silicon_to_apps.webm",
+                    type: "video/webm"
+                },
+                {
+                    label: "🔬 فيديو: الطباعة الضوئية النانوية (Lithography)",
+                    src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9a/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv.480p.vp9.webm",
+                    fb: "https://commons.wikimedia.org/wiki/Special:FilePath/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv",
+                    type: "video/ogg"
+                },
+                {
+                    label: "🧤 فيديو: الغرفة النظيفة فائقة التعقيم (Cleanroom)",
+                    src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/7/7a/OSIRIS-REx_Sample_Curation_Rehearsals_(SVS14388_-_JSC_OSIRIS-REx_Cleanroom_20230608_4K).webm/OSIRIS-REx_Sample_Curation_Rehearsals_(SVS14388_-_JSC_OSIRIS-REx_Cleanroom_20230608_4K).webm.480p.vp9.webm",
+                    fb: "https://commons.wikimedia.org/wiki/Special:FilePath/OSIRIS-REx_Sample_Curation_Rehearsals_(SVS14388_-_JSC_OSIRIS-REx_Cleanroom_20230608_4K).webm",
+                    type: "video/webm"
+                }
+            ];
+            let fabEuvFilter = false;
+            const setFabMode = (mode) => {
+                const wp = document.getElementById("fabWaferPanel");
+                const vp = document.getElementById("fabVideoPanel");
+                const pp = document.getElementById("fabPhotoPanel");
+                const vid = document.getElementById("fabRealVideo");
+                document.getElementById("fabModeWafer").className = mode === "wafer" ? "btn btn-primary" : "btn btn-outline";
+                document.getElementById("fabModeVideo").className = mode === "video" ? "btn btn-primary" : "btn btn-outline";
+                document.getElementById("fabModePhoto").className = mode === "photo" ? "btn btn-primary" : "btn btn-outline";
+                wp.style.display = mode === "wafer" ? "block" : "none";
+                vp.style.display = mode === "video" ? "block" : "none";
+                pp.style.display = mode === "photo" ? "block" : "none";
+                if (vid) {
+                    if (mode === "video") vid.play().catch(() => {});
+                    else vid.pause();
+                }
+            };
+            document.getElementById("fabModeWafer").onclick = () => setFabMode("wafer");
+            document.getElementById("fabModeVideo").onclick = () => setFabMode("video");
+            document.getElementById("fabModePhoto").onclick = () => setFabMode("photo");
+            document.getElementById("fabVidFilterBtn").onclick = () => {
+                fabEuvFilter = !fabEuvFilter;
+                const vid = document.getElementById("fabRealVideo");
+                const btn = document.getElementById("fabVidFilterBtn");
+                if (vid) vid.style.filter = fabEuvFilter ? "hue-rotate(225deg) contrast(1.25) saturate(1.5)" : "none";
+                if (btn) btn.className = fabEuvFilter ? "btn btn-primary" : "btn btn-outline";
+            };
+            body.querySelectorAll(".fab-vid-pick").forEach(btn => {
+                btn.onclick = () => {
+                    const idx = parseInt(btn.dataset.idx, 10);
+                    const item = fabVideos[idx];
+                    const vid = document.getElementById("fabRealVideo");
+                    const lbl = document.getElementById("fabVidLabel");
+                    body.querySelectorAll(".fab-vid-pick").forEach(b => b.className = b === btn ? "btn btn-primary fab-vid-pick" : "btn btn-outline fab-vid-pick");
+                    if (lbl) lbl.textContent = item.label;
+                    if (vid) {
+                        vid.innerHTML = `<source src="${item.src}" type="video/webm"><source src="${item.fb}" type="${item.type}">`;
+                        vid.load();
+                        vid.play().catch(() => {});
+                    }
+                };
+            });
             renderStack(1);
             drawWafer(0);
         } else if (toolType === "edgeCloud") {
