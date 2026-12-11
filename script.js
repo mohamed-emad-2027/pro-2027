@@ -5360,7 +5360,7 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jOptPdf">📄 ملف البحث</button>
                 <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
                 <button type="button" class="j-opt-btn" id="jOptGlossary">📖 قاموس AI</button>
-                <button type="button" class="j-opt-btn" id="jOptGuide">⚡ دليل المنصة</button>
+                <button type="button" class="j-opt-btn" id="jOptVoiceTour">🎙️ جولة صوتية كاملة</button>
             </div>
             <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;margin-top:6px;">
                 <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
@@ -5452,9 +5452,10 @@ for msg, actual in samples:
             }
         });
 
-        drawer.querySelector("#jOptGuide").addEventListener("click", () => {
+        const vtBtn = drawer.querySelector("#jOptVoiceTour");
+        if (vtBtn) vtBtn.addEventListener("click", () => {
             closeDrawer();
-            if (typeof window.openGuideModal === "function") window.openGuideModal();
+            if (typeof window.startSmartVoiceTour === "function") window.startSmartVoiceTour();
         });
 
         drawer.querySelector("#jOptPdf").addEventListener("click", () => {
@@ -8053,24 +8054,190 @@ window.switchUnifiedHub = function (tabId, btnEl) {
     else updateTel();
 })();
 
+window.stopSmartVoiceTour = function () {
+    window.__tourActive = false;
+    window.__tourRunId = (window.__tourRunId || 0) + 1;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    document.querySelectorAll('.smart-tour-highlight').forEach(el => {
+        el.style.outline = '';
+        el.style.boxShadow = '';
+        el.classList.remove('smart-tour-highlight');
+    });
+    const hud = document.getElementById('smartTourHud');
+    if (hud) hud.remove();
+};
+
 window.startSmartVoiceTour = async function () {
-    const steps = [
-        { id: "unifiedToolsHub", tab: "home", text: "مرحباً بكم في بوابة أبحاث البكالوريا ألفين سبعة وعشرين بمدرسة الجعفرية الثانوية المشتركة. هنا مركز الأدوات الموحد الذي يضم خمسة وثلاثين مختبراً وتقنية تفاعلية." },
-        { id: "hierarchyExplorerCard", tab: "home", text: "في هذا المستكشف التفاعلي نستعرض التسلسل الهيكلي من الذكاء الاصطناعي إلى التعلم الآلي ثم التعلم العميق وصولاً إلى الذكاء الاصطناعي التوليدي." },
-        { id: "codeLabCard", tab: "home", text: "وهنا مختبر مقارنة الكود الحي لتصنيف البريد المزعج بين البرمجة التقليدية والتعلم الآلي." }
-    ];
-    for (const s of steps) {
-        if (typeof window.switchTab === "function") window.switchTab(s.tab);
-        const el = document.getElementById(s.id);
-        if (el) {
-            el.scrollIntoView({ behavior: "smooth", block: "center" });
-            const prevOutline = el.style.outline;
-            el.style.outline = "3px solid #fbbf24";
-            if (typeof window.speakArabicText === "function") window.speakArabicText(s.text);
-            if (typeof showProToast === "function") showProToast("🎙️ " + s.text.slice(0, 68) + "...");
-            await new Promise(r => setTimeout(r, 4200));
-            el.style.outline = prevOutline;
+    window.stopSmartVoiceTour();
+    const runId = (window.__tourRunId = (window.__tourRunId || 0) + 1);
+    window.__tourActive = true;
+    let skipResolver = null;
+
+    const hud = document.createElement('div');
+    hud.id = 'smartTourHud';
+    hud.style.cssText = 'position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:100020;width:min(94vw,620px);background:rgba(15,23,42,0.96);color:#f8fafc;border:2px solid #fbbf24;border-radius:16px;padding:12px 14px;box-shadow:0 18px 45px rgba(0,0,0,0.6);backdrop-filter:blur(14px);display:grid;gap:8px;direction:rtl;';
+    hud.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span id="tourStepBadge" style="font-size:.78rem;font-weight:900;color:#fbbf24;">🎙️ جولة المنصة الذكية</span>
+            <div style="display:flex;gap:6px;">
+                <button type="button" id="tourNextBtn" style="padding:5px 11px;border-radius:9px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer;">⏭️ التالي</button>
+                <button type="button" id="tourStopBtn" style="padding:5px 11px;border-radius:9px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.76rem;font-weight:800;cursor:pointer;">⏹ إنهاء</button>
+            </div>
+        </div>
+        <div id="tourSubText" style="font-size:.84rem;line-height:1.65;color:#e2e8f0;">جاري بدء الجولة...</div>
+    `;
+    document.body.appendChild(hud);
+    document.getElementById('tourStopBtn').onclick = () => window.stopSmartVoiceTour();
+    document.getElementById('tourNextBtn').onclick = () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        if (skipResolver) { const fn = skipResolver; skipResolver = null; fn(); }
+    };
+
+    const speakAndWait = (text) => new Promise((resolve) => {
+        skipResolver = resolve;
+        const estMs = Math.max(4500, Math.min(18000, text.length * 72));
+        const fallbackTimer = setTimeout(() => {
+            if (skipResolver === resolve) { skipResolver = null; resolve(); }
+        }, estMs);
+
+        if ('speechSynthesis' in window) {
+            try {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'ar-EG';
+                u.rate = 1.02;
+                const voices = window.speechSynthesis.getVoices();
+                const arVoice = voices.find(v => /ar/i.test(v.lang));
+                if (arVoice) u.voice = arVoice;
+                u.onend = () => {
+                    clearTimeout(fallbackTimer);
+                    if (skipResolver === resolve) { skipResolver = null; resolve(); }
+                };
+                u.onerror = () => {
+                    clearTimeout(fallbackTimer);
+                    if (skipResolver === resolve) { skipResolver = null; resolve(); }
+                };
+                window.speechSynthesis.speak(u);
+                return;
+            } catch (_) {}
         }
+    });
+
+    const drawer = document.getElementById('jaafariaOptionalSidebar');
+    const backdrop = document.getElementById('jOptBackdrop');
+    const setDrawerOpen = (open) => {
+        if (!drawer) return;
+        drawer.classList.toggle('open', open);
+        if (backdrop) backdrop.classList.toggle('open', open);
+    };
+
+    const steps = [
+        {
+            title: '1/12 • الترحيب والشريط العلوي',
+            tab: 'home',
+            sel: '.hero',
+            text: 'أهلاً بكم في بوابة أبحاث البكالوريا ألفين سبعة وعشرين بمدرسة الجعفرية الثانوية المشتركة. في الشريط العلوي توجد أزرار التنقل بين الأقسام الخمسة، وزر تبديل الوضع الليلي والنهاري، وتكبير الخط، والترجمة الفورية للعربية والإنجليزية، والبحث السريع، وإعدادات المنصة.'
+        },
+        {
+            title: '2/12 • شريط Gemini الفوري والعرض السينمائي',
+            tab: 'home',
+            sel: '.gemini-spotlight-wrap',
+            text: 'هنا شريط الذكاء الاصطناعي الفوري، يمكنك كتابة أي سؤال أو التحدث بالمايكروفون ليرد عليك المساعد السحابي فوراً. وفوقه أزرار فتح ملف البحث وطباعته، وأزرار العرض التقديمي السينمائي المكون من اثنتي عشرة شريحة بالصوت.'
+        },
+        {
+            title: '3/12 • المقدمة والمنهجية وتكامل الفريق',
+            tab: 'home',
+            sel: '[data-home-group="intro"]',
+            text: 'في قسم الرئيسية نبدأ بمقدمة البحث وسؤال البحث الرئيس حول الفارق بين البرمجة التقليدية والتعلم الآلي، ثم المنهجية العلمية والأبعاد الأربعة للذكاء الاصطناعي وتكامل المحاور الخمسة.'
+        },
+        {
+            title: '4/12 • مركز الأدوات الموحد (35+ أداة)',
+            tab: 'home',
+            sel: '#unifiedToolsHub',
+            text: 'هذا هو مركز الأدوات والمختبرات الموحد، ويجمع أكثر من خمس وثلاثين أداة في أربعة تبويبات مرتبة: الذكاء والتفوق، مختبرات الهاردوير والتقنية، محررات عشر لغات برمجة، والمعامل والمصادر.'
+        },
+        {
+            title: '5/12 • المستكشف التفاعلي ومختبر الكود الحي',
+            tab: 'home',
+            sel: '#hierarchyExplorerCard',
+            text: 'في المستكشف التفاعلي تتنقل بين طبقات الذكاء الاصطناعي ثم التعلم الآلي ثم العميق وصولاً للتوليدي، وأسفله مختبر مقارنة الكود الحي لتصنيف البريد المزعج عملياً.'
+        },
+        {
+            title: '6/12 • أبحاث فريق العمل (5 محاور)',
+            tab: 'team',
+            sel: '#team',
+            text: 'ننتقل الآن إلى قسم أبحاث الفريق. كل بطاقة تمثل محوراً بحثياً مستقلاً لأحد أعضاء الفريق الخمسة، وعند الضغط على أي بطاقة يفتح لك البحث الكامل مع أدوات القراءة الصوتية والملخص.'
+        },
+        {
+            title: '7/12 • الإحصاءات التفاعلية والاستبيان الحي',
+            tab: 'analytics',
+            sel: '#analytics',
+            text: 'في قسم الإحصاءات تشاهد رسوماً بيانية حية لاستطلاع مئة طالب، ومقارنة الشعبة العلمية والأدبية، واستبياناً تفاعلياً يتحدث فوراً، ومحاكي التحقق من الهلوسة.'
+        },
+        {
+            title: '8/12 • الخلاصة والاختبار ولجنة التحكيم',
+            tab: 'conclusion',
+            sel: '#conclusion',
+            text: 'في قسم الخلاصة تجد التوصيات النهائية، والاختبار التفاعلي السريع، والمراجع العلمية الموثقة بروابطها، وبوابة لجنة التحكيم لإصدار شهادة الاعتماد.'
+        },
+        {
+            title: '9/12 • عن المنصة وفريق التطوير',
+            tab: 'about',
+            sel: '#about',
+            text: 'وفي تبويب عن المنصة تتعرف على قيادة الفريق وأعضائه بمدرسة الجعفرية الثانوية المشتركة بإدارة أبو حماد التعليمية.'
+        },
+        {
+            title: '10/12 • البطاقة الرقمية السريعة (QR Code)',
+            tab: 'home',
+            sel: '.qr-box',
+            text: 'هذه هي بطاقة الكيو آر كود السريعة. فائدتها أن أي زائر أو محكّم يوجّه كاميرا هاتفه إليها ليفتح ملف ملخص البحث الرسمي بصيغة بي دي إف فوراً على جهازه بدون كتابة أي رابط.'
+        },
+        {
+            title: '11/12 • القائمة الجانبية الذكية ومختبرات التكنولوجيا',
+            tab: 'home',
+            openDrawer: true,
+            sel: '#jaafariaOptionalSidebar',
+            text: 'نفتح الآن القائمة الجانبية الذكية. تحتوي على شريط بحث فوري للوصول لأي أداة، والمختبر الفائق ثلاثي الأبعاد، وستة عشر مختبراً للهاردوير مثل الكيسة الحقيقية والحاسوب الكمي والذراع الروبوتية وترانزستور اثنين نانومتر وتصنيع الشرائح، بالإضافة لعشر لغات برمجة، وبطاقات الاستذكار، وهندسة الأوامر، ومولد الشهادات.'
+        },
+        {
+            title: '12/12 • المساعد الذكي Cloud AI وختام الجولة',
+            tab: 'home',
+            openDrawer: false,
+            sel: '#aiChatFab, .chat-fab, #proAiFab',
+            text: 'وأخيراً زر المساعد الذكي السحابي في أسفل الشاشة، يجيب عن أي سؤال في المنهج أو البرمجة بالكتابة أو الصوت أو تحليل الصور. انتهت الجولة التعريفية، ونتمنى لكم تجربة ممتعة!'
+        }
+    ];
+
+    for (let i = 0; i < steps.length; i++) {
+        if (!window.__tourActive || window.__tourRunId !== runId) return;
+        const s = steps[i];
+        setDrawerOpen(Boolean(s.openDrawer));
+        if (s.tab && typeof window.switchTab === 'function') window.switchTab(s.tab);
+
+        document.querySelectorAll('.smart-tour-highlight').forEach(el => {
+            el.style.outline = '';
+            el.style.boxShadow = '';
+            el.classList.remove('smart-tour-highlight');
+        });
+
+        const el = s.sel ? document.querySelector(s.sel) : null;
+        if (el && !s.openDrawer) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('smart-tour-highlight');
+            el.style.outline = '3px solid #fbbf24';
+            el.style.boxShadow = '0 0 28px rgba(251, 191, 36, 0.38)';
+        }
+
+        const badgeEl = document.getElementById('tourStepBadge');
+        const subEl = document.getElementById('tourSubText');
+        if (badgeEl) badgeEl.textContent = '🎙️ ' + s.title;
+        if (subEl) subEl.textContent = s.text;
+
+        await speakAndWait(s.text);
+        if (!window.__tourActive || window.__tourRunId !== runId) return;
     }
-    if (typeof showProToast === "function") showProToast("✅ انتهت الجولة التعريفية! يمكنك الآن تجربة أي مختبر أو سؤال Cloud AI.");
+
+    setDrawerOpen(false);
+    window.stopSmartVoiceTour();
+    if (typeof showProToast === 'function') showProToast('✅ اكتملت الجولة التعريفية الكاملة للمنصة!');
 };
