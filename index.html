@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202757">
+    <link rel="stylesheet" href="style.css?v=202760">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -209,6 +209,7 @@
             </div>
 
             <div class="nav-actions">
+                <button type="button" class="action-icon-btn" onclick="openPlatformSearchModal()" title="بحث سريع (Ctrl+K)" aria-label="بحث سريع">🔍</button>
                 <button class="action-icon-btn" id="proLangToggleBtn" onclick="togglePlatformLanguage()" title="تبديل اللغة عربي / إنجليزي" aria-label="تبديل اللغة">🌐 EN</button>
                 <button class="action-icon-btn" onclick="openGlobalSettingsModal()" title="إعدادات المنصة العالمية 🌐" aria-label="الإعدادات العالمية">⚙️</button>
                 <button class="action-icon-btn presentation-btn" onclick="openPresentation()" title="وضع العرض التقديمي السينمائي" aria-label="وضع العرض التقديمي">🎬 عرض</button>
@@ -327,16 +328,30 @@
                                 <p style="margin:0;font-size:.8rem;color:var(--text-muted);">كل أدوات المنصة مرتبة في 4 أقسام مترابطة للوصول السريع</p>
                             </div>
                         </div>
-                        <button type="button" class="btn-primary" style="padding:7px 14px;font-size:.8rem;" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ فتح المختبر الفائق</button>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:.78rem;" onclick="if(typeof startSmartVoiceTour==='function')startSmartVoiceTour()">🎙️ جولة ذكية بالمنصة</button>
+                            <button type="button" class="btn-primary" style="padding:7px 14px;font-size:.8rem;" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ فتح المختبر الفائق</button>
+                        </div>
+                    </div>
+                    <div id="liveTelemetryBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;margin:8px 0 4px;border-radius:10px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.74rem;font-weight:700;color:var(--text-muted);">
+                        <span>🟢 Cloud AI: <b style="color:#34d399;">Gemini 2.5</b></span>
+                        <span>•</span>
+                        <span id="telNetStatus">🌐 الشبكة: متصل</span>
+                        <span>•</span>
+                        <span id="telWasmStatus">⚙️ محرك WebAssembly: جاهز</span>
+                        <span>•</span>
+                        <span>🔬 إجمالي الأدوات: <b style="color:var(--accent);">35+ أداة حية</b></span>
                     </div>
                     <div id="hubTabsBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin:10px 0 12px;">
-                        <button type="button" class="journey-step active" data-hub="ai" onclick="switchUnifiedHub('ai', this)">🤖 الذكاء والتفوق (4)</button>
-                        <button type="button" class="journey-step" data-hub="hw" onclick="switchUnifiedHub('hw', this)">🔬 الهاردوير والتقنية (12)</button>
+                        <button type="button" class="journey-step active" data-hub="ai" onclick="switchUnifiedHub('ai', this)">🤖 الذكاء والتفوق (6)</button>
+                        <button type="button" class="journey-step" data-hub="hw" onclick="switchUnifiedHub('hw', this)">🔬 الهاردوير والتقنية (15)</button>
                         <button type="button" class="journey-step" data-hub="code" onclick="switchUnifiedHub('code', this)">💻 لغات البرمجة (10)</button>
                         <button type="button" class="journey-step" data-hub="tools" onclick="switchUnifiedHub('tools', this)">🛠️ المعامل والمصادر (8)</button>
                     </div>
                     <div id="hubPanel_ai" class="hub-panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
                         <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 المساعد الذكي (Cloud AI)</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('nnPlaygroundLab')">🧬 تدريب الشبكة العصبية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('spamBattleLab')">🛡️ معركة If-Else vs ML</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('flashcardsLab')">🃏 بطاقات الاستذكار 3D</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('promptLab')">🧠 مختبر هندسة الأوامر</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('certificateLab')">🎓 شهادة البحث PDF</button>
@@ -344,6 +359,9 @@
                     <div id="hubPanel_hw" class="hub-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;">
                         <button type="button" class="fast-pill" onclick="openDevToolModal('pcBuilder')">🖥️ الكيسة الحقيقية</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('techDomains')">🌍 مجالات التقنية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('quantumGateLab')">⚛️ الحاسوب الكمي</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('roboticsIkLab')">🦾 الذراع الروبوتية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('siliconTransistorLab')">🔋 ترانزستور 2nm</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('chipFab')">🏭 تصنيع الشرائح</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('edgeCloud')">📡 الحوسبة الطرفية</button>
                         <button type="button" class="fast-pill" onclick="openDevToolModal('logicGates')">⚡ بوابات منطقية</button>
@@ -1105,7 +1123,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202757"></script>
+    <script src="script.js?v=202760"></script>
 
     <script>
     (function () {

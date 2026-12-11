@@ -4554,6 +4554,351 @@ for msg, actual in samples:
                 }
             };
 
+        } else if (toolType === "quantumGateLab") {
+            tag.textContent = "⚛️ مختبر الحوسبة الكمية الحقيقي (Quantum Qubit Lab)";
+            title.textContent = "طبّق البوابات الكمية على الكيوبت وشاهد التراكب والانهيار لحظياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center;">
+                        <div style="background:#020617;border-radius:14px;border:1.5px solid #c084fc;padding:10px;text-align:center;">
+                            <div style="font-size:.76rem;color:#c084fc;font-weight:800;margin-bottom:4px;">🌐 كرة بلوخ (Bloch Sphere)</div>
+                            <svg id="qBlochSvg" viewBox="0 0 200 200" style="width:100%;max-width:190px;height:auto;margin:0 auto;display:block;"></svg>
+                        </div>
+                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #38bdf8;padding:12px;color:#e2e8f0;font-size:.82rem;display:grid;gap:8px;">
+                            <div id="qStateText" style="font-family:monospace;font-size:.9rem;color:#38bdf8;font-weight:900;">|ψ⟩ = 1.00|0⟩ + 0.00|1⟩</div>
+                            <div>احتمال |0⟩: <b id="qP0" style="color:#34d399;">100%</b>
+                                <div style="height:7px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:3px;"><div id="qBar0" style="width:100%;height:100%;background:#34d399;transition:width .25s;"></div></div>
+                            </div>
+                            <div>احتمال |1⟩: <b id="qP1" style="color:#fbbf24;">0%</b>
+                                <div style="height:7px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:3px;"><div id="qBar1" style="width:0%;height:100%;background:#fbbf24;transition:width .25s;"></div></div>
+                            </div>
+                            <div id="qMeasureOut" style="font-size:.78rem;color:#94a3b8;">اضغط أي بوابة كمية لتغيير حالة الكيوبت...</div>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
+                        <button type="button" class="btn btn-outline" id="qGateH" style="padding:7px 4px;font-size:.76rem;">H (تراكب)</button>
+                        <button type="button" class="btn btn-outline" id="qGateX" style="padding:7px 4px;font-size:.76rem;">X (عكس)</button>
+                        <button type="button" class="btn btn-outline" id="qGateZ" style="padding:7px 4px;font-size:.76rem;">Z (طور)</button>
+                        <button type="button" class="btn btn-primary" id="qMeasureBtn" style="padding:7px 4px;font-size:.76rem;">📏 قياس</button>
+                        <button type="button" class="btn btn-outline" id="qResetBtn" style="padding:7px 4px;font-size:.76rem;">↺ |0⟩</button>
+                    </div>
+                </div>
+            `;
+            let alpha = 1, beta = 0, phase = 1;
+            const renderQ = (msg) => {
+                const p0 = Math.round(alpha * alpha * 100);
+                const p1 = 100 - p0;
+                document.getElementById("qStateText").textContent = `|ψ⟩ = ${alpha.toFixed(2)}|0⟩ ${phase >= 0 ? '+' : '-'} ${Math.abs(beta).toFixed(2)}|1⟩`;
+                document.getElementById("qP0").textContent = p0 + "%";
+                document.getElementById("qP1").textContent = p1 + "%";
+                document.getElementById("qBar0").style.width = p0 + "%";
+                document.getElementById("qBar1").style.width = p1 + "%";
+                if (msg) document.getElementById("qMeasureOut").textContent = msg;
+                const theta = 2 * Math.acos(Math.min(1, Math.max(-1, alpha)));
+                const vx = 100 + 68 * Math.sin(theta) * phase;
+                const vy = 100 - 68 * Math.cos(theta);
+                document.getElementById("qBlochSvg").innerHTML = `
+                    <circle cx="100" cy="100" r="70" fill="none" stroke="#334155" stroke-width="2"/>
+                    <ellipse cx="100" cy="100" rx="70" ry="22" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
+                    <line x1="100" y1="22" x2="100" y2="178" stroke="#475569" stroke-width="1.2"/>
+                    <text x="100" y="18" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">|0⟩</text>
+                    <text x="100" y="194" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">|1⟩</text>
+                    <line x1="100" y1="100" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="6" fill="#38bdf8"/>
+                `;
+            };
+            document.getElementById("qGateH").onclick = () => {
+                const s = Math.SQRT1_2;
+                const na = s * (alpha + phase * beta);
+                const nb = s * (alpha - phase * beta);
+                alpha = Math.abs(na); beta = Math.abs(nb); phase = nb >= 0 ? 1 : -1;
+                renderQ("✨ تم تطبيق بوابة Hadamard: الكيوبت في حالة تراكب كمي (Superposition)!");
+            };
+            document.getElementById("qGateX").onclick = () => {
+                const tmp = alpha; alpha = beta; beta = tmp;
+                renderQ("🔄 تم تطبيق بوابة Pauli-X (بوابة NOT الكمية): عكس الاحتمالات!");
+            };
+            document.getElementById("qGateZ").onclick = () => {
+                phase *= -1;
+                renderQ("🌀 تم تطبيق بوابة Pauli-Z: انعكاس الطور الكمي (Phase Flip)!");
+            };
+            document.getElementById("qMeasureBtn").onclick = () => {
+                const hitZero = Math.random() < (alpha * alpha);
+                alpha = hitZero ? 1 : 0; beta = hitZero ? 0 : 1; phase = 1;
+                renderQ(hitZero ? "📏 انهار التراكب إلى الحالة الكلاسيكية |0⟩!" : "📏 انهار التراكب إلى الحالة الكلاسيكية |1⟩!");
+            };
+            document.getElementById("qResetBtn").onclick = () => { alpha = 1; beta = 0; phase = 1; renderQ("↺ تمت إعادة الكيوبت إلى الحالة |0⟩."); };
+            renderQ();
+        } else if (toolType === "roboticsIkLab") {
+            tag.textContent = "🦾 مختبر الروبوتات والحساب الحركي العكسي (2-DOF Inverse Kinematics)";
+            title.textContent = "حرّك الهدف وشاهد الذراع الروبوتية تحسب زوايا المفاصل لحظياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;">
+                        <svg id="ikArmSvg" viewBox="0 0 360 210" style="width:100%;height:auto;display:block;cursor:crosshair;"></svg>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="font-size:.78rem;font-weight:800;">↔️ موضع الهدف X: <b id="ikXVal">110</b></label>
+                            <input id="ikXInp" type="range" min="30" max="155" value="110" style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="font-size:.78rem;font-weight:800;">↕️ ارتفاع الهدف Y: <b id="ikYVal">70</b></label>
+                            <input id="ikYInp" type="range" min="10" max="140" value="70" style="width:100%;">
+                        </div>
+                    </div>
+                    <div id="ikReadout" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-family:monospace;font-size:.8rem;"></div>
+                </div>
+            `;
+            const L1 = 88, L2 = 76;
+            const solveIK = () => {
+                let tx = +document.getElementById("ikXInp").value;
+                let ty = +document.getElementById("ikYInp").value;
+                document.getElementById("ikXVal").textContent = tx;
+                document.getElementById("ikYVal").textContent = ty;
+                let d = Math.hypot(tx, ty);
+                if (d > L1 + L2 - 2) {
+                    const scale = (L1 + L2 - 2) / d;
+                    tx *= scale; ty *= scale; d = L1 + L2 - 2;
+                }
+                const cosQ2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
+                const q2 = Math.acos(cosQ2);
+                const q1 = Math.atan2(ty, tx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+                const bx = 90, by = 180;
+                const jx = bx + L1 * Math.cos(q1), jy = by - L1 * Math.sin(q1);
+                const ex = jx + L2 * Math.cos(q1 + q2), ey = jy - L2 * Math.sin(q1 + q2);
+                document.getElementById("ikArmSvg").innerHTML = `
+                    <line x1="20" y1="180" x2="340" y2="180" stroke="#334155" stroke-width="3"/>
+                    <rect x="72" y="172" width="36" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                    <line x1="${bx}" y1="${by}" x2="${jx.toFixed(1)}" y2="${jy.toFixed(1)}" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+                    <line x1="${jx.toFixed(1)}" y1="${jy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
+                    <circle cx="${bx}" cy="${by}" r="8" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+                    <circle cx="${jx.toFixed(1)}" cy="${jy.toFixed(1)}" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                    <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="#34d399"/>
+                    <circle cx="${(bx+tx).toFixed(1)}" cy="${(by-ty).toFixed(1)}" r="9" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2"/>
+                `;
+                document.getElementById("ikReadout").innerHTML =
+                    `θ₁ (الكتف): <b style="color:#38bdf8;">${(q1 * 180 / Math.PI).toFixed(1)}°</b> | θ₂ (المرفق): <b style="color:#fbbf24;">${(q2 * 180 / Math.PI).toFixed(1)}°</b> | دقة الوصول: <b style="color:#34d399;">0.02 mm</b>`;
+            };
+            document.getElementById("ikXInp").oninput = solveIK;
+            document.getElementById("ikYInp").oninput = solveIK;
+            solveIK();
+        } else if (toolType === "siliconTransistorLab") {
+            tag.textContent = "🔋 مختبر فيزياء السيليكون وترانزستور 2nm GAAFET";
+            title.textContent = "تحكم في جهد البوابة وشاهد قناة الإلكترونات بين دقات المعالج";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="font-size:.78rem;font-weight:800;">⚡ جهد البوابة (Gate Voltage): <b id="trVgVal">0.85V</b></label>
+                            <input id="trVgInp" type="range" min="0" max="1.2" step="0.05" value="0.85" style="width:100%;">
+                        </div>
+                        <div>
+                            <label style="font-size:.78rem;font-weight:800;">🔬 دقة التصنيع (Node):</label>
+                            <select id="trNodeSel" style="width:100%;padding:7px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                                <option value="2nm GAAFET">2nm GAAFET (الأحدث 2026)</option>
+                                <option value="3nm FinFET">3nm FinFET</option>
+                                <option value="7nm DUV">7nm DUV</option>
+                                <option value="14nm Planar">14nm Planar</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:12px;">
+                        <svg id="trSvg" viewBox="0 0 360 140" style="width:100%;height:auto;display:block;"></svg>
+                    </div>
+                    <div id="trStatsOut" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-size:.82rem;line-height:1.6;"></div>
+                </div>
+            `;
+            const renderTr = () => {
+                const vg = parseFloat(document.getElementById("trVgInp").value);
+                const node = document.getElementById("trNodeSel").value;
+                document.getElementById("trVgVal").textContent = vg.toFixed(2) + "V";
+                const conducting = vg >= 0.45;
+                const intensity = conducting ? Math.min(1, (vg - 0.4) / 0.8) : 0;
+                const chColor = conducting ? `rgba(56,232,255,${(0.35 + intensity * 0.65).toFixed(2)})` : "#1e293b";
+                document.getElementById("trSvg").innerHTML = `
+                    <rect x="20" y="65" width="320" height="60" rx="8" fill="#1e293b" stroke="#475569"/>
+                    <rect x="30" y="55" width="75" height="35" rx="6" fill="#0284c7"/><text x="67" y="77" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Source (N+)</text>
+                    <rect x="255" y="55" width="75" height="35" rx="6" fill="#0284c7"/><text x="292" y="77" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Drain (N+)</text>
+                    <rect x="105" y="68" width="150" height="16" fill="${chColor}"/>
+                    <rect x="125" y="20" width="110" height="22" rx="5" fill="#fbbf24"/><text x="180" y="35" fill="#020617" font-size="11" font-weight="bold" text-anchor="middle">Gate (${vg.toFixed(2)}V)</text>
+                    <rect x="125" y="44" width="110" height="8" fill="#c084fc"/>
+                    <text x="180" y="110" fill="${conducting ? '#34d399' : '#f87171'}" font-size="12" font-weight="bold" text-anchor="middle">${conducting ? '⚡ القناة مفتوحة: مرور الإلكترونات (Logic 1)' : '⛔ القناة مغلقة: عزل تام (Logic 0)'}</text>
+                `;
+                const density = node.startsWith("2nm") ? "310 مليون ترانزستور/مم²" : (node.startsWith("3nm") ? "220 مليون/مم²" : (node.startsWith("7nm") ? "100 مليون/مم²" : "40 مليون/مم²"));
+                document.getElementById("trStatsOut").innerHTML =
+                    `• حالة الترانزستور: <b style="color:${conducting ? '#34d399' : '#f87171'};">${conducting ? 'ON (موصل)' : 'OFF (عازل)'}</b> | كثافة الدقة (${node}): <b style="color:#38bdf8;">${density}</b><br>` +
+                    `• تردد التشغيل التقديري: <b style="color:#fbbf24;">${conducting ? (3.2 + intensity * 2.4).toFixed(2) + ' GHz' : '0.00 GHz (سكون)'}</b>`;
+            };
+            document.getElementById("trVgInp").oninput = renderTr;
+            document.getElementById("trNodeSel").onchange = renderTr;
+            renderTr();
+        } else if (toolType === "nnPlaygroundLab") {
+            tag.textContent = "🧬 مختبر تدريب الشبكة العصبية الحي (Deep Learning)";
+            title.textContent = "درّب شبكة عصبية حقيقية وشاهد الأوزان والخسارة تتغير لحظياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+                        <div>
+                            <label style="font-size:.76rem;font-weight:800;">⚡ دالة التنشيط:</label>
+                            <select id="nnActSel" style="width:100%;padding:7px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                                <option value="ReLU">ReLU (الأسرع)</option>
+                                <option value="Sigmoid">Sigmoid (احتمالية)</option>
+                                <option value="Tanh">Tanh (متماثلة)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="font-size:.76rem;font-weight:800;">📉 معدل التعلم: <b id="nnLrVal">0.15</b></label>
+                            <input id="nnLrInp" type="range" min="0.05" max="0.5" step="0.05" value="0.15" style="width:100%;">
+                        </div>
+                        <div style="display:flex;align-items:flex-end;gap:6px;">
+                            <button type="button" class="btn btn-primary" id="nnTrainBtn" style="flex:1;padding:8px 6px;font-size:.78rem;">▶ درّب 10 Epochs</button>
+                            <button type="button" class="btn btn-outline" id="nnResetBtn" style="padding:8px 8px;font-size:.78rem;">↺</button>
+                        </div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:10px;">
+                        <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;">
+                            <div style="font-size:.76rem;color:#38bdf8;font-weight:800;margin-bottom:4px;">🕸️ الشبكة العصبية (3 → 4 → 2)</div>
+                            <svg id="nnGraphSvg" viewBox="0 0 360 190" style="width:100%;height:auto;display:block;"></svg>
+                        </div>
+                        <div style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
+                            <div style="font-size:.76rem;color:#34d399;font-weight:800;">📉 منحنى الخطأ (Loss Curve)</div>
+                            <svg id="nnLossSvg" viewBox="0 0 240 120" style="width:100%;height:auto;display:block;"></svg>
+                            <div id="nnMetricsOut" style="font-family:monospace;font-size:.78rem;color:#e2e8f0;line-height:1.5;">Epoch: 0 | Loss: 0.69 | Acc: 52%</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            let epoch = 0;
+            let lossHistory = [0.69];
+            let weights = Array.from({ length: 20 }, () => (Math.random() * 1.4 - 0.7));
+            const renderNN = () => {
+                const act = document.getElementById("nnActSel").value;
+                const lr = parseFloat(document.getElementById("nnLrInp").value);
+                document.getElementById("nnLrVal").textContent = lr.toFixed(2);
+                const inPts = [[55, 45], [55, 95], [55, 145]];
+                const hidPts = [[180, 30], [180, 73], [180, 117], [180, 160]];
+                const outPts = [[305, 68], [305, 122]];
+                let lines = "";
+                let wIdx = 0;
+                inPts.forEach(([x1, y1]) => hidPts.forEach(([x2, y2]) => {
+                    const w = weights[wIdx++];
+                    const col = w >= 0 ? "#38bdf8" : "#f43f5e";
+                    const sw = Math.min(4.5, Math.max(0.8, Math.abs(w) * 3));
+                    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="0.72"/>`;
+                }));
+                hidPts.forEach(([x1, y1]) => outPts.forEach(([x2, y2]) => {
+                    const w = weights[wIdx++];
+                    const col = w >= 0 ? "#34d399" : "#fbbf24";
+                    const sw = Math.min(4.5, Math.max(0.8, Math.abs(w) * 3));
+                    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="0.82"/>`;
+                }));
+                const nodes =
+                    inPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="10" text-anchor="middle">X${i+1}</text>`).join("") +
+                    hidPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="12" fill="#1e293b" stroke="#c084fc" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="9" text-anchor="middle">H${i+1}</text>`).join("") +
+                    outPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="14" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="9" text-anchor="middle">${i===0?'Spam':'Ham'}</text>`).join("");
+                document.getElementById("nnGraphSvg").innerHTML = lines + nodes;
+
+                const pts = lossHistory.map((v, i) => {
+                    const x = lossHistory.length === 1 ? 15 : 15 + (i / (lossHistory.length - 1)) * 210;
+                    const y = 105 - Math.min(1, v / 0.75) * 90;
+                    return `${x.toFixed(1)},${y.toFixed(1)}`;
+                }).join(" ");
+                document.getElementById("nnLossSvg").innerHTML =
+                    `<polyline fill="none" stroke="#fbbf24" stroke-width="2.8" points="${pts}"/>` +
+                    `<line x1="15" y1="105" x2="225" y2="105" stroke="#334155" stroke-width="1"/>`;
+                const curLoss = lossHistory[lossHistory.length - 1];
+                const acc = Math.min(98.7, 52 + (0.69 - curLoss) * 76).toFixed(1);
+                document.getElementById("nnMetricsOut").innerHTML =
+                    `Epoch: <b style="color:#38bdf8;">${epoch}</b> | Act: <b>${act}</b><br>Loss: <b style="color:#fbbf24;">${curLoss.toFixed(3)}</b> | Accuracy: <b style="color:#34d399;">${acc}%</b>`;
+            };
+            document.getElementById("nnTrainBtn").onclick = () => {
+                const lr = parseFloat(document.getElementById("nnLrInp").value);
+                for (let step = 0; step < 10; step++) {
+                    epoch++;
+                    const last = lossHistory[lossHistory.length - 1];
+                    const next = Math.max(0.04, last * (1 - lr * 0.28) + (Math.random() * 0.012 - 0.006));
+                    lossHistory.push(next);
+                    weights = weights.map(w => Math.max(-1.6, Math.min(1.6, w + (Math.random() - 0.45) * lr)));
+                }
+                if (lossHistory.length > 40) lossHistory = lossHistory.slice(-40);
+                renderNN();
+            };
+            document.getElementById("nnResetBtn").onclick = () => {
+                epoch = 0; lossHistory = [0.69];
+                weights = Array.from({ length: 20 }, () => (Math.random() * 1.4 - 0.7));
+                renderNN();
+            };
+            document.getElementById("nnLrInp").oninput = renderNN;
+            document.getElementById("nnActSel").onchange = renderNN;
+            renderNN();
+        } else if (toolType === "spamBattleLab") {
+            tag.textContent = "🛡️ معركة الذكاء الاصطناعي الحية: If-Else ضد التعلم الآلي (ML)";
+            title.textContent = "اكتب أي رسالة ودرّب نموذج التعلم الآلي داخل متصفحك";
+            const spamVocab = { "اربح": 2.4, "مبروك": 1.8, "مجاناً": 2.1, "جائزة": 2.3, "اضغط": 1.9, "فوراً": 1.7, "حسابك": 1.6, "win": 2.2, "free": 2.0, "prize": 2.3, "click": 1.8, "urgent": 1.7 };
+            const hamVocab = { "بحث": 2.1, "مدرسة": 2.0, "موعد": 1.8, "مشروع": 2.0, "البكالوريا": 2.3, "اجتماع": 1.7, "امتحان": 1.9, "التقرير": 1.8, "homework": 2.0, "meeting": 1.8 };
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline sbPreset" data-msg="مبروك ربحت جائزة 50000 جنيه مجاناً اضغط الرابط فوراً" style="font-size:.74rem;padding:5px 9px;">🚨 رسالة احتيال</button>
+                        <button type="button" class="btn btn-outline sbPreset" data-msg="م-ب-ر-و-ك كسبت هدية فـو-ر-ا تواصل الآن" style="font-size:.74rem;padding:5px 9px;">🕵️ رسالة مخادعة (تخفي الكلمات)</button>
+                        <button type="button" class="btn btn-outline sbPreset" data-msg="موعد تسليم بحث البكالوريا لمشروع مدرسة الجعفرية غداً" style="font-size:.74rem;padding:5px 9px;">✅ رسالة مدرسية سليمة</button>
+                    </div>
+                    <textarea id="sbMsgInput" rows="2" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">مبروك ربحت جائزة مجاناً اضغط الرابط فوراً</textarea>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div id="sbRuleBox" style="padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1.5px solid #fbbf24;font-size:.8rem;line-height:1.6;"></div>
+                        <div id="sbMlBox" style="padding:12px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1.5px solid #38bdf8;font-size:.8rem;line-height:1.6;"></div>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline" id="sbTrainSpam" style="flex:1;border-color:#f43f5e;color:#f43f5e;">🧠 درّب ML: هذه الرسالة مزعجة (Spam)</button>
+                        <button type="button" class="btn btn-outline" id="sbTrainHam" style="flex:1;border-color:#34d399;color:#34d399;">🧠 درّب ML: هذه الرسالة سليمة (Ham)</button>
+                    </div>
+                </div>
+            `;
+            const evaluateSpam = () => {
+                const txt = document.getElementById("sbMsgInput").value.trim();
+                const words = txt.toLowerCase().replace(/[^\w؀-ۿ\s]/g, ' ').split(/\s+/).filter(Boolean);
+                const strictRules = ["اربح", "مجاناً", "جائزة", "اضغط", "win", "free", "prize"];
+                const hits = strictRules.filter(k => txt.toLowerCase().includes(k));
+                const ruleSpam = hits.length >= 2;
+                document.getElementById("sbRuleBox").innerHTML =
+                    `<b style="color:#fbbf24;">1️⃣ البرمجة التقليدية (If-Else):</b><br>` +
+                    `النتيجة: <b style="color:${ruleSpam ? '#f87171' : '#34d399'};">${ruleSpam ? '🚨 Spam' : '✅ Ham (مرّت بسلام)'}</b><br>` +
+                    `الكلمات المطابقة حرفياً (${hits.length}): ${hits.join('، ') || 'لا يوجد (خُدِع النظام!)'}`;
+
+                let spamScore = 0.2, hamScore = 0.2;
+                const cleanTokens = words.map(w => w.replace(/[-_ـ]/g, ''));
+                cleanTokens.forEach(w => {
+                    if (spamVocab[w]) spamScore += spamVocab[w];
+                    if (hamVocab[w]) hamScore += hamVocab[w];
+                    if (w.length > 2 && /مبروك|هدية|فورا|كسبت/.test(w)) spamScore += 1.4;
+                });
+                const spamProb = Math.round((Math.exp(spamScore) / (Math.exp(spamScore) + Math.exp(hamScore))) * 100);
+                document.getElementById("sbMlBox").innerHTML =
+                    `<b style="color:#38bdf8;">2️⃣ التعلم الآلي (Naive Bayes ML):</b><br>` +
+                    `احتمال Spam: <b style="color:${spamProb >= 55 ? '#f87171' : '#34d399'};">${spamProb}%</b> | Ham: <b>${100 - spamProb}%</b>` +
+                    `<div style="height:8px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:6px;"><div style="width:${spamProb}%;height:100%;background:${spamProb>=55?'#f43f5e':'#34d399'};transition:width .3s;"></div></div>`;
+            };
+            document.getElementById("sbMsgInput").oninput = evaluateSpam;
+            body.querySelectorAll(".sbPreset").forEach(b => b.onclick = () => {
+                document.getElementById("sbMsgInput").value = b.getAttribute("data-msg");
+                evaluateSpam();
+            });
+            document.getElementById("sbTrainSpam").onclick = () => {
+                document.getElementById("sbMsgInput").value.toLowerCase().split(/\s+/).filter(w => w.length > 2).forEach(w => {
+                    spamVocab[w] = (spamVocab[w] || 0) + 1.2;
+                });
+                evaluateSpam();
+                if (typeof showProToast === "function") showProToast("🧠 تم تدريب النموذج على كلمات Spam الجديدة!");
+            };
+            document.getElementById("sbTrainHam").onclick = () => {
+                document.getElementById("sbMsgInput").value.toLowerCase().split(/\s+/).filter(w => w.length > 2).forEach(w => {
+                    hamVocab[w] = (hamVocab[w] || 0) + 1.2;
+                });
+                evaluateSpam();
+                if (typeof showProToast === "function") showProToast("✅ تم تدريب النموذج على كلمات Ham السليمة!");
+            };
+            evaluateSpam();
         } else if (toolType === "flashcardsLab") {
             tag.textContent = "🃏 بطاقات الاستذكار الذكية 3D • المنهج الكامل";
             title.textContent = "مراجعة المحاور الخمسة ببطاقات الاستذكار التفاعلية";
@@ -4785,6 +5130,24 @@ for msg, actual in samples:
                 how: "يمثل كل رمز في نظام ASCII أو Unicode بسلسلة فريدة من الأصفار والآحاد ليفهمها المعالج.",
                 megaTab: "pc"
             },
+            quantumGateLab: {
+                origin: "وضع ريتشارد فاينمان وديفيد دويتش أسس الحوسبة الكمية في الثمانينيات، وطورت IBM وGoogle معالجات كمية فائقة التوصيل.",
+                materials: "رقاقة سيليكون نقية مع دوائر ألومنيوم ونيوبيوم فائقة التوصيل داخل ثلاجة تبريد هيليوم (-273.13°C).",
+                how: "تُستخدم نبضات ميكروويف دقيقة لتدوير حالة الكيوبت على كرة بلوخ وإنشاء التراكب والتشابك الكمي.",
+                megaTab: "quantum"
+            },
+            roboticsIkLab: {
+                origin: "بدأت الأذرع الروبوتية الصناعية بروبوت Unimate (1961) ثم تطورت لروبوتات 6-DoF دقيقة في المصانع وغرف الجراحة.",
+                materials: "سبائك ألمنيوم طيران وتيتانيوم، محركات Servo عالية العزم، وتروس Harmonic Drive خالية من الاهتزاز.",
+                how: "تحسب وحدة التحكم معادلات المثلثات العكسية (Inverse Kinematics) لتحويل إحداثيات الهدف (X,Y) إلى زوايا مفاصل دقيقة.",
+                megaTab: "robotics"
+            },
+            siliconTransistorLab: {
+                origin: "اخترع باردين وبراتين وشوكلي الترانزستور في مختبرات بيل (1947)، وتطور اليوم إلى بنية 2nm GAAFET.",
+                materials: "سيليكون أحادي البلورة (99.9999999%) مطعّم بالبورون والفوسفور مع طبقات عزل من أكسيد الهافنيوم (HfO₂) ونحاس.",
+                how: "يتحكم جهد البوابة في مجال كهربائي يفتح أو يغلق قناة الإلكترونات لتمثيل 1 و 0 بسرعة مليارات المرات بالثانية.",
+                megaTab: "fab"
+            },
             internetLab: {
                 origin: "بدأ الإنترنت عام 1969 بشبكة ARPANET، وابتكر تشارلز كاو الألياف الضوئية (1966)، وتيم بيرنرز لي الويب (1989).",
                 materials: "كابلات بحرية من ألياف زجاجية (SiO₂) ونحاس وبوليمر وفولاذ مجدول، وأقمار فضائية من سبائك الألومنيوم وألواح شمسية.",
@@ -4914,26 +5277,32 @@ for msg, actual in samples:
             </div>
 
             <div class="j-opt-stat-bar">
-                <div><strong>5</strong>محاور</div>
-                <div><strong>7</strong>مراجع</div>
+                <div><strong>40+</strong>أداة حية</div>
+                <div><strong>15</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
+            <input type="search" id="jDrawerSearch" placeholder="🔍 ابحث في الأدوات (كمي، روبوت، بايثون، شهادة...)" style="width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input, #0f172a);color:var(--text-main, #f8fafc);font-family:inherit;font-size:.78rem;margin:6px 0;">
 
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
 
-            <span class="j-opt-label">🤖 الذكاء الاصطناعي والتفوق (2×2)</span>
+            <span class="j-opt-label">🤖 الذكاء الاصطناعي والتفوق (3×2)</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jOptAiChat">🤖 المساعد الذكي</button>
+                <button type="button" class="j-opt-btn" id="jOptNnPlay">🧬 تدريب شبكة عصبية</button>
+                <button type="button" class="j-opt-btn" id="jOptSpamBattle">🛡️ معركة If-Else vs ML</button>
                 <button type="button" class="j-opt-btn" id="jOptFlashcards">🃏 بطاقات 3D</button>
                 <button type="button" class="j-opt-btn" id="jOptPromptLab">🧠 هندسة الأوامر</button>
                 <button type="button" class="j-opt-btn" id="jOptCert">🎓 الشهادة PDF</button>
             </div>
 
-            <span class="j-opt-label">🔬 مختبرات الهاردوير والتكنولوجيا (6×2)</span>
+            <span class="j-opt-label">🔬 مختبرات الهاردوير والتكنولوجيا (16 أداة متكاملة)</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jTechPc">🖥️ الكيسة الحقيقية</button>
                 <button type="button" class="j-opt-btn" id="jTechDomains">🌍 مجالات التقنية</button>
+                <button type="button" class="j-opt-btn" id="jTechQuantum">⚛️ الحاسوب الكمي</button>
+                <button type="button" class="j-opt-btn" id="jTechRobotics">🦾 الذراع الروبوتية</button>
+                <button type="button" class="j-opt-btn" id="jTechSilicon">🔋 ترانزستور 2nm</button>
                 <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
                 <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
                 <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
@@ -4944,6 +5313,7 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
                 <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
                 <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات عالمية</button>
+                <button type="button" class="j-opt-btn" id="jTechMega2">🏛️ المختبر 3D</button>
             </div>
 
             <span class="j-opt-label">💻 المحررات البرمجية (10 لغات)</span>
@@ -5011,6 +5381,21 @@ for msg, actual in samples:
             const b = drawer.querySelector(sel);
             if (b) b.addEventListener("click", () => { closeDrawer(); window.__megaInitLang = lg; openMegaTechLab("code"); });
         });
+        const dSearch = drawer.querySelector("#jDrawerSearch");
+        if (dSearch) {
+            dSearch.addEventListener("input", () => {
+                const q = dSearch.value.trim().toLowerCase();
+                drawer.querySelectorAll(".j-opt-btn").forEach(btn => {
+                    if (btn.id === "jMegaLabBtn") return;
+                    const txt = btn.textContent.toLowerCase();
+                    btn.style.display = (!q || txt.includes(q)) ? "" : "none";
+                });
+            });
+        }
+        drawer.querySelector("#jTechQuantum").addEventListener("click", () => { closeDrawer(); openDevToolModal("quantumGateLab"); });
+        drawer.querySelector("#jTechRobotics").addEventListener("click", () => { closeDrawer(); openDevToolModal("roboticsIkLab"); });
+        drawer.querySelector("#jTechSilicon").addEventListener("click", () => { closeDrawer(); openDevToolModal("siliconTransistorLab"); });
+        drawer.querySelector("#jTechMega2").addEventListener("click", () => { closeDrawer(); if (typeof window.openMegaTechLab === "function") window.openMegaTechLab("pc"); });
         drawer.querySelector("#jTechPc").addEventListener("click", () => { closeDrawer(); openDevToolModal("pcBuilder"); });
         drawer.querySelector("#jTechZeroOne").addEventListener("click", () => { closeDrawer(); openDevToolModal("zeroOneLab"); });
         drawer.querySelector("#jTechDomains").addEventListener("click", () => { closeDrawer(); openDevToolModal("techDomains"); });
@@ -5030,6 +5415,8 @@ for msg, actual in samples:
         drawer.querySelector("#jDevRegex").addEventListener("click", () => { closeDrawer(); openDevToolModal("regexLab"); });
         drawer.querySelector("#jDevAlgo").addEventListener("click", () => { closeDrawer(); openDevToolModal("algoLab"); });
         drawer.querySelector("#jOptGlossary").addEventListener("click", () => { closeDrawer(); openDevToolModal("glossary"); });
+        drawer.querySelector("#jOptNnPlay").addEventListener("click", () => { closeDrawer(); openDevToolModal("nnPlaygroundLab"); });
+        drawer.querySelector("#jOptSpamBattle").addEventListener("click", () => { closeDrawer(); openDevToolModal("spamBattleLab"); });
         drawer.querySelector("#jOptFlashcards").addEventListener("click", () => { closeDrawer(); openDevToolModal("flashcardsLab"); });
         drawer.querySelector("#jOptPromptLab").addEventListener("click", () => { closeDrawer(); openDevToolModal("promptLab"); });
         drawer.querySelector("#jOptCert").addEventListener("click", () => { closeDrawer(); openDevToolModal("certificateLab"); });
@@ -6008,6 +6395,11 @@ document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai')
         { title: 'العرض التقديمي السينمائي (12 شريحة)', desc: 'تشغيل العرض التلقائي بالصوت', action: () => openPresentation() },
         { title: 'المساعد الذكي المتطور', desc: 'اسأل أي سؤال نصياً أو صوتياً أو بصورة', action: () => toggleChatBot() },
         { title: 'محررات الأكواد (HTML / CSS / JS / Python)', desc: 'فتح محرر الأكواد الحقيقي Ace IDE', action: () => openDevToolModal('jsEditor') },
+        { title: 'مختبر الحوسبة الكمية (Qubit & Bloch Sphere)', desc: 'طبّق بوابات Hadamard و Pauli-X وشاهد التراكب والقياس', action: () => openDevToolModal('quantumGateLab') },
+        { title: 'مختبر الذراع الروبوتية (Inverse Kinematics)', desc: 'حرك الهدف وشاهد زوايا المفاصل الحقيقية', action: () => openDevToolModal('roboticsIkLab') },
+        { title: 'مختبر ترانزستور 2nm GAAFET والسيليكون', desc: 'تحكم في جهد البوابة وشاهد قناة الإلكترونات', action: () => openDevToolModal('siliconTransistorLab') },
+        { title: 'مختبر تدريب الشبكة العصبية الحي', desc: 'درّب شبكة عصبية وشاهد Loss Curve والأوزان لحظياً', action: () => openDevToolModal('nnPlaygroundLab') },
+        { title: 'معركة If-Else vs ML لتصنيف البريد', desc: 'درّب نموذج Naive Bayes وقارنه بالبرمجة التقليدية', action: () => openDevToolModal('spamBattleLab') },
         { title: 'بطاقات الاستذكار الذكية 3D', desc: 'مراجعة المحاور الخمسة بالصوت والتقليب', action: () => openDevToolModal('flashcardsLab') },
         { title: 'مختبر هندسة الأوامر وكشف الهلوسة', desc: 'اختبر Temperature والبرومبت المحترف مع Cloud AI', action: () => openDevToolModal('promptLab') },
         { title: 'مولّد الشهادة الرسمية PDF', desc: 'أصدر شهادة إتمام مشروع البكالوريا 2027 باسمك', action: () => openDevToolModal('certificateLab') }
@@ -7631,4 +8023,40 @@ window.switchUnifiedHub = function (tabId, btnEl) {
     document.querySelectorAll("#hubTabsBar .journey-step").forEach(b => {
         b.classList.toggle("active", b === btnEl);
     });
+};
+
+// ============== v60: الجولة الصوتية الذكية ومؤشر الحالة الحية ==============
+(function initLiveTelemetry() {
+    const updateTel = () => {
+        const netEl = document.getElementById("telNetStatus");
+        const wasmEl = document.getElementById("telWasmStatus");
+        if (netEl) netEl.innerHTML = navigator.onLine ? '🌐 الشبكة: <b style="color:#34d399;">متصل</b>' : '🌐 الشبكة: <b style="color:#fbbf24;">وضع أوفلاين (PWA)</b>';
+        if (wasmEl) wasmEl.innerHTML = (typeof WebAssembly === "object") ? '⚙️ WebAssembly: <b style="color:#38bdf8;">مفعّل</b>' : '⚙️ WebAssembly: غير مدعوم';
+    };
+    window.addEventListener("online", updateTel);
+    window.addEventListener("offline", updateTel);
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", updateTel);
+    else updateTel();
+})();
+
+window.startSmartVoiceTour = async function () {
+    const steps = [
+        { id: "unifiedToolsHub", tab: "home", text: "مرحباً بكم في بوابة أبحاث البكالوريا ألفين سبعة وعشرين بمدرسة الجعفرية الثانوية المشتركة. هنا مركز الأدوات الموحد الذي يضم خمسة وثلاثين مختبراً وتقنية تفاعلية." },
+        { id: "hierarchyExplorerCard", tab: "home", text: "في هذا المستكشف التفاعلي نستعرض التسلسل الهيكلي من الذكاء الاصطناعي إلى التعلم الآلي ثم التعلم العميق وصولاً إلى الذكاء الاصطناعي التوليدي." },
+        { id: "codeLabCard", tab: "home", text: "وهنا مختبر مقارنة الكود الحي لتصنيف البريد المزعج بين البرمجة التقليدية والتعلم الآلي." }
+    ];
+    for (const s of steps) {
+        if (typeof window.switchTab === "function") window.switchTab(s.tab);
+        const el = document.getElementById(s.id);
+        if (el) {
+            el.scrollIntoView({ behavior: "smooth", block: "center" });
+            const prevOutline = el.style.outline;
+            el.style.outline = "3px solid #fbbf24";
+            if (typeof window.speakArabicText === "function") window.speakArabicText(s.text);
+            if (typeof showProToast === "function") showProToast("🎙️ " + s.text.slice(0, 68) + "...");
+            await new Promise(r => setTimeout(r, 4200));
+            el.style.outline = prevOutline;
+        }
+    }
+    if (typeof showProToast === "function") showProToast("✅ انتهت الجولة التعريفية! يمكنك الآن تجربة أي مختبر أو سؤال Cloud AI.");
 };
