@@ -94,15 +94,17 @@ export default {
       }
 
       const action = wantStream ? "streamGenerateContent?alt=sse" : "generateContent";
+      const gHeaders = {
+        "Content-Type": "application/json",
+        "x-goog-api-key": env.GEMINI_API_KEY
+      };
+      const gBody = JSON.stringify(geminiBody);
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${safeGeminiModel}:${action}`;
-      const geminiRes = await fetch(geminiUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": env.GEMINI_API_KEY
-        },
-        body: JSON.stringify(geminiBody)
-      });
+      let geminiRes = await fetch(geminiUrl, { method: "POST", headers: gHeaders, body: gBody });
+      if (!geminiRes.ok && env.GEMINI_API_KEY.startsWith("AQ.") && (geminiRes.status === 401 || geminiRes.status === 403 || geminiRes.status === 404)) {
+        const vertexUrl = `https://aiplatform.googleapis.com/v1beta1/publishers/google/models/${safeGeminiModel}:${action}`;
+        geminiRes = await fetch(vertexUrl, { method: "POST", headers: gHeaders, body: gBody });
+      }
 
       const headers = new Headers(corsHeaders);
       headers.set("Content-Type", geminiRes.headers.get("Content-Type") || "application/json");
