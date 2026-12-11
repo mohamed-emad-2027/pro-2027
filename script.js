@@ -1807,7 +1807,7 @@ function buildDirectGeminiPayload(messages) {
     }
     const out = {
         contents,
-        generationConfig: { temperature: 0.65, maxOutputTokens: 2048, thinkingConfig: { thinkingBudget: 0 } }
+        generationConfig: { temperature: 0.65, maxOutputTokens: 4096, thinkingConfig: { thinkingBudget: 0 } }
     };
     if (systemParts.length) out.systemInstruction = { parts: systemParts };
     return out;
@@ -1866,7 +1866,7 @@ async function callOpenAiNonStream(modelName, apiKey, messages, signal) {
         model: modelName,
         messages,
         temperature: 0.65,
-        max_tokens: 2048,
+        max_tokens: 4096,
         stream: false
     };
     const res = await sendOpenAiRequest(modelName, apiKey, payload, false, signal);
@@ -1885,7 +1885,7 @@ async function streamOpenAiLive(modelName, apiKey, systemPrompt, historyMessages
         model: modelName,
         messages,
         temperature: 0.65,
-        max_tokens: 2048,
+        max_tokens: 4096,
         stream: true
     };
 
@@ -2027,10 +2027,10 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     model: modelId,
                     messages,
                     temperature: 0.65,
-                    max_tokens: 1500
+                    max_tokens: 3500
                 })
             },
-            imageAttachment ? 12000 : 7000
+            imageAttachment ? 38000 : 28000
         );
         if (!res.ok) throw new Error('LLM7 HTTP ' + res.status);
         const data = await res.json();
@@ -2053,7 +2053,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     temperature: 0.65
                 })
             },
-            imageAttachment ? 12000 : 7000
+            imageAttachment ? 38000 : 28000
         );
         if (!res.ok) throw new Error('Poll POST HTTP ' + res.status);
         const rawText = await res.text();
@@ -2083,7 +2083,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
                     private: true
                 })
             },
-            7000
+            28000
         );
         if (!res.ok) throw new Error('Poll Root HTTP ' + res.status);
         const raw = await res.text();
@@ -2093,13 +2093,14 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
     };
 
     const fetchPollinationsGet = async (modelId, label) => {
+        if (question.length > 900) throw new Error('Question too long for GET');
         const shortSys = 'أجب بالعربية بوضوح وإيجاز مفيد كمساعد بحثي ذكي.';
         const url = 'https://text.pollinations.ai/' +
             encodeURIComponent(question) +
             '?model=' + encodeURIComponent(modelId) +
             '&system=' + encodeURIComponent(shortSys) +
             '&seed=' + randSeed;
-        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 7000);
+        const res = await fetchWithTimeout(url, { method: 'GET', signal }, 25000);
         if (!res.ok) throw new Error('Poll GET HTTP ' + res.status);
         const raw = await res.text();
         const cleaned = cleanAIOutput(raw);
@@ -2242,7 +2243,7 @@ async function askBot(question, imageAttachment) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, imageAttachment ? 14000 : 9500);
+    }, imageAttachment ? 55000 : 45000);
 
     let liveReply = null;
     let sourceName = '☁️ Cloud AI';
@@ -2302,7 +2303,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 13000 : 9000);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 45000 : 35000);
             const raced = await queryGlobalCloudRace(
                 systemPrompt,
                 effectiveQuestion,
@@ -4056,10 +4057,10 @@ for msg, actual in samples:
             title.textContent = "موسوعة التكنولوجيا الحقيقية (كيف تعمل وكيف تُصنع؟)";
             body.innerHTML = `
                 <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;"></div>
-                <div style="position:relative;width:100%;height:170px;border-radius:14px;overflow:hidden;border:1.5px solid #38bdf8;margin-bottom:10px;background:#020617;">
-                    <img id="tdHeroImg" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block;">
-                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.94), rgba(2,6,23,0.08));"></div>
-                    <div id="tdHeroBadge" style="position:absolute;bottom:10px;right:12px;left:12px;color:#fff;font-weight:900;font-size:.96rem;"></div>
+                <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:190px;max-height:310px;border-radius:14px;overflow:hidden;border:1.5px solid #38bdf8;margin-bottom:10px;background:radial-gradient(circle at center,#0f172a 0%,#020617 100%);">
+                    <img id="tdHeroImg" src="" alt="" style="width:100%;height:100%;object-fit:contain;object-position:center;display:block;">
+                    <div style="position:absolute;inset:0;background:linear-gradient(to top, rgba(2,6,23,0.88) 0%, rgba(2,6,23,0.12) 45%, transparent 100%);pointer-events:none;"></div>
+                    <div id="tdHeroBadge" style="position:absolute;bottom:10px;right:12px;left:12px;color:#fff;font-weight:900;font-size:.96rem;text-shadow:0 2px 8px rgba(0,0,0,0.9);"></div>
                 </div>
                 <div style="display:flex;gap:6px;margin-bottom:8px;" id="tdSubTabs">
                     <button type="button" class="btn btn-primary" data-sub="how" style="flex:1;padding:6px 4px;font-size:.76rem;">⚙️ كيف تعمل؟</button>
@@ -4193,6 +4194,13 @@ for msg, actual in samples:
                 `).join("");
                 const cur = domains[activeIdx];
                 const imgEl = document.getElementById("tdHeroImg");
+                imgEl.onerror = function() {
+                    if (this.dataset.fbApplied) return;
+                    this.dataset.fbApplied = "1";
+                    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs><rect width="800" height="450" fill="url(#g)"/><g stroke="#38bdf8" stroke-width="3" fill="none" opacity="0.85"><circle cx="400" cy="210" r="110" stroke-dasharray="8 6"/><circle cx="400" cy="210" r="55"/><path d="M220 180 L345 210 L455 210 L580 180 M310 140 L400 185 L490 140 M355 235 L445 235 L425 270 L375 270 Z"/></g><text x="400" y="340" fill="#e2e8f0" font-family="sans-serif" font-size="26" font-weight="bold" text-anchor="middle">${cur.btn}</text></svg>`;
+                    this.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+                };
+                delete imgEl.dataset.fbApplied;
                 imgEl.src = cur.img;
                 imgEl.alt = cur.title;
                 document.getElementById("tdHeroBadge").textContent = cur.title;
@@ -7346,7 +7354,7 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                             <div id="mRoboTel" style="margin-top:8px;font-family:monospace;font-size:.76rem;color:#34d399;text-align:center;">θ1 = 45° | θ2 = 62° | الهدف: (320, 140)</div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
-                            <img src="https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg" onerror="this.style.display='none'" alt="روبوت صناعي" style="width:100%;height:145px;object-fit:cover;border-radius:12px;border:1px solid #38bdf8;">
+                            <img src="https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg" onerror="this.style.display='none'" alt="روبوت صناعي" style="width:100%;height:clamp(150px,26vw,230px);object-fit:contain;background:#020617;border-radius:12px;border:1px solid #38bdf8;">
                             <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🏭 كيف يعمل الذكاء الفيزيائي والروبوتات؟</div>
                             <p style="font-size:.78rem;color:#cbd5e1;line-height:1.6;margin:0;">
                                 يحسب متحكم الروبوت (MCU + AI Vision) <b>الكينماتيكا العكسية (Inverse Kinematics)</b> لتحويل إحداثيات الهدف (X, Y) إلى زوايا دقيقة للمحركات المؤازرة (Servo Motors) بدقة 0.02 ملم في خطوط إنتاج السيارات والجراحة الدقيقة!
@@ -7416,32 +7424,32 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;">
                         <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:14px;padding:14px;">
-                            <img src="https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#38bdf8;font-size:.95rem;margin-bottom:6px;">🧠 1. المعالج (CPU) ومعماريته</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> وحدة المعالجة المركزية التي تدير كل حسابات ومنطق الجهاز.<br><b>كيف يعمل:</b> يجلب الأمر من الرام (Fetch) ← يفك شفرته (Decode) ← ينفذه في وحدة الحساب والمنطق ALU (Execute) باستخدام مليارات الترانزستورات التي تفتح وتغلق كـ 0 و 1.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;padding:14px;">
-                            <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#fbbf24;font-size:.95rem;margin-bottom:6px;">🏭 2. تصنيع الرقائق (Semiconductors)</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> تحويل رمل الكوارتز إلى شرائح سيليكون نانوية.<br><b>كيف تُصنع:</b> صهر الرمل ← تنقية بلورية 99.9999999% ← تقطيع لأقراص 300mm ← طلاء ضوئي ← طباعة بليزر ZEISS EUV بدقة 2nm ← حفر بالبلازما وتغليف.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #10b981;border-radius:14px;padding:14px;">
-                            <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#34d399;font-size:.95rem;margin-bottom:6px;">🌊 3. الكابلات البحرية والألياف الضوئية</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> شعيرات زجاجية تنقل بيانات العالم عبر قاع المحيطات.<br><b>كيف تعمل:</b> تعتمد على ظاهرة <b>الانعكاس الكلي الداخلي</b> للضوء؛ حيث يرتد شعاع الليزر داخل الزجاج بسرعة 200,000 كم/ث محمياً بطبقات من النحاس والفولاذ.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:14px;padding:14px;">
-                            <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#c084fc;font-size:.95rem;margin-bottom:6px;">🛰️ 4. الإنترنت الفضائي (Starlink LEO)</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> شبكة أقمار صناعية في مدار أرضي منخفض (550 كم).<br><b>كيف يعمل:</b> يتصل طبق المستخدم بالقمر عبر موجات الراديو عالية التردد، وتتبادل الأقمار البيانات في الفضاء بأشعة الليزر لتغطية كل بقعة في الكوكب.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #f97316;border-radius:14px;padding:14px;">
-                            <img src="https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#fb923c;font-size:.95rem;margin-bottom:6px;">👁️ 5. الرؤية الحاسوبية والشبكات العصبية (CNN)</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> قدرة الذكاء الاصطناعي على فهم الصور والفيديو.<br><b>كيف تعمل:</b> تتحول الصورة إلى مصفوفة أرقام (0–255) ← تمر بمرشحات التفاف (Convolution) لاستخراج الحواف ← تجميع (MaxPool) ← تصنيف (Softmax).</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #ec4899;border-radius:14px;padding:14px;">
-                            <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" style="width:100%;height:130px;object-fit:cover;border-radius:10px;margin-bottom:8px;">
+                            <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
                             <h3 style="color:#f472b6;font-size:.95rem;margin-bottom:6px;">⚛️ 6. الحوسبة الكمية (Quantum Computing)</h3>
                             <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> حواسيب تستخدم الكيوبت (Qubit) بدلاً من البت التقليدي.<br><b>كيف تعمل:</b> يستغل التراكب الكمي (0 و 1 معاً) والتشابك الكمي داخل ثلاجات تبريد فائقة (قرب الصفر المطلق -273°C) لحل معادلات معقدة في ثوانٍ.</p>
                         </div>
