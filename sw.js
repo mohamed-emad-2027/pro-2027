@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jaafaria-bac-2027-v63';
+const CACHE_NAME = 'jaafaria-bac-2027-v64';
 const CORE_ASSETS = [
   './',
   './index.html',
