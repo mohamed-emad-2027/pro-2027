@@ -1533,6 +1533,18 @@ function cleanAIOutput(raw) {
     if (cleaned.startsWith('{') && cleaned.includes('"error"')) {
         return null;
     }
+    const low = cleaned.toLowerCase();
+    if (
+        low.includes('important notice') ||
+        low.includes('deprecated') ||
+        low.includes('enter.pollinations.ai') ||
+        low.includes('rate limit') ||
+        low.includes('too many requests') ||
+        low.includes('502 bad gateway') ||
+        low.includes('503 service')
+    ) {
+        return null;
+    }
     return cleaned;
 }
 
@@ -2105,26 +2117,15 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
         ]);
     }
 
-    try {
-        return await Promise.any([
-            fetchPollinationsPost('openai', '🌐 Live Cloud AI (OpenAI)'),
-            fetchPollinationsPost('openai-large', '🌐 Live Cloud AI (Pro)'),
-            fetchPollinationsPost('mistral', '🌐 Live Cloud AI (Mistral)'),
-            fetchPollinationsGet('openai', '⚡ OpenAI Live (مباشر)'),
-            fetchPollinationsRootPost('openai', '⚡ OpenAI Cloud (مباشر)'),
-            fetchLlm7Ai('gpt-4o-mini', '⚡ GPT-4o Mini (مباشر)'),
-            fetchHackClubAi()
-        ]);
-    } catch (_) {
-        const webCtx = await fetchLiveWebContext(question, signal).catch(() => '');
-        if (webCtx) {
-            return {
-                text: '### 🌐 نتائج حية من الإنترنت\n' + webCtx.replace(/^\n+/, ''),
-                source: '🌐 Live Web Search'
-            };
-        }
-        return await fetchDuckDuckGoInstant();
-    }
+    return await Promise.any([
+        fetchLlm7Ai('gpt-4o-mini', '☁️ Cloud AI'),
+        fetchLlm7Ai('deepseek-v3', '☁️ Cloud AI'),
+        fetchHackClubAi().then(r => ({ text: r.text, source: '☁️ Cloud AI' })),
+        fetchPollinationsPost('openai', '☁️ Cloud AI'),
+        fetchPollinationsPost('mistral', '☁️ Cloud AI'),
+        fetchPollinationsRootPost('openai', '☁️ Cloud AI'),
+        fetchPollinationsGet('openai', '☁️ Cloud AI')
+    ]);
 }
 
 async function askBot(question, imageAttachment) {
@@ -2150,7 +2151,7 @@ async function askBot(question, imageAttachment) {
     const { row: botRow, bubble: botDiv } = createBotMessageRow();
     botDiv.innerHTML = imageAttachment
         ? '<span style="opacity:0.8;">🖼️ جاري تحليل الصورة والرد فوراً...</span>'
-        : '<span style="opacity:0.8;">⚡ جاري الاتصال بأسرع سيرفر عالمي...</span>';
+        : '<span style="opacity:0.8;">☁️ جاري الاتصال بـ Cloud AI...</span>';
     box.appendChild(botRow);
     box.scrollTop = box.scrollHeight;
 
@@ -2210,10 +2211,10 @@ async function askBot(question, imageAttachment) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, imageAttachment ? 15000 : 10000);
+    }, imageAttachment ? 12000 : 7000);
 
     let liveReply = null;
-    let sourceName = '🧠 AI Pro Engine';
+    let sourceName = '☁️ Cloud AI';
 
     // 1) Try OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
@@ -2265,35 +2266,22 @@ async function askBot(question, imageAttachment) {
         }
     }
 
-    // 2) Keyless Automatic OpenAI Cloud Engine (works out-of-the-box for BOTH text & images with zero keys!)
+    // 2) Fast Single-Shot Cloud AI Race (never hangs, max 6.5s, instant Cloud AI fallback!)
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 18000 : 16000);
-            let raced = null;
-            try {
-                raced = await queryGlobalCloudRace(
-                    systemPrompt,
-                    effectiveQuestion,
-                    priorHistoryMessages,
-                    imageAttachment,
-                    cloudController.signal
-                );
-            } catch (_) {
-                if (activeAiAbortController && !cloudController.signal.aborted) {
-                    raced = await queryGlobalCloudRace(
-                        systemPrompt,
-                        effectiveQuestion,
-                        priorHistoryMessages,
-                        imageAttachment,
-                        cloudController.signal
-                    );
-                }
-            }
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 10000 : 6500);
+            const raced = await queryGlobalCloudRace(
+                systemPrompt,
+                effectiveQuestion,
+                priorHistoryMessages,
+                imageAttachment,
+                cloudController.signal
+            );
             clearTimeout(cloudTimer);
             if (raced && raced.text) {
                 liveReply = raced.text;
-                sourceName = raced.source;
+                sourceName = '☁️ Cloud AI';
                 if (!imageAttachment) {
                     aiResponseCache.set(qNorm, { text: liveReply, source: sourceName });
                 }
