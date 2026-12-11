@@ -1702,8 +1702,22 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
         askBot(question);
     };
 
+    const simplifyBtn = document.createElement('button');
+    simplifyBtn.type = 'button';
+    simplifyBtn.className = 'pro-mini-action';
+    simplifyBtn.textContent = '✨ بسّط';
+    simplifyBtn.onclick = () => askBot('اشرح لي هذه الإجابة بأسلوب أبسط وأوضح لطلاب الثانوي:\n' + fullText.slice(0, 600));
+
+    const sumBtn = document.createElement('button');
+    sumBtn.type = 'button';
+    sumBtn.className = 'pro-mini-action';
+    sumBtn.textContent = '📝 لخّص';
+    sumBtn.onclick = () => askBot('لخّص هذه الإجابة في 3 نقاط مركزة وسريعة:\n' + fullText.slice(0, 600));
+
     actionsBar.appendChild(speakBtn);
     actionsBar.appendChild(copyBtn);
+    actionsBar.appendChild(simplifyBtn);
+    actionsBar.appendChild(sumBtn);
     actionsBar.appendChild(regenBtn);
     actionsBar.appendChild(badge);
     botDiv.appendChild(actionsBar);

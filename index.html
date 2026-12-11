@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202760">
+    <link rel="stylesheet" href="style.css?v=202761">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -238,6 +238,14 @@
                 <button class="btn-gold" onclick="openPresentation()">ابدأ العرض التقديمي 🎬</button>
             </div>
 
+                        <div class="gemini-spotlight-wrap" aria-label="شريط الذكاء الاصطناعي الفوري">
+                <form class="gemini-spotlight-bar" onsubmit="event.preventDefault(); const inp=document.getElementById('heroAiSpotlightInput'); const q=(inp?inp.value.trim():''); if(!q)return; inp.value=''; const w=document.getElementById('aiChatWindow'); if(typeof toggleChatBot==='function'&&(!w||!w.classList.contains('open')))toggleChatBot(); if(typeof askBot==='function')askBot(q);">
+                    <span class="gemini-sparkle" aria-hidden="true">✦</span>
+                    <input type="text" id="heroAiSpotlightInput" placeholder="اسأل المساعد الذكي (Cloud AI Gemini 2.5) أي سؤال أو اطلب كوداً..." autocomplete="off">
+                    <button type="button" class="gemini-spot-voice" title="تحدث بالصوت" onclick="const w=document.getElementById('aiChatWindow'); if(typeof toggleChatBot==='function'&&(!w||!w.classList.contains('open')))toggleChatBot(); setTimeout(()=>document.getElementById('proChatVoiceBtn')?.click(), 180);">🎙️</button>
+                    <button type="submit" class="gemini-spot-send">اسأل ✦</button>
+                </form>
+            </div>
             <div class="hero-fast-strip" aria-label="إطلاق سريع للأدوات الرئيسية">
                 <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 المساعد الذكي (Cloud AI)</button>
                 <button type="button" class="fast-pill" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ المختبر الفائق (3D + Labs)</button>
@@ -1123,7 +1131,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202760"></script>
+    <script src="script.js?v=202761"></script>
 
     <script>
     (function () {
