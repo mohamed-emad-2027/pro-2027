@@ -3952,10 +3952,10 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     type: "video/webm"
                 },
                 {
-                    label: "🔬 فيديو: الطباعة الضوئية النانوية (Lithography)",
-                    src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/9/9a/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv.480p.vp9.webm",
-                    fb: "https://commons.wikimedia.org/wiki/Special:FilePath/Tuning-and-Freezing-Disorder-in-Photonic-Crystals-using-Percolation-Lithography-srep19542-s1.ogv",
-                    type: "video/ogg"
+                    label: "🔬 فيديو: الليزر والطباعة الضوئية (480p VP9)",
+                    src: "https://upload.wikimedia.org/wikipedia/commons/transcoded/0/02/How_a_Laser_Works.webm/How_a_Laser_Works.webm.480p.vp9.webm",
+                    fb: "https://commons.wikimedia.org/wiki/Special:FilePath/How_a_Laser_Works.webm",
+                    type: "video/webm"
                 },
                 {
                     label: "🧤 فيديو: الغرفة النظيفة فائقة التعقيم (Cleanroom)",
