@@ -2676,3 +2676,175 @@ body.pro-reduce-motion *, body.pro-reduce-motion *::before, body.pro-reduce-moti
 body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
     display: none !important;
 }
+
+/* ================= v56: الترتيب العالمي المتناسق (World-Class Compact Bento Layout) ================= */
+.navbar {
+    padding: 0.45rem 1rem !important;
+}
+.nav-container {
+    max-width: 1240px !important;
+    gap: 0.65rem !important;
+}
+.nav-btn {
+    padding: 0.44rem 0.85rem !important;
+    font-size: 0.84rem !important;
+    border-radius: 10px !important;
+}
+.action-icon-btn {
+    min-width: 34px !important;
+    height: 34px !important;
+    font-size: 0.8rem !important;
+    border-radius: 9px !important;
+}
+.hero {
+    padding: 1.55rem 1rem 1.25rem !important;
+}
+.hero-container {
+    max-width: 980px !important;
+}
+.hero-badge {
+    padding: 0.34rem 1rem !important;
+    font-size: 0.8rem !important;
+    margin-bottom: 0.75rem !important;
+}
+.hero-title {
+    font-size: clamp(1.38rem, 3vw, 2.2rem) !important;
+    line-height: 1.32 !important;
+    margin-bottom: 0.6rem !important;
+}
+.hero-desc {
+    max-width: 720px !important;
+    margin: 0 auto 1.1rem !important;
+    font-size: 0.94rem !important;
+    line-height: 1.62 !important;
+}
+.hero-cta {
+    gap: 0.6rem !important;
+    margin-bottom: 1.15rem !important;
+}
+.btn-primary, .btn-secondary, .btn-gold {
+    padding: 0.6rem 1.15rem !important;
+    border-radius: 11px !important;
+    font-size: 0.86rem !important;
+}
+.hero-fast-strip {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+    gap: 0.65rem !important;
+    max-width: 860px !important;
+    margin: 0 auto 1.15rem !important;
+}
+.fast-pill {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    padding: 0.62rem 0.85rem !important;
+    border-radius: 12px !important;
+    font-size: 0.82rem !important;
+    font-weight: 800 !important;
+    border: 1px solid var(--border-color) !important;
+    background: var(--bg-card) !important;
+    box-shadow: var(--shadow-sm) !important;
+    transition: transform 0.2s ease, border-color 0.2s ease !important;
+}
+.fast-pill:hover {
+    transform: translateY(-2px) !important;
+    border-color: var(--accent) !important;
+}
+.stats-ribbon {
+    padding: 0.7rem 1rem !important;
+    gap: 0.6rem !important;
+    border-radius: 14px !important;
+    max-width: 860px !important;
+    margin: 0 auto !important;
+}
+.stat-number {
+    font-size: 1.3rem !important;
+}
+.stat-desc {
+    font-size: 0.76rem !important;
+}
+.main-wrapper {
+    max-width: 1180px !important;
+    padding: 1rem 1rem 2.5rem !important;
+}
+.home-journey-bar {
+    gap: 0.45rem !important;
+    margin-bottom: 1rem !important;
+    padding: 0.45rem !important;
+    border-radius: 13px !important;
+}
+.journey-step {
+    padding: 0.42rem 0.78rem !important;
+    font-size: 0.8rem !important;
+    border-radius: 9px !important;
+}
+.bento-grid {
+    gap: 0.95rem !important;
+}
+.glass-card {
+    padding: 1.15rem 1.25rem !important;
+    border-radius: 16px !important;
+}
+.card-top {
+    gap: 0.65rem !important;
+    margin-bottom: 0.65rem !important;
+}
+.card-top h2, .card-top h3 {
+    font-size: 1.06rem !important;
+}
+.icon-badge {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    font-size: 1.1rem !important;
+    border-radius: 10px !important;
+}
+.section-header {
+    margin-bottom: 1rem !important;
+    padding: 0.9rem 1.1rem !important;
+    border-radius: 14px !important;
+}
+.section-header h2 {
+    font-size: 1.25rem !important;
+}
+.j-opt-drawer {
+    padding: 14px !important;
+}
+.j-opt-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7px !important;
+}
+.j-opt-grid-3 {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 6px !important;
+}
+.j-opt-btn {
+    min-height: 38px !important;
+    padding: 7px 9px !important;
+    font-size: 0.78rem !important;
+    border-radius: 10px !important;
+    line-height: 1.3 !important;
+}
+@media (max-width: 640px) {
+    .hero-fast-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+    .j-opt-grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* v57: تناسق شبكات الفريق والأبحاث (1 قائد بعرض كامل + 4 أعضاء 2×2 بدون فراغات) */
+@media (min-width: 768px) {
+    .research-grid, .team-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 1rem !important;
+    }
+    .research-card.featured, .member-card.leader {
+        grid-column: 1 / -1 !important;
+    }
+}

@@ -4554,7 +4554,156 @@ for msg, actual in samples:
                 }
             };
 
-        } else if (toolType === "glossary") {        } else if (toolType === "glossary") {
+        } else if (toolType === "flashcardsLab") {
+            tag.textContent = "🃏 بطاقات الاستذكار الذكية 3D • المنهج الكامل";
+            title.textContent = "مراجعة المحاور الخمسة ببطاقات الاستذكار التفاعلية";
+            const CARDS = [
+                { axis: "المحور 1", q: "ما الفرق الجوهري بين البرمجة التقليدية والتعلم الآلي (ML)؟", a: "في البرمجة التقليدية يكتب المبرمج القواعد (If-Else) يدوياً، أما في التعلم الآلي فيتعلم النموذج القواعد والأنماط تلقائياً من البيانات المسماة." },
+                { axis: "المحور 1", q: "كيف يصنّف نظام القواعد الصريحة البريد المزعج (Spam)؟", a: "يفحص الرسالة بحثاً عن كلمات محددة مسبقاً مثل (اربح، مجاناً، اضغط هنا) ويطبق شروطاً ثابتة كتبها المبرمج." },
+                { axis: "المحور 2", q: "لماذا تُعد جودة البيانات المسماة (Labeled Data) حاسمة في ML؟", a: "لأن النموذج يتعلم من الأمثلة؛ إذا كانت البيانات متحيزة أو خاطئة التسمية (Garbage In, Garbage Out) سيفشل التصنيف." },
+                { axis: "المحور 2", q: "ما فائدة خوارزمية Naive Bayes في تصنيف البريد المزعج؟", a: "تحسب احتمالية كون الرسالة مزعجة بناءً على تكرار الكلمات في رسائل سابقة معروفة وتتحسن كلما زادت البيانات." },
+                { axis: "المحور 3", q: "ما دور الطبقات المخفية (Hidden Layers) في التعلم العميق (DL)؟", a: "تستخلص السمات المجردة والمعقدة تدريجياً من البيانات (مثل الحواف ثم الأشكال ثم الوجوه) دون هندسة يدوية للسمات." },
+                { axis: "المحور 3", q: "ما حدود التشبيه بين الشبكة العصبية الاصطناعية والدماغ البشري؟", a: "الشبكة الاصطناعية عمليات رياضية (أوزان ودوال تنشيط) على السيليكون، ولا تمتلك وعياً أو فهماً بيولوجياً مثل العصبونات الحية." },
+                { axis: "المحور 4", q: "ما أبرز نتائج استطلاع 100 طالب في مدرسة الجعفرية حول GenAI؟", a: "أكدت الغالبية أن GenAI يسرّع كتابة المسودات البرمجية، لكن المبرمج يظل أساسياً في الفهم والمراجعة الأمنية والاختبار." },
+                { axis: "المحور 4", q: "كيف تغيّر دور المبرمج من كتابة كل سطر كود إلى العصر الحديث؟", a: "انتقل من مجرد كاتب أوامر إلى مهندس معماري ومراجع ومدقق يوجّه النماذج التوليدية ويتحقق من جودة مخرجاتها." },
+                { axis: "المحور 5", q: "ما المقصود بالهلوسة (Hallucination) في الذكاء الاصطناعي التوليدي؟", a: "قيام النموذج بتأليف معلومات أو روابط أو أكواد غير صحيحة وعرضها بثقة عالية وكأنها حقائق مؤكدة." },
+                { axis: "المحور 5", q: "كيف نحد من مخاطر الهلوسة عند استخدام GenAI في البحث والبرمجة؟", a: "عبر هندسة الأوامر الدقيقة، التحقق من المصادر الأولية، كتابة اختبارات برمجية (Unit Tests)، والمراجعة البشرية المستمرة." }
+            ];
+            let fcIdx = 0;
+            let flipped = false;
+            const mastered = new Set();
+            body.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <span id="fcProgress" style="font-weight:800;color:#38bdf8;font-size:.86rem;"></span>
+                    <span id="fcMastered" style="font-weight:800;color:#34d399;font-size:.86rem;"></span>
+                </div>
+                <div id="fcCardBox" style="min-height:200px;padding:22px 18px;border-radius:18px;background:linear-gradient(135deg,#0f172a,#1e293b);border:2px solid #38bdf8;color:#f8fafc;cursor:pointer;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;transition:transform .25s ease,border-color .25s ease;box-shadow:0 12px 30px rgba(2,6,23,0.45);">
+                    <span id="fcAxisTag" style="padding:4px 12px;border-radius:999px;background:rgba(56,189,248,0.18);color:#38bdf8;font-size:.76rem;font-weight:800;margin-bottom:12px;"></span>
+                    <div id="fcText" style="font-size:1.06rem;font-weight:800;line-height:1.75;max-width:560px;"></div>
+                    <div id="fcHint" style="margin-top:14px;font-size:.78rem;color:#94a3b8;">👆 اضغط على البطاقة لقلبها ورؤية الإجابة النموذجية</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+                    <button type="button" class="btn btn-outline" id="fcPrevBtn" style="flex:1;">⏮️ السابق</button>
+                    <button type="button" class="btn btn-primary" id="fcFlipBtn" style="flex:1;">🔄 اقلب البطاقة</button>
+                    <button type="button" class="btn btn-outline" id="fcSpeakBtn">🔊 نطق</button>
+                    <button type="button" class="btn btn-outline" id="fcMasterBtn" style="border-color:#34d399;color:#34d399;">✅ تم الحفظ</button>
+                    <button type="button" class="btn btn-outline" id="fcNextBtn" style="flex:1;">التالي ⏭️</button>
+                </div>
+            `;
+            const renderFc = () => {
+                const c = CARDS[fcIdx];
+                document.getElementById("fcProgress").textContent = `البطاقة ${fcIdx + 1} من ${CARDS.length}`;
+                document.getElementById("fcMastered").textContent = `🏆 تم إتقان: ${mastered.size} / ${CARDS.length}`;
+                document.getElementById("fcAxisTag").textContent = flipped ? `${c.axis} • الإجابة النموذجية` : `${c.axis} • السؤال`;
+                document.getElementById("fcText").textContent = flipped ? c.a : c.q;
+                document.getElementById("fcCardBox").style.borderColor = flipped ? "#34d399" : "#38bdf8";
+                document.getElementById("fcHint").textContent = flipped ? "✨ اضغط مجدداً للعودة إلى السؤال" : "👆 اضغط على البطاقة لقلبها ورؤية الإجابة النموذجية";
+            };
+            const flipCard = () => { flipped = !flipped; renderFc(); };
+            document.getElementById("fcCardBox").onclick = flipCard;
+            document.getElementById("fcFlipBtn").onclick = flipCard;
+            document.getElementById("fcPrevBtn").onclick = () => { fcIdx = (fcIdx - 1 + CARDS.length) % CARDS.length; flipped = false; renderFc(); };
+            document.getElementById("fcNextBtn").onclick = () => { fcIdx = (fcIdx + 1) % CARDS.length; flipped = false; renderFc(); };
+            document.getElementById("fcMasterBtn").onclick = () => { mastered.add(fcIdx); fcIdx = (fcIdx + 1) % CARDS.length; flipped = false; renderFc(); };
+            document.getElementById("fcSpeakBtn").onclick = () => {
+                const c = CARDS[fcIdx];
+                if (typeof window.speakArabicText === "function") window.speakArabicText(flipped ? c.a : c.q);
+            };
+            renderFc();
+        } else if (toolType === "promptLab") {
+            tag.textContent = "🧠 مختبر هندسة الأوامر وكشف الهلوسة (Prompt Lab)";
+            title.textContent = "صمّم أمراً احترافياً وتجنب هلوسة الذكاء الاصطناعي";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="padding:10px 12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.84rem;">
+                        <b>🎯 القاعدة الذهبية:</b> الدور (Role) + المهمة (Task) + القيود (Constraints) + طلب التحقق من المصادر = <b>إجابة دقيقة بأقل هلوسة!</b>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div>
+                            <label style="font-size:.8rem;font-weight:800;">🎭 الدور (Role):</label>
+                            <input id="plRole" type="text" value="أستاذ ذكاء اصطناعي لطلاب البكالوريا" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);">
+                        </div>
+                        <div>
+                            <label style="font-size:.8rem;font-weight:800;">🌡️ درجة الحرارة (Temperature): <b id="plTempVal">0.3</b></label>
+                            <input id="plTemp" type="range" min="0" max="1" step="0.1" value="0.3" style="width:100%;">
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:.8rem;font-weight:800;">📝 السؤال أو المهمة:</label>
+                        <textarea id="plTask" rows="2" style="width:100%;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);">قارن بين البرمجة التقليدية والتعلم الآلي في تصنيف البريد المزعج مع مثال كود بايثون قصير.</textarea>
+                    </div>
+                    <div id="plRiskBox" style="padding:10px 12px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1.5px solid #34d399;font-size:.82rem;line-height:1.6;"></div>
+                    <div style="padding:10px 12px;border-radius:12px;background:#020617;color:#38bdf8;border:1px solid #334155;font-family:monospace;font-size:.78rem;white-space:pre-wrap;" id="plPreview"></div>
+                    <button type="button" class="btn btn-primary" id="plSendBtn" style="width:100%;">🚀 اختبر هذا الأمر الآن على Cloud AI الحقيقي</button>
+                </div>
+            `;
+            const updatePl = () => {
+                const role = document.getElementById("plRole").value.trim() || "خبير برمجة";
+                const task = document.getElementById("plTask").value.trim();
+                const temp = parseFloat(document.getElementById("plTemp").value);
+                document.getElementById("plTempVal").textContent = temp.toFixed(1);
+                const risk = temp <= 0.3
+                    ? { color: "#34d399", label: "🟢 خطر هلوسة منخفض جداً (دقة علمية عالية — مثالي للأبحاث والأكواد)" }
+                    : (temp <= 0.7
+                        ? { color: "#fbbf24", label: "🟡 خطر هلوسة متوسط (توازن بين الإبداع والدقة)" }
+                        : { color: "#f87171", label: "🔴 خطر هلوسة مرتفع (إبداع عالٍ — يجب مراجعة كل معلومة بشرياً!)" });
+                const rb = document.getElementById("plRiskBox");
+                rb.style.borderColor = risk.color;
+                rb.innerHTML = `<b>مؤشر الموثوقية (Temperature ${temp.toFixed(1)}):</b><br>${risk.label}`;
+                document.getElementById("plPreview").textContent =
+                    `تصرّف بصفتك: ${role}.
+المطلوب: ${task}
+القيود: أجب بدقة علمية في نقاط منظمة وجدول مقارنة، واذكر فقط الحقائق الموثوقة بدون تخمين.`;
+            };
+            ["plRole", "plTask", "plTemp"].forEach(id => document.getElementById(id).oninput = updatePl);
+            document.getElementById("plSendBtn").onclick = () => {
+                const promptText = document.getElementById("plPreview").textContent;
+                document.getElementById("proDevToolModal").classList.remove("open");
+                if (typeof window.toggleChatBot === "function") window.toggleChatBot();
+                if (typeof window.askBot === "function") window.askBot(promptText);
+            };
+            updatePl();
+        } else if (toolType === "certificateLab") {
+            tag.textContent = "🎓 شهادة الإتمام وبطاقة البحث الرسمية (PDF / طباعة)";
+            title.textContent = "أصدر شهادة بحث البكالوريا 2027 باسمك فوراً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <input id="certNameInput" type="text" placeholder="اكتب اسمك الثلاثي هنا..." value="طالب متفوق - مدرسة الجعفرية" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                        <input id="certClassInput" type="text" placeholder="الصف / الشعبة" value="الثاني الثانوي - بكالوريا 2027" style="padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                    </div>
+                    <div id="certCardPreview" style="padding:20px;border-radius:16px;background:linear-gradient(135deg,#0f172a,#1e293b);border:3px double #fbbf24;color:#f8fafc;text-align:center;display:grid;gap:8px;">
+                        <div style="color:#fbbf24;font-weight:900;font-size:.85rem;">🇪🇬 إدارة أبو حماد التعليمية • مدرسة الجعفرية الثانوية المشتركة</div>
+                        <div style="font-size:1.3rem;font-weight:900;color:#38bdf8;">شهادة إتمام ومراجعة البحث العلمي</div>
+                        <div style="font-size:.84rem;color:#cbd5e1;">تشهد منصة أبحاث البكالوريا 2027 بأن الطالب / الباحث:</div>
+                        <div id="certPreviewName" style="font-size:1.25rem;font-weight:900;color:#fff;padding:4px 0;border-bottom:1px dashed #38bdf8;"></div>
+                        <div id="certPreviewClass" style="font-size:.86rem;color:#34d399;font-weight:700;"></div>
+                        <div style="font-size:.8rem;color:#e2e8f0;line-height:1.6;">قد أتم دراسة وتجربة محاور مشروع: <b>التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI ← ML ← DL ← GenAI)</b> ومختبرات الهاردوير والشبكات العصبية.</div>
+                        <div style="display:flex;justify-content:space-between;font-size:.74rem;color:#94a3b8;margin-top:6px;">
+                            <span>تطوير: م. محمد عماد عباس</span>
+                            <span id="certSerialOut"></span>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary" id="certPrintBtn" style="width:100%;">🖨️ طباعة الشهادة أو حفظها كـ PDF</button>
+                </div>
+            `;
+            const serial = "JAF-2027-" + Math.floor(100000 + Math.random() * 899999);
+            const updateCert = () => {
+                document.getElementById("certPreviewName").textContent = document.getElementById("certNameInput").value.trim() || "طالب مدرسة الجعفرية";
+                document.getElementById("certPreviewClass").textContent = document.getElementById("certClassInput").value.trim() || "البكالوريا 2027";
+                document.getElementById("certSerialOut").textContent = "كود التحقق: " + serial;
+            };
+            document.getElementById("certNameInput").oninput = updateCert;
+            document.getElementById("certClassInput").oninput = updateCert;
+            document.getElementById("certPrintBtn").onclick = () => {
+                const html = document.getElementById("certCardPreview").outerHTML;
+                const w = window.open("", "_blank", "width=850,height=650");
+                if (!w) { window.print(); return; }
+                w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>شهادة البكالوريا 2027</title><style>body{font-family:Tahoma,Arial,sans-serif;padding:32px;background:#fff;display:flex;justify-content:center;align-items:center;min-height:90vh;}@media print{body{padding:0;}}</style></head><body>${html}<script>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+                w.document.close();
+            };
+            updateCert();
+        } else if (toolType === "glossary") {
             tag.textContent = "📚 مزيد من المعلومات";
             title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
             body.innerHTML = `
@@ -4770,43 +4919,45 @@ for msg, actual in samples:
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
 
-            <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);"><span>🏛️ المختبر العالمي الفائق (صور حقيقية + 3D + اختبار)</span><span>🚀</span></button>
+            <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
+            <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
 
-            <span class="j-opt-label">💻 المحررات البرمجية الكاملة</span>
+            <span class="j-opt-label">🤖 الذكاء الاصطناعي والتفوق (2×2)</span>
             <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jDevHtml">🌐 محرر HTML</button>
-                <button type="button" class="j-opt-btn" id="jDevCss">🎨 محرر CSS</button>
-                <button type="button" class="j-opt-btn" id="jDevJs">⚡ محرر JS</button>
-                <button type="button" class="j-opt-btn" id="jDevPy">🐍 محرر Python</button>
-                <button type="button" class="j-opt-btn" id="jDevCpp">⚡ C++23</button>
-                <button type="button" class="j-opt-btn" id="jDevRust">🦀 Rust</button>
-                <button type="button" class="j-opt-btn" id="jDevTs">🔷 TypeScript</button>
-                <button type="button" class="j-opt-btn" id="jDevSql">🗄️ SQL</button>
-                <button type="button" class="j-opt-btn" id="jDevGo">🐹 Go (Golang)</button>
-                <button type="button" class="j-opt-btn" id="jDevAsm">⚙️ Assembly x86</button>
+                <button type="button" class="j-opt-btn" id="jOptAiChat">🤖 المساعد الذكي</button>
+                <button type="button" class="j-opt-btn" id="jOptFlashcards">🃏 بطاقات 3D</button>
+                <button type="button" class="j-opt-btn" id="jOptPromptLab">🧠 هندسة الأوامر</button>
+                <button type="button" class="j-opt-btn" id="jOptCert">🎓 الشهادة PDF</button>
             </div>
-            <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;">
-                <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
-            </a>
 
-            <span class="j-opt-label">🔬 مختبرات التكنولوجيا والهاردوير</span>
-            <button type="button" class="j-opt-btn" id="jTechPc"><span>🖥️ الكيسة الحقيقية (تركيب وفك وتشغيل)</span><span>⚡</span></button>
+            <span class="j-opt-label">🔬 مختبرات الهاردوير والتكنولوجيا (6×2)</span>
             <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jTechZeroOne">🔌 لغة 0 و 1</button>
-                <button type="button" class="j-opt-btn" id="jTechDomains">🌍 مجالات التكنولوجيا</button>
-            </div>
-            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jTechPc">🖥️ الكيسة الحقيقية</button>
+                <button type="button" class="j-opt-btn" id="jTechDomains">🌍 مجالات التقنية</button>
                 <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
                 <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
-            </div>
-            <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
-                <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات</button>
+                <button type="button" class="j-opt-btn" id="jTechZeroOne">🔌 لغة 0 و 1</button>
                 <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
-                <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية المعالج</button>
+                <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية CPU</button>
                 <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
                 <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
                 <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
+                <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات عالمية</button>
+            </div>
+
+            <span class="j-opt-label">💻 المحررات البرمجية (10 لغات)</span>
+            <div class="j-opt-grid">
+                <button type="button" class="j-opt-btn" id="jDevHtml">🌐 HTML</button>
+                <button type="button" class="j-opt-btn" id="jDevCss">🎨 CSS</button>
+                <button type="button" class="j-opt-btn" id="jDevJs">⚡ JavaScript</button>
+                <button type="button" class="j-opt-btn" id="jDevPy">🐍 Python</button>
+                <button type="button" class="j-opt-btn" id="jDevCpp">⚙️ C++23</button>
+                <button type="button" class="j-opt-btn" id="jDevRust">🦀 Rust</button>
+                <button type="button" class="j-opt-btn" id="jDevTs">📘 TypeScript</button>
+                <button type="button" class="j-opt-btn" id="jDevSql">🗄️ SQL</button>
+                <button type="button" class="j-opt-btn" id="jDevGo">🐹 Go</button>
+                <button type="button" class="j-opt-btn" id="jDevAsm">🔌 Assembly</button>
             </div>
 
             <span class="j-opt-label">🛠️ المعامل البرمجية التفاعلية</span>
@@ -4818,16 +4969,18 @@ for msg, actual in samples:
                 <button type="button" class="j-opt-btn" id="jDevRegex">🔍 مختبر Regex</button>
                 <button type="button" class="j-opt-btn" id="jDevAlgo">⚡ خوارزميات</button>
             </div>
-            <button type="button" class="j-opt-btn" id="jDevCodeLab"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
+            <button type="button" class="j-opt-btn" id="jDevCodeLab" style="margin-top:6px;"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
 
-            <span class="j-opt-label">🤖 المساعد والمحتوى</span>
-            <button type="button" class="j-opt-btn" id="jOptAiChat"><span>🤖 فتح المساعد الذكي المتطور</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" id="jOptGlossary"><span>📖 قاموس مصطلحات AI والبرمجة</span><span>←</span></button>
-            <button type="button" class="j-opt-btn" id="jOptGuide"><span>⚡ دليل المنصة وفيديو الشرح</span><span>←</span></button>
+            <span class="j-opt-label">📚 المصادر والوسائط</span>
             <div class="j-opt-grid">
                 <button type="button" class="j-opt-btn" id="jOptPdf">📄 ملف البحث</button>
                 <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
+                <button type="button" class="j-opt-btn" id="jOptGlossary">📖 قاموس AI</button>
+                <button type="button" class="j-opt-btn" id="jOptGuide">⚡ دليل المنصة</button>
             </div>
+            <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;margin-top:6px;">
+                <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
+            </a>
 
         `;
 
@@ -4877,6 +5030,9 @@ for msg, actual in samples:
         drawer.querySelector("#jDevRegex").addEventListener("click", () => { closeDrawer(); openDevToolModal("regexLab"); });
         drawer.querySelector("#jDevAlgo").addEventListener("click", () => { closeDrawer(); openDevToolModal("algoLab"); });
         drawer.querySelector("#jOptGlossary").addEventListener("click", () => { closeDrawer(); openDevToolModal("glossary"); });
+        drawer.querySelector("#jOptFlashcards").addEventListener("click", () => { closeDrawer(); openDevToolModal("flashcardsLab"); });
+        drawer.querySelector("#jOptPromptLab").addEventListener("click", () => { closeDrawer(); openDevToolModal("promptLab"); });
+        drawer.querySelector("#jOptCert").addEventListener("click", () => { closeDrawer(); openDevToolModal("certificateLab"); });
 
         drawer.querySelector("#jDevCodeLab").addEventListener("click", () => {
             closeDrawer();
@@ -5851,7 +6007,10 @@ document.addEventListener('DOMContentLoaded', () => { selectHierarchyLayer('ai')
         { title: 'ملف البحث الكامل (PDF) والطباعة', desc: 'قراءة وتحميل research.pdf', action: () => openResearchPdfModal() },
         { title: 'العرض التقديمي السينمائي (12 شريحة)', desc: 'تشغيل العرض التلقائي بالصوت', action: () => openPresentation() },
         { title: 'المساعد الذكي المتطور', desc: 'اسأل أي سؤال نصياً أو صوتياً أو بصورة', action: () => toggleChatBot() },
-        { title: 'محررات الأكواد (HTML / CSS / JS / Python)', desc: 'فتح محرر الأكواد الحقيقي Ace IDE', action: () => openDevToolModal('jsEditor') }
+        { title: 'محررات الأكواد (HTML / CSS / JS / Python)', desc: 'فتح محرر الأكواد الحقيقي Ace IDE', action: () => openDevToolModal('jsEditor') },
+        { title: 'بطاقات الاستذكار الذكية 3D', desc: 'مراجعة المحاور الخمسة بالصوت والتقليب', action: () => openDevToolModal('flashcardsLab') },
+        { title: 'مختبر هندسة الأوامر وكشف الهلوسة', desc: 'اختبر Temperature والبرومبت المحترف مع Cloud AI', action: () => openDevToolModal('promptLab') },
+        { title: 'مولّد الشهادة الرسمية PDF', desc: 'أصدر شهادة إتمام مشروع البكالوريا 2027 باسمك', action: () => openDevToolModal('certificateLab') }
     ];
 
     window.openPlatformSearchModal = function () {
@@ -7464,3 +7623,12 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
         renderTab(initialTab);
     };
 })();
+
+window.switchUnifiedHub = function (tabId, btnEl) {
+    document.querySelectorAll("#unifiedToolsHub .hub-panel").forEach(p => {
+        p.style.display = (p.id === "hubPanel_" + tabId) ? "grid" : "none";
+    });
+    document.querySelectorAll("#hubTabsBar .journey-step").forEach(b => {
+        b.classList.toggle("active", b === btnEl);
+    });
+};

@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202754">
+    <link rel="stylesheet" href="style.css?v=202757">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -237,10 +237,11 @@
                 <button class="btn-gold" onclick="openPresentation()">ابدأ العرض التقديمي 🎬</button>
             </div>
 
-            <div class="hero-fast-strip" aria-label="وصول سريع خلال 10 ثوانٍ">
-                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('hierarchyExplorerCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">🧬 التسلسل التفاعلي (AI←GenAI)</button>
-                <button type="button" class="fast-pill" onclick="switchTab('home'); setTimeout(() => document.getElementById('codeLabCard')?.scrollIntoView({behavior:'smooth',block:'center'}), 80)">💻 مختبر الكود الحي</button>
-                <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 اسأل المساعد الذكي الآن</button>
+            <div class="hero-fast-strip" aria-label="إطلاق سريع للأدوات الرئيسية">
+                <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 المساعد الذكي (Cloud AI)</button>
+                <button type="button" class="fast-pill" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ المختبر الفائق (3D + Labs)</button>
+                <button type="button" class="fast-pill" onclick="if(typeof openDevToolModal==='function')openDevToolModal('flashcardsLab')">🃏 بطاقات الاستذكار 3D</button>
+                <button type="button" class="fast-pill" onclick="if(typeof openDevToolModal==='function')openDevToolModal('certificateLab')">🎓 شهادة البحث PDF</button>
             </div>
 
             <div class="stats-ribbon">
@@ -306,6 +307,76 @@
                         <li><strong>التعلم العميق (DL):</strong> الشبكات العصبية متعددة الطبقات وحدود التشبيه بالدماغ.</li>
                         <li><strong>الذكاء التوليدي (GenAI):</strong> تغير دور المبرمج ومواجهة الهلوسة والتحقق والخلاصة.</li>
                     </ul>
+                </article>
+
+                <article data-home-group="intro" class="glass-card span-2 highlight-card">
+                    <div class="card-top">
+                        <span class="icon-badge">🧩</span>
+                        <h2>تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة</h2>
+                    </div>
+                    <p>يتكامل عمل الفريق عبر خمسة محاور مترابطة تبدأ بالبرمجة التقليدية والقواعد الصريحة، ثم تدريب نماذج التعلم الآلي وجودة البيانات المسماة، فالشبكات العصبية في التعلم العميق، ثم مقارنة دور المبرمج واستطلاع GenAI، وصولاً إلى دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة.</p>
+                </article>
+
+                <!-- مركز الأدوات والمختبرات المنظم (كل العناصر مع بعضها) -->
+                <article data-home-group="interactive" class="glass-card span-2" id="unifiedToolsHub">
+                    <div class="card-top" style="justify-content:space-between;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="icon-badge">🧭</span>
+                            <div>
+                                <h2 style="margin:0;">مركز الأدوات والمختبرات المنظم</h2>
+                                <p style="margin:0;font-size:.8rem;color:var(--text-muted);">كل أدوات المنصة مرتبة في 4 أقسام مترابطة للوصول السريع</p>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-primary" style="padding:7px 14px;font-size:.8rem;" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ فتح المختبر الفائق</button>
+                    </div>
+                    <div id="hubTabsBar" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:6px;margin:10px 0 12px;">
+                        <button type="button" class="journey-step active" data-hub="ai" onclick="switchUnifiedHub('ai', this)">🤖 الذكاء والتفوق (4)</button>
+                        <button type="button" class="journey-step" data-hub="hw" onclick="switchUnifiedHub('hw', this)">🔬 الهاردوير والتقنية (12)</button>
+                        <button type="button" class="journey-step" data-hub="code" onclick="switchUnifiedHub('code', this)">💻 لغات البرمجة (10)</button>
+                        <button type="button" class="journey-step" data-hub="tools" onclick="switchUnifiedHub('tools', this)">🛠️ المعامل والمصادر (8)</button>
+                    </div>
+                    <div id="hubPanel_ai" class="hub-panel" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                        <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 المساعد الذكي (Cloud AI)</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('flashcardsLab')">🃏 بطاقات الاستذكار 3D</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('promptLab')">🧠 مختبر هندسة الأوامر</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('certificateLab')">🎓 شهادة البحث PDF</button>
+                    </div>
+                    <div id="hubPanel_hw" class="hub-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;">
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('pcBuilder')">🖥️ الكيسة الحقيقية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('techDomains')">🌍 مجالات التقنية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('chipFab')">🏭 تصنيع الشرائح</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('edgeCloud')">📡 الحوسبة الطرفية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('logicGates')">⚡ بوابات منطقية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('zeroOneLab')">🔌 لغة 0 و 1</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('neuralSim')">🧠 خلية عصبية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('cpuArchLab')">⚙️ معمارية CPU</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('visionAiLab')">👁️ الرؤية الحاسوبية</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('internetLab')">🌐 الإنترنت والفضاء</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('binaryLab')">🔢 محول Binary</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('techInventions')">🚀 اختراعات عالمية</button>
+                    </div>
+                    <div id="hubPanel_code" class="hub-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:7px;">
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('htmlEditor')">🌐 HTML</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('cssEditor')">🎨 CSS</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('jsEditor')">⚡ JavaScript</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('pythonEditor')">🐍 Python</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='cpp';openMegaTechLab('code')">⚙️ C++23</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='rust';openMegaTechLab('code')">🦀 Rust</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='ts';openMegaTechLab('code')">📘 TypeScript</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='sql';openMegaTechLab('code')">🗄️ SQL</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='go';openMegaTechLab('code')">🐹 Go</button>
+                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='asm';openMegaTechLab('code')">🔌 Assembly</button>
+                    </div>
+                    <div id="hubPanel_tools" class="hub-panel" style="display:none;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:7px;">
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('sandbox')">🧪 مدمج HTML/JS</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('json')">📦 فاحص JSON</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('security')">🔐 تشفير وباسورد</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('colors')">🎨 ألوان HEX/RGB</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('regexLab')">🔍 مختبر Regex</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('algoLab')">⚡ خوارزميات</button>
+                        <button type="button" class="fast-pill" onclick="openResearchPdfModal()">📄 ملف البحث PDF</button>
+                        <button type="button" class="fast-pill" onclick="openPresentation()">🎬 العرض 12 شريحة</button>
+                    </div>
                 </article>
 
                 <!-- المستكشف التفاعلي للتسلسل الهيكلي -->
@@ -389,13 +460,7 @@
                     </div>
                 </article>
 
-                <article data-home-group="intro" class="glass-card span-2 highlight-card">
-                    <div class="card-top">
-                        <span class="icon-badge">🧩</span>
-                        <h2>تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة</h2>
-                    </div>
-                    <p>يتكامل عمل الفريق عبر خمسة محاور مترابطة تبدأ بالبرمجة التقليدية والقواعد الصريحة، ثم تدريب نماذج التعلم الآلي وجودة البيانات المسماة، فالشبكات العصبية في التعلم العميق، ثم مقارنة دور المبرمج واستطلاع GenAI، وصولاً إلى دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة.</p>
-                </article>
+                
             </div>
         </section>
 
@@ -635,7 +700,7 @@
         <!-- 4. قسم الخلاصة والمراجع وبوابة لجنة التحكيم -->
         <section id="conclusion" class="section">
             <div class="bento-grid">
-                <article class="glass-card">
+                <article class="glass-card span-2">
                     <div class="card-top">
                         <span class="icon-badge">💡</span>
                         <h2>خلاصة البحث وأبرز التوصيات</h2>
@@ -1040,7 +1105,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202754"></script>
+    <script src="script.js?v=202757"></script>
 
     <script>
     (function () {
