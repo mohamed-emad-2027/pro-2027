@@ -3611,119 +3611,191 @@ for msg, actual in samples:
             }
             renderCase();
         } else if (toolType === "chipFab") {
-            tag.textContent = "🏭 مصنع أشباه الموصلات الحقيقي • صور واقعية + ليزر EUV";
-            title.textContent = "معمل تصنيع الشرائح السيليكونية الحقيقي (EUV 2nm + فحص الشريحة)";
+            tag.textContent = "🏭 مصنع أشباه الموصلات الحقيقي • خريطة رقاقة 300mm + نسبة النجاح (Yield)";
+            title.textContent = "مختبر تصنيع الشرائح السيليكونية الحقيقي (Wafer Die Map + EUV Layer Stack)";
             body.innerHTML = `
-                <style>
-                    @keyframes euvSweep { 0% { top: 8%; } 50% { top: 88%; } 100% { top: 8%; } }
-                    .euv-laser-bar { position: absolute; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, transparent, #d946ef, #fff, #d946ef, transparent); box-shadow: 0 0 18px #d946ef; animation: euvSweep 1.6s linear infinite; display: none; z-index: 4; }
-                    .euv-laser-bar.on { display: block; }
-                </style>
                 <div class="pc-ws-grid">
                     <div>
-                        <div style="position:relative;height:300px;border-radius:16px;overflow:hidden;border:2px solid #fbbf24;background:#0f172a;">
-                            <svg viewBox="0 0 400 300" style="position:absolute;inset:0;width:100%;height:100%;background:radial-gradient(circle,#1e293b,#0f172a);">
-                                <circle cx="200" cy="150" r="115" fill="url(#wGrad)" stroke="#38bdf8" stroke-width="3"/>
-                                <defs><linearGradient id="wGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="50%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>
-                                <g stroke="#e2e8f0" stroke-opacity="0.35" stroke-width="1"><path d="M110 80 H290 M110 115 H290 M110 150 H290 M110 185 H290 M110 220 H290 M130 60 V240 M165 50 V250 M200 40 V260 M235 50 V250 M270 60 V240"/></g>
-                            </svg>
-                            <img id="fabMainPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" onerror="this.style.display='none'" alt="رقاقة سيليكون حقيقية" style="position:relative;z-index:1;width:100%;height:100%;object-fit:cover;display:block;transition:filter .4s;">
-                            <div id="fabTintOverlay" style="position:absolute;inset:0;background:rgba(2,6,23,0.18);pointer-events:none;transition:background .4s;"></div>
-                            <div id="fabLaserBar" class="euv-laser-bar"></div>
-                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.84);color:#fbbf24;padding:4px 9px;border-radius:8px;font-size:.72rem;font-weight:800;">🟡 Cleanroom Class-1 • صور حقيقية</div>
-                            <div id="fabHudOverlay" style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(2,6,23,0.88);padding:7px 10px;border-radius:8px;font-family:monospace;font-size:.74rem;color:#38bdf8;font-weight:800;text-align:center;">قرص السيليكون الحقيقي — اضغط المراحل 1←5 لتشغيل التصنيع!</div>
+                        <div style="background:#020617;border-radius:16px;border:2px solid #fbbf24;padding:10px;text-align:center;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;font-size:.74rem;color:#fbbf24;font-weight:800;margin-bottom:6px;">
+                                <span>🟡 خريطة قرص السيليكون الحي (Wafer Die Map)</span>
+                                <span id="fabYieldBadge" style="color:#34d399;">Yield: --%</span>
+                            </div>
+                            <canvas id="fabWaferCanvas" width="290" height="290" style="max-width:100%;height:auto;border-radius:50%;background:#0f172a;border:1.5px solid #334155;"></canvas>
+                            <div id="fabWaferMetrics" style="margin-top:8px;font-family:monospace;font-size:.73rem;color:#e2e8f0;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;line-height:1.55;"></div>
                         </div>
                         <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;">
-                            <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.71rem;padding:7px 4px;">1️⃣ صهر وتقطيع</button>
-                            <button type="button" class="btn btn-outline" id="fabStep2" style="flex:1;font-size:.71rem;padding:7px 4px;">2️⃣ طلاء UV</button>
-                            <button type="button" class="btn btn-outline" id="fabStep3" style="flex:1;font-size:.71rem;padding:7px 4px;">3️⃣ ليزر EUV</button>
-                            <button type="button" class="btn btn-outline" id="fabStep4" style="flex:1;font-size:.71rem;padding:7px 4px;">4️⃣ بلازما ونحاس</button>
-                            <button type="button" class="btn btn-outline" id="fabStep5" style="flex:1;font-size:.71rem;padding:7px 4px;">5️⃣ جاهز للفحص</button>
+                            <button type="button" class="btn btn-primary" id="fabStep1" style="flex:1;font-size:.7rem;padding:6px 4px;">1️⃣ تقطيع السيليكون</button>
+                            <button type="button" class="btn btn-outline" id="fabStep2" style="flex:1;font-size:.7rem;padding:6px 4px;">2️⃣ طلاء UV</button>
+                            <button type="button" class="btn btn-outline" id="fabStep3" style="flex:1;font-size:.7rem;padding:6px 4px;">3️⃣ ليزر EUV</button>
+                            <button type="button" class="btn btn-outline" id="fabStep4" style="flex:1;font-size:.7rem;padding:6px 4px;">4️⃣ حفر وأيونات</button>
+                            <button type="button" class="btn btn-outline" id="fabStep5" style="flex:1;font-size:.7rem;padding:6px 4px;">5️⃣ فحص (Probe)</button>
                         </div>
                     </div>
                     <div style="display:grid;gap:8px;">
-                        <div style="display:flex;gap:8px;align-items:center;background:#0f172a;padding:8px;border-radius:12px;border:1px solid #334155;">
-                            <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ZEISS EUV" style="width:76px;height:54px;object-fit:cover;border-radius:8px;flex-shrink:0;">
-                            <div style="font-size:.74rem;color:#e2e8f0;line-height:1.4;">
-                                <b style="color:#fbbf24;">ماكينة ZEISS EUV الحقيقية:</b> تطبع مليارات الترانزستورات بأشعة فوق بنفسجية فائقة الدقة (13.5nm).
-                            </div>
+                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;">
+                            <div style="font-size:.76rem;font-weight:800;color:#38bdf8;margin-bottom:5px;">📐 المقطع العرضي لطبقات السيليكون الحقيقية (Cross-Section)</div>
+                            <svg id="fabStackSvg" viewBox="0 0 320 115" style="width:100%;height:auto;display:block;background:#020617;border-radius:8px;"></svg>
+                            <div id="fabHudOverlay" style="margin-top:6px;font-size:.74rem;color:#e2e8f0;line-height:1.45;">اختر مرحلة التصنيع 1←5 لبناء طبقات الترانزستور على الرقاقة.</div>
                         </div>
-                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #a855f7;padding:10px;color:#e2e8f0;">
-                            <div style="font-size:.8rem;font-weight:800;color:#c084fc;margin-bottom:6px;">🔬 مجهر الشريحة الداخلي (Die Explorer)</div>
-                            <div id="fabDieBlocks" style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
-                                <button type="button" data-blk="cpu" style="padding:7px;border-radius:8px;border:1px solid #3b82f6;background:#172554;color:#93c5fd;font-size:.72rem;font-weight:800;cursor:pointer;">🧠 16x CPU Cores</button>
-                                <button type="button" data-blk="npu" style="padding:7px;border-radius:8px;border:1px solid #a855f7;background:#3b0764;color:#e9d5ff;font-size:.72rem;font-weight:800;cursor:pointer;">⚡ AI Tensor NPU</button>
-                                <button type="button" data-blk="gpu" style="padding:7px;border-radius:8px;border:1px solid #10b981;background:#064e3b;color:#6ee7b7;font-size:.72rem;font-weight:800;cursor:pointer;">🎮 GPU Shaders</button>
-                                <button type="button" data-blk="sram" style="padding:7px;border-radius:8px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;font-size:.72rem;font-weight:800;cursor:pointer;">💾 L3 Cache SRAM</button>
+                        <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:7px;">
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                                <div>
+                                    <label style="font-size:.73rem;font-weight:800;">💿 قطر الرقاقة:</label>
+                                    <select id="fabWaferDia" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                                        <option value="300" selected>300mm (مصانع 2nm/3nm)</option>
+                                        <option value="200">200mm (شرائح السيارات)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label style="font-size:.73rem;font-weight:800;">🔬 دقة التصنيع:</label>
+                                    <select id="fabNodeSel" style="width:100%;padding:6px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
+                                        <option value="2">2nm GAAFET ($20,000/wafer)</option>
+                                        <option value="3">3nm FinFET ($18,000/wafer)</option>
+                                        <option value="7">7nm DUV ($10,000/wafer)</option>
+                                        <option value="14">14nm Planar ($4,500/wafer)</option>
+                                    </select>
+                                </div>
                             </div>
-                            <div id="fabBlockInfo" style="margin-top:8px;font-size:.75rem;color:#cbd5e1;line-height:1.5;min-height:44px;">اضغط على أي وحدة لاستكشاف مكونات الشريحة.</div>
-                        </div>
-                        <div style="background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);">
-                            <label style="font-size:.78rem;font-weight:800;">🔬 دقة التصنيع: <span id="fabNmVal">2nm Angstrom</span>
-                                <input type="range" id="fabNmSlider" min="0" max="3" step="1" value="3" style="width:100%;margin-top:4px;">
-                            </label>
-                            <div id="fabNmStats" style="font-size:.74rem;color:var(--primary);font-weight:700;"></div>
+                            <div>
+                                <label style="font-size:.73rem;font-weight:800;">📏 مساحة الشريحة (Die Size): <b id="fabDieVal">180 mm²</b></label>
+                                <input id="fabDieInp" type="range" min="50" max="800" step="10" value="180" style="width:100%;">
+                            </div>
+                            <div>
+                                <label style="font-size:.73rem;font-weight:800;">🦠 كثافة العيوب في الغرفة النظيفة (D₀): <b id="fabDefVal">0.12 /cm²</b></label>
+                                <input id="fabDefInp" type="range" min="0.03" max="0.50" step="0.01" value="0.12" style="width:100%;">
+                            </div>
+                            <button type="button" class="btn btn-primary" id="fabReprobeBtn" style="width:100%;font-size:.78rem;">⚡ إعادة اختبار الرقاقة (Re-run Wafer Probe)</button>
                         </div>
                     </div>
                 </div>
             `;
-            const nodes = [
-                { name: "14nm FinFET", density: "37M ترانزستور/مم² • 48 TOPS" },
-                { name: "7nm DUV", density: "96M ترانزستور/مم² • 180 TOPS" },
-                { name: "3nm GAAFET", density: "290M ترانزستور/مم² • 850 TOPS" },
-                { name: "2nm Angstrom", density: "460M+ ترانزستور/مم² • 1500 AI TOPS" }
-            ];
-            const setFab = (s, msg, tint, photo) => {
-                document.getElementById("fabHudOverlay").textContent = msg;
-                document.getElementById("fabTintOverlay").style.background = tint;
-                document.getElementById("fabLaserBar").classList.toggle("on", s === 3);
-                if (photo) document.getElementById("fabMainPhoto").src = photo;
-                [1,2,3,4,5].forEach(i => { const b = document.getElementById("fabStep" + i); if (b) b.className = i === s ? "btn btn-primary" : "btn btn-outline"; });
+            let fabStage = 1;
+            const renderStack = (st) => {
+                fabStage = st;
+                [1,2,3,4,5].forEach(i => { const b = document.getElementById("fabStep" + i); if (b) b.className = i === st ? "btn btn-primary" : "btn btn-outline"; });
+                const svg = document.getElementById("fabStackSvg");
+                const hud = document.getElementById("fabHudOverlay");
+                let layers = `<rect x="15" y="84" width="290" height="24" fill="#334155"/><text x="160" y="100" fill="#cbd5e1" font-size="10" text-anchor="middle">Silicon Substrate (p-type Si 300mm)</text>`;
+                if (st >= 2) layers += `<rect x="15" y="68" width="290" height="16" fill="#3b82f6" opacity="0.85"/><text x="160" y="79" fill="#fff" font-size="9" text-anchor="middle">SiO₂ Gate Oxide + Photoresist Film</text>`;
+                if (st >= 3) layers += `<rect x="55" y="54" width="55" height="14" fill="#d946ef"/><rect x="210" y="54" width="55" height="14" fill="#d946ef"/><line x1="160" y1="5" x2="160" y2="54" stroke="#e879f9" stroke-width="3" stroke-dasharray="4 3"/><text x="160" y="20" fill="#f0abfc" font-size="9" text-anchor="middle">13.5nm EUV Laser Patterning</text>`;
+                if (st >= 4) layers += `<rect x="125" y="68" width="70" height="16" fill="#10b981"/><text x="160" y="79" fill="#022c22" font-size="9" font-weight="bold" text-anchor="middle">N+ Source/Drain</text>`;
+                if (st >= 5) layers += `<rect x="25" y="32" width="270" height="12" fill="#f59e0b"/><rect x="75" y="44" width="12" height="24" fill="#fbbf24"/><rect x="233" y="44" width="12" height="24" fill="#fbbf24"/><text x="160" y="41" fill="#451a03" font-size="9" font-weight="bold" text-anchor="middle">12x Copper Interconnects (M1-M12)</text>`;
+                svg.innerHTML = layers;
+                const msgs = {
+                    1: "1/5: تقطيع سبيكة السيليكون النقية (99.9999999%) إلى قرص بقطر 300mm مصقول بالنانومتر.",
+                    2: "2/5: ترسيب طبقة عازل الأكسيد وطلاء المقاوم الضوئي الحساس للأشعة فوق البنفسجية.",
+                    3: "3/5: إسقاط أشعة EUV بطول موجي 13.5nm عبر أقنعة ضوئية لطباعة أبعاد الترانزستور.",
+                    4: "4/5: حفر البلازما وحقن أيونات الفوسفور والبورون لتكوين قنوات الترانزستور.",
+                    5: "5/5: ترسيب وصلات النحاس متعددة الطبقات واختبار كل شريحة بالإبر المجهرية (Wafer Probe)."
+                };
+                hud.textContent = msgs[st];
             };
-            const waferPhoto = "https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop";
-            const euvPhoto = "https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg";
-            document.getElementById("fabStep1").onclick = () => setFab(1, "1/5: تقطيع بلورة السيليكون النقية إلى قرص 300mm مصقول كالمرآة.", "rgba(255,255,255,0.08)", waferPhoto);
-            document.getElementById("fabStep2").onclick = () => setFab(2, "2/5: طلاء القرص بالمادة الحساسة للضوء تحت الإضاءة الصفراء.", "rgba(37,99,235,0.28)", waferPhoto);
-            document.getElementById("fabStep3").onclick = () => setFab(3, "3/5: ماكينة ZEISS EUV تسقط الليزر الآن لطباعة الترانزستورات!", "rgba(168,85,247,0.22)", euvPhoto);
-            document.getElementById("fabStep4").onclick = () => setFab(4, "4/5: حفر البلازما وحقن الأيونات وبناء 80 طبقة نحاس مجهرية.", "rgba(6,182,212,0.22)", waferPhoto);
-            document.getElementById("fabStep5").onclick = () => setFab(5, "5/5: ✅ الشريحة جاهزة ومختبرة — استكشف وحداتها في المجهر!", "rgba(16,185,129,0.12)", waferPhoto);
-            const blkDetails = {
-                cpu: "🧠 <b>16x CPU Cores (28B Transistors):</b> تنفيذ التعليمات بتردد 5.7GHz.",
-                npu: "⚡ <b>AI Tensor NPU (42B Transistors):</b> تسريع الشبكات العصبية والـ GenAI.",
-                gpu: "🎮 <b>GPU Shaders (35B Transistors):</b> معالجة 3D والرسوميات المتوازية.",
-                sram: "💾 <b>L3 Cache SRAM (128MB):</b> ذاكرة ملاصقة للمعالج بأقل زمن وصول."
+            const drawWafer = (seedOffset = 0) => {
+                const dia = parseInt(document.getElementById("fabWaferDia").value, 10);
+                const dieArea = parseInt(document.getElementById("fabDieInp").value, 10);
+                const node = document.getElementById("fabNodeSel").value;
+                const d0 = parseFloat(document.getElementById("fabDefInp").value);
+                document.getElementById("fabDieVal").textContent = dieArea + " mm²";
+                document.getElementById("fabDefVal").textContent = d0.toFixed(2) + " /cm²";
+
+                const waferCost = node === "2" ? 20000 : (node === "3" ? 18000 : (node === "7" ? 10000 : 4500));
+                const canvas = document.getElementById("fabWaferCanvas");
+                const ctx = canvas.getContext("2d");
+                const W = canvas.width, R = W / 2 - 8, cx = W / 2, cy = W / 2;
+                ctx.clearRect(0, 0, W, W);
+
+                // Wafer circle background
+                ctx.beginPath();
+                ctx.arc(cx, cy, R, 0, Math.PI * 2);
+                ctx.fillStyle = "#0f172a";
+                ctx.fill();
+                ctx.strokeStyle = "#38bdf8";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                // Die dimensions in mm (1.25 : 0.8 aspect ratio)
+                const dieW_mm = Math.sqrt(dieArea * 1.25);
+                const dieH_mm = dieArea / dieW_mm;
+                const scale = (R * 2) / dia; // px per mm
+                const dw = dieW_mm * scale;
+                const dh = dieH_mm * scale;
+
+                // Generate deterministic-ish defects using Poisson expected count = d0 * waferArea_cm2
+                const waferAreaCm2 = Math.PI * Math.pow(dia / 20, 2);
+                const numDefects = Math.round(d0 * waferAreaCm2);
+                const defects = [];
+                let seed = Math.round(d0 * 1000 + dieArea * 7 + dia + seedOffset * 131);
+                const rand = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+                for (let i = 0; i < numDefects; i++) {
+                    const ang = rand() * Math.PI * 2;
+                    const rad = Math.sqrt(rand()) * (R - 4);
+                    defects.push({ x: cx + Math.cos(ang) * rad, y: cy + Math.sin(ang) * rad });
+                }
+
+                let totalDies = 0, goodDies = 0;
+                const cols = Math.floor(dia / dieW_mm);
+                const rows = Math.floor(dia / dieH_mm);
+                const startX = cx - (cols * dw) / 2;
+                const startY = cy - (rows * dh) / 2;
+
+                for (let r = 0; r < rows; r++) {
+                    for (let c = 0; c < cols; c++) {
+                        const x = startX + c * dw;
+                        const y = startY + r * dh;
+                        // Check all 4 corners inside wafer radius (with 3mm edge exclusion)
+                        const maxR = R - 3 * scale;
+                        const corners = [[x,y],[x+dw,y],[x,y+dh],[x+dw,y+dh]];
+                        const inside = corners.every(([px,py]) => Math.hypot(px - cx, py - cy) <= maxR);
+                        if (!inside) continue;
+                        totalDies++;
+                        const hasDefect = defects.some(d => d.x >= x && d.x <= x + dw && d.y >= y && d.y <= y + dh);
+                        if (!hasDefect) goodDies++;
+                        ctx.fillStyle = hasDefect ? "rgba(239,68,68,0.78)" : "rgba(16,185,129,0.72)";
+                        ctx.fillRect(x + 0.8, y + 0.8, Math.max(1, dw - 1.6), Math.max(1, dh - 1.6));
+                        ctx.strokeStyle = "#020617";
+                        ctx.lineWidth = 0.7;
+                        ctx.strokeRect(x, y, dw, dh);
+                    }
+                }
+                // Draw defect dots
+                ctx.fillStyle = "#fde047";
+                defects.forEach(d => { ctx.beginPath(); ctx.arc(d.x, d.y, 2, 0, Math.PI * 2); ctx.fill(); });
+
+                const actualYield = totalDies > 0 ? (goodDies / totalDies) * 100 : 0;
+                const murphyYield = Math.pow((1 - Math.exp(-d0 * (dieArea / 100))) / (d0 * (dieArea / 100) || 1), 2) * 100;
+                const costPerGoodDie = goodDies > 0 ? (waferCost / goodDies) : 0;
+
+                document.getElementById("fabYieldBadge").textContent = `Yield: ${actualYield.toFixed(1)}%`;
+                document.getElementById("fabWaferMetrics").innerHTML =
+                    `إجمالي الشرائح الصالحة هندسيًا (DPW): <b style="color:#38bdf8;">${totalDies}</b> | السليمة (Good): <b style="color:#34d399;">${goodDies}</b> | التالفة: <b style="color:#f87171;">${totalDies - goodDies}</b><br>` +
+                    `نسبة النجاح الفعلية: <b style="color:#fbbf24;">${actualYield.toFixed(1)}%</b> (نموذج Murphy النظري: ${murphyYield.toFixed(1)}%)<br>` +
+                    `التكلفة الحقيقية للشريحة السليمة: <b style="color:#34d399;">$${costPerGoodDie.toFixed(2)}</b> (بتكلفة رقاقة $${waferCost.toLocaleString()})`;
             };
-            document.querySelectorAll("#fabDieBlocks button").forEach(b => {
-                b.onclick = () => { document.getElementById("fabBlockInfo").innerHTML = blkDetails[b.getAttribute("data-blk")]; };
-            });
-            const updateNm = () => {
-                const idx = +document.getElementById("fabNmSlider").value;
-                document.getElementById("fabNmVal").textContent = nodes[idx].name;
-                document.getElementById("fabNmStats").textContent = "⚡ الكثافة: " + nodes[idx].density;
-            };
-            document.getElementById("fabNmSlider").oninput = updateNm;
-            updateNm();
+            let probeCount = 0;
+            [1,2,3,4,5].forEach(i => { document.getElementById("fabStep" + i).onclick = () => renderStack(i); });
+            document.getElementById("fabWaferDia").onchange = () => drawWafer(probeCount);
+            document.getElementById("fabNodeSel").onchange = () => drawWafer(probeCount);
+            document.getElementById("fabDieInp").oninput = () => drawWafer(probeCount);
+            document.getElementById("fabDefInp").oninput = () => drawWafer(probeCount);
+            document.getElementById("fabReprobeBtn").onclick = () => { probeCount++; drawWafer(probeCount); renderStack(5); };
+            renderStack(1);
+            drawWafer(0);
         } else if (toolType === "edgeCloud") {
-            tag.textContent = "📡 مختبر الحوسبة الطرفية (Edge Computing vs Cloud)";
-            title.textContent = "محاكي الحوسبة الطرفية (Edge AI) مقابل السحابة";
+            tag.textContent = "📡 مختبر الحوسبة الطرفية vs السحابة الحقيقي (Real Benchmark & Live Fetch)";
+            title.textContent = "اختبار أداء حقيقي: معالجة محلية على جهازك (Edge) مقابل اتصال سحابي فعلي (Cloud)";
+            const cores = navigator.hardwareConcurrency || "غير محدد";
+            const ram = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "غير محدد";
+            const online = navigator.onLine;
             body.innerHTML = `
-                <div style="display:flex;gap:10px;align-items:center;background:var(--bg-subcard);padding:8px 10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;">
-                    <img src="https://tps-elektronik.com/wp-content/uploads/2026/11/Data-Center-Server-Rack-Cabinet-for-Factory-Edge-Computing-1-1.jpg" alt="سيرفر الحوسبة الطرفية" style="width:76px;height:56px;object-fit:cover;border-radius:8px;flex-shrink:0;" onerror="this.style.display='none'">
-                    <div style="font-size:.8rem;line-height:1.45;">
-                        <strong>الحوسبة الطرفية (Edge Computing):</strong> تعني معالجة بيانات الذكاء الاصطناعي داخل الجهاز أو السيرفر القريب بدلاً من إرسالها لسحابة بعيدة لتقليل التأخير وحماية الخصوصية.
-                    </div>
+                <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);margin-bottom:10px;font-size:.78rem;line-height:1.55;">
+                    <b>🖥️ مواصفات جهازك الحقيقية الآن:</b> أنوية المعالج (CPU Cores): <b style="color:var(--primary);">${cores}</b> | الذاكرة (RAM): <b style="color:var(--primary);">${ram}</b> | حالة الشبكة: <b style="color:${online ? '#10b981' : '#ef4444'};">${online ? '🟢 متصل بالإنترنت' : '🔴 غير متصل'}</b>
                 </div>
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                    <select id="ecMode" style="padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
-                        <option value="edge">⚡ معالجة طرفية (Edge NPU)</option>
-                        <option value="cloud">☁️ معالجة سحابية (Cloud GPU)</option>
-                    </select>
-                    <select id="ecNet" style="padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;">
-                        <option value="online">🟢 الإنترنت متصل (5G)</option>
-                        <option value="offline">🔴 الإنترنت مقطوع (Offline)</option>
-                    </select>
+                    <button type="button" class="btn btn-primary" id="ecRunEdgeBtn" style="padding:10px;">⚡ تشغيل اختبار Edge الحقيقي (محليًا)</button>
+                    <button type="button" class="btn btn-outline" id="ecRunCloudBtn" style="padding:10px;border-color:#a855f7;color:#c084fc;">☁️ تشغيل اختبار Cloud الحقيقي (عبر الشبكة)</button>
                 </div>
-                <div style="background:#0f172a;border-radius:14px;padding:12px;border:1.5px solid #38bdf8;margin-bottom:10px;">
+                <div style="background:#020617;border-radius:14px;padding:12px;border:1.5px solid #38bdf8;margin-bottom:10px;">
                     <svg viewBox="0 0 420 90" style="width:100%;height:auto;display:block;">
                         <line x1="75" y1="45" x2="210" y2="45" stroke="#334155" stroke-width="3" stroke-dasharray="5 4"/>
                         <line x1="210" y1="45" x2="345" y2="45" stroke="#334155" stroke-width="3" stroke-dasharray="5 4"/>
@@ -3731,31 +3803,65 @@ for msg, actual in samples:
                         <rect x="20" y="20" width="60" height="50" rx="10" fill="#1e293b" stroke="#38bdf8"/>
                         <text x="50" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">📱 Edge</text>
                         <rect x="180" y="20" width="60" height="50" rx="10" fill="#1e293b" stroke="#fbbf24"/>
-                        <text x="210" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">📡 5G</text>
+                        <text x="210" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">🌐 Net</text>
                         <rect x="335" y="20" width="65" height="50" rx="10" fill="#1e293b" stroke="#a855f7"/>
                         <text x="367" y="49" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">☁️ Cloud</text>
                     </svg>
                 </div>
-                <button type="button" class="btn btn-primary" id="ecRunBtn" style="width:100%;margin-bottom:8px;">🚀 إرسال مهمة ذكاء اصطناعي الآن</button>
-                <div id="ecOut" class="guide-item" style="font-size:.84rem;">اختر الوضع واضغط تشغيل لمقارنة زمن الاستجابة (Latency) والخصوصية.</div>
+                <div id="ecOut" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;font-family:monospace;font-size:.76rem;line-height:1.65;border:1px solid #334155;">اضغط أحد الزرين لقياس الزمن الفعلي بالميكرو/مللي ثانية على جهازك وشبكتك الآن.</div>
             `;
-            document.getElementById("ecRunBtn").onclick = () => {
-                const mode = document.getElementById("ecMode").value;
-                const net = document.getElementById("ecNet").value;
+            document.getElementById("ecRunEdgeBtn").onclick = () => {
                 const pkt = document.getElementById("ecPacket");
                 const out = document.getElementById("ecOut");
-                if (mode === "edge") {
-                    pkt.setAttribute("cx", "75");
-                    pkt.setAttribute("fill", "#10b981");
-                    out.innerHTML = `✅ <strong>نجحت المعالجة الطرفية (Edge AI)!</strong><br>• زمن الاستجابة: <b>3 ms</b> (فوري لفرملة السيارات والروبوتات)<br>• الخصوصية: <b>100% محلي</b> (لم تغادر البيانات جهازك)<br>• حالة الإنترنت: يعمل بكفاءة حتى مع انقطاع الشبكة!`;
-                } else if (net === "offline") {
+                pkt.setAttribute("cx", "75");
+                pkt.setAttribute("fill", "#10b981");
+                // Real 64x64 Float32 Matrix Multiplication benchmark (simulating real neural layer inference)
+                const N = 64, A = new Float32Array(N * N), B = new Float32Array(N * N), C = new Float32Array(N * N);
+                for (let i = 0; i < N * N; i++) { A[i] = (i % 13) * 0.1; B[i] = (i % 7) * 0.1; }
+                const t0 = performance.now();
+                for (let rep = 0; rep < 25; rep++) {
+                    for (let i = 0; i < N; i++) {
+                        for (let j = 0; j < N; j++) {
+                            let sum = 0;
+                            for (let k = 0; k < N; k++) sum += A[i * N + k] * B[k * N + j];
+                            C[i * N + j] = sum;
+                        }
+                    }
+                }
+                const dt = (performance.now() - t0).toFixed(2);
+                const ops = (25 * 2 * N * N * N / 1e6).toFixed(2);
+                out.innerHTML =
+                    `✅ <b style="color:#34d399;">اختبار المعالجة الطرفية الحقيقي (Local Edge Benchmark):</b><br>` +
+                    `• تم ضرب مصفوفات ذكاء اصطناعي (64×64 × 25 تكرار = ${ops} مليون عملية) على معالج جهازك مباشرة.<br>` +
+                    `• الزمن الفعلي المقاس: <b style="color:#fbbf24;">${dt} ms</b> | زمن الشبكة: <b style="color:#34d399;">0.00 ms</b><br>` +
+                    `• الخصوصية: <b>100% محلي</b> (لم يخرج أي بايت للإنترنت، ويعمل حتى لو الإنترنت مقطوع).`;
+            };
+            document.getElementById("ecRunCloudBtn").onclick = async () => {
+                const pkt = document.getElementById("ecPacket");
+                const out = document.getElementById("ecOut");
+                pkt.setAttribute("cx", "210");
+                pkt.setAttribute("fill", "#fbbf24");
+                out.innerHTML = `⏳ جاري إرسال طلب حقيقي عبر الإنترنت إلى خوادم Google Cloud وقياس زمن الاستجابة الفعلي...`;
+                const t0 = performance.now();
+                try {
+                    const res = await fetch("https://dns.google/resolve?name=ai.google.dev&type=A", { cache: "no-store" });
+                    const txt = await res.text();
+                    const dt = (performance.now() - t0).toFixed(2);
+                    pkt.setAttribute("cx", "367");
+                    pkt.setAttribute("fill", "#a855f7");
+                    out.innerHTML =
+                        `☁️ <b style="color:#c084fc;">استجابة سحابية حقيقية (Live Cloud HTTP/TLS):</b><br>` +
+                        `• الخادم المستجيب: <b>Google Cloud Edge (dns.google)</b> | الحالة: <b style="color:#34d399;">HTTP ${res.status}</b><br>` +
+                        `• زمن الذهاب والعودة الفعلي المقاس (RTT): <b style="color:#fbbf24;">${dt} ms</b> | حجم البيانات: <b>${txt.length} Bytes</b><br>` +
+                        `• الخلاصة: السحابة تعتمد كليًا على جودة اتصالك بالإنترنت وزمن الشبكة (${dt} ms).`;
+                } catch (err) {
+                    const dt = (performance.now() - t0).toFixed(2);
                     pkt.setAttribute("cx", "145");
                     pkt.setAttribute("fill", "#ef4444");
-                    out.innerHTML = `❌ <strong>فشلت السحابة!</strong> الإنترنت مقطوع ولا يمكن الوصول لسيرفر Cloud GPU. هنا تظهر أهمية الحوسبة الطرفية (Edge).`;
-                } else {
-                    pkt.setAttribute("cx", "345");
-                    pkt.setAttribute("fill", "#a855f7");
-                    out.innerHTML = `☁️ <strong>تمت المعالجة السحابية (Cloud AI):</strong><br>• زمن الاستجابة: <b>120 ms</b> (رحلة ذهاب وعودة عبر الشبكة)<br>• الميزة: قدرة حوسبية ضخمة لتدريب النماذج العملاقة (LLMs).`;
+                    out.innerHTML =
+                        `❌ <b style="color:#f87171;">فشل الاتصال السحابي الحقيقي!</b><br>` +
+                        `• السبب الفعلي من المتصفح: <code>${err.message || "Network Offline / Blocked"}</code> (بعد ${dt} ms)<br>` +
+                        `• هذا يثبت عمليًا لماذا تحتاج السيارات ذاتية القيادة إلى المعالجة الطرفية (Edge)!`;
                 }
             };
         } else if (toolType === "logicGates") {        } else if (toolType === "logicGates") {
@@ -4487,364 +4593,428 @@ for msg, actual in samples:
             mat = tpls["3"].map(r => [...r]);
             runPipeline();
         } else if (toolType === "internetLab") {
-            tag.textContent = "🌐 كيف يعمل الإنترنت؟ • كابلات بحرية + أقمار صناعية حقيقية";
-            title.textContent = "مختبر الإنترنت العالمي والفضائي (Subsea Fiber + Starlink + DNS/TCP)";
+            tag.textContent = "🌐 مختبر الإنترنت الحقيقي • فحص DNS + IP + قياس Ping فعلي";
+            title.textContent = "مختبر الشبكات والإنترنت الحقيقي (Real DNS-over-HTTPS + GeoIP + Live Ping)";
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            const netInfo = conn
+                ? `نوع الاتصال: <b>${(conn.effectiveType || "unknown").toUpperCase()}</b> | السرعة التقديرية: <b>${conn.downlink || "?"} Mbps</b> | RTT المتصفح: <b>${conn.rtt || "?"} ms</b>`
+                : `حالة المتصفح: <b>${navigator.onLine ? "متصل بالإنترنت 🟢" : "غير متصل 🔴"}</b>`;
             body.innerHTML = `
-                <style>
-                    @keyframes netPulse { 0%{stroke-dashoffset:120;} 100%{stroke-dashoffset:0;} }
-                    @keyframes satOrbit { 0%{transform:translate(0,0);} 50%{transform:translate(18px,-10px);} 100%{transform:translate(0,0);} }
-                    .net-arc { stroke-dasharray: 10 6; animation: netPulse 1.6s linear infinite; }
-                    .net-sat-badge { animation: satOrbit 3.5s ease-in-out infinite; }
-                </style>
                 <div class="pc-ws-grid">
-                    <div>
-                        <div style="position:relative;background:#020617;border-radius:16px;border:2px solid #38bdf8;overflow:hidden;height:330px;">
-                            <img src="https://www.nasa.gov/wp-content/uploads/2023/03/711171main_earthatnight_northamerica_full_full.jpg" alt="كوكب الأرض من الفضاء ليلاً - ناسا" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(0.95) contrast(1.1);">
-                            <svg viewBox="0 0 600 330" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-                                <path class="net-arc" d="M 90,190 Q 260,90 470,150" fill="none" stroke="#10b981" stroke-width="3.5"/>
-                                <path class="net-arc" d="M 120,235 Q 310,275 510,195" fill="none" stroke="#38bdf8" stroke-width="3"/>
-                                <path class="net-arc" d="M 155,110 Q 300,30 445,105" fill="none" stroke="#fbbf24" stroke-width="2.5"/>
-                                <circle cx="90" cy="190" r="6" fill="#34d399"/><text x="98" y="186" fill="#fff" font-size="11" font-weight="bold">القاهرة / الإسكندرية</text>
-                                <circle cx="470" cy="150" r="6" fill="#38bdf8"/><text x="415" y="138" fill="#fff" font-size="11" font-weight="bold">أوروبا / السيرفرات</text>
-                                <circle cx="300" cy="52" r="7" fill="#fbbf24"/><text x="260" y="38" fill="#fde047" font-size="11" font-weight="bold">🛰️ Starlink LEO (550km)</text>
-                            </svg>
-                            <div style="position:absolute;top:8px;right:8px;background:rgba(2,6,23,0.86);color:#38bdf8;padding:5px 10px;border-radius:8px;font-size:.72rem;font-weight:800;border:1px solid #0284c7;">🌍 صورة ناسا الحقيقية + مسارات الكابلات البحرية والأقمار</div>
-                            <div id="netHudBar" style="position:absolute;bottom:8px;left:8px;right:8px;background:rgba(2,6,23,0.9);padding:7px 10px;border-radius:8px;font-family:monospace;font-size:.73rem;color:#34d399;text-align:center;border:1px solid #1e293b;">98% من إنترنت العالم يمر عبر الكابلات البحرية الضوئية، و2% عبر الأقمار الصناعية!</div>
+                    <div style="display:grid;gap:8px;">
+                        <div style="background:#020617;border-radius:16px;border:2px solid #38bdf8;padding:12px;color:#e2e8f0;">
+                            <div style="font-size:.8rem;font-weight:800;color:#38bdf8;margin-bottom:6px;">📡 بيانات اتصالك الحقيقية الآن (Real Connection & Public IP)</div>
+                            <div style="font-size:.75rem;color:#94a3b8;margin-bottom:8px;">${netInfo}</div>
+                            <div id="netMyIpBox" style="background:#0f172a;padding:9px;border-radius:10px;border:1px solid #334155;font-family:monospace;font-size:.75rem;line-height:1.6;">⏳ جاري جلب عنوان الـ IP الحقيقي ومزود الخدمة (ISP)...</div>
                         </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
-                            <div style="display:flex;gap:8px;align-items:center;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;">
-                                <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" alt="كابل إنترنت بحري" style="width:58px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;">
-                                <div style="font-size:.71rem;color:#e2e8f0;line-height:1.45;"><b>🌊 الكابل البحري (Fiber):</b> ألياف زجاجية فائقة النقاء تنقل البيانات بنبضات ليزر (الانعكاس الكلي) محمية بأسلاك فولاذية ضد أسماك القرش والمراسي.</div>
-                            </div>
-                            <div style="display:flex;gap:8px;align-items:center;background:#0f172a;padding:8px;border-radius:10px;border:1px solid #334155;">
-                                <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" alt="قمر صناعي ستارلينك" style="width:58px;height:48px;object-fit:cover;border-radius:6px;flex-shrink:0;">
-                                <div style="font-size:.71rem;color:#e2e8f0;line-height:1.45;"><b>🛰️ الإنترنت الفضائي (LEO):</b> آلاف الأقمار على ارتفاع 550 كم تتبادل البيانات بالليزر في الفضاء لتغطية الصحارى والمحيطات بزمن استجابة ~35ms.</div>
-                            </div>
+                        <div style="background:#0f172a;border-radius:14px;border:1px solid #334155;padding:10px;color:#e2e8f0;font-size:.74rem;line-height:1.6;">
+                            <b style="color:#fbbf24;">📘 كيف يعمل هذا المختبر بشكل حقيقي؟</b><br>
+                            • يستعلم مباشرة من خادم <b>Google DNS-over-HTTPS (dns.google)</b> لجلب عناوين الـ IP الحقيقية ومدة الـ TTL.<br>
+                            • يقيس زمن الاستجابة الحقيقي (<b>Real HTTP RTT</b>) من جهازك إلى الموقع الآن بدون أي أرقام وهمية.
                         </div>
                     </div>
                     <div style="display:grid;gap:8px;">
                         <div style="background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
-                            <label style="font-size:.78rem;font-weight:800;display:block;margin-bottom:4px;">🔍 اكتب اسم موقع لتتبع رحلة البيانات إليه:</label>
-                            <input id="netDomainIn" type="text" dir="ltr" value="jaafaria2027.edu.eg" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-family:monospace;margin-bottom:6px;">
-                            <select id="netRouteSel" style="width:100%;padding:7px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-weight:700;margin-bottom:8px;">
-                                <option value="fiber">🌊 عبر الكابلات البحرية (Fiber Optic — مصر ← أوروبا)</option>
-                                <option value="sat">🛰️ عبر الإنترنت الفضائي (LEO Satellite — Starlink)</option>
-                            </select>
-                            <button type="button" class="btn btn-primary" id="netTraceBtn" style="width:100%;">🚀 تتبع رحلة حزمة البيانات خطوة بخطوة</button>
+                            <label style="font-size:.78rem;font-weight:800;display:block;margin-bottom:4px;">🔍 اكتب أي موقع حقيقي لفحص الـ DNS والـ Ping الخاص به:</label>
+                            <input id="netDomainIn" type="text" dir="ltr" value="google.com" style="width:100%;padding:7px 10px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-family:monospace;margin-bottom:6px;">
+                            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;">
+                                <button type="button" class="btn btn-outline net-quick" data-dom="google.com" style="font-size:.7rem;padding:4px 8px;">google.com</button>
+                                <button type="button" class="btn btn-outline net-quick" data-dom="openai.com" style="font-size:.7rem;padding:4px 8px;">openai.com</button>
+                                <button type="button" class="btn btn-outline net-quick" data-dom="github.com" style="font-size:.7rem;padding:4px 8px;">github.com</button>
+                                <button type="button" class="btn btn-outline net-quick" data-dom="wikipedia.org" style="font-size:.7rem;padding:4px 8px;">wikipedia.org</button>
+                            </div>
+                            <button type="button" class="btn btn-primary" id="netTraceBtn" style="width:100%;">🚀 فحص DNS وقياس Ping الحقيقي الآن</button>
                         </div>
-                        <div id="netTraceLog" style="padding:10px;border-radius:12px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:.74rem;line-height:1.65;border:1px solid #334155;min-height:145px;">
-                            اضغط "تتبع رحلة حزمة البيانات" لتشاهد كيف يتحول اسم الموقع إلى IP ويسافر عبر قاع المحيط أو الفضاء!
-                        </div>
-                        <div style="background:rgba(14,165,233,0.1);border:1px solid #0284c7;border-radius:12px;padding:9px;font-size:.74rem;line-height:1.55;">
-                            <b>📘 التعريف العلمي للإنترنت:</b> شبكة عالمية من الشبكات المترابطة (Autonomous Systems) تتواصل ببروتوكول <b>TCP/IP</b>: يقسم البيانات إلى حزم (Packets)، ويترجم الأسماء عبر <b>DNS</b>، ويختار أسرع مسار عبر <b>BGP</b>، ويشفرها بـ <b>TLS 1.3</b>.
+                        <div id="netTraceLog" style="padding:10px;border-radius:12px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:.74rem;line-height:1.65;border:1px solid #334155;min-height:165px;">
+                            اضغط "فحص DNS وقياس Ping الحقيقي" لعرض سجلات الـ IP الحقيقية وزمن الوصول الفعلي!
                         </div>
                     </div>
                 </div>
             `;
+            // Fetch real public IP & ISP
+            (async () => {
+                const box = document.getElementById("netMyIpBox");
+                try {
+                    const r = await fetch("https://ipwho.is/", { cache: "no-store" });
+                    const d = await r.json();
+                    if (!box) return;
+                    if (d && d.success !== false && d.ip) {
+                        box.innerHTML =
+                            `🌐 <b>Public IP:</b> <span style="color:#34d399;">${d.ip}</span><br>` +
+                            `🏢 <b>ISP / الشبكة:</b> ${(d.connection && d.connection.isp) || d.isp || "غير متاح"} (ASN: ${(d.connection && d.connection.asn) || "--"})<br>` +
+                            `📍 <b>الموقع الجغرافي للشبكة:</b> ${d.city || ""}, ${d.country || ""}`;
+                    } else {
+                        box.textContent = "⚠️ تعذر جلب تفاصيل الـ IP العام من المزود حاليًا.";
+                    }
+                } catch (e) {
+                    if (box) box.textContent = "🔴 غير متصل بالإنترنت أو تم حظر استعلام GeoIP.";
+                }
+            })();
+
+            document.querySelectorAll(".net-quick").forEach(b => {
+                b.onclick = () => { document.getElementById("netDomainIn").value = b.getAttribute("data-dom"); };
+            });
 
             document.getElementById("netTraceBtn").onclick = async () => {
-                const dom = document.getElementById("netDomainIn").value.trim() || "jaafaria2027.edu.eg";
-                const route = document.getElementById("netRouteSel").value;
+                const rawDom = document.getElementById("netDomainIn").value.trim().replace(/^https?:\/\//i, "").split("/")[0] || "google.com";
                 const log = document.getElementById("netTraceLog");
-                const hud = document.getElementById("netHudBar");
-                const sleep = ms => new Promise(r => setTimeout(r, ms));
-                log.innerHTML = `⏳ <b>1. DNS Lookup:</b> البحث عن عنوان IP للموقع <code>${dom}</code>...`;
-                if (hud) hud.textContent = `🔍 جاري ترجمة ${dom} عبر خادم DNS...`;
-                await sleep(420);
-                log.innerHTML += `<br>✅ <b>IP Resolved:</b> <code>${dom} → 142.250.185.78</code>`;
-                await sleep(420);
-                if (route === "fiber") {
-                    log.innerHTML += `<br>🌊 <b>2. محطة الإنزال بالإسكندرية → كابل SEA-ME-WE:</b> إرسال نبضات ليزر (1550nm) بسرعة 200,000 كم/ث داخل ألياف زجاجية بسمك الشعرة مع مقويات ضوئية كل 80 كم!`;
-                    if (hud) hud.textContent = "🌊 الحزمة تنطلق عبر الألياف الضوئية في قاع البحر المتوسط...";
-                    await sleep(480);
-                    log.innerHTML += `<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> وصول الصفحة كاملة مشفرة في <b style="color:#34d399;">18 ms</b>!`;
-                    if (hud) hud.textContent = "✅ اكتملت الرحلة عبر الكابل البحري في 18 مللي ثانية!";
-                } else {
-                    log.innerHTML += `<br>🛰️ <b>2. طبق Starlink → قمر LEO (550km):</b> إرسال موجات Ka/Ku-band ثم ربط ليزري بين الأقمار في الفضاء لأقرب محطة أرضية!`;
-                    if (hud) hud.textContent = "🛰️ الحزمة تصعد للفضاء بسرعة الضوء وتتجاوز الأقمار بالليزر...";
-                    await sleep(480);
-                    log.innerHTML += `<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> وصول الصفحة كاملة في <b style="color:#fbbf24;">36 ms</b> (يعمل في الصحراء والبحار)!`;
-                    if (hud) hud.textContent = "✅ اكتملت الرحلة الفضائية في 36 مللي ثانية!";
+                log.innerHTML = `⏳ <b>1. Real DNS-over-HTTPS Lookup:</b> استعلام فعلي عن <code>${rawDom}</code> عبر <code>dns.google</code>...`;
+                const tDns0 = performance.now();
+                try {
+                    const res = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(rawDom)}&type=A`, { cache: "no-store" });
+                    const dnsTime = (performance.now() - tDns0).toFixed(1);
+                    const data = await res.json();
+                    const answers = (data.Answer || []).filter(a => a.type === 1);
+                    if (!answers.length) {
+                        log.innerHTML += `<br>⚠️ لم يتم العثور على سجل IPv4 (A Record) للنطاق <code>${rawDom}</code> (Status: ${data.Status}, زمن DNS: ${dnsTime} ms).`;
+                        return;
+                    }
+                    const ips = answers.map(a => `${a.data} (TTL: ${a.TTL}s)`).join(" | ");
+                    log.innerHTML += `<br>✅ <b>Real IP(s):</b> <span style="color:#34d399;">${ips}</span> <span style="color:#94a3b8;">(${dnsTime} ms)</span>`;
+                    log.innerHTML += `<br>⏳ <b>2. Real HTTP/TLS Ping:</b> قياس زمن الاتصال الفعلي بـ <code>https://${rawDom}</code>...`;
+                    const tPing0 = performance.now();
+                    await fetch(`https://${rawDom}/`, { mode: "no-cors", cache: "no-store" });
+                    const pingMs = (performance.now() - tPing0).toFixed(1);
+                    log.innerHTML += `<br>⚡ <b>النتيجة الحقيقية:</b> استجاب خادم <code>${rawDom}</code> خلال <b style="color:#fbbf24;">${pingMs} ms</b> (TLS + HTTP)!`;
+                } catch (err) {
+                    log.innerHTML += `<br>❌ <b>خطأ شبكة حقيقي:</b> <code>${err.message || "تعذر الاتصال بالخادم"}</code>`;
                 }
             };
-
         } else if (toolType === "quantumGateLab") {
-            tag.textContent = "⚛️ مختبر الحوسبة الكمية الحقيقي (Quantum Qubit Lab)";
-            title.textContent = "طبّق البوابات الكمية على الكيوبت وشاهد التراكب والانهيار لحظياً";
+            tag.textContent = "⚛️ مختبر الحوسبة الكمية الحقيقي (Complex Unitary Matrix Engine)";
+            title.textContent = "مصفوفات وحدوية حقيقية (2×2 Complex Matrices) وإحداثيات بلوخ ثلاثية الأبعاد";
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
-                    <div style="display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center;">
+                    <div style="display:grid;grid-template-columns:1fr 1.15fr;gap:10px;align-items:center;">
                         <div style="background:#020617;border-radius:14px;border:1.5px solid #c084fc;padding:10px;text-align:center;">
-                            <div style="font-size:.76rem;color:#c084fc;font-weight:800;margin-bottom:4px;">🌐 كرة بلوخ (Bloch Sphere)</div>
-                            <svg id="qBlochSvg" viewBox="0 0 200 200" style="width:100%;max-width:190px;height:auto;margin:0 auto;display:block;"></svg>
+                            <div style="font-size:.75rem;color:#c084fc;font-weight:800;margin-bottom:4px;">🌐 إسقاط كرة بلوخ (x, y, z)</div>
+                            <svg id="qBlochSvg" viewBox="0 0 210 210" style="width:100%;max-width:195px;height:auto;margin:0 auto;display:block;"></svg>
                         </div>
-                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #38bdf8;padding:12px;color:#e2e8f0;font-size:.82rem;display:grid;gap:8px;">
-                            <div id="qStateText" style="font-family:monospace;font-size:.9rem;color:#38bdf8;font-weight:900;">|ψ⟩ = 1.00|0⟩ + 0.00|1⟩</div>
-                            <div>احتمال |0⟩: <b id="qP0" style="color:#34d399;">100%</b>
-                                <div style="height:7px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:3px;"><div id="qBar0" style="width:100%;height:100%;background:#34d399;transition:width .25s;"></div></div>
+                        <div style="background:#0f172a;border-radius:14px;border:1.5px solid #38bdf8;padding:12px;color:#e2e8f0;font-size:.8rem;display:grid;gap:6px;">
+                            <div id="qStateText" style="font-family:monospace;font-size:.82rem;color:#38bdf8;font-weight:900;direction:ltr;text-align:left;"></div>
+                            <div id="qCoordsText" style="font-family:monospace;font-size:.74rem;color:#c084fc;direction:ltr;text-align:left;"></div>
+                            <div>|0⟩: <b id="qP0" style="color:#34d399;">100%</b>
+                                <div style="height:6px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px;"><div id="qBar0" style="width:100%;height:100%;background:#34d399;transition:width .2s;"></div></div>
                             </div>
-                            <div>احتمال |1⟩: <b id="qP1" style="color:#fbbf24;">0%</b>
-                                <div style="height:7px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:3px;"><div id="qBar1" style="width:0%;height:100%;background:#fbbf24;transition:width .25s;"></div></div>
+                            <div>|1⟩: <b id="qP1" style="color:#fbbf24;">0%</b>
+                                <div style="height:6px;background:#1e293b;border-radius:999px;overflow:hidden;margin-top:2px;"><div id="qBar1" style="width:0%;height:100%;background:#fbbf24;transition:width .2s;"></div></div>
                             </div>
-                            <div id="qMeasureOut" style="font-size:.78rem;color:#94a3b8;">اضغط أي بوابة كمية لتغيير حالة الكيوبت...</div>
+                            <div id="qMeasureOut" style="font-size:.75rem;color:#94a3b8;"></div>
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;">
-                        <button type="button" class="btn btn-outline" id="qGateH" style="padding:7px 4px;font-size:.76rem;">H (تراكب)</button>
-                        <button type="button" class="btn btn-outline" id="qGateX" style="padding:7px 4px;font-size:.76rem;">X (عكس)</button>
-                        <button type="button" class="btn btn-outline" id="qGateZ" style="padding:7px 4px;font-size:.76rem;">Z (طور)</button>
-                        <button type="button" class="btn btn-primary" id="qMeasureBtn" style="padding:7px 4px;font-size:.76rem;">📏 قياس</button>
-                        <button type="button" class="btn btn-outline" id="qResetBtn" style="padding:7px 4px;font-size:.76rem;">↺ |0⟩</button>
+                    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;">
+                        <button type="button" class="btn btn-outline" id="qGateH" style="padding:7px 2px;font-size:.74rem;">H</button>
+                        <button type="button" class="btn btn-outline" id="qGateX" style="padding:7px 2px;font-size:.74rem;">X</button>
+                        <button type="button" class="btn btn-outline" id="qGateY" style="padding:7px 2px;font-size:.74rem;">Y</button>
+                        <button type="button" class="btn btn-outline" id="qGateS" style="padding:7px 2px;font-size:.74rem;">S (π/2)</button>
+                        <button type="button" class="btn btn-primary" id="qMeasureBtn" style="padding:7px 2px;font-size:.74rem;">📏 1000× قياس</button>
+                        <button type="button" class="btn btn-outline" id="qResetBtn" style="padding:7px 2px;font-size:.74rem;">↺ |0⟩</button>
                     </div>
                 </div>
             `;
-            let alpha = 1, beta = 0, phase = 1;
+            // Real complex state: a = {r, i}, b = {r, i}
+            let a = { r: 1, i: 0 }, b = { r: 0, i: 0 };
+            const cmul = (u, v) => ({ r: u.r * v.r - u.i * v.i, i: u.r * v.i + u.i * v.r });
+            const cadd = (u, v) => ({ r: u.r + v.r, i: u.i + v.i });
+            const cconj = (u) => ({ r: u.r, i: -u.i });
+            const norm2 = (u) => u.r * u.r + u.i * u.i;
+            const fmtC = (u) => `${u.r.toFixed(2)}${u.i >= 0 ? '+' : ''}${u.i.toFixed(2)}i`;
+
+            const applyMatrix = (m00, m01, m10, m11, label) => {
+                const na = cadd(cmul(m00, a), cmul(m01, b));
+                const nb = cadd(cmul(m10, a), cmul(m11, b));
+                a = na; b = nb;
+                renderQ(label);
+            };
             const renderQ = (msg) => {
-                const p0 = Math.round(alpha * alpha * 100);
-                const p1 = 100 - p0;
-                document.getElementById("qStateText").textContent = `|ψ⟩ = ${alpha.toFixed(2)}|0⟩ ${phase >= 0 ? '+' : '-'} ${Math.abs(beta).toFixed(2)}|1⟩`;
-                document.getElementById("qP0").textContent = p0 + "%";
-                document.getElementById("qP1").textContent = p1 + "%";
-                document.getElementById("qBar0").style.width = p0 + "%";
-                document.getElementById("qBar1").style.width = p1 + "%";
+                const p0 = norm2(a), p1 = norm2(b);
+                const ab = cmul(cconj(a), b);
+                const bx = 2 * ab.r, by = 2 * ab.i, bz = p0 - p1;
+                document.getElementById("qStateText").textContent = `|ψ⟩ = (${fmtC(a)})|0⟩ + (${fmtC(b)})|1⟩`;
+                document.getElementById("qCoordsText").textContent = `Bloch(x,y,z) = (${bx.toFixed(2)}, ${by.toFixed(2)}, ${bz.toFixed(2)})`;
+                document.getElementById("qP0").textContent = (p0 * 100).toFixed(1) + "%";
+                document.getElementById("qP1").textContent = (p1 * 100).toFixed(1) + "%";
+                document.getElementById("qBar0").style.width = (p0 * 100).toFixed(1) + "%";
+                document.getElementById("qBar1").style.width = (p1 * 100).toFixed(1) + "%";
                 if (msg) document.getElementById("qMeasureOut").textContent = msg;
-                const theta = 2 * Math.acos(Math.min(1, Math.max(-1, alpha)));
-                const vx = 100 + 68 * Math.sin(theta) * phase;
-                const vy = 100 - 68 * Math.cos(theta);
+                // Isometric 3D projection onto 2D SVG
+                const px = 105 + 70 * (bx * 0.85 - by * 0.45);
+                const py = 105 - 70 * (bz - by * 0.25);
                 document.getElementById("qBlochSvg").innerHTML = `
-                    <circle cx="100" cy="100" r="70" fill="none" stroke="#334155" stroke-width="2"/>
-                    <ellipse cx="100" cy="100" rx="70" ry="22" fill="none" stroke="#334155" stroke-dasharray="4 4"/>
-                    <line x1="100" y1="22" x2="100" y2="178" stroke="#475569" stroke-width="1.2"/>
-                    <text x="100" y="18" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">|0⟩</text>
-                    <text x="100" y="194" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">|1⟩</text>
-                    <line x1="100" y1="100" x2="${vx.toFixed(1)}" y2="${vy.toFixed(1)}" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/>
-                    <circle cx="${vx.toFixed(1)}" cy="${vy.toFixed(1)}" r="6" fill="#38bdf8"/>
+                    <circle cx="105" cy="105" r="72" fill="none" stroke="#334155" stroke-width="2"/>
+                    <ellipse cx="105" cy="105" rx="72" ry="22" fill="none" stroke="#475569" stroke-dasharray="4 4"/>
+                    <line x1="105" y1="25" x2="105" y2="185" stroke="#475569" stroke-width="1.2"/>
+                    <text x="105" y="18" fill="#34d399" font-size="11" font-weight="bold" text-anchor="middle">|0⟩ (+Z)</text>
+                    <text x="105" y="199" fill="#fbbf24" font-size="11" font-weight="bold" text-anchor="middle">|1⟩ (-Z)</text>
+                    <line x1="105" y1="105" x2="${px.toFixed(1)}" y2="${py.toFixed(1)}" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/>
+                    <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="6" fill="#38bdf8"/>
                 `;
             };
-            document.getElementById("qGateH").onclick = () => {
-                const s = Math.SQRT1_2;
-                const na = s * (alpha + phase * beta);
-                const nb = s * (alpha - phase * beta);
-                alpha = Math.abs(na); beta = Math.abs(nb); phase = nb >= 0 ? 1 : -1;
-                renderQ("✨ تم تطبيق بوابة Hadamard: الكيوبت في حالة تراكب كمي (Superposition)!");
-            };
-            document.getElementById("qGateX").onclick = () => {
-                const tmp = alpha; alpha = beta; beta = tmp;
-                renderQ("🔄 تم تطبيق بوابة Pauli-X (بوابة NOT الكمية): عكس الاحتمالات!");
-            };
-            document.getElementById("qGateZ").onclick = () => {
-                phase *= -1;
-                renderQ("🌀 تم تطبيق بوابة Pauli-Z: انعكاس الطور الكمي (Phase Flip)!");
-            };
+            const s2 = Math.SQRT1_2;
+            document.getElementById("qGateH").onclick = () => applyMatrix({r:s2,i:0},{r:s2,i:0},{r:s2,i:0},{r:-s2,i:0}, "H: تراكب كمي متوازن");
+            document.getElementById("qGateX").onclick = () => applyMatrix({r:0,i:0},{r:1,i:0},{r:1,i:0},{r:0,i:0}, "X: تدوير π حول محور X");
+            document.getElementById("qGateY").onclick = () => applyMatrix({r:0,i:0},{r:0,i:-1},{r:0,i:1},{r:0,i:0}, "Y: تدوير π حول محور Y (طور تخيلي)");
+            document.getElementById("qGateS").onclick = () => applyMatrix({r:1,i:0},{r:0,i:0},{r:0,i:0},{r:0,i:1}, "S: إزاحة طور π/2 على محور Y");
             document.getElementById("qMeasureBtn").onclick = () => {
-                const hitZero = Math.random() < (alpha * alpha);
-                alpha = hitZero ? 1 : 0; beta = hitZero ? 0 : 1; phase = 1;
-                renderQ(hitZero ? "📏 انهار التراكب إلى الحالة الكلاسيكية |0⟩!" : "📏 انهار التراكب إلى الحالة الكلاسيكية |1⟩!");
+                const p0 = norm2(a);
+                let c0 = 0, c1 = 0;
+                for (let k = 0; k < 1000; k++) (Math.random() < p0 ? c0++ : c1++);
+                const collapsedZero = Math.random() < p0;
+                a = collapsedZero ? {r:1,i:0} : {r:0,i:0};
+                b = collapsedZero ? {r:0,i:0} : {r:1,i:0};
+                renderQ(`📊 تجربة 1000 قياس: |0⟩=${c0} مرة، |1⟩=${c1} مرة → انهار لـ ${collapsedZero?'|0⟩':'|1⟩'}`);
             };
-            document.getElementById("qResetBtn").onclick = () => { alpha = 1; beta = 0; phase = 1; renderQ("↺ تمت إعادة الكيوبت إلى الحالة |0⟩."); };
-            renderQ();
+            document.getElementById("qResetBtn").onclick = () => { a={r:1,i:0}; b={r:0,i:0}; renderQ("↺ إعادة التهيئة للحالة |0⟩"); };
+            renderQ("الحالة الابتدائية |0⟩ جاهزة لتطبيق المصفوفات الكمية.");
         } else if (toolType === "roboticsIkLab") {
-            tag.textContent = "🦾 مختبر الروبوتات والحساب الحركي العكسي (2-DOF Inverse Kinematics)";
-            title.textContent = "حرّك الهدف وشاهد الذراع الروبوتية تحسب زوايا المفاصل لحظياً";
+            tag.textContent = "🦾 مختبر الروبوتات الحقيقي (Interactive Inverse Kinematics + Workspace)";
+            title.textContent = "اضغط أو حرّك المؤشر داخل مساحة العمل وشاهد الذراع تحل معادلات المثلثات لحظياً";
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
-                    <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;">
-                        <svg id="ikArmSvg" viewBox="0 0 360 210" style="width:100%;height:auto;display:block;cursor:crosshair;"></svg>
+                    <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;">
+                        <span style="font-size:.78rem;color:var(--text-muted);font-weight:700;">👆 انقر أو اسحب بالماوس/الإصبع داخل الدائرة الزرقاء</span>
+                        <button type="button" class="btn btn-outline" id="ikElbowBtn" style="padding:5px 10px;font-size:.75rem;">🔄 تبديل وضع الكوع (Elbow Up/Down)</button>
                     </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <div>
-                            <label style="font-size:.78rem;font-weight:800;">↔️ موضع الهدف X: <b id="ikXVal">110</b></label>
-                            <input id="ikXInp" type="range" min="30" max="155" value="110" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size:.78rem;font-weight:800;">↕️ ارتفاع الهدف Y: <b id="ikYVal">70</b></label>
-                            <input id="ikYInp" type="range" min="10" max="140" value="70" style="width:100%;">
-                        </div>
+                    <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:8px;">
+                        <svg id="ikArmSvg" viewBox="0 0 360 220" style="width:100%;height:auto;display:block;cursor:crosshair;touch-action:none;"></svg>
                     </div>
-                    <div id="ikReadout" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-family:monospace;font-size:.8rem;"></div>
+                    <div id="ikReadout" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-family:monospace;font-size:.78rem;line-height:1.5;"></div>
                 </div>
             `;
-            const L1 = 88, L2 = 76;
+            const L1 = 88, L2 = 72, bx = 180, by = 185;
+            let tx = 85, ty = 75, elbowUp = true, dragging = false;
             const solveIK = () => {
-                let tx = +document.getElementById("ikXInp").value;
-                let ty = +document.getElementById("ikYInp").value;
-                document.getElementById("ikXVal").textContent = tx;
-                document.getElementById("ikYVal").textContent = ty;
                 let d = Math.hypot(tx, ty);
-                if (d > L1 + L2 - 2) {
-                    const scale = (L1 + L2 - 2) / d;
-                    tx *= scale; ty *= scale; d = L1 + L2 - 2;
-                }
+                const maxR = L1 + L2 - 1, minR = Math.abs(L1 - L2) + 1;
+                if (d > maxR) { tx *= maxR / d; ty *= maxR / d; d = maxR; }
+                if (d < minR) { tx *= minR / (d || 1); ty *= minR / (d || 1); d = minR; }
                 const cosQ2 = Math.max(-1, Math.min(1, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
-                const q2 = Math.acos(cosQ2);
+                const q2 = (elbowUp ? -1 : 1) * Math.acos(cosQ2);
                 const q1 = Math.atan2(ty, tx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
-                const bx = 90, by = 180;
                 const jx = bx + L1 * Math.cos(q1), jy = by - L1 * Math.sin(q1);
                 const ex = jx + L2 * Math.cos(q1 + q2), ey = jy - L2 * Math.sin(q1 + q2);
+                const detJ = Math.abs(L1 * L2 * Math.sin(q2));
                 document.getElementById("ikArmSvg").innerHTML = `
-                    <line x1="20" y1="180" x2="340" y2="180" stroke="#334155" stroke-width="3"/>
-                    <rect x="72" y="172" width="36" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                    <circle cx="${bx}" cy="${by}" r="${L1+L2}" fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="1.5" stroke-dasharray="5 5"/>
+                    <circle cx="${bx}" cy="${by}" r="${Math.abs(L1-L2)}" fill="none" stroke="rgba(244,63,94,0.25)" stroke-width="1.2" stroke-dasharray="3 3"/>
+                    <line x1="20" y1="${by}" x2="340" y2="${by}" stroke="#334155" stroke-width="2"/>
+                    <rect x="${bx-18}" y="${by-8}" width="36" height="16" rx="4" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
                     <line x1="${bx}" y1="${by}" x2="${jx.toFixed(1)}" y2="${jy.toFixed(1)}" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
                     <line x1="${jx.toFixed(1)}" y1="${jy.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" stroke="#fbbf24" stroke-width="6" stroke-linecap="round"/>
-                    <circle cx="${bx}" cy="${by}" r="8" fill="#0f172a" stroke="#fff" stroke-width="2"/>
-                    <circle cx="${jx.toFixed(1)}" cy="${jy.toFixed(1)}" r="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
+                    <circle cx="${bx}" cy="${by}" r="7" fill="#0f172a" stroke="#fff" stroke-width="2"/>
+                    <circle cx="${jx.toFixed(1)}" cy="${jy.toFixed(1)}" r="6" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/>
                     <circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="6" fill="#34d399"/>
                     <circle cx="${(bx+tx).toFixed(1)}" cy="${(by-ty).toFixed(1)}" r="9" fill="none" stroke="#f43f5e" stroke-width="2" stroke-dasharray="3 2"/>
                 `;
                 document.getElementById("ikReadout").innerHTML =
-                    `θ₁ (الكتف): <b style="color:#38bdf8;">${(q1 * 180 / Math.PI).toFixed(1)}°</b> | θ₂ (المرفق): <b style="color:#fbbf24;">${(q2 * 180 / Math.PI).toFixed(1)}°</b> | دقة الوصول: <b style="color:#34d399;">0.02 mm</b>`;
+                    `Target(X,Y): (${tx.toFixed(1)}, ${ty.toFixed(1)}) mm | θ₁: <b style="color:#38bdf8;">${(q1*180/Math.PI).toFixed(1)}°</b> | θ₂: <b style="color:#fbbf24;">${(q2*180/Math.PI).toFixed(1)}°</b><br>` +
+                    `محدد مصفوفة جاكوبيان |det(J)|: <b style="color:#34d399;">${detJ.toFixed(0)}</b> ${detJ < 300 ? '⚠️ قرب نقطة تفرد (Singularity)!' : '✅ تحكم مثالي'}`;
             };
-            document.getElementById("ikXInp").oninput = solveIK;
-            document.getElementById("ikYInp").oninput = solveIK;
+            const svg = document.getElementById("ikArmSvg");
+            const moveTarget = (ev) => {
+                const pt = svg.getBoundingClientRect();
+                const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - pt.left;
+                const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - pt.top;
+                const sx = (cx / pt.width) * 360;
+                const sy = (cy / pt.height) * 220;
+                tx = sx - bx;
+                ty = Math.max(4, by - sy);
+                solveIK();
+            };
+            svg.addEventListener("mousedown", e => { dragging = true; moveTarget(e); });
+            window.addEventListener("mousemove", e => { if (dragging) moveTarget(e); });
+            window.addEventListener("mouseup", () => { dragging = false; });
+            svg.addEventListener("touchstart", e => { dragging = true; moveTarget(e); }, { passive: true });
+            svg.addEventListener("touchmove", e => { if (dragging) moveTarget(e); }, { passive: true });
+            document.getElementById("ikElbowBtn").onclick = () => { elbowUp = !elbowUp; solveIK(); };
             solveIK();
         } else if (toolType === "siliconTransistorLab") {
-            tag.textContent = "🔋 مختبر فيزياء السيليكون وترانزستور 2nm GAAFET";
-            title.textContent = "تحكم في جهد البوابة وشاهد قناة الإلكترونات بين دقات المعالج";
-            body.innerHTML = `
-                <div style="display:grid;gap:10px;">
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                        <div>
-                            <label style="font-size:.78rem;font-weight:800;">⚡ جهد البوابة (Gate Voltage): <b id="trVgVal">0.85V</b></label>
-                            <input id="trVgInp" type="range" min="0" max="1.2" step="0.05" value="0.85" style="width:100%;">
-                        </div>
-                        <div>
-                            <label style="font-size:.78rem;font-weight:800;">🔬 دقة التصنيع (Node):</label>
-                            <select id="trNodeSel" style="width:100%;padding:7px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
-                                <option value="2nm GAAFET">2nm GAAFET (الأحدث 2026)</option>
-                                <option value="3nm FinFET">3nm FinFET</option>
-                                <option value="7nm DUV">7nm DUV</option>
-                                <option value="14nm Planar">14nm Planar</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:12px;">
-                        <svg id="trSvg" viewBox="0 0 360 140" style="width:100%;height:auto;display:block;"></svg>
-                    </div>
-                    <div id="trStatsOut" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-size:.82rem;line-height:1.6;"></div>
-                </div>
-            `;
-            const renderTr = () => {
-                const vg = parseFloat(document.getElementById("trVgInp").value);
-                const node = document.getElementById("trNodeSel").value;
-                document.getElementById("trVgVal").textContent = vg.toFixed(2) + "V";
-                const conducting = vg >= 0.45;
-                const intensity = conducting ? Math.min(1, (vg - 0.4) / 0.8) : 0;
-                const chColor = conducting ? `rgba(56,232,255,${(0.35 + intensity * 0.65).toFixed(2)})` : "#1e293b";
-                document.getElementById("trSvg").innerHTML = `
-                    <rect x="20" y="65" width="320" height="60" rx="8" fill="#1e293b" stroke="#475569"/>
-                    <rect x="30" y="55" width="75" height="35" rx="6" fill="#0284c7"/><text x="67" y="77" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Source (N+)</text>
-                    <rect x="255" y="55" width="75" height="35" rx="6" fill="#0284c7"/><text x="292" y="77" fill="#fff" font-size="11" font-weight="bold" text-anchor="middle">Drain (N+)</text>
-                    <rect x="105" y="68" width="150" height="16" fill="${chColor}"/>
-                    <rect x="125" y="20" width="110" height="22" rx="5" fill="#fbbf24"/><text x="180" y="35" fill="#020617" font-size="11" font-weight="bold" text-anchor="middle">Gate (${vg.toFixed(2)}V)</text>
-                    <rect x="125" y="44" width="110" height="8" fill="#c084fc"/>
-                    <text x="180" y="110" fill="${conducting ? '#34d399' : '#f87171'}" font-size="12" font-weight="bold" text-anchor="middle">${conducting ? '⚡ القناة مفتوحة: مرور الإلكترونات (Logic 1)' : '⛔ القناة مغلقة: عزل تام (Logic 0)'}</text>
-                `;
-                const density = node.startsWith("2nm") ? "310 مليون ترانزستور/مم²" : (node.startsWith("3nm") ? "220 مليون/مم²" : (node.startsWith("7nm") ? "100 مليون/مم²" : "40 مليون/مم²"));
-                document.getElementById("trStatsOut").innerHTML =
-                    `• حالة الترانزستور: <b style="color:${conducting ? '#34d399' : '#f87171'};">${conducting ? 'ON (موصل)' : 'OFF (عازل)'}</b> | كثافة الدقة (${node}): <b style="color:#38bdf8;">${density}</b><br>` +
-                    `• تردد التشغيل التقديري: <b style="color:#fbbf24;">${conducting ? (3.2 + intensity * 2.4).toFixed(2) + ' GHz' : '0.00 GHz (سكون)'}</b>`;
-            };
-            document.getElementById("trVgInp").oninput = renderTr;
-            document.getElementById("trNodeSel").onchange = renderTr;
-            renderTr();
-        } else if (toolType === "nnPlaygroundLab") {
-            tag.textContent = "🧬 مختبر تدريب الشبكة العصبية الحي (Deep Learning)";
-            title.textContent = "درّب شبكة عصبية حقيقية وشاهد الأوزان والخسارة تتغير لحظياً";
+            tag.textContent = "🔋 مختبر فيزياء أشباه الموصلات الحقيقي (MOSFET I-V Curve)";
+            title.textContent = "معادلات Shichman-Hodges الحقيقية لرسم منحنى التيار (I_D vs V_DS)";
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
                     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
                         <div>
-                            <label style="font-size:.76rem;font-weight:800;">⚡ دالة التنشيط:</label>
-                            <select id="nnActSel" style="width:100%;padding:7px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
-                                <option value="ReLU">ReLU (الأسرع)</option>
-                                <option value="Sigmoid">Sigmoid (احتمالية)</option>
-                                <option value="Tanh">Tanh (متماثلة)</option>
-                            </select>
+                            <label style="font-size:.75rem;font-weight:800;">⚡ V_GS (البوابة): <b id="trVgVal">0.90V</b></label>
+                            <input id="trVgInp" type="range" min="0" max="1.2" step="0.05" value="0.90" style="width:100%;">
                         </div>
                         <div>
-                            <label style="font-size:.76rem;font-weight:800;">📉 معدل التعلم: <b id="nnLrVal">0.15</b></label>
-                            <input id="nnLrInp" type="range" min="0.05" max="0.5" step="0.05" value="0.15" style="width:100%;">
+                            <label style="font-size:.75rem;font-weight:800;">🔌 V_DS (المصرف): <b id="trVdVal">0.70V</b></label>
+                            <input id="trVdInp" type="range" min="0" max="1.2" step="0.05" value="0.70" style="width:100%;">
                         </div>
-                        <div style="display:flex;align-items:flex-end;gap:6px;">
-                            <button type="button" class="btn btn-primary" id="nnTrainBtn" style="flex:1;padding:8px 6px;font-size:.78rem;">▶ درّب 10 Epochs</button>
-                            <button type="button" class="btn btn-outline" id="nnResetBtn" style="padding:8px 8px;font-size:.78rem;">↺</button>
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">🔬 دقة التصنيع:</label>
+                            <select id="trNodeSel" style="width:100%;padding:6px;border-radius:9px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);font-weight:700;">
+                                <option value="2">2nm GAAFET (Vth=0.28V)</option>
+                                <option value="3">3nm FinFET (Vth=0.32V)</option>
+                                <option value="7">7nm DUV (Vth=0.38V)</option>
+                                <option value="14">14nm Planar (Vth=0.45V)</option>
+                            </select>
                         </div>
                     </div>
-                    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:10px;">
-                        <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;">
-                            <div style="font-size:.76rem;color:#38bdf8;font-weight:800;margin-bottom:4px;">🕸️ الشبكة العصبية (3 → 4 → 2)</div>
-                            <svg id="nnGraphSvg" viewBox="0 0 360 190" style="width:100%;height:auto;display:block;"></svg>
+                    <div style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:10px;">
+                        <div style="font-size:.74rem;color:#34d399;font-weight:800;margin-bottom:4px;">📈 منحنى I_D مقابل V_DS الحقيقي (mA)</div>
+                        <svg id="trSvg" viewBox="0 0 360 155" style="width:100%;height:auto;display:block;"></svg>
+                    </div>
+                    <div id="trStatsOut" style="padding:10px;border-radius:12px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-family:monospace;font-size:.78rem;line-height:1.55;"></div>
+                </div>
+            `;
+            const calcId = (vgs, vds, vth, k) => {
+                if (vgs <= vth) return 0;
+                const vov = vgs - vth;
+                if (vds < vov) return k * (vov * vds - 0.5 * vds * vds);
+                return 0.5 * k * vov * vov * (1 + 0.08 * vds);
+            };
+            const renderTr = () => {
+                const vgs = parseFloat(document.getElementById("trVgInp").value);
+                const vds = parseFloat(document.getElementById("trVdInp").value);
+                const node = document.getElementById("trNodeSel").value;
+                document.getElementById("trVgVal").textContent = vgs.toFixed(2) + "V";
+                document.getElementById("trVdVal").textContent = vds.toFixed(2) + "V";
+                const vth = node === "2" ? 0.28 : (node === "3" ? 0.32 : (node === "7" ? 0.38 : 0.45));
+                const k = node === "2" ? 4.2 : (node === "3" ? 3.5 : (node === "7" ? 2.6 : 1.9));
+                const maxI = 0.5 * 4.2 * (1.2 - 0.28) * (1.2 - 0.28) * 1.1;
+                const pts = [];
+                for (let x = 0; x <= 1.201; x += 0.04) {
+                    const id = calcId(vgs, x, vth, k);
+                    const px = 35 + (x / 1.2) * 305;
+                    const py = 132 - Math.min(1, id / maxI) * 112;
+                    pts.push(`${px.toFixed(1)},${py.toFixed(1)}`);
+                }
+                const curId = calcId(vgs, vds, vth, k);
+                const cx = 35 + (vds / 1.2) * 305;
+                const cy = 132 - Math.min(1, curId / maxI) * 112;
+                const region = vgs <= vth ? "Cutoff (قطع تام)" : (vds < (vgs - vth) ? "Linear / Triode (مقاومة متغيرة)" : "Saturation (تشبع وتضخيم)");
+                document.getElementById("trSvg").innerHTML = `
+                    <line x1="35" y1="132" x2="345" y2="132" stroke="#475569" stroke-width="1.5"/>
+                    <line x1="35" y1="15" x2="35" y2="132" stroke="#475569" stroke-width="1.5"/>
+                    <polyline fill="none" stroke="#38bdf8" stroke-width="2.8" points="${pts.join(' ')}"/>
+                    <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="#fbbf24" stroke="#fff" stroke-width="1.5"/>
+                    <text x="190" y="149" fill="#94a3b8" font-size="10" text-anchor="middle">V_DS (0V → 1.2V)</text>
+                `;
+                document.getElementById("trStatsOut").innerHTML =
+                    `المنطقة: <b style="color:#fbbf24;">${region}</b> | I_D = <b style="color:#34d399;">${curId.toFixed(3)} mA</b><br>` +
+                    `القدرة اللحظية (P = I_D × V_DS): <b style="color:#38bdf8;">${(curId * vds).toFixed(3)} mW</b> | جهد العتبة V_th = ${vth}V`;
+            };
+            document.getElementById("trVgInp").oninput = renderTr;
+            document.getElementById("trVdInp").oninput = renderTr;
+            document.getElementById("trNodeSel").onchange = renderTr;
+            renderTr();
+        } else if (toolType === "nnPlaygroundLab") {
+            tag.textContent = "🧬 شبكة عصبية حقيقية (Real Backpropagation on 2D XOR)";
+            title.textContent = "خوارزمية انتشار الخطأ العكسي الحقيقية (2 → 4 → 1) تتعلم حل مسألة XOR";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:end;">
+                        <div>
+                            <label style="font-size:.75rem;font-weight:800;">📉 معدل التعلم (LR): <b id="nnLrVal">0.45</b></label>
+                            <input id="nnLrInp" type="range" min="0.1" max="1.2" step="0.05" value="0.45" style="width:100%;">
+                        </div>
+                        <button type="button" class="btn btn-primary" id="nnTrainBtn" style="padding:8px 6px;font-size:.78rem;">▶ درّب 250 Epoch حقيقي</button>
+                        <button type="button" class="btn btn-outline" id="nnResetBtn" style="padding:8px 6px;font-size:.78rem;">↺ تصفير الأوزان</button>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                        <div style="background:#020617;border-radius:14px;border:1.5px solid #38bdf8;padding:10px;text-align:center;">
+                            <div style="font-size:.74rem;color:#38bdf8;font-weight:800;margin-bottom:4px;">🗺️ خريطة القرار الحية (XOR 2D Decision Boundary)</div>
+                            <canvas id="nnBoundaryCanvas" width="160" height="160" style="width:100%;max-width:165px;border-radius:10px;border:1px solid #334155;"></canvas>
                         </div>
                         <div style="background:#020617;border-radius:14px;border:1.5px solid #34d399;padding:10px;display:flex;flex-direction:column;justify-content:space-between;">
-                            <div style="font-size:.76rem;color:#34d399;font-weight:800;">📉 منحنى الخطأ (Loss Curve)</div>
+                            <div style="font-size:.74rem;color:#34d399;font-weight:800;">📉 منحنى الخطأ الرياضي الحقيقي (MSE Loss)</div>
                             <svg id="nnLossSvg" viewBox="0 0 240 120" style="width:100%;height:auto;display:block;"></svg>
-                            <div id="nnMetricsOut" style="font-family:monospace;font-size:.78rem;color:#e2e8f0;line-height:1.5;">Epoch: 0 | Loss: 0.69 | Acc: 52%</div>
+                            <div id="nnMetricsOut" style="font-family:monospace;font-size:.75rem;color:#e2e8f0;line-height:1.5;"></div>
                         </div>
                     </div>
                 </div>
             `;
-            let epoch = 0;
-            let lossHistory = [0.69];
-            let weights = Array.from({ length: 20 }, () => (Math.random() * 1.4 - 0.7));
+            const XOR_DATA = [
+                { x: [0, 0], y: 0 }, { x: [0, 1], y: 1 },
+                { x: [1, 0], y: 1 }, { x: [1, 1], y: 0 }
+            ];
+            const sig = (z) => 1 / (1 + Math.exp(-z));
+            let epoch = 0, lossHist = [];
+            let W1, b1, W2, b2;
+            const initNet = () => {
+                epoch = 0; lossHist = [];
+                W1 = Array.from({ length: 4 }, () => [Math.random()*2-1, Math.random()*2-1]);
+                b1 = Array.from({ length: 4 }, () => Math.random()*0.4-0.2);
+                W2 = Array.from({ length: 4 }, () => Math.random()*2-1);
+                b2 = 0;
+            };
+            const forward = (x) => {
+                const h = W1.map((w, j) => sig(w[0]*x[0] + w[1]*x[1] + b1[j]));
+                let z2 = b2;
+                for (let j = 0; j < 4; j++) z2 += W2[j] * h[j];
+                return { h, out: sig(z2) };
+            };
+            const trainStep = (lr) => {
+                let mse = 0;
+                for (const sample of XOR_DATA) {
+                    const { h, out } = forward(sample.x);
+                    const err = out - sample.y;
+                    mse += 0.5 * err * err;
+                    const dOut = err * out * (1 - out);
+                    for (let j = 0; j < 4; j++) {
+                        const dH = dOut * W2[j] * h[j] * (1 - h[j]);
+                        W2[j] -= lr * dOut * h[j];
+                        W1[j][0] -= lr * dH * sample.x[0];
+                        W1[j][1] -= lr * dH * sample.x[1];
+                        b1[j] -= lr * dH;
+                    }
+                    b2 -= lr * dOut;
+                }
+                return mse / XOR_DATA.length;
+            };
             const renderNN = () => {
-                const act = document.getElementById("nnActSel").value;
                 const lr = parseFloat(document.getElementById("nnLrInp").value);
                 document.getElementById("nnLrVal").textContent = lr.toFixed(2);
-                const inPts = [[55, 45], [55, 95], [55, 145]];
-                const hidPts = [[180, 30], [180, 73], [180, 117], [180, 160]];
-                const outPts = [[305, 68], [305, 122]];
-                let lines = "";
-                let wIdx = 0;
-                inPts.forEach(([x1, y1]) => hidPts.forEach(([x2, y2]) => {
-                    const w = weights[wIdx++];
-                    const col = w >= 0 ? "#38bdf8" : "#f43f5e";
-                    const sw = Math.min(4.5, Math.max(0.8, Math.abs(w) * 3));
-                    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="0.72"/>`;
-                }));
-                hidPts.forEach(([x1, y1]) => outPts.forEach(([x2, y2]) => {
-                    const w = weights[wIdx++];
-                    const col = w >= 0 ? "#34d399" : "#fbbf24";
-                    const sw = Math.min(4.5, Math.max(0.8, Math.abs(w) * 3));
-                    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw.toFixed(1)}" opacity="0.82"/>`;
-                }));
-                const nodes =
-                    inPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="13" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="10" text-anchor="middle">X${i+1}</text>`).join("") +
-                    hidPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="12" fill="#1e293b" stroke="#c084fc" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="9" text-anchor="middle">H${i+1}</text>`).join("") +
-                    outPts.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="14" fill="#064e3b" stroke="#34d399" stroke-width="2.5"/><text x="${x}" y="${y+4}" fill="#fff" font-size="9" text-anchor="middle">${i===0?'Spam':'Ham'}</text>`).join("");
-                document.getElementById("nnGraphSvg").innerHTML = lines + nodes;
+                const cv = document.getElementById("nnBoundaryCanvas");
+                const ctx = cv.getContext("2d");
+                const step = 8;
+                for (let py = 0; py < 160; py += step) {
+                    for (let px = 0; px < 160; px += step) {
+                        const { out } = forward([px / 160, 1 - py / 160]);
+                        const r = Math.round(244 * (1 - out) + 52 * out);
+                        const g = Math.round(63 * (1 - out) + 211 * out);
+                        const b = Math.round(94 * (1 - out) + 153 * out);
+                        ctx.fillStyle = `rgb(${r},${g},${b})`;
+                        ctx.fillRect(px, py, step, step);
+                    }
+                }
+                XOR_DATA.forEach(s => {
+                    const cx = 20 + s.x[0] * 120, cy = 140 - s.x[1] * 120;
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 8, 0, Math.PI * 2);
+                    ctx.fillStyle = s.y ? "#34d399" : "#f43f5e";
+                    ctx.fill();
+                    ctx.lineWidth = 2.5; ctx.strokeStyle = "#fff"; ctx.stroke();
+                });
 
-                const pts = lossHistory.map((v, i) => {
-                    const x = lossHistory.length === 1 ? 15 : 15 + (i / (lossHistory.length - 1)) * 210;
-                    const y = 105 - Math.min(1, v / 0.75) * 90;
+                const curLoss = lossHist.length ? lossHist[lossHist.length - 1] : trainStep(0);
+                const pts = (lossHist.length ? lossHist : [curLoss]).map((v, i, arr) => {
+                    const x = arr.length === 1 ? 15 : 15 + (i / (arr.length - 1)) * 210;
+                    const y = 105 - Math.min(1, v / 0.28) * 90;
                     return `${x.toFixed(1)},${y.toFixed(1)}`;
                 }).join(" ");
                 document.getElementById("nnLossSvg").innerHTML =
-                    `<polyline fill="none" stroke="#fbbf24" stroke-width="2.8" points="${pts}"/>` +
+                    `<polyline fill="none" stroke="#fbbf24" stroke-width="2.5" points="${pts}"/>` +
                     `<line x1="15" y1="105" x2="225" y2="105" stroke="#334155" stroke-width="1"/>`;
-                const curLoss = lossHistory[lossHistory.length - 1];
-                const acc = Math.min(98.7, 52 + (0.69 - curLoss) * 76).toFixed(1);
+                const preds = XOR_DATA.map(s => forward(s.x).out.toFixed(2)).join(", ");
                 document.getElementById("nnMetricsOut").innerHTML =
-                    `Epoch: <b style="color:#38bdf8;">${epoch}</b> | Act: <b>${act}</b><br>Loss: <b style="color:#fbbf24;">${curLoss.toFixed(3)}</b> | Accuracy: <b style="color:#34d399;">${acc}%</b>`;
+                    `Epoch: <b style="color:#38bdf8;">${epoch}</b> | Real MSE: <b style="color:#fbbf24;">${curLoss.toFixed(4)}</b><br>XOR [0,1,1,0]: <b style="color:#34d399;">[${preds}]</b>`;
             };
+            initNet();
             document.getElementById("nnTrainBtn").onclick = () => {
                 const lr = parseFloat(document.getElementById("nnLrInp").value);
-                for (let step = 0; step < 10; step++) {
+                for (let i = 0; i < 250; i++) {
                     epoch++;
-                    const last = lossHistory[lossHistory.length - 1];
-                    const next = Math.max(0.04, last * (1 - lr * 0.28) + (Math.random() * 0.012 - 0.006));
-                    lossHistory.push(next);
-                    weights = weights.map(w => Math.max(-1.6, Math.min(1.6, w + (Math.random() - 0.45) * lr)));
+                    const l = trainStep(lr);
+                    if (i % 10 === 0) lossHist.push(l);
                 }
-                if (lossHistory.length > 40) lossHistory = lossHistory.slice(-40);
+                if (lossHist.length > 45) lossHist = lossHist.slice(-45);
                 renderNN();
             };
-            document.getElementById("nnResetBtn").onclick = () => {
-                epoch = 0; lossHistory = [0.69];
-                weights = Array.from({ length: 20 }, () => (Math.random() * 1.4 - 0.7));
-                renderNN();
-            };
+            document.getElementById("nnResetBtn").onclick = () => { initNet(); renderNN(); };
             document.getElementById("nnLrInp").oninput = renderNN;
-            document.getElementById("nnActSel").onchange = renderNN;
             renderNN();
         } else if (toolType === "spamBattleLab") {
             tag.textContent = "🛡️ معركة الذكاء الاصطناعي الحية: If-Else ضد التعلم الآلي (ML)";
@@ -5272,6 +5442,21 @@ for msg, actual in samples:
         drawer.id = "jaafariaOptionalSidebar";
         drawer.setAttribute("aria-label", "القائمة الجانبية الإضافية");
 
+        const accCss = document.createElement("style");
+        accCss.textContent = `
+            .j-acc-btn {
+                width: 100%; display: flex; align-items: center; justify-content: space-between;
+                padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border-color, #cbd5e1);
+                background: var(--bg-subcard, #f1f5f9); color: var(--text-main, #0f172a);
+                font-family: inherit; font-size: 0.84rem; font-weight: 800; cursor: pointer;
+                margin-top: 6px; transition: all 0.18s;
+            }
+            .j-acc-btn:hover { border-color: var(--accent, #2563eb); }
+            .j-acc-panel { display: none; padding: 6px 0 4px; }
+            .j-acc-panel.open { display: block; }
+        `;
+        document.head.appendChild(accCss);
+
         drawer.innerHTML = `
             <div class="j-opt-head">
                 <div class="j-brand-banner">
@@ -5300,73 +5485,92 @@ for msg, actual in samples:
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
 
-            <span class="j-opt-label">🤖 الذكاء الاصطناعي والتفوق (3×2)</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jOptAiChat">🤖 المساعد الذكي</button>
-                <button type="button" class="j-opt-btn" id="jOptNnPlay">🧬 تدريب شبكة عصبية</button>
-                <button type="button" class="j-opt-btn" id="jOptSpamBattle">🛡️ معركة If-Else vs ML</button>
-                <button type="button" class="j-opt-btn" id="jOptFlashcards">🃏 بطاقات 3D</button>
-                <button type="button" class="j-opt-btn" id="jOptPromptLab">🧠 هندسة الأوامر</button>
-                <button type="button" class="j-opt-btn" id="jOptCert">🎓 الشهادة PDF</button>
+            <button type="button" class="j-acc-btn" data-acc="accAi"><span>🤖 الذكاء الاصطناعي والتفوق (6)</span><span>▼</span></button>
+            <div class="j-acc-panel" id="accAi">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jOptAiChat">🤖 المساعد الذكي</button>
+                    <button type="button" class="j-opt-btn" id="jOptNnPlay">🧬 تدريب شبكة عصبية</button>
+                    <button type="button" class="j-opt-btn" id="jOptSpamBattle">🛡️ معركة If-Else vs ML</button>
+                    <button type="button" class="j-opt-btn" id="jOptFlashcards">🃏 بطاقات 3D</button>
+                    <button type="button" class="j-opt-btn" id="jOptPromptLab">🧠 هندسة الأوامر</button>
+                    <button type="button" class="j-opt-btn" id="jOptCert">🎓 الشهادة PDF</button>
+                </div>
             </div>
 
-            <span class="j-opt-label">🔬 مختبرات الهاردوير والتكنولوجيا (16 أداة متكاملة)</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jTechPc">🖥️ الكيسة الحقيقية</button>
-                <button type="button" class="j-opt-btn" id="jTechDomains">🌍 مجالات التقنية</button>
-                <button type="button" class="j-opt-btn" id="jTechQuantum">⚛️ الحاسوب الكمي</button>
-                <button type="button" class="j-opt-btn" id="jTechRobotics">🦾 الذراع الروبوتية</button>
-                <button type="button" class="j-opt-btn" id="jTechSilicon">🔋 ترانزستور 2nm</button>
-                <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
-                <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
-                <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
-                <button type="button" class="j-opt-btn" id="jTechZeroOne">🔌 لغة 0 و 1</button>
-                <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
-                <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية CPU</button>
-                <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
-                <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
-                <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
-                <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات عالمية</button>
-                <button type="button" class="j-opt-btn" id="jTechMega2">🏛️ المختبر 3D</button>
+            <button type="button" class="j-acc-btn" data-acc="accHw"><span>🔬 مختبرات التكنولوجيا والهاردوير (16)</span><span>▼</span></button>
+            <div class="j-acc-panel" id="accHw">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jTechPc">🖥️ الكيسة الحقيقية</button>
+                    <button type="button" class="j-opt-btn" id="jTechDomains">🌍 مجالات التقنية</button>
+                    <button type="button" class="j-opt-btn" id="jTechQuantum">⚛️ الحاسوب الكمي</button>
+                    <button type="button" class="j-opt-btn" id="jTechRobotics">🦾 الذراع الروبوتية</button>
+                    <button type="button" class="j-opt-btn" id="jTechSilicon">🔋 ترانزستور 2nm</button>
+                    <button type="button" class="j-opt-btn" id="jTechFab">🏭 تصنيع الشرائح</button>
+                    <button type="button" class="j-opt-btn" id="jTechEdge">📡 الحوسبة الطرفية</button>
+                    <button type="button" class="j-opt-btn" id="jTechGates">⚡ بوابات منطقية</button>
+                    <button type="button" class="j-opt-btn" id="jTechZeroOne">🔌 لغة 0 و 1</button>
+                    <button type="button" class="j-opt-btn" id="jTechNeural">🧠 خلية عصبية</button>
+                    <button type="button" class="j-opt-btn" id="jTechCpuArch">⚙️ معمارية CPU</button>
+                    <button type="button" class="j-opt-btn" id="jTechVision">👁️ الرؤية الحاسوبية</button>
+                    <button type="button" class="j-opt-btn" id="jTechInternet">🌐 الإنترنت والفضاء</button>
+                    <button type="button" class="j-opt-btn" id="jTechBinary">🔢 محول Binary</button>
+                    <button type="button" class="j-opt-btn" id="jTechInv">🚀 اختراعات عالمية</button>
+                    <button type="button" class="j-opt-btn" id="jTechMega2">🏛️ المختبر 3D</button>
+                </div>
             </div>
 
-            <span class="j-opt-label">💻 المحررات البرمجية (10 لغات)</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jDevHtml">🌐 HTML</button>
-                <button type="button" class="j-opt-btn" id="jDevCss">🎨 CSS</button>
-                <button type="button" class="j-opt-btn" id="jDevJs">⚡ JavaScript</button>
-                <button type="button" class="j-opt-btn" id="jDevPy">🐍 Python</button>
-                <button type="button" class="j-opt-btn" id="jDevCpp">⚙️ C++23</button>
-                <button type="button" class="j-opt-btn" id="jDevRust">🦀 Rust</button>
-                <button type="button" class="j-opt-btn" id="jDevTs">📘 TypeScript</button>
-                <button type="button" class="j-opt-btn" id="jDevSql">🗄️ SQL</button>
-                <button type="button" class="j-opt-btn" id="jDevGo">🐹 Go</button>
-                <button type="button" class="j-opt-btn" id="jDevAsm">🔌 Assembly</button>
+            <button type="button" class="j-acc-btn" data-acc="accEditors"><span>💻 المحررات البرمجية + VS Code (11)</span><span>▼</span></button>
+            <div class="j-acc-panel" id="accEditors">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jDevHtml">🌐 HTML</button>
+                    <button type="button" class="j-opt-btn" id="jDevCss">🎨 CSS</button>
+                    <button type="button" class="j-opt-btn" id="jDevJs">⚡ JavaScript</button>
+                    <button type="button" class="j-opt-btn" id="jDevPy">🐍 Python</button>
+                    <button type="button" class="j-opt-btn" id="jDevCpp">⚙️ C++23</button>
+                    <button type="button" class="j-opt-btn" id="jDevRust">🦀 Rust</button>
+                    <button type="button" class="j-opt-btn" id="jDevTs">📘 TypeScript</button>
+                    <button type="button" class="j-opt-btn" id="jDevSql">🗄️ SQL</button>
+                    <button type="button" class="j-opt-btn" id="jDevGo">🐹 Go</button>
+                    <button type="button" class="j-opt-btn" id="jDevAsm">🔌 Assembly</button>
+                </div>
+                <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;margin-top:6px;">
+                    <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
+                </a>
             </div>
 
-            <span class="j-opt-label">🛠️ المعامل البرمجية التفاعلية</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 مدمج HTML/JS</button>
-                <button type="button" class="j-opt-btn" id="jDevJson">📦 فاحص JSON</button>
-                <button type="button" class="j-opt-btn" id="jDevSec">🔐 تشفير وباسورد</button>
-                <button type="button" class="j-opt-btn" id="jDevColors">🎨 ألوان HEX/RGB</button>
-                <button type="button" class="j-opt-btn" id="jDevRegex">🔍 مختبر Regex</button>
-                <button type="button" class="j-opt-btn" id="jDevAlgo">⚡ خوارزميات</button>
+            <button type="button" class="j-acc-btn" data-acc="accLabs"><span>🛠️ المعامل البرمجية التفاعلية (7)</span><span>▼</span></button>
+            <div class="j-acc-panel" id="accLabs">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jDevSandbox">🧪 مدمج HTML/JS</button>
+                    <button type="button" class="j-opt-btn" id="jDevJson">📦 فاحص JSON</button>
+                    <button type="button" class="j-opt-btn" id="jDevSec">🔐 تشفير وباسورد</button>
+                    <button type="button" class="j-opt-btn" id="jDevColors">🎨 ألوان HEX/RGB</button>
+                    <button type="button" class="j-opt-btn" id="jDevRegex">🔍 مختبر Regex</button>
+                    <button type="button" class="j-opt-btn" id="jDevAlgo">⚡ خوارزميات</button>
+                </div>
+                <button type="button" class="j-opt-btn" id="jDevCodeLab" style="margin-top:6px;"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
             </div>
-            <button type="button" class="j-opt-btn" id="jDevCodeLab" style="margin-top:6px;"><span>🔬 مختبر تصنيف البريد (If-Else vs ML)</span><span>⚡</span></button>
 
-            <span class="j-opt-label">📚 المصادر والوسائط</span>
-            <div class="j-opt-grid">
-                <button type="button" class="j-opt-btn" id="jOptPdf">📄 ملف البحث</button>
-                <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
-                <button type="button" class="j-opt-btn" id="jOptGlossary">📖 قاموس AI</button>
-                <button type="button" class="j-opt-btn" id="jOptVoiceTour">🎙️ جولة صوتية كاملة</button>
+            <button type="button" class="j-acc-btn" data-acc="accMedia"><span>📚 المصادر والوسائط (4)</span><span>▼</span></button>
+            <div class="j-acc-panel" id="accMedia">
+                <div class="j-opt-grid">
+                    <button type="button" class="j-opt-btn" id="jOptPdf">📄 ملف البحث</button>
+                    <button type="button" class="j-opt-btn" id="jOptPres">🎬 العرض 12</button>
+                    <button type="button" class="j-opt-btn" id="jOptGlossary">📖 قاموس AI</button>
+                    <button type="button" class="j-opt-btn" id="jOptVoiceTour">🎙️ جولة صوتية كاملة</button>
+                </div>
             </div>
-            <a class="j-opt-btn" href="https://vscode.dev/" target="_blank" rel="noopener noreferrer" style="text-decoration:none;border-color:#0284c7;margin-top:6px;">
-                <span>💙 فتح Visual Studio Code (Web)</span><span>↗</span>
-            </a>
-
         `;
+
+        drawer.querySelectorAll(".j-acc-btn").forEach(btn => {
+            btn.addEventListener("click", () => {
+                const panel = drawer.querySelector("#" + btn.getAttribute("data-acc"));
+                if (!panel) return;
+                const isOpen = panel.classList.toggle("open");
+                const arrow = btn.querySelector("span:last-child");
+                if (arrow) arrow.textContent = isOpen ? "▲" : "▼";
+            });
+        });
 
         document.body.appendChild(backdrop);
         document.body.appendChild(drawer);
@@ -5399,10 +5603,16 @@ for msg, actual in samples:
         if (dSearch) {
             dSearch.addEventListener("input", () => {
                 const q = dSearch.value.trim().toLowerCase();
-                drawer.querySelectorAll(".j-opt-btn").forEach(btn => {
-                    if (btn.id === "jMegaLabBtn") return;
-                    const txt = btn.textContent.toLowerCase();
-                    btn.style.display = (!q || txt.includes(q)) ? "" : "none";
+                drawer.querySelectorAll(".j-acc-panel").forEach(panel => {
+                    let anyMatch = false;
+                    panel.querySelectorAll(".j-opt-btn").forEach(btn => {
+                        const txt = btn.textContent.toLowerCase();
+                        const show = (!q || txt.includes(q));
+                        btn.style.display = show ? "" : "none";
+                        if (show) anyMatch = true;
+                    });
+                    if (q) panel.classList.toggle("open", anyMatch);
+                    else panel.classList.remove("open");
                 });
             });
         }

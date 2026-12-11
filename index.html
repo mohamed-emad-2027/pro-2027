@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202764">
+    <link rel="stylesheet" href="style.css?v=202767">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -246,12 +246,7 @@
                     <button type="submit" class="gemini-spot-send">اسأل ✦</button>
                 </form>
             </div>
-            <div class="hero-fast-strip" aria-label="إطلاق سريع للأدوات الرئيسية">
-                <button type="button" class="fast-pill" onclick="toggleChatBot()">🤖 المساعد الذكي (Cloud AI)</button>
-                <button type="button" class="fast-pill" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ المختبر الفائق (3D + Labs)</button>
-                <button type="button" class="fast-pill" onclick="if(typeof openDevToolModal==='function')openDevToolModal('flashcardsLab')">🃏 بطاقات الاستذكار 3D</button>
-                <button type="button" class="fast-pill" onclick="if(typeof openDevToolModal==='function')openDevToolModal('certificateLab')">🎓 شهادة البحث PDF</button>
-            </div>
+            
 
             <div class="stats-ribbon">
                 <div class="stat-box">
@@ -327,21 +322,23 @@
                 </article>
 
                 <!-- مركز الأدوات والمختبرات المنظم (كل العناصر مع بعضها) -->
-                <article data-home-group="interactive" class="glass-card span-2" id="unifiedToolsHub">
-                    <div class="card-top" style="justify-content:space-between;flex-wrap:wrap;">
+                <article data-home-group="interactive" class="glass-card span-2" id="unifiedToolsHub" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('unifiedToolsHubBody','unifiedToolsHubArrow')" style="justify-content:space-between;flex-wrap:wrap;cursor:pointer;margin-bottom:0;">
                         <div style="display:flex;align-items:center;gap:10px;">
                             <span class="icon-badge">🧭</span>
                             <div>
-                                <h2 style="margin:0;">مركز الأدوات والمختبرات المنظم</h2>
-                                <p style="margin:0;font-size:.8rem;color:var(--text-muted);">كل أدوات المنصة مرتبة في 4 أقسام مترابطة للوصول السريع</p>
+                                <h2 style="margin:0;">مركز الأدوات والمختبرات المنظم (35+ أداة)</h2>
+                                <p style="margin:0;font-size:.8rem;color:var(--text-muted);">اضغط هنا لفتح كل أدوات المنصة المرتبة في 4 أقسام مترابطة</p>
                             </div>
                         </div>
-                        <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:.78rem;" onclick="if(typeof startSmartVoiceTour==='function')startSmartVoiceTour()">🎙️ جولة ذكية بالمنصة</button>
-                            <button type="button" class="btn-primary" style="padding:7px 14px;font-size:.8rem;" onclick="if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ فتح المختبر الفائق</button>
+                        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" class="btn-secondary" style="padding:7px 12px;font-size:.78rem;" onclick="event.stopPropagation();if(typeof startSmartVoiceTour==='function')startSmartVoiceTour()">🎙️ جولة ذكية</button>
+                            <button type="button" class="btn-primary" style="padding:7px 14px;font-size:.8rem;" onclick="event.stopPropagation();if(typeof openMegaTechLab==='function')openMegaTechLab('pc')">🏛️ المختبر الفائق</button>
+                            <span id="unifiedToolsHubArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
                         </div>
                     </div>
-                    <div id="liveTelemetryBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;margin:8px 0 4px;border-radius:10px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.74rem;font-weight:700;color:var(--text-muted);">
+                    <div id="unifiedToolsHubBody" style="display:none;margin-top:12px;">
+<div id="liveTelemetryBar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:6px 10px;margin:8px 0 4px;border-radius:10px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.74rem;font-weight:700;color:var(--text-muted);">
                         <span>🟢 Cloud AI: <b style="color:#34d399;">Gemini 2.5</b></span>
                         <span>•</span>
                         <span id="telNetStatus">🌐 الشبكة: متصل</span>
@@ -403,18 +400,24 @@
                         <button type="button" class="fast-pill" onclick="openResearchPdfModal()">📄 ملف البحث PDF</button>
                         <button type="button" class="fast-pill" onclick="openPresentation()">🎬 العرض 12 شريحة</button>
                     </div>
+                
+                    </div>
                 </article>
 
                 <!-- المستكشف التفاعلي للتسلسل الهيكلي -->
-                <article data-home-group="interactive" class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard">
-                    <div class="card-top">
-                        <span class="icon-badge">🧬</span>
-                        <div>
-                            <h2 style="margin:0;">المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)</h2>
-                            <p class="sim-desc" style="margin:0;">اضغط على أي طبقة لاستعراض تعريفها العلمي وتغير دور المبرمج ومثالها التطبيقي</p>
+                <article data-home-group="interactive" class="glass-card span-2 hierarchy-explorer-card" id="hierarchyExplorerCard" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('hierarchyExplorerBody','hierarchyExplorerArrow')" style="justify-content:space-between;flex-wrap:wrap;cursor:pointer;margin-bottom:0;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span class="icon-badge">🧬</span>
+                            <div>
+                                <h2 style="margin:0;">المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)</h2>
+                                <p class="sim-desc" style="margin:0;">اضغط هنا لاستعراض الطبقات الأربع وتغير دور المبرمج ومثالها التطبيقي</p>
+                            </div>
                         </div>
+                        <span id="hierarchyExplorerArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
                     </div>
-                    <div class="hierarchy-grid">
+                    <div id="hierarchyExplorerBody" style="display:none;margin-top:12px;">
+<div class="hierarchy-grid">
                         <div class="hierarchy-rings" role="group" aria-label="طبقات الذكاء الاصطناعي">
                             <button type="button" class="h-ring h-ring-ai active" data-layer="ai" onclick="selectHierarchyLayer('ai', this)">
                                 <span class="h-ring-label">AI — الذكاء الاصطناعي (المظلة الشاملة)</span>
@@ -443,26 +446,29 @@
                             </div>
                         </div>
                     </div>
+                
+                    </div>
                 </article>
 
                 <!-- مختبر مقارنة الكود الحي (ميزة مضافة) -->
-                <article data-home-group="interactive" class="glass-card span-2 code-lab-card" id="codeLabCard">
-                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
-                        <div style="display:flex; align-items:center; gap:12px;">
+                <article data-home-group="interactive" class="glass-card span-2 code-lab-card" id="codeLabCard" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('codeLabBody','codeLabArrow')" style="justify-content:space-between;flex-wrap:wrap;cursor:pointer;margin-bottom:0;">
+                        <div style="display:flex;align-items:center;gap:12px;">
                             <span class="icon-badge">💻</span>
                             <div>
                                 <h2 style="margin:0;">مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)</h2>
-                                <p class="sim-desc" style="margin:0;">شاهد كيف يتغير الكود ودور المبرمج عملياً عبر الطبقات الأربع واختبر رسالة بريدية مباشرة</p>
+                                <p class="sim-desc" style="margin:0;">اضغط هنا لمقارنة الكود ودور المبرمج عبر الطبقات الأربع واختبار رسالة مباشرة</p>
                             </div>
                         </div>
-                        <div class="lab-tabs" id="codeLabTabs">
+                        <span id="codeLabArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
+                    </div>
+                    <div id="codeLabBody" style="display:none;margin-top:12px;">
+<div class="lab-tabs" id="codeLabTabs">
                             <button type="button" class="lab-tab-btn active" data-lab="trad" onclick="switchCodeLab('trad', this)">البرمجة التقليدية</button>
                             <button type="button" class="lab-tab-btn" data-lab="ml" onclick="switchCodeLab('ml', this)">التعلم الآلي ML</button>
                             <button type="button" class="lab-tab-btn" data-lab="dl" onclick="switchCodeLab('dl', this)">التعلم العميق DL</button>
                             <button type="button" class="lab-tab-btn" data-lab="genai" onclick="switchCodeLab('genai', this)">التوليدي GenAI</button>
                         </div>
-                    </div>
-
                     <div class="code-lab-grid">
                         <div class="code-panel">
                             <div class="code-panel-head">
@@ -483,6 +489,8 @@
                             <button type="button" class="btn-primary" style="width:100%; margin-top:0.65rem; padding:0.7rem;" onclick="runLabClassifier()">تشغيل المصنّف التفاعلي ⚡</button>
                             <div id="labClassifierOutput" class="lab-output-box"></div>
                         </div>
+                    </div>
+                
                     </div>
                 </article>
 
@@ -1131,7 +1139,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202764"></script>
+    <script src="script.js?v=202767"></script>
 
     <script>
     (function () {
@@ -1685,5 +1693,15 @@
   })();
 </script>
 <!-- END: RORO12 DELIVERY LOCK SCRIPT -->
+<script>
+function toggleHomeSectionCard(bodyId, arrowId) {
+    const b = document.getElementById(bodyId);
+    const a = document.getElementById(arrowId);
+    if (!b) return;
+    const isHidden = b.style.display === 'none';
+    b.style.display = isHidden ? 'block' : 'none';
+    if (a) a.textContent = isHidden ? '▲ إغلاق' : '▼ افتح';
+}
+</script>
 </body>
 </html>
