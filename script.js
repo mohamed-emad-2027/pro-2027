@@ -3183,14 +3183,19 @@ console.log("نتيجة الفحص:", classifyEmail("مبروك اربح جائ�
             document.getElementById("btnDlJs").onclick = () => downloadDevFile("script.js", jsEd.getValue());
             runJs();
         } else if (toolType === "pythonEditor") {
-            tag.textContent = "🐍 محرر Python 3 الحقيقي";
-            title.textContent = "محرر وتشغيل Python 3 مباشرة داخل المتصفح";
+            tag.textContent = "🐍 محرر Python 3.12 + NumPy الحقيقي (Pyodide WebAssembly)";
+            title.textContent = "تشغيل بايثون ومكتبة NumPy ومشاريع الذكاء الاصطناعي فعلياً داخل المتصفح";
             body.innerHTML = `
                 <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-outline" id="pyExBasic" style="font-size:0.76rem;padding:5px 10px;">📌 أساسيات بايثون</button>
-                    <button type="button" class="btn btn-outline" id="pyExSpam" style="font-size:0.76rem;padding:5px 10px;">🤖 تصنيف البريد ML</button>
+                    <button type="button" class="btn btn-outline" id="pyExBasic" style="font-size:0.74rem;padding:5px 9px;">📌 أساسيات بايثون</button>
+                    <button type="button" class="btn btn-outline" id="pyExSpam" style="font-size:0.74rem;padding:5px 9px;">🤖 مصنّف البريد (Naive Bayes)</button>
+                    <button type="button" class="btn btn-outline" id="pyExNumpy" style="font-size:0.74rem;padding:5px 9px;">🧠 شبكة عصبية (NumPy)</button>
+                    <button type="button" class="btn btn-outline" id="pyExStats" style="font-size:0.74rem;padding:5px 9px;">📊 تحليل العينة (100 طالب)</button>
                 </div>
-                <textarea id="devPyCode" dir="ltr" rows="9" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.86rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#7dd3fc;"># محرر بايثون 3 حقيقي — مدرسة الجعفرية 2027
+                <textarea id="devPyCode" dir="ltr" rows="10" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.84rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#7dd3fc;"># محرر بايثون 3.12 الحقيقي — مدرسة الجعفرية 2027
+import sys
+print("Python Version:", sys.version.split()[0])
+
 levels = ["AI", "Machine Learning", "Deep Learning", "Generative AI"]
 for idx, item in enumerate(levels, 1):
     print(f"{idx}. {item}")
@@ -3198,29 +3203,90 @@ for idx, item in enumerate(levels, 1):
 scores = [92, 88, 95, 97]
 print("المتوسط الحسابي:", sum(scores) / len(scores))</textarea>
                 <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" id="btnRunPy">▶ تشغيل Python</button>
+                    <button type="button" class="btn btn-primary" id="btnRunPy">▶ تشغيل Python الحقيقي</button>
                     <button type="button" class="btn btn-outline" id="btnCopyPy">📋 نسخ</button>
                     <button type="button" class="btn btn-outline" id="btnDlPy">⬇️ تحميل main.py</button>
                 </div>
-                <pre id="devPyOut" dir="ltr" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;min-height:120px;max-height:220px;overflow:auto;font-family:monospace;font-size:0.82rem;border:1px solid #1e293b;">🐍 اضغط "▶ تشغيل Python" لتشغيل الكود عبر محرك Pyodide (CPython 3)...</pre>
+                <pre id="devPyOut" dir="ltr" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;min-height:125px;max-height:240px;overflow:auto;font-family:monospace;font-size:0.81rem;border:1px solid #1e293b;">🐍 اضغط "▶ تشغيل Python الحقيقي" للتنفيذ عبر محرك Pyodide WebAssembly...</pre>
             `;
             const pyOut = document.getElementById("devPyOut");
             const pyEd = mountProCodeEditor("devPyCode", "python");
             document.getElementById("pyExBasic").onclick = () => {
-                pyEd.setValue(`# أساسيات بايثون
+                pyEd.setValue(`# أساسيات بايثون 3.12
 for n in range(1, 6):
-    print(f"العدد {n} مربعه = {n ** 2}")`);
+    print(f"العدد {n} -> مربعه = {n**2} | مكعبه = {n**3}")`);
             };
             document.getElementById("pyExSpam").onclick = () => {
-                pyEd.setValue(`# محاكاة تصنيف البريد المزعج (Spam Filter)
-samples = [
-    ("اربح مليون جنيه اضغط الآن", "Spam"),
-    ("موعد تسليم بحث البكالوريا غداً", "Ham")
-]
-spam_keywords = {"اربح", "جائزة", "مليون", "اضغط"}
-for msg, actual in samples:
-    pred = "Spam" if any(k in msg for k in spam_keywords) else "Ham"
-    print(f"الرسالة: {msg} -> التوقع: {pred} (الفعلي: {actual})")`);
+                pyEd.setValue(`# مصنّف بريد إلكتروني إحصائي (Naive Bayes حقيقي)
+import math
+spam_docs = ["اربح جائزة مليون جنيه الآن", "اضغط على الرابط واربح جائزة", "خصم خاص ومجاني اضغط الآن"]
+ham_docs = ["موعد تسليم بحث البكالوريا غدا", "اجتماع فريق البرمجة والذكاء الاصطناعي", "جدول الحصص والاختبارات الأسبوعية"]
+
+def tokenize(t): return t.split()
+vocab = set(w for d in spam_docs + ham_docs for w in tokenize(d))
+
+def train(docs):
+    counts = {}
+    total = 0
+    for d in docs:
+        for w in tokenize(d):
+            counts[w] = counts.get(w, 0) + 1
+            total += 1
+    return counts, total
+
+s_cnt, s_tot = train(spam_docs)
+h_cnt, h_tot = train(ham_docs)
+
+def classify(msg):
+    s_score = math.log(0.5)
+    h_score = math.log(0.5)
+    for w in tokenize(msg):
+        s_score += math.log((s_cnt.get(w, 0) + 1) / (s_tot + len(vocab)))
+        h_score += math.log((h_cnt.get(w, 0) + 1) / (h_tot + len(vocab)))
+    return "Spam 🚫" if s_score > h_score else "Ham ✅"
+
+tests = ["اربح جائزة الآن", "بحث البكالوريا والذكاء الاصطناعي"]
+for t in tests:
+    print(f"الرسالة: '{t}' => التصنيف: {classify(t)}")`);
+            };
+            document.getElementById("pyExNumpy").onclick = () => {
+                pyEd.setValue(`# تدريب شبكة عصبية حقيقية لحل XOR باستخدام NumPy
+import numpy as np
+
+X = np.array([[0,0],[0,1],[1,0],[1,1]], dtype=float)
+y = np.array([[0],[1],[1],[0]], dtype=float)
+
+rng = np.random.default_rng(42)
+W1 = rng.normal(0, 1, (2, 4))
+b1 = np.zeros((1, 4))
+W2 = rng.normal(0, 1, (4, 1))
+b2 = np.zeros((1, 1))
+
+sig = lambda z: 1 / (1 + np.exp(-z))
+lr = 0.8
+for epoch in range(2000):
+    h = sig(X @ W1 + b1)
+    out = sig(h @ W2 + b2)
+    err = out - y
+    d_out = err * out * (1 - out)
+    d_h = (d_out @ W2.T) * h * (1 - h)
+    W2 -= lr * (h.T @ d_out)
+    b2 -= lr * d_out.sum(axis=0, keepdims=True)
+    W1 -= lr * (X.T @ d_h)
+    b1 -= lr * d_h.sum(axis=0, keepdims=True)
+
+print("MSE Loss بعد 2000 دورة:", round(float(np.mean(err**2)), 5))
+for xi, yi, pi in zip(X, y, out):
+    print(f"Input {xi.tolist()} -> Target: {int(yi[0])} | Predicted: {pi[0]:.4f}")`);
+            };
+            document.getElementById("pyExStats").onclick = () => {
+                pyEd.setValue(`# تحليل إحصائي لنتائج استطلاع الطلاب (100 طالب)
+data = {"استخدام GenAI للواجبات": 40, "شرح الدروس": 35, "تلخيص الأبحاث": 15, "كتابة الأكواد": 10}
+total = sum(data.values())
+print(f"إجمالي العينة: {total} طالب\n" + "-"*35)
+for k, v in sorted(data.items(), key=lambda x: -x[1]):
+    bar = "█" * (v // 2)
+    print(f"{k:<24} | {v:>2}% {bar}")`);
             };
             document.getElementById("btnCopyPy").onclick = () => {
                 navigator.clipboard?.writeText(pyEd.getValue());
@@ -3228,33 +3294,99 @@ for msg, actual in samples:
             };
             document.getElementById("btnDlPy").onclick = () => downloadDevFile("main.py", pyEd.getValue());
             document.getElementById("btnRunPy").onclick = async () => {
+                const code = pyEd.getValue();
                 pyOut.style.color = "#38bdf8";
-                pyOut.textContent = "⏳ جاري تجهيز محرك Python 3 في المتصفح (أول مرة فقط)...";
+                pyOut.textContent = "⏳ جاري تجهيز محرك Python 3.12 في المتصفح...";
                 try {
-                    if (!window.__proPyodideInstance) {
-                        if (typeof window.loadPyodide !== "function") {
-                            await new Promise((resolve, reject) => {
-                                const sc = document.createElement("script");
-                                sc.src = "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";
-                                sc.onload = resolve;
-                                sc.onerror = () => reject(new Error("تعذر تحميل محرك بايثون من الإنترنت"));
-                                document.head.appendChild(sc);
-                            });
-                        }
-                        window.__proPyodideInstance = await window.loadPyodide({
-                            indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.4/full/"
-                        });
+                    const py = typeof window.ensurePyodideEngine === "function"
+                        ? await window.ensurePyodideEngine()
+                        : null;
+                    if (!py) throw new Error("تعذر تحميل محرك Pyodide");
+                    if (/numpy/.test(code)) {
+                        pyOut.textContent = "📦 جاري تحميل حزمة NumPy الحقيقية داخل المتصفح (أول مرة فقط)...";
+                        await py.loadPackage("numpy");
                     }
-                    const py = window.__proPyodideInstance;
                     let captured = "";
-                    py.setStdout({ batched: (s) => { captured += s + "\n"; } });
-                    py.setStderr({ batched: (s) => { captured += "⚠️ " + s + "\n"; } });
-                    await py.runPythonAsync(pyEd.getValue());
+                    py.setStdout({ batched: (txt) => { captured += txt + "\n"; } });
+                    py.setStderr({ batched: (txt) => { captured += "⚠️ " + txt + "\n"; } });
+                    await py.runPythonAsync(code);
                     pyOut.style.color = "#34d399";
-                    pyOut.textContent = captured.trim() || "✅ تم تنفيذ كود Python بنجاح (بدون مخرجات طباعة).";
+                    pyOut.textContent = captured.trim() || "✅ تم تنفيذ كود Python بنجاح.";
                 } catch (err) {
                     pyOut.style.color = "#f87171";
                     pyOut.textContent = "❌ خطأ Python:\n" + (err?.message || err);
+                }
+            };
+        } else if (toolType === "sqlEditor") {
+            tag.textContent = "🗄️ محرك SQL الحقيقي (SQLite WebAssembly)";
+            title.textContent = "تنفيذ استعلامات قواعد البيانات SQL الحقيقية مباشرة داخل المتصفح";
+            body.innerHTML = `
+                <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="sqlExCreate" style="font-size:0.74rem;padding:5px 9px;">🏫 جدول طلاب البكالوريا</button>
+                    <button type="button" class="btn btn-outline" id="sqlExJoin" style="font-size:0.74rem;padding:5px 9px;">🔗 استعلام JOIN وتحليل</button>
+                </div>
+                <textarea id="devSqlCode" dir="ltr" rows="8" spellcheck="false" style="width:100%;font-family:'Fira Code',Consolas,monospace;font-size:0.84rem;line-height:1.5;padding:12px;border-radius:12px;border:1px solid var(--border-color);background:#0f172a;color:#fde68a;">CREATE TABLE researchers (id INTEGER PRIMARY KEY, name TEXT, topic TEXT, score INTEGER);
+INSERT INTO researchers VALUES (1, 'محمد عماد عباس', 'AI & Traditional Rules', 99);
+INSERT INTO researchers VALUES (2, 'فوزي حسين', 'Machine Learning', 97);
+INSERT INTO researchers VALUES (3, 'مازن أبو صابر', 'Deep Learning', 98);
+INSERT INTO researchers VALUES (4, 'محمد أحمد', 'ML vs Rules & GenAI', 96);
+INSERT INTO researchers VALUES (5, 'محمد عماد', 'GenAI & Hallucination', 98);
+
+SELECT id, name, topic, score FROM researchers ORDER BY score DESC;</textarea>
+                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" id="btnRunSql">▶ تنفيذ SQL الحقيقي</button>
+                    <button type="button" class="btn btn-outline" id="btnCopySql">📋 نسخ</button>
+                    <button type="button" class="btn btn-outline" id="btnDlSql">⬇️ تحميل query.sql</button>
+                </div>
+                <div id="devSqlOut" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;min-height:130px;max-height:240px;overflow:auto;font-family:monospace;font-size:0.8rem;border:1px solid #1e293b;">🗄️ اضغط "▶ تنفيذ SQL الحقيقي" لتشغيل قاعدة بيانات SQLite حقيقية في المتصفح.</div>
+            `;
+            const sqlOut = document.getElementById("devSqlOut");
+            const sqlEd = mountProCodeEditor("devSqlCode", "sql");
+            document.getElementById("sqlExCreate").onclick = () => {
+                sqlEd.setValue(`CREATE TABLE students (id INTEGER, stream TEXT, ai_tool TEXT, verifies_output INTEGER);
+INSERT INTO students VALUES (1,'علمي','ChatGPT',1),(2,'أدبي','Gemini',1),(3,'علمي','Copilot',0),(4,'علمي','Gemini',1);
+SELECT stream, COUNT(*) AS total, SUM(verifies_output) AS verified FROM students GROUP BY stream;`);
+            };
+            document.getElementById("sqlExJoin").onclick = () => {
+                sqlEd.setValue(`CREATE TABLE layers (id INTEGER, name TEXT);
+CREATE TABLE projects (id INTEGER, layer_id INTEGER, title TEXT);
+INSERT INTO layers VALUES (1,'AI'),(2,'ML'),(3,'DL'),(4,'GenAI');
+INSERT INTO projects VALUES (1,1,'If-Else Spam'),(2,2,'Naive Bayes'),(3,3,'CNN Vision'),(4,4,'LLM Prompting');
+SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.layer_id = l.id;`);
+            };
+            document.getElementById("btnCopySql").onclick = () => { navigator.clipboard?.writeText(sqlEd.getValue()); showProToast("✅ تم نسخ كود SQL"); };
+            document.getElementById("btnDlSql").onclick = () => downloadDevFile("query.sql", sqlEd.getValue());
+            document.getElementById("btnRunSql").onclick = async () => {
+                sqlOut.innerHTML = "⏳ جاري تشغيل محرك SQLite WebAssembly الحقيقي...";
+                try {
+                    if (typeof window.initSqlJs !== "function") {
+                        await new Promise((resolve, reject) => {
+                            const sc = document.createElement("script");
+                            sc.src = "https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js";
+                            sc.onload = resolve;
+                            sc.onerror = () => reject(new Error("تعذر تحميل محرك sql.js"));
+                            document.head.appendChild(sc);
+                        });
+                    }
+                    if (!window.__proSqlEngine) {
+                        window.__proSqlEngine = await window.initSqlJs({
+                            locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${f}`
+                        });
+                    }
+                    const db = new window.__proSqlEngine.Database();
+                    const res = db.exec(sqlEd.getValue());
+                    if (!res.length) {
+                        sqlOut.innerHTML = `<span style="color:#34d399;">✅ تم تنفيذ أوامر SQL بنجاح (بدون صفوف مرجعة).</span>`;
+                    } else {
+                        sqlOut.innerHTML = res.map(tbl => {
+                            const ths = tbl.columns.map(c => `<th style="padding:6px 8px;border:1px solid #334155;background:#1e293b;color:#38bdf8;">${c}</th>`).join("");
+                            const trs = tbl.values.map(row => `<tr>${row.map(v => `<td style="padding:5px 8px;border:1px solid #334155;">${v}</td>`).join("")}</tr>`).join("");
+                            return `<table style="width:100%;border-collapse:collapse;margin-bottom:8px;font-size:.78rem;"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
+                        }).join("");
+                    }
+                    db.close();
+                } catch (err) {
+                    sqlOut.innerHTML = `<span style="color:#f87171;">❌ خطأ SQL: ${err?.message || err}</span>`;
                 }
             };
         } else if (toolType === "sandbox") {
@@ -5595,7 +5727,8 @@ for msg, actual in samples:
         drawer.querySelector("#jDevCss").addEventListener("click", () => { closeDrawer(); openDevToolModal("cssEditor"); });
         drawer.querySelector("#jDevJs").addEventListener("click", () => { closeDrawer(); openDevToolModal("jsEditor"); });
         drawer.querySelector("#jDevPy").addEventListener("click", () => { closeDrawer(); openDevToolModal("pythonEditor"); });
-        [["#jDevCpp","cpp"],["#jDevRust","rust"],["#jDevTs","ts"],["#jDevSql","sql"],["#jDevGo","go"],["#jDevAsm","asm"]].forEach(([sel, lg]) => {
+        drawer.querySelector("#jDevSql").addEventListener("click", () => { closeDrawer(); openDevToolModal("sqlEditor"); });
+        [["#jDevCpp","cpp"],["#jDevRust","rust"],["#jDevTs","ts"],["#jDevGo","go"],["#jDevAsm","asm"]].forEach(([sel, lg]) => {
             const b = drawer.querySelector(sel);
             if (b) b.addEventListener("click", () => { closeDrawer(); window.__megaInitLang = lg; openMegaTechLab("code"); });
         });

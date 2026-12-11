@@ -35,7 +35,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202767">
+    <link rel="stylesheet" href="style.css?v=202769">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -386,7 +386,7 @@
                         <button type="button" class="fast-pill" onclick="window.__megaInitLang='cpp';openMegaTechLab('code')">⚙️ C++23</button>
                         <button type="button" class="fast-pill" onclick="window.__megaInitLang='rust';openMegaTechLab('code')">🦀 Rust</button>
                         <button type="button" class="fast-pill" onclick="window.__megaInitLang='ts';openMegaTechLab('code')">📘 TypeScript</button>
-                        <button type="button" class="fast-pill" onclick="window.__megaInitLang='sql';openMegaTechLab('code')">🗄️ SQL</button>
+                        <button type="button" class="fast-pill" onclick="openDevToolModal('sqlEditor')">🗄️ SQL</button>
                         <button type="button" class="fast-pill" onclick="window.__megaInitLang='go';openMegaTechLab('code')">🐹 Go</button>
                         <button type="button" class="fast-pill" onclick="window.__megaInitLang='asm';openMegaTechLab('code')">🔌 Assembly</button>
                     </div>
@@ -747,8 +747,8 @@
                 </article>
 
                 <!-- اختبار الفهم السريع التفاعلي (ميزة مضافة) -->
-                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard">
-                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap;">
+                <article class="glass-card span-2 quick-quiz-card" id="quickQuizCard" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('quickQuizWrap','quickQuizArrow')" style="justify-content: space-between; flex-wrap: wrap; cursor:pointer; margin-bottom:0;">
                         <div style="display:flex; align-items:center; gap:12px;">
                             <span class="icon-badge">🧠</span>
                             <div>
@@ -758,10 +758,13 @@
                         </div>
                         <div style="display:flex; align-items:center; gap:8px;">
                             <span id="quickQuizScore" class="role-pill">النتيجة: 0 / 4</span>
-                            <button type="button" class="reset-mini-btn" onclick="resetQuickQuiz()">↺ إعادة المحاولة</button>
+                            <button type="button" class="reset-mini-btn" onclick="event.stopPropagation();resetQuickQuiz()">↺ إعادة المحاولة</button>
+                            <span id="quickQuizArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
                         </div>
                     </div>
-                    <div id="quickQuizBody" class="quick-quiz-grid"></div>
+                    <div id="quickQuizWrap" style="display:none;margin-top:12px;">
+                        <div id="quickQuizBody" class="quick-quiz-grid"></div>
+                    </div>
                 </article>
 
                 <article class="glass-card span-2 references-card">
@@ -838,12 +841,19 @@
                     </div>
                 </article>
 
-                <article class="glass-card span-2 jury-card">
-                    <div class="card-top">
-                        <span class="icon-badge">🏆</span>
-                        <h2>بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية</h2>
+                <article class="glass-card span-2 jury-card" style="padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('juryCardBody','juryCardArrow')" style="justify-content:space-between;flex-wrap:wrap;cursor:pointer;margin-bottom:0;">
+                        <div style="display:flex;align-items:center;gap:12px;">
+                            <span class="icon-badge">🏆</span>
+                            <div>
+                                <h2 style="margin:0;">بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية</h2>
+                                <p class="sim-desc" style="margin:0;">اضغط هنا لتقييم البحث وإصدار شهادة الاعتماد الفورية</p>
+                            </div>
+                        </div>
+                        <span id="juryCardArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
                     </div>
-                    <p class="sim-desc">مخصصة للسادة المشرفين ولجنة التحكيم لتقييم بحث «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:</p>
+                    <div id="juryCardBody" style="display:none;margin-top:12px;">
+<p class="sim-desc">مخصصة للسادة المشرفين ولجنة التحكيم لتقييم بحث «التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)» والمنصة البرمجية وإصدار شهادة الاعتماد الفورية:</p>
 
                     <div class="jury-grid">
                         <div class="form-group">
@@ -892,22 +902,27 @@
                             <button class="btn-secondary" onclick="window.print()" style="margin-top: 15px;">🖨️ طباعة الشهادة أو حفظها PDF</button>
                         </div>
                     </div>
+                
+                    </div>
                 </article>
 
                 <!-- كرت دليل المنصة الذكية وفيديو الشرح المحدّث -->
-                <article class="glass-card span-2" id="platformGuideCard" style="margin-top: 1.2rem;">
-                    <div class="card-top" style="justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <article class="glass-card span-2" id="platformGuideCard" style="margin-top: 1.2rem; padding:14px 18px;">
+                    <div class="card-top" onclick="toggleHomeSectionCard('platformGuideBody','platformGuideArrow')" style="justify-content: space-between; flex-wrap: wrap; gap: 10px; cursor:pointer; margin-bottom:0;">
                         <div style="display: flex; align-items: center; gap: 10px;">
                             <span class="icon-badge">⚡</span>
                             <div>
                                 <h2 style="margin: 0;">دليل المنصة الذكية وفيديو الشرح</h2>
-                                <p class="sim-desc" style="margin: 0;">دليل شامل لأحدث ميزات منصة التسلسل الهيكلي (AI, ML, DL, GenAI) لمدرسة الجعفرية الثانوية المشتركة، وتشغيل فيديو الشرح، ووظائف كل زر وأداة</p>
+                                <p class="sim-desc" style="margin: 0;">اضغط هنا لاستعراض دليل المنصة وتشغيل فيديو الشرح (MBC4.mp4)</p>
                             </div>
                         </div>
-                        <span class="role-pill">دليل المنصة الذكية • 2027</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="role-pill">دليل المنصة الذكية • 2027</span>
+                            <span id="platformGuideArrow" class="role-pill" style="cursor:pointer;">▼ افتح</span>
+                        </div>
                     </div>
-
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                    <div id="platformGuideBody" style="display:none;margin-top:12px;">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
                         <div style="padding: 1rem; border-radius: 14px; background: var(--accent-soft, rgba(15,23,42,0.04));">
                             <h3 style="margin: 0 0 0.5rem 0; font-size: 1rem;">فيديو شرح المنصة (MBC4.mp4)</h3>
                             <p style="margin: 0 0 0.75rem 0; font-size: 0.88rem; color: var(--text-muted);">
@@ -928,6 +943,8 @@
                                 <li><strong>الاستبيان الحي والمحاكي والمساعد الذكي (🤖) والشهادة:</strong> للمشاركة الفورية في الإحصاءات، تجربة محاكي التحقق، طرح الأسئلة أو التحدث صوتياً، وإصدار شهادة التحكيم.</li>
                             </ul>
                         </div>
+                    </div>
+                
                     </div>
                 </article>
             </div>
@@ -1139,7 +1156,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202767"></script>
+    <script src="script.js?v=202769"></script>
 
     <script>
     (function () {
