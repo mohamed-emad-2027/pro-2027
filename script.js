@@ -3766,7 +3766,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                                 <span id="fabVidLabel">🎬 فيديو: من السيليكون إلى الشريحة (480p VP9)</span>
                                 <button type="button" class="btn btn-outline" id="fabVidFilterBtn" style="font-size:.66rem;padding:3px 8px;">⚡ وضع ليزر EUV</button>
                             </div>
-                            <video id="fabRealVideo" controls loop muted playsinline preload="metadata" style="width:100%;max-height:245px;border-radius:10px;background:#000;object-fit:cover;display:block;">
+                            <video id="fabRealVideo" controls loop muted playsinline preload="metadata" style="width:100%;height:auto;max-height:290px;aspect-ratio:16/9;border-radius:10px;background:#000;object-fit:contain;display:block;">
                                 <source src="https://upload.wikimedia.org/wikipedia/commons/transcoded/1/15/How_a_Computer_Works_-_from_silicon_to_apps.webm/How_a_Computer_Works_-_from_silicon_to_apps.webm.480p.vp9.webm" type="video/webm">
                                 <source src="https://commons.wikimedia.org/wiki/Special:FilePath/How_a_Computer_Works_-_from_silicon_to_apps.webm" type="video/webm">
                             </video>
@@ -3780,11 +3780,11 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                             <div style="font-size:.74rem;color:#e879f9;font-weight:800;margin-bottom:6px;">🖼️ صور حقيقية لرقاقة السيليكون وماكينة ZEISS High-NA EUV</div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                                 <div style="background:#0f172a;border-radius:10px;overflow:hidden;border:1px solid #334155;">
-                                    <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="رقاقة السيليكون الحقيقية" loading="lazy" style="width:100%;height:140px;object-fit:cover;display:block;">
+                                    <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" alt="رقاقة السيليكون الحقيقية" loading="lazy" style="width:100%;height:150px;object-fit:contain;background:#020617;display:block;">
                                     <div style="padding:5px;font-size:.68rem;color:#cbd5e1;text-align:center;">قرص السيليكون النقي (Silicon Wafer)</div>
                                 </div>
                                 <div style="background:#0f172a;border-radius:10px;overflow:hidden;border:1px solid #334155;">
-                                    <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ماكينة ZEISS EUV" loading="lazy" style="width:100%;height:140px;object-fit:cover;display:block;">
+                                    <img src="https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg" alt="ماكينة ZEISS EUV" loading="lazy" style="width:100%;height:150px;object-fit:contain;background:#020617;display:block;">
                                     <div style="padding:5px;font-size:.68rem;color:#cbd5e1;text-align:center;">عدسات ZEISS High-NA EUV</div>
                                 </div>
                             </div>
@@ -4410,9 +4410,9 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     #tdRealVideo { transform: translateZ(0); will-change: filter; }
                 </style>
                 <div id="tdTabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px;"></div>
-                <div style="position:relative;width:100%;aspect-ratio:16/9;min-height:220px;max-height:340px;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-bottom:8px;background:#020617;">
-                    <video id="tdRealVideo" autoplay loop muted playsinline preload="auto" style="width:100%;height:100%;object-fit:cover;display:block;"></video>
-                    <img id="tdHeroImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:cover;object-position:center;">
+                <div style="position:relative;width:100%;aspect-ratio:16/9;max-height:380px;border-radius:14px;overflow:hidden;border:2px solid #38bdf8;margin-bottom:8px;background:#020617;">
+                    <video id="tdRealVideo" autoplay loop muted playsinline preload="auto" style="width:100%;height:100%;object-fit:contain;background:#000;display:block;"></video>
+                    <img id="tdHeroImg" src="" alt="" style="display:none;width:100%;height:100%;object-fit:contain;object-position:center;background:#020617;">
                     <div id="tdScanSweep" class="td-xray-sweep"></div>
                     <div id="tdHeroBadge" style="position:absolute;top:8px;right:10px;background:rgba(2,6,23,0.82);color:#fbbf24;padding:4px 10px;border-radius:8px;font-weight:800;font-size:.75rem;border:1px solid #334155;pointer-events:none;z-index:5;"></div>
                     <div id="tdHudTelemetry" style="position:absolute;bottom:8px;left:10px;right:10px;background:rgba(2,6,23,0.82);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.72rem;border:1px solid #1e293b;pointer-events:none;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;z-index:5;">
