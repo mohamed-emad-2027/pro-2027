@@ -12042,57 +12042,108 @@ window.startSmartVoiceTour = async function () {
                 .replace(/\n/g, "<br>");
         }
 
-        // 1. Smart Side-Drawer Search, Category Filters, Favorites & Recent History
+        // 1. Clean, Compact, Visitor-Friendly Side Drawer (v102 - No Favorites, Single-Open Accordion)
         function enhanceSideDrawerV100() {
             const drawer = document.getElementById("jaafariaOptionalSidebar");
-            if (!drawer || drawer.dataset.v100Enhanced === "1") return;
-            drawer.dataset.v100Enhanced = "1";
+            if (!drawer || drawer.dataset.v102Enhanced === "1") return;
+            drawer.dataset.v102Enhanced = "1";
 
-            const styleV100 = document.createElement("style");
-            styleV100.textContent = `
-                .v100-drawer-tools { position: sticky; top: 0; z-index: 5; background: rgba(15,23,42,0.97); backdrop-filter: blur(10px); padding: 10px 8px; margin: -4px -4px 10px; border-bottom: 1px solid rgba(56,189,248,0.28); border-radius: 12px; display: grid; gap: 8px; }
-                .v100-search-input { width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; border: 1.5px solid rgba(56,189,248,0.45); background: #020617; color: #f8fafc; font-size: .82rem; font-family: inherit; outline: none; }
-                .v100-search-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.2); }
-                .v100-cat-row { display: flex; flex-wrap: wrap; gap: 5px; }
-                .v100-cat-chip { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35); background: rgba(30,41,59,0.7); color: #cbd5e1; font-size: .7rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: .15s; }
-                .v100-cat-chip.active { background: linear-gradient(135deg,#0284c7,#2563eb); color: #fff; border-color: #38bdf8; }
-                .v100-quick-strip { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
-                .v100-quick-pill { padding: 3px 8px; border-radius: 8px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.38); color: #fde68a; font-size: .69rem; font-weight: 700; cursor: pointer; font-family: inherit; }
-                .j-opt-btn { position: relative; }
-                .v100-star-pin { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: .78rem; opacity: .55; cursor: pointer; z-index: 2; padding: 2px 4px; border-radius: 6px; }
-                .v100-star-pin:hover, .v100-star-pin.pinned { opacity: 1; color: #fbbf24; }
-                .v100-empty-msg { display: none; text-align: center; padding: 14px; font-size: .8rem; color: #94a3b8; border: 1px dashed rgba(148,163,184,0.3); border-radius: 10px; margin: 6px 0; }
+            const styleV102 = document.createElement("style");
+            styleV102.textContent = `
+                #jaafariaOptionalSidebar { width: min(355px, 90vw) !important; padding: 14px 14px 28px !important; gap: 8px !important; }
+                .v102-welcome-card {
+                    background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,41,59,0.92));
+                    border: 1px solid rgba(56,189,248,0.35); border-radius: 14px; padding: 11px 12px;
+                    display: grid; gap: 8px; color: #f8fafc;
+                }
+                .v102-welcome-title { font-size: .82rem; font-weight: 800; color: #38bdf8; display: flex; justify-content: space-between; align-items: center; }
+                .v102-welcome-sub { font-size: .73rem; color: #cbd5e1; line-height: 1.5; margin: 0; }
+                .v102-start-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+                .v102-start-btn {
+                    padding: 7px 8px; border-radius: 10px; border: 1px solid rgba(56,189,248,0.35);
+                    background: rgba(2,6,23,0.65); color: #e2e8f0; font-size: .73rem; font-weight: 700;
+                    cursor: pointer; font-family: inherit; transition: .15s; text-align: center;
+                }
+                .v102-start-btn:hover { border-color: #38bdf8; background: rgba(56,189,248,0.16); color: #fff; }
+                .v102-search-wrap { display: grid; gap: 6px; margin-top: 2px; }
+                .v102-search-input {
+                    width: 100%; box-sizing: border-box; padding: 8px 11px; border-radius: 10px;
+                    border: 1px solid var(--border-color, rgba(148,163,184,0.4));
+                    background: var(--bg-subcard, #0f172a); color: var(--text-main, #f8fafc);
+                    font-size: .8rem; font-family: inherit; outline: none;
+                }
+                .v102-search-input:focus { border-color: #38bdf8; }
+                .v102-cat-row { display: flex; flex-wrap: wrap; gap: 5px; }
+                .v102-cat-chip {
+                    padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.3);
+                    background: transparent; color: var(--text-muted, #94a3b8); font-size: .71rem;
+                    font-weight: 700; cursor: pointer; font-family: inherit; transition: .15s;
+                }
+                .v102-cat-chip.active { background: #2563eb; color: #fff; border-color: #38bdf8; }
+                .v102-empty-msg { display: none; text-align: center; padding: 12px; font-size: .78rem; color: #94a3b8; border: 1px dashed rgba(148,163,184,0.3); border-radius: 10px; }
+                #jaafariaOptionalSidebar .j-acc-btn { padding: 9px 11px !important; font-size: .8rem !important; }
+                #jaafariaOptionalSidebar .j-opt-grid .j-opt-btn { padding: 8px 6px !important; font-size: .75rem !important; line-height: 1.35; }
                 .v100-copilot-box { margin-top: 12px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,41,59,0.9)); border: 1.5px solid #a855f7; display: grid; gap: 8px; }
                 .v100-ai-reply { font-size: .81rem; line-height: 1.65; color: #e2e8f0; background: rgba(2,6,23,0.72); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168,85,247,0.32); display: none; }
                 #proShowcaseOverlay { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at top right, #0f172a, #020617 75%); color: #f8fafc; display: none; flex-direction: column; padding: 20px; overflow-y: auto; }
                 #proShowcaseOverlay.open { display: flex; }
             `;
-            document.head.appendChild(styleV100);
+            document.head.appendChild(styleV102);
 
-            const toolsBox = document.createElement("div");
-            toolsBox.className = "v100-drawer-tools";
-            toolsBox.innerHTML = `
-                <div style="display:flex;gap:6px;align-items:center;">
-                    <input type="search" id="v100DrawerSearch" class="v100-search-input" placeholder="🔍 ابحث في المعامل والأدوات (83+)..." autocomplete="off">
-                    <button type="button" id="v100LaunchShowcaseBtn" title="وضع العرض التقديمي للّجنة" style="padding:7px 10px;border-radius:10px;border:1px solid #fbbf24;background:rgba(251,191,36,0.14);color:#fde68a;font-size:.76rem;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit;">🏛️ العرض</button>
+            // Collapse all accordions by default so the drawer is compact and calm on open
+            drawer.querySelectorAll(".j-acc-panel").forEach(p => p.classList.remove("open"));
+            drawer.querySelectorAll(".j-acc-btn").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    const targetId = btn.dataset.acc;
+                    drawer.querySelectorAll(".j-acc-panel").forEach(p => {
+                        if (p.id !== targetId) p.classList.remove("open");
+                    });
+                });
+            });
+
+            const headerGuide = document.createElement("div");
+            headerGuide.className = "v102-welcome-card";
+            headerGuide.innerHTML = `
+                <div class="v102-welcome-title">
+                    <span>👋 أهلاً بك في معامل المنصة</span>
+                    <span style="font-size:.68rem;color:#94a3b8;font-weight:600;">اختر قسماً للبدء</span>
                 </div>
-                <div class="v100-cat-row" id="v100CatRow">
-                    <button type="button" class="v100-cat-chip active" data-cat="all">الكل</button>
-                    <button type="button" class="v100-cat-chip" data-cat="fav">⭐ المفضلة</button>
-                    <button type="button" class="v100-cat-chip" data-cat="ai">🤖 ذكاء وكموم</button>
-                    <button type="button" class="v100-cat-chip" data-cat="vision">🛰️ رؤية وفضاء</button>
-                    <button type="button" class="v100-cat-chip" data-cat="code">💻 برمجة وأمن</button>
+                <p class="v102-welcome-sub">القائمة منظمة في أقسام مغلقة لراحتك؛ اضغط على أي قسم لفتح أدواته، أو ابدأ من هنا:</p>
+                <div class="v102-start-grid">
+                    <button type="button" class="v102-start-btn" id="v102GuideTour">🏛️ جولة تعريفية</button>
+                    <button type="button" class="v102-start-btn" id="v102QuickAi">🤖 استوديو Gemini</button>
+                    <button type="button" class="v102-start-btn" id="v102QuickQuantum">⚛️ معمل الكموم</button>
+                    <button type="button" class="v102-start-btn" id="v102QuickNasa">🛰️ خرائط ناسا</button>
                 </div>
-                <div class="v100-quick-strip" id="v100QuickStrip"></div>
             `;
 
-            const firstAcc = drawer.querySelector(".j-acc-btn") || drawer.firstElementChild;
-            drawer.insertBefore(toolsBox, firstAcc);
+            const searchWrap = document.createElement("div");
+            searchWrap.className = "v102-search-wrap";
+            searchWrap.innerHTML = `
+                <input type="search" id="v102DrawerSearch" class="v102-search-input" placeholder="🔍 ابحث باسم الأداة أو المعمل..." autocomplete="off">
+                <div class="v102-cat-row" id="v102CatRow">
+                    <button type="button" class="v102-cat-chip active" data-cat="all">الكل</button>
+                    <button type="button" class="v102-cat-chip" data-cat="ai">🤖 ذكاء وكموم</button>
+                    <button type="button" class="v102-cat-chip" data-cat="vision">🛰️ رؤية وفضاء</button>
+                    <button type="button" class="v102-cat-chip" data-cat="code">💻 برمجة وأمن</button>
+                </div>
+            `;
 
             const emptyMsg = document.createElement("div");
-            emptyMsg.className = "v100-empty-msg";
-            emptyMsg.textContent = "لا توجد أداة مطابقة لبحثك — جرّب كلمة أخرى أو اضغط «الكل».";
-            toolsBox.insertAdjacentElement("afterend", emptyMsg);
+            emptyMsg.className = "v102-empty-msg";
+            emptyMsg.textContent = "لا توجد أداة مطابقة — جرّب كلمة أخرى أو اختر «الكل».";
+
+            const firstAcc = drawer.querySelector(".j-acc-btn") || drawer.firstElementChild;
+            drawer.insertBefore(headerGuide, firstAcc);
+            drawer.insertBefore(searchWrap, firstAcc);
+            drawer.insertBefore(emptyMsg, firstAcc);
+
+            document.getElementById("v102GuideTour")?.addEventListener("click", () => {
+                if (typeof window.openProShowcaseV100 === "function") window.openProShowcaseV100(0);
+            });
+            document.getElementById("v102QuickAi")?.addEventListener("click", () => document.getElementById("jFlagGoogleAi")?.click());
+            document.getElementById("v102QuickQuantum")?.addEventListener("click", () => document.getElementById("jFlagQuantum")?.click());
+            document.getElementById("v102QuickNasa")?.addEventListener("click", () => document.getElementById("jFlagGibs")?.click());
 
             function classifyBtn(btn) {
                 const txt = (btn.textContent || "") + " " + (btn.id || "");
@@ -12101,69 +12152,13 @@ window.startSmartVoiceTour = async function () {
                 return "code";
             }
 
-            const allToolBtns = Array.from(drawer.querySelectorAll(".j-opt-btn"));
-            allToolBtns.forEach(btn => {
-                if (!btn.id || btn.id === "jPwaInstallBtn") return;
-                btn.dataset.v100Cat = classifyBtn(btn);
-                const star = document.createElement("span");
-                star.className = "v100-star-pin";
-                star.title = "تثبيت في المفضلة";
-                star.textContent = "☆";
-                star.addEventListener("click", (ev) => {
-                    ev.stopPropagation();
-                    const favs = getJsonLS(FAV_KEY, []);
-                    const idx = favs.indexOf(btn.id);
-                    if (idx === -1) favs.unshift(btn.id);
-                    else favs.splice(idx, 1);
-                    setJsonLS(FAV_KEY, favs.slice(0, 16));
-                    refreshStarsAndQuick();
-                    applyDrawerFilter();
-                });
-                btn.appendChild(star);
-
-                btn.addEventListener("click", () => {
-                    const rec = getJsonLS(REC_KEY, []).filter(x => x !== btn.id);
-                    rec.unshift(btn.id);
-                    setJsonLS(REC_KEY, rec.slice(0, 4));
-                    refreshStarsAndQuick();
-                });
+            drawer.querySelectorAll(".j-opt-btn").forEach(btn => {
+                if (btn.id && btn.id !== "jPwaInstallBtn") btn.dataset.v102Cat = classifyBtn(btn);
             });
-
-            function refreshStarsAndQuick() {
-                const favs = getJsonLS(FAV_KEY, []);
-                const rec = getJsonLS(REC_KEY, []);
-                allToolBtns.forEach(btn => {
-                    const st = btn.querySelector(".v100-star-pin");
-                    if (!st) return;
-                    const isFav = favs.includes(btn.id);
-                    st.textContent = isFav ? "★" : "☆";
-                    st.classList.toggle("pinned", isFav);
-                });
-                const strip = document.getElementById("v100QuickStrip");
-                if (!strip) return;
-                const combined = [...new Set([...favs.slice(0, 3), ...rec.slice(0, 3)])].slice(0, 4);
-                if (!combined.length) {
-                    strip.innerHTML = `<span style="font-size:.69rem;color:#94a3b8;">💡 اضغط ☆ على أي معمل لتثبيته هنا</span>`;
-                    return;
-                }
-                strip.innerHTML = `<span style="font-size:.69rem;color:#94a3b8;">سريع:</span>`;
-                combined.forEach(id => {
-                    const target = document.getElementById(id);
-                    if (!target) return;
-                    const label = target.textContent.replace(/[★☆]/g, "").trim().slice(0, 20);
-                    const p = document.createElement("button");
-                    p.type = "button";
-                    p.className = "v100-quick-pill";
-                    p.textContent = (favs.includes(id) ? "★ " : "🕒 ") + label;
-                    p.onclick = () => target.click();
-                    strip.appendChild(p);
-                });
-            }
 
             let activeCat = "all";
             function applyDrawerFilter() {
-                const q = (document.getElementById("v100DrawerSearch")?.value || "").trim().toLowerCase();
-                const favs = getJsonLS(FAV_KEY, []);
+                const q = (document.getElementById("v102DrawerSearch")?.value || "").trim().toLowerCase();
                 let visibleCount = 0;
 
                 drawer.querySelectorAll(".j-acc-panel").forEach(panel => {
@@ -12171,9 +12166,7 @@ window.startSmartVoiceTour = async function () {
                     panel.querySelectorAll(".j-opt-btn").forEach(btn => {
                         const txt = (btn.textContent || "").toLowerCase();
                         const matchQ = !q || txt.includes(q);
-                        const matchCat = activeCat === "all"
-                            || (activeCat === "fav" && favs.includes(btn.id))
-                            || btn.dataset.v100Cat === activeCat;
+                        const matchCat = activeCat === "all" || btn.dataset.v102Cat === activeCat;
                         const show = matchQ && matchCat;
                         btn.style.display = show ? "" : "none";
                         if (show) { panelHasMatch = true; visibleCount++; }
@@ -12185,25 +12178,22 @@ window.startSmartVoiceTour = async function () {
                         if (accBtn) accBtn.style.display = panelHasMatch ? "" : "none";
                     } else {
                         panel.style.display = "";
+                        panel.classList.remove("open");
                         if (accBtn) accBtn.style.display = "";
                     }
                 });
                 emptyMsg.style.display = visibleCount === 0 ? "block" : "none";
             }
 
-            document.getElementById("v100DrawerSearch")?.addEventListener("input", applyDrawerFilter);
-            document.getElementById("v100CatRow")?.addEventListener("click", (ev) => {
-                const chip = ev.target.closest(".v100-cat-chip");
+            document.getElementById("v102DrawerSearch")?.addEventListener("input", applyDrawerFilter);
+            document.getElementById("v102CatRow")?.addEventListener("click", (ev) => {
+                const chip = ev.target.closest(".v102-cat-chip");
                 if (!chip) return;
-                document.querySelectorAll(".v100-cat-chip").forEach(c => c.classList.remove("active"));
+                document.querySelectorAll(".v102-cat-chip").forEach(c => c.classList.remove("active"));
                 chip.classList.add("active");
                 activeCat = chip.dataset.cat || "all";
                 applyDrawerFilter();
             });
-            document.getElementById("v100LaunchShowcaseBtn")?.addEventListener("click", () => {
-                if (typeof window.openProShowcaseV100 === "function") window.openProShowcaseV100();
-            });
-            refreshStarsAndQuick();
         }
 
         // 2. AI Video Summary Button on Every Video Card (.pro-section-vid-box & #devToolBody video cards)
