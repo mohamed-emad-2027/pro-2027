@@ -12379,19 +12379,10 @@ window.startSmartVoiceTour = async function () {
             ov.classList.add("open");
         };
 
-        // Add Showcase button to main header nav if present
-        function mountHeaderShowcaseBtn() {
-            const nav = document.getElementById("navLinks");
-            if (!nav || document.getElementById("navShowcaseBtnV100")) return;
-            const li = document.createElement("li");
-            li.innerHTML = `<button type="button" id="navShowcaseBtnV100" class="btn btn-outline" style="padding:6px 12px;font-size:.82rem;border-color:#fbbf24;color:#fde68a;">🏛️ العرض التقديمي</button>`;
-            li.querySelector("button").onclick = () => window.openProShowcaseV100(0);
-            nav.appendChild(li);
-        }
+
 
         function bootV100() {
             enhanceSideDrawerV100();
-            mountHeaderShowcaseBtn();
             document.querySelectorAll(".pro-section-vid-box").forEach(box => {
                 const t = box.querySelector("img")?.alt || box.textContent.slice(0, 80);
                 attachVideoSummaryBtnV100(box, t);
