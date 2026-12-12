@@ -14,6 +14,7 @@ function isGeminiApiKey(key) {
 }
 const GEMINI_MODELS = [
     { id: 'gemini-2.5-flash', label: '☁️ Cloud AI (Gemini 2.5 Flash)' },
+    { id: 'gemini-2.5-pro', label: '👑 Cloud AI (Gemini 2.5 Pro)' },
     { id: 'gemini-2.5-flash-lite', label: '⚡ Cloud AI (Gemini 2.5 Lite)' },
     { id: 'gemini-2.0-flash', label: '☁️ Cloud AI (Gemini 2.0 Flash)' }
 ];
@@ -5188,6 +5189,41 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             };
             document.getElementById("qResetBtn").onclick = () => { a={r:1,i:0}; b={r:0,i:0}; renderQ("↺ إعادة التهيئة للحالة |0⟩"); };
             renderQ("الحالة الابتدائية |0⟩ جاهزة لتطبيق المصفوفات الكمية.");
+            const qBox = document.createElement("div");
+            qBox.style.cssText = "margin-top:12px;padding:12px;border-radius:14px;background:#020617;border:1.5px solid #38bdf8;display:grid;gap:10px;";
+            qBox.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                    <strong style="font-size:.86rem;color:#38bdf8;">🎬 الفيديوهات الرسمية: Microsoft Majorana 1 + Google Quantum AI Willow</strong>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary qVidBtn" data-vid="wSHmygPQukQ" style="font-size:.73rem;padding:5px 9px;">🟦 Microsoft Majorana 1 (الشرح الكامل)</button>
+                        <button type="button" class="btn btn-outline qVidBtn" data-vid="Q4xCR20Dh1E" style="font-size:.73rem;padding:5px 9px;">🟦 Majorana 1 (الإعلان الرسمي)</button>
+                        <button type="button" class="btn btn-outline qVidBtn" data-vid="W7ppd_RY-UE" style="font-size:.73rem;padding:5px 9px;">🟩 Google Willow Chip</button>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;align-items:center;">
+                    <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
+                        <iframe id="qOfficialVidFrame" src="https://www.youtube-nocookie.com/embed/wSHmygPQukQ?rel=0" title="Microsoft Majorana 1 Official Quantum Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                    </div>
+                    <div style="display:grid;gap:8px;">
+                        <img src="https://news.microsoft.com/source/wp-content/uploads/2025/02/Majorana-1-001-Hero.jpg" alt="Microsoft Majorana 1 Quantum Chip" style="width:100%;max-height:175px;object-fit:contain;border-radius:10px;background:#0f172a;border:1px solid #334155;">
+                        <div style="font-size:.76rem;color:#cbd5e1;line-height:1.5;">
+                            <b>Majorana 1 (Microsoft):</b> أول معالج كمي يعتمد على الموصلات الطوبولوجية (Topoconductor) للوصول لمليون كيوبت على شريحة واحدة.
+                            <div style="margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;">
+                                <a href="https://www.youtube.com/watch?v=wSHmygPQukQ" target="_blank" rel="noopener" style="color:#38bdf8;">↗ مشاهدة فيديو مايكروسوفت على YouTube</a>
+                                <a href="https://www.youtube.com/watch?v=W7ppd_RY-UE" target="_blank" rel="noopener" style="color:#34d399;">↗ مشاهدة فيديو جوجل Willow</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            body.appendChild(qBox);
+            qBox.querySelectorAll(".qVidBtn").forEach(btn => {
+                btn.onclick = () => {
+                    qBox.querySelectorAll(".qVidBtn").forEach(b => { b.className = "btn btn-outline qVidBtn"; });
+                    btn.className = "btn btn-primary qVidBtn";
+                    document.getElementById("qOfficialVidFrame").src = `https://www.youtube-nocookie.com/embed/${btn.dataset.vid}?rel=0`;
+                };
+            });
         } else if (toolType === "roboticsIkLab") {
             tag.textContent = "🦾 مختبر الروبوتات الحقيقي (Interactive Inverse Kinematics + Workspace)";
             title.textContent = "اضغط أو حرّك المؤشر داخل مساحة العمل وشاهد الذراع تحل معادلات المثلثات لحظياً";
@@ -7728,6 +7764,61 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 const a = document.createElement("a"); a.href = URL.createObjectURL(outBlob);
                 a.download = "compressed." + document.getElementById("icFmt").value.split("/")[1]; a.click();
             };
+        } else if (toolType === "googleAiStudioLab") {
+            tag.textContent = "✨ مركز Google AI & Gemini الرسمي • Search Grounding + 2.5 Pro";
+            title.textContent = "الاتصال المباشر بنماذج Google Gemini مع البحث الحي وعروض Google الرسمية";
+            body.innerHTML = `
+                <div style="display:grid;gap:12px;">
+                    <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1.5px solid #38bdf8;display:grid;gap:8px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <select id="gaiModelSel" style="padding:8px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                                <option value="gemini-2.5-flash">☁️ Gemini 2.5 Flash (سريع)</option>
+                                <option value="gemini-2.5-pro">👑 Gemini 2.5 Pro (الأقوى)</option>
+                            </select>
+                            <label style="font-size:.8rem;display:flex;align-items:center;gap:5px;cursor:pointer;">
+                                <input type="checkbox" id="gaiSearchChk" checked> 🌐 تفعيل بحث جوجل الحي (Google Search Grounding)
+                            </label>
+                        </div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <input type="text" id="gaiPromptInp" value="لخص أحدث تطورات Google Gemini و Quantum AI Willow لعام 2026 بالعربية" style="flex:1;min-width:200px;padding:9px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <button type="button" class="btn btn-primary" id="gaiRunBtn">✨ اسأل Google AI</button>
+                        </div>
+                        <div id="gaiOut" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:10px;border:1px solid #334155;font-size:.83rem;line-height:1.7;max-height:220px;overflow:auto;">اضغط "اسأل Google AI" للاتصال المباشر بنموذج Gemini.</div>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
+                        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
+                            <iframe src="https://www.youtube-nocookie.com/embed/KUyRq7szZsM?rel=0" title="Introducing Gemini Omni - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                        </div>
+                        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
+                            <iframe src="https://www.youtube-nocookie.com/embed/_fuimO6ErKI?rel=0" title="Welcome to the Gemini era - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById("gaiRunBtn").onclick = async () => {
+                const out = document.getElementById("gaiOut");
+                const promptTxt = document.getElementById("gaiPromptInp").value.trim();
+                const model = document.getElementById("gaiModelSel").value;
+                const useSearch = document.getElementById("gaiSearchChk").checked;
+                const apiKey = typeof getGeminiApiKey === "function" ? getGeminiApiKey() : "";
+                if (!apiKey) return (out.textContent = "يرجى تفعيل مفتاح Gemini API من إعدادات المساعد الذكي.");
+                out.textContent = `⏳ جاري الاتصال بـ Google (${model})...`;
+                async function callG(withSearch) {
+                    const payload = { contents: [{ parts: [{ text: promptTxt }] }] };
+                    if (withSearch) payload.tools = [{ google_search: {} }];
+                    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+                        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload)
+                    });
+                    return await r.json();
+                }
+                try {
+                    let data = await callG(useSearch);
+                    if (data.error && useSearch) data = await callG(false);
+                    const txt = data?.candidates?.[0]?.content?.parts?.map(p => p.text).filter(Boolean).join("\n");
+                    if (txt) out.innerHTML = txt.replace(/</g, "&lt;").replace(/\n/g, "<br>");
+                    else out.textContent = "❌ " + (data?.error?.message || "لم يصل رد من Gemini.");
+                } catch (e) { out.textContent = "❌ خطأ في الاتصال: " + e.message; }
+            };
         }
 
         const HW_ORIGINS_DB = {
@@ -8045,7 +8136,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 </div>
             </div>
 
-            <button type="button" class="j-acc-btn" data-acc="accAi"><span>🤖 الذكاء الاصطناعي والتفوق (6)</span><span>▼</span></button>
+            <button type="button" class="j-acc-btn" data-acc="accAi"><span>🤖 الذكاء الاصطناعي والتفوق (7)</span><span>▼</span></button>
             <div class="j-acc-panel" id="accAi">
                 <div class="j-opt-grid">
                     <button type="button" class="j-opt-btn" id="jOptAiChat">🤖 المساعد الذكي</button>
@@ -8054,6 +8145,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="j-opt-btn" id="jOptFlashcards">🃏 بطاقات 3D</button>
                     <button type="button" class="j-opt-btn" id="jOptPromptLab">🧠 هندسة الأوامر</button>
                     <button type="button" class="j-opt-btn" id="jOptCert">🎓 الشهادة PDF</button>
+                    <button type="button" class="j-opt-btn" id="jOptGoogleAi" style="grid-column:1 / -1;border-color:#38bdf8;">✨ مركز Google AI & Gemini الرسمي</button>
                 </div>
             </div>
 
@@ -8243,6 +8335,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jOptFlashcards").addEventListener("click", () => { closeDrawer(); openDevToolModal("flashcardsLab"); });
         drawer.querySelector("#jOptPromptLab").addEventListener("click", () => { closeDrawer(); openDevToolModal("promptLab"); });
         drawer.querySelector("#jOptCert").addEventListener("click", () => { closeDrawer(); openDevToolModal("certificateLab"); });
+        drawer.querySelector("#jOptGoogleAi").addEventListener("click", () => { closeDrawer(); openDevToolModal("googleAiStudioLab"); });
 
         drawer.querySelector("#jDevCodeLab").addEventListener("click", () => {
             closeDrawer();
@@ -11159,6 +11252,7 @@ window.startSmartVoiceTour = async function () {
     }
 
     const COMMAND_ITEMS = [
+        { title: "✨ مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("googleAiStudioLab") },
         { title: "⚗️ مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", cat: "العلوم والـ 3D", run: () => openDevToolModal("pubchemMolLab") },
         { title: "🎙️ مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", cat: "الصوت والذكاء", run: () => openDevToolModal("speechSpectrogramLab") },
         { title: "🖼️ مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", cat: "الوسائط", run: () => openDevToolModal("imageCompressLab") },
