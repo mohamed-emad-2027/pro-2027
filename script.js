@@ -3456,99 +3456,178 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 if (f && c) f.srcdoc = c.value;
             }, 30);
         } else if (toolType === "json") {
-            tag.textContent = "📦 أداة البيانات";
-            title.textContent = "منسق وفاحص أكواد JSON";
+            tag.textContent = "📦 مختبر البيانات الشامل • JSON + JWT + CSV + Base64";
+            title.textContent = "فحص وتنسيق JSON، فك توكنات JWT، وتحويل CSV/Base64 محلياً";
             body.innerHTML = `
-                <textarea id="devJsonInput" dir="ltr" rows="6" placeholder='{"project":"AI 2027","axes":5,"status":"active"}' style="width:100%;font-family:monospace;font-size:0.86rem;padding:10px;border-radius:12px;border:1px solid var(--border-color);background:var(--bg-input);color:var(--text-main);">{"project":"AI Hierarchy 2027","school":"El-Gaafaria","axes":["AI","ML","DL","GenAI"],"ready":true}</textarea>
-                <div style="display:flex;gap:8px;margin:10px 0;flex-wrap:wrap;">
-                    <button type="button" class="btn btn-primary" id="btnFmtJson">✨ تنسيق وفحص</button>
-                    <button type="button" class="btn btn-outline" id="btnMinJson">🗜️ ضغط (Minify)</button>
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" id="devJsonFmt">✨ تنسيق JSON</button>
+                        <button type="button" class="btn btn-outline" id="devJsonMin">🗜️ ضغط Minify</button>
+                        <button type="button" class="btn btn-outline" id="devCsvToJson">📊 CSV → JSON</button>
+                        <button type="button" class="btn btn-outline" id="devJwtDec">🪪 فك JWT</button>
+                        <button type="button" class="btn btn-outline" id="devB64Enc">🔐 Base64 تشفير</button>
+                        <button type="button" class="btn btn-outline" id="devB64Dec">🔓 Base64 فك</button>
+                    </div>
+                    <textarea id="devJsonInput" dir="ltr" rows="6" placeholder='{"project":"البكالوريا 2027","labs":40,"status":"live"}' style="width:100%;font-family:monospace;font-size:0.84rem;padding:10px;border-radius:12px;border:1px solid var(--border-color);background:#020617;color:#e2e8f0;"></textarea>
+                    <div id="devJsonStats" style="font-family:monospace;font-size:.76rem;color:#38bdf8;"></div>
+                    <pre id="devJsonOut" dir="ltr" style="margin:0;padding:12px;border-radius:12px;background:#0f172a;color:#34d399;font-size:.8rem;max-height:240px;overflow:auto;border:1px solid #334155;"></pre>
                 </div>
-                <pre id="devJsonOut" dir="ltr" style="background:#0f172a;color:#38bdf8;padding:12px;border-radius:12px;overflow:auto;max-height:220px;font-size:0.84rem;"></pre>
             `;
-            document.getElementById("btnFmtJson").onclick = () => {
-                const out = document.getElementById("devJsonOut");
+            const inp = document.getElementById("devJsonInput");
+            const out = document.getElementById("devJsonOut");
+            const stats = document.getElementById("devJsonStats");
+            function countDepth(v) {
+                if (typeof v !== "object" || v === null) return 0;
+                const vals = Array.isArray(v) ? v : Object.values(v);
+                return 1 + (vals.length ? Math.max(...vals.map(countDepth)) : 0);
+            }
+            document.getElementById("devJsonFmt").onclick = () => {
                 try {
-                    const obj = JSON.parse(document.getElementById("devJsonInput").value);
-                    out.style.color = "#34d399";
-                    out.textContent = JSON.stringify(obj, null, 2);
-                } catch (e) {
-                    out.style.color = "#f87171";
-                    out.textContent = "❌ خطأ في صيغة JSON:\n" + e.message;
-                }
+                    const obj = JSON.parse(inp.value);
+                    const pretty = JSON.stringify(obj, null, 2);
+                    out.style.color = "#34d399"; out.textContent = pretty;
+                    stats.textContent = `✅ JSON صالح | الحجم: ${new Blob([pretty]).size} bytes | العمق: ${countDepth(obj)} مستويات`;
+                } catch (e) { out.style.color = "#f87171"; out.textContent = "❌ خطأ: " + e.message; stats.textContent = ""; }
             };
-            document.getElementById("btnMinJson").onclick = () => {
-                const out = document.getElementById("devJsonOut");
+            document.getElementById("devJsonMin").onclick = () => {
                 try {
-                    const obj = JSON.parse(document.getElementById("devJsonInput").value);
+                    const min = JSON.stringify(JSON.parse(inp.value));
+                    out.style.color = "#38bdf8"; out.textContent = min;
+                    stats.textContent = `🗜️ مضغوط: ${new Blob([min]).size} bytes`;
+                } catch (e) { out.style.color = "#f87171"; out.textContent = "❌ خطأ: " + e.message; }
+            };
+            document.getElementById("devCsvToJson").onclick = () => {
+                const lines = inp.value.trim().split(/\r?\n/).filter(Boolean);
+                if (lines.length < 2) { out.style.color = "#fbbf24"; out.textContent = "اكتب سطر عناوين CSV ثم سطر بيانات على الأقل (مثال:\nname,score\nAli,98)"; return; }
+                const hdrs = lines[0].split(",").map(h => h.trim());
+                const arr = lines.slice(1).map(ln => {
+                    const cols = ln.split(",");
+                    const o = {}; hdrs.forEach((h, i) => o[h] = (cols[i] || "").trim()); return o;
+                });
+                out.style.color = "#34d399"; out.textContent = JSON.stringify(arr, null, 2);
+                stats.textContent = `📊 تم تحويل ${arr.length} صفوف CSV إلى JSON.`;
+            };
+            document.getElementById("devJwtDec").onclick = () => {
+                const parts = inp.value.trim().split(".");
+                if (parts.length < 2) { out.style.color = "#f87171"; out.textContent = "الصق رمز JWT صالح (header.payload.signature)."; return; }
+                try {
+                    const dec = (b) => JSON.parse(decodeURIComponent(escape(atob(b.replace(/-/g, "+").replace(/_/g, "/")))));
+                    const hdr = dec(parts[0]), pay = dec(parts[1]);
                     out.style.color = "#38bdf8";
-                    out.textContent = JSON.stringify(obj);
-                } catch (e) {
-                    out.style.color = "#f87171";
-                    out.textContent = "❌ خطأ في صيغة JSON:\n" + e.message;
-                }
+                    out.textContent = JSON.stringify({ header: hdr, payload: pay }, null, 2);
+                    stats.textContent = pay.exp ? `⏱️ انتهاء الصلاحية: ${new Date(pay.exp * 1000).toLocaleString("ar-EG")}` : "🪪 JWT تم فكه بنجاح";
+                } catch (e) { out.style.color = "#f87171"; out.textContent = "❌ تعذر فك JWT: " + e.message; }
+            };
+            document.getElementById("devB64Enc").onclick = () => {
+                out.style.color = "#fbbf24"; out.textContent = btoa(unescape(encodeURIComponent(inp.value)));
+                stats.textContent = "🔐 تم التشفير بصيغة UTF-8 Base64.";
+            };
+            document.getElementById("devB64Dec").onclick = () => {
+                try { out.style.color = "#34d399"; out.textContent = decodeURIComponent(escape(atob(inp.value.trim()))); stats.textContent = "🔓 تم فك Base64."; }
+                catch (e) { out.style.color = "#f87171"; out.textContent = "❌ نص Base64 غير صالح."; }
             };
         } else if (toolType === "security") {
-            tag.textContent = "🔐 أداة الأمان والتشفير";
-            title.textContent = "مولّد كلمات السر القوية + التشفير (SHA-256 / Base64)";
+            tag.textContent = "🔐 مختبر الأمن السيبراني • WebCrypto PBKDF2 + HMAC + Entropy";
+            title.textContent = "اشتقاق المفاتيح PBKDF2، توقيع HMAC-SHA256، وحساب زمن الكسر الفعلي";
             body.innerHTML = `
-                <div style="padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);margin-bottom:12px;">
-                    <strong>🔑 توليد كلمة سر عشوائية آمنة:</strong>
-                    <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
-                        <input type="text" id="devGenPassOut" readonly dir="ltr" style="flex:1;min-width:180px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);font-family:monospace;">
-                        <button type="button" class="btn btn-primary" id="btnGenPass">⚡ توليد</button>
-                        <button type="button" class="btn btn-outline" onclick="navigator.clipboard?.writeText(document.getElementById('devGenPassOut').value); showProToast('✅ تم نسخ كلمة السر')">📋 نسخ</button>
+                <div style="display:grid;gap:10px;">
+                    <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;">
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" id="secPassInp" placeholder="أدخل كلمة سر لاختبارها أو ولّد واحدة..." style="flex:1;min-width:180px;padding:9px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-family:monospace;">
+                            <button type="button" class="btn btn-primary" id="secGenBtn">🎲 توليد 20 رمز CSPRNG</button>
+                        </div>
+                        <div id="secCrackOut" style="font-family:monospace;font-size:.78rem;color:#fbbf24;"></div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;">
+                        <strong style="font-size:.84rem;">توقيع HMAC-SHA256 واشتقاق PBKDF2 (100,000 دورة)</strong>
+                        <input type="text" id="secMsgInp" value="Baccalaureate-2027-Verified" style="padding:8px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-family:monospace;">
+                        <button type="button" class="btn btn-outline" id="secCryptoRunBtn">⚡ تنفيذ WebCrypto (SHA-256 + HMAC + PBKDF2)</button>
+                        <div id="secCryptoOut" style="background:#020617;color:#34d399;padding:10px;border-radius:10px;font-family:monospace;font-size:.74rem;line-height:1.65;word-break:break-all;"></div>
                     </div>
                 </div>
-                <div style="padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);">
-                    <strong>🧬 تشفير نص (Base64 & SHA-256):</strong>
-                    <input type="text" id="devHashInput" placeholder="اكتب أي نص لتشفيره..." style="width:100%;margin-top:8px;padding:8px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-card);color:var(--text-main);">
-                    <div id="devHashOut" dir="ltr" style="margin-top:8px;font-family:monospace;font-size:0.78rem;word-break:break-all;color:var(--primary);"></div>
-                </div>
             `;
-            const genPass = () => {
-                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
-                let p = "";
-                for (let i = 0; i < 16; i++) p += chars[Math.floor(Math.random() * chars.length)];
-                document.getElementById("devGenPassOut").value = p;
+            function evalPass(p) {
+                let pool = 0;
+                if (/[a-z]/.test(p)) pool += 26;
+                if (/[A-Z]/.test(p)) pool += 26;
+                if (/[0-9]/.test(p)) pool += 10;
+                if (/[^A-Za-z0-9]/.test(p)) pool += 32;
+                const ent = p.length * Math.log2(Math.max(pool, 1));
+                const secs = Math.pow(2, ent) / 1e11; // ~100B SHA256/s RTX 4090 cluster
+                const fmt = secs < 60 ? `${secs.toFixed(2)} ثانية` : secs < 86400 ? `${(secs/3600).toFixed(1)} ساعة` : secs < 31536000 ? `${(secs/86400).toFixed(1)} يوم` : `${(secs/31536000).toExponential(2)} سنة`;
+                document.getElementById("secCrackOut").innerHTML = `📊 الإنتروبيا: <b>${ent.toFixed(1)} bits</b> | زمن الكسر التقريبي على عنقود GPU (100B/s): <b style="color:${ent >= 70 ? "#34d399" : "#f87171"};">${fmt}</b>`;
+            }
+            document.getElementById("secPassInp").oninput = (e) => evalPass(e.target.value);
+            document.getElementById("secGenBtn").onclick = () => {
+                const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%^&*()-_=+";
+                const rnd = new Uint32Array(20); crypto.getRandomValues(rnd);
+                const pw = Array.from(rnd, x => chars[x % chars.length]).join("");
+                document.getElementById("secPassInp").value = pw; evalPass(pw);
             };
-            document.getElementById("btnGenPass").onclick = genPass;
-            genPass();
-            document.getElementById("devHashInput").addEventListener("input", async (ev) => {
-                const val = ev.target.value;
-                const out = document.getElementById("devHashOut");
-                if (!val) { out.textContent = ""; return; }
-                const b64 = btoa(unescape(encodeURIComponent(val)));
-                let sha = "";
-                if (window.crypto?.subtle) {
-                    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(val));
-                    sha = Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
-                }
-                out.innerHTML = "<b>Base64:</b> " + b64 + (sha ? "<br><b>SHA-256:</b> " + sha : "");
-            });
+            document.getElementById("secCryptoRunBtn").onclick = async () => {
+                const msg = document.getElementById("secMsgInp").value || "test";
+                const keyTxt = document.getElementById("secPassInp").value || "JaafariaSecretKey2027";
+                const enc = new TextEncoder();
+                const sha = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", enc.encode(msg)))).map(b => b.toString(16).padStart(2, "0")).join("");
+                const hmacKey = await crypto.subtle.importKey("raw", enc.encode(keyTxt), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+                const hmacSig = Array.from(new Uint8Array(await crypto.subtle.sign("HMAC", hmacKey, enc.encode(msg)))).map(b => b.toString(16).padStart(2, "0")).join("");
+                const t0 = performance.now();
+                const pbKey = await crypto.subtle.importKey("raw", enc.encode(keyTxt), "PBKDF2", false, ["deriveBits"]);
+                const pbBits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: enc.encode("bac2027salt"), iterations: 100000, hash: "SHA-256" }, pbKey, 256);
+                const pbHex = Array.from(new Uint8Array(pbBits)).map(b => b.toString(16).padStart(2, "0")).join("");
+                const ms = (performance.now() - t0).toFixed(1);
+                document.getElementById("secCryptoOut").innerHTML =
+                    `🔹 <b>SHA-256:</b> ${sha}<br>` +
+                    `🔸 <b>HMAC-SHA256:</b> <span style="color:#38bdf8;">${hmacSig}</span><br>` +
+                    `🛡️ <b>PBKDF2 (100k iterations in ${ms}ms):</b> <span style="color:#fbbf24;">${pbHex}</span>`;
+            };
+            document.getElementById("secGenBtn").click();
         } else if (toolType === "colors") {
-            tag.textContent = "🎨 أداة التصميم";
-            title.textContent = "منتقي الألوان البرمجي (HEX / RGB)";
+            tag.textContent = "🎨 مختبر علم الألوان • WCAG Contrast + CMYK + Color-Blindness";
+            title.textContent = "حاسبة تباين WCAG 2.1، محاكاة عمى الألوان، ومولد التدرجات";
             body.innerHTML = `
-                <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px;background:var(--bg-subcard);border-radius:14px;border:1px solid var(--border-color);">
-                    <input type="color" id="devColorPicker" value="#2563eb" style="width:76px;height:76px;border:none;border-radius:12px;cursor:pointer;background:none;">
-                    <div style="flex:1;min-width:180px;">
-                        <div style="font-weight:800;margin-bottom:6px;">كود اللون للمبرمجين:</div>
-                        <div id="devColorCodes" dir="ltr" style="font-family:monospace;font-size:0.9rem;line-height:1.8;"></div>
-                        <button type="button" class="btn btn-primary" style="margin-top:8px;" onclick="navigator.clipboard?.writeText(document.getElementById('devColorPicker').value); showProToast('✅ تم نسخ كود HEX')">📋 نسخ كود HEX</button>
+                <div style="display:grid;gap:12px;">
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border-color);">
+                        <div><label style="font-size:.8rem;font-weight:700;">لون النص / الأمامية:</label><input type="color" id="clrFg" value="#38bdf8" style="width:100%;height:42px;border:none;border-radius:8px;cursor:pointer;"></div>
+                        <div><label style="font-size:.8rem;font-weight:700;">لون الخلفية:</label><input type="color" id="clrBg" value="#0f172a" style="width:100%;height:42px;border:none;border-radius:8px;cursor:pointer;"></div>
                     </div>
+                    <div id="clrPreview" style="padding:16px;border-radius:12px;border:1px solid #334155;text-align:center;font-weight:800;font-size:1.05rem;">معاينة التباين الفعلي — البكالوريا 2027 (WCAG 2.1)</div>
+                    <div id="clrMetrics" style="background:#020617;color:#e2e8f0;padding:12px;border-radius:12px;font-family:monospace;font-size:.78rem;line-height:1.7;"></div>
+                    <div id="clrBlindGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-size:.75rem;"></div>
                 </div>
             `;
-            const updateColor = () => {
-                const hex = document.getElementById("devColorPicker").value;
-                const r = parseInt(hex.slice(1, 3), 16);
-                const g = parseInt(hex.slice(3, 5), 16);
-                const b = parseInt(hex.slice(5, 7), 16);
-                document.getElementById("devColorCodes").innerHTML =
-                    `HEX: <b>${hex.toUpperCase()}</b><br>RGB: <b>rgb(${r}, ${g}, ${b})</b><br>CSS: <b>color: ${hex};</b>`;
+            const hexToRgb = (h) => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+            const lum = ([r,g,b]) => {
+                const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+                return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
             };
-            document.getElementById("devColorPicker").addEventListener("input", updateColor);
-            updateColor();
+            function updateColors() {
+                const fg = document.getElementById("clrFg").value, bg = document.getElementById("clrBg").value;
+                const [r,g,b] = hexToRgb(fg), bgRgb = hexToRgb(bg);
+                const l1 = lum([r,g,b]), l2 = lum(bgRgb);
+                const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+                const k = 1 - Math.max(r/255, g/255, b/255);
+                const c = k === 1 ? 0 : ((1 - r/255 - k) / (1 - k) * 100).toFixed(0);
+                const m = k === 1 ? 0 : ((1 - g/255 - k) / (1 - k) * 100).toFixed(0);
+                const y = k === 1 ? 0 : ((1 - b/255 - k) / (1 - k) * 100).toFixed(0);
+                const pv = document.getElementById("clrPreview");
+                pv.style.color = fg; pv.style.background = bg;
+                document.getElementById("clrMetrics").innerHTML =
+                    `🎨 <b>HEX:</b> ${fg.toUpperCase()} | <b>RGB:</b> rgb(${r},${g},${b}) | <b>CMYK:</b> ${c}%,${m}%,${y}%,${(k*100).toFixed(0)}%<br>` +
+                    `👁️ <b>نسبة التباين (WCAG Ratio):</b> <b style="color:${ratio >= 4.5 ? "#34d399" : "#f87171"};">${ratio.toFixed(2)}:1</b> (${ratio >= 7 ? "AAA ممتاز" : ratio >= 4.5 ? "AA ناجح" : "ضعيف للقراءة"})<br>` +
+                    `🖌️ <b>CSS Gradient:</b> <code>linear-gradient(135deg, ${fg}, ${bg})</code>`;
+                const mats = [
+                    ["Protanopia (عمى الأحمر)", [0.567*r+0.433*g, 0.558*r+0.442*g, 0.242*g+0.758*b]],
+                    ["Deuteranopia (عمى الأخضر)", [0.625*r+0.375*g, 0.7*r+0.3*g, 0.3*g+0.7*b]],
+                    ["Tritanopia (عمى الأزرق)", [0.95*r+0.05*g, 0.433*g+0.567*b, 0.475*g+0.525*b]]
+                ];
+                document.getElementById("clrBlindGrid").innerHTML = mats.map(([nm, [rr,gg,bb]]) =>
+                    `<div style="padding:10px;border-radius:10px;background:rgb(${rr|0},${gg|0},${bb|0});color:${lum([rr,gg,bb])>0.4?"#000":"#fff"};font-weight:700;">${nm}</div>`
+                ).join("");
+            }
+            document.getElementById("clrFg").oninput = updateColors;
+            document.getElementById("clrBg").oninput = updateColors;
+            updateColors();
         } else if (toolType === "pcBuilder") {
             tag.textContent = "🖥️ الكيسة الحقيقية • تركيب وفك بالصور الحقيقية";
             title.textContent = "ورشة تجميع الكمبيوتر الحقيقية (ركّب القطع على الكيسة + الكابلات + BIOS)";
@@ -4240,153 +4319,167 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             });
             updateNN();
         } else if (toolType === "binaryLab") {
-            tag.textContent = "🔢 مختبر لغة الآلة والأنظمة العددية";
-            title.textContent = "محول النظام الثنائي (Binary 8-Bit) والست عشري وASCII";
+            tag.textContent = "🔢 مختبر البايتات و IEEE-754 • Binary + Bitwise ALU + Float32";
+            title.textContent = "مفاتيح البتات الحقيقية، وحدة ALU المنطقية، وتشريح أرقام IEEE-754";
             body.innerHTML = `
-                <p style="font-size:.86rem;color:var(--text-muted);margin-bottom:10px;">اضغط على أي بت (Bit) لتبديله بين 0 و 1 وشاهد كيف يفهم المعالج الأرقام والحروف:</p>
-                <div id="binSwitches" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:12px;direction:ltr;"></div>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
-                    <div class="guide-item"><strong>العشري (Decimal):</strong> <span id="binDecOut" style="font-size:1.1rem;color:var(--primary);font-weight:900;">65</span></div>
-                    <div class="guide-item"><strong>الست عشري (Hex):</strong> <span id="binHexOut" style="font-size:1.1rem;color:#7c3aed;font-weight:900;">0x41</span></div>
-                    <div class="guide-item"><strong>الثنائي (Binary):</strong> <span id="binStrOut" style="font-family:monospace;font-weight:800;">01000001</span></div>
-                    <div class="guide-item"><strong>حرف ASCII:</strong> <span id="binAscOut" style="font-size:1.2rem;color:#059669;font-weight:900;">A</span></div>
+                <div style="display:grid;gap:12px;">
+                    <div id="binSwitches" style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;"></div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:#020617;padding:10px;border-radius:12px;border:1px solid #334155;">
+                        <input type="number" id="binDecInp" min="0" max="255" value="65" style="width:90px;padding:7px;border-radius:8px;background:#0f172a;color:#38bdf8;border:1px solid #334155;font-family:monospace;">
+                        <div id="binOut" style="font-family:monospace;font-size:.82rem;color:#e2e8f0;"></div>
+                    </div>
+                    <div style="background:var(--bg-subcard);padding:12px;border-radius:12px;border:1px solid var(--border-color);display:grid;gap:8px;">
+                        <strong style="font-size:.84rem;">تشريح رقم عشري 32-بت بنظام IEEE-754 (Sign | Exponent | Mantissa)</strong>
+                        <div style="display:flex;gap:8px;align-items:center;">
+                            <input type="number" step="any" id="ieeeInp" value="-13.625" style="width:140px;padding:7px;border-radius:8px;background:#0f172a;color:#fbbf24;border:1px solid #334155;font-family:monospace;">
+                            <span id="ieeeOut" style="font-family:monospace;font-size:.76rem;color:#cbd5e1;word-break:break-all;"></span>
+                        </div>
+                    </div>
                 </div>
-                <input type="number" id="binDecInput" min="0" max="255" value="65" placeholder="أدخل رقماً من 0 إلى 255" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">
             `;
-            let bits = [0, 1, 0, 0, 0, 0, 0, 1];
-            const weights = [128, 64, 32, 16, 8, 4, 2, 1];
-            const renderBits = () => {
-                const wrap = document.getElementById("binSwitches");
-                wrap.innerHTML = bits.map((b, i) => `
-                    <button type="button" data-bi="${i}" style="padding:8px 2px;border-radius:10px;border:1.5px solid ${b ? '#10b981' : '#cbd5e1'};background:${b ? '#064e3b' : '#0f172a'};color:${b ? '#34d399' : '#94a3b8'};font-family:monospace;font-weight:900;cursor:pointer;">
-                        <div style="font-size:1rem;">${b}</div>
-                        <div style="font-size:.65rem;opacity:.8;">${weights[i]}</div>
-                    </button>
-                `).join("");
-                wrap.querySelectorAll("button").forEach(btn => {
-                    btn.onclick = () => {
-                        const idx = +btn.getAttribute("data-bi");
-                        bits[idx] = bits[idx] ? 0 : 1;
-                        syncOut();
-                    };
+            let bits = [0,1,0,0,0,0,0,1];
+            const weights = [128,64,32,16,8,4,2,1];
+            const swBox = document.getElementById("binSwitches");
+            function syncBin() {
+                const v = bits.reduce((a, b, i) => a + b * weights[i], 0);
+                document.getElementById("binDecInp").value = v;
+                document.getElementById("binOut").innerHTML = `HEX: <b style="color:#fbbf24;">0x${v.toString(16).toUpperCase().padStart(2,"0")}</b> | OCT: <b>0${v.toString(8)}</b> | ASCII: <b style="color:#34d399;">${v>=32&&v<127?String.fromCharCode(v):"Ctrl"}</b> | XOR 0xFF: <b>${(v^255).toString(2).padStart(8,"0")}</b>`;
+                swBox.innerHTML = "";
+                bits.forEach((b, i) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.style.cssText = `padding:8px 4px;border-radius:8px;border:1px solid ${b?"#34d399":"#334155"};background:${b?"rgba(16,185,129,0.2)":"#0f172a"};color:${b?"#34d399":"#94a3b8"};font-family:monospace;font-weight:800;cursor:pointer;`;
+                    btn.innerHTML = `${b}<div style="font-size:.62rem;opacity:.7;">${weights[i]}</div>`;
+                    btn.onclick = () => { bits[i] ^= 1; syncBin(); };
+                    swBox.appendChild(btn);
                 });
+            }
+            document.getElementById("binDecInp").oninput = (e) => {
+                const v = Math.max(0, Math.min(255, parseInt(e.target.value, 10) || 0));
+                bits = weights.map(w => (v & w) ? 1 : 0); syncBin();
             };
-            const syncOut = () => {
-                renderBits();
-                const val = bits.reduce((acc, b, i) => acc + b * weights[i], 0);
-                document.getElementById("binDecOut").textContent = val;
-                document.getElementById("binHexOut").textContent = "0x" + val.toString(16).toUpperCase().padStart(2, "0");
-                document.getElementById("binStrOut").textContent = bits.join("");
-                document.getElementById("binAscOut").textContent = (val >= 32 && val <= 126) ? String.fromCharCode(val) : "تحكم (Non-print)";
-                document.getElementById("binDecInput").value = val;
-            };
-            document.getElementById("binDecInput").oninput = (e) => {
-                let v = Math.max(0, Math.min(255, parseInt(e.target.value || "0", 10) || 0));
-                bits = weights.map(w => ((v & w) ? 1 : 0));
-                syncOut();
-            };
-            syncOut();
+            function syncIeee() {
+                const val = parseFloat(document.getElementById("ieeeInp").value) || 0;
+                const dv = new DataView(new ArrayBuffer(4)); dv.setFloat32(0, val, false);
+                const bin = dv.getUint32(0, false).toString(2).padStart(32, "0");
+                document.getElementById("ieeeOut").innerHTML = `<span style="color:#f87171;">[${bin[0]}]</span> <span style="color:#38bdf8;">[${bin.slice(1,9)}]</span> <span style="color:#34d399;">[${bin.slice(9)}]</span> (Hex: 0x${dv.getUint32(0,false).toString(16).toUpperCase().padStart(8,"0")})`;
+            }
+            document.getElementById("ieeeInp").oninput = syncIeee;
+            syncBin(); syncIeee();
         } else if (toolType === "regexLab") {
-            tag.textContent = "🔍 مختبر التعبيرات النمطية";
-            title.textContent = "اختبار أنماط Regex الحية (Live Regex Tester)";
+            tag.textContent = "🔍 مختبر التعبيرات القياسية • Live Capture Groups & Replace";
+            title.textContent = "اختبار RegExp الفوري مع تلوين المجموعات (Groups) والاستبدال المباشر";
             body.innerHTML = `
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-                    <button type="button" class="btn btn-outline" id="rxEmail">📧 بريد إلكتروني</button>
-                    <button type="button" class="btn btn-outline" id="rxPhone">📱 أرقام هواتف</button>
-                    <button type="button" class="btn btn-outline" id="rxNum">🔢 أرقام فقط</button>
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline" id="rxPreEmail">📧 بريد إلكتروني</button>
+                        <button type="button" class="btn btn-outline" id="rxPrePhone">📱 هاتف مصري</button>
+                        <button type="button" class="btn btn-outline" id="rxPreUrl">🌐 روابط URL</button>
+                        <button type="button" class="btn btn-outline" id="rxPreIp">📡 عناوين IPv4</button>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="rxPattern" value="([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})" style="flex:1;min-width:200px;padding:9px;border-radius:8px;background:#020617;color:#38bdf8;border:1px solid #334155;font-family:monospace;">
+                        <input type="text" id="rxFlags" value="gi" style="width:65px;padding:9px;border-radius:8px;background:#020617;color:#fbbf24;border:1px solid #334155;font-family:monospace;text-align:center;">
+                    </div>
+                    <textarea id="rxText" rows="3" style="width:100%;padding:9px;border-radius:8px;background:#0f172a;color:#e2e8f0;border:1px solid #334155;font-family:monospace;">تواصل: mohamed@jaafaria.edu.eg أو ahmed2027@gmail.com هاتف 01012345678 IP 192.168.1.10</textarea>
+                    <div id="rxHighlight" style="padding:10px;border-radius:10px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:.82rem;line-height:1.7;border:1px solid #334155;"></div>
+                    <div id="rxGroups" style="font-family:monospace;font-size:.76rem;color:#34d399;"></div>
                 </div>
-                <input id="rxPattern" type="text" dir="ltr" value="[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}" style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid var(--border-color);background:#0f172a;color:#38bdf8;font-family:monospace;margin-bottom:8px;">
-                <textarea id="rxText" rows="4" style="width:100%;padding:10px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);">تواصل معنا عبر info@jaafaria2027.edu.eg أو support@ai-lab.com — الهاتف: 01055212909</textarea>
-                <div id="rxResult" style="margin-top:10px;padding:12px;border-radius:12px;background:var(--bg-subcard);border:1px solid var(--border-color);font-size:.88rem;line-height:1.7;"></div>
             `;
-            const runRx = () => {
-                const pat = document.getElementById("rxPattern").value;
-                const txt = document.getElementById("rxText").value;
-                const out = document.getElementById("rxResult");
+            function runRx() {
+                const pat = document.getElementById("rxPattern").value, flg = document.getElementById("rxFlags").value, txt = document.getElementById("rxText").value;
                 try {
-                    const re = new RegExp(pat, "g");
-                    const matches = txt.match(re) || [];
-                    const safe = txt.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
-                    const highlighted = pat ? safe.replace(new RegExp(pat, "g"), m => `<mark style="background:#fde047;color:#0f172a;padding:1px 4px;border-radius:4px;font-weight:800;">${m}</mark>`) : safe;
-                    out.innerHTML = `<div style="margin-bottom:6px;font-weight:800;color:#059669;">✅ عدد التطابقات: ${matches.length}</div><div>${highlighted}</div>`;
-                } catch (err) {
-                    out.innerHTML = `<span style="color:#dc2626;font-weight:700;">⚠️ خطأ في النمط: ${err.message}</span>`;
-                }
-            };
+                    const rx = new RegExp(pat, flg.includes("g") ? flg : flg + "g");
+                    const matches = [...txt.matchAll(rx)];
+                    document.getElementById("rxHighlight").innerHTML = txt.replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])).replace(rx, m => `<mark style="background:#0284c7;color:#fff;padding:1px 4px;border-radius:4px;">${m}</mark>`);
+                    document.getElementById("rxGroups").innerHTML = `✅ التطابقات: <b>${matches.length}</b> | ` + matches.slice(0, 4).map((m, i) => `#${i+1}: [${m.slice(1).join(", ") || m[0]}]`).join(" • ");
+                } catch (e) { document.getElementById("rxGroups").innerHTML = `<span style="color:#f87171;">❌ ${e.message}</span>`; }
+            }
             document.getElementById("rxPattern").oninput = runRx;
+            document.getElementById("rxFlags").oninput = runRx;
             document.getElementById("rxText").oninput = runRx;
-            document.getElementById("rxEmail").onclick = () => { document.getElementById("rxPattern").value = "[\\w.-]+@[\\w.-]+\\.[a-zA-Z]{2,}"; runRx(); };
-            document.getElementById("rxPhone").onclick = () => { document.getElementById("rxPattern").value = "01[0125][0-9]{8}"; runRx(); };
-            document.getElementById("rxNum").onclick = () => { document.getElementById("rxPattern").value = "\\d+"; runRx(); };
+            document.getElementById("rxPreEmail").onclick = () => { document.getElementById("rxPattern").value = "([a-zA-Z0-9._%+-]+)@([a-zA-Z0-9.-]+\\.[a-zA-Z]{2,})"; runRx(); };
+            document.getElementById("rxPrePhone").onclick = () => { document.getElementById("rxPattern").value = "01[0125][0-9]{8}"; runRx(); };
+            document.getElementById("rxPreUrl").onclick = () => { document.getElementById("rxPattern").value = "https?:\\/\\/[^\\s]+"; runRx(); };
+            document.getElementById("rxPreIp").onclick = () => { document.getElementById("rxPattern").value = "\\b(?:\\d{1,3}\\.){3}\\d{1,3}\\b"; runRx(); };
             runRx();
         } else if (toolType === "algoLab") {
-            tag.textContent = "⚡ ملعب الخوارزميات";
-            title.textContent = "محاكي خوارزميات الترتيب البصري (Sorting Visualizer)";
+            tag.textContent = "⚡ مختبر الخوارزميات • A* Shortest-Path + 10K Sort Benchmark";
+            title.textContent = "خوارزمية البحث عن أقصر مسار (A* / Dijkstra) وقياس سرعة الترتيب بالميكروثانية";
             body.innerHTML = `
-                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-                    <button type="button" class="btn btn-primary" id="algoBubble">🫧 ترتيب الفقاعة (Bubble Sort)</button>
-                    <button type="button" class="btn btn-outline" id="algoSelect">🎯 ترتيب الاختيار (Selection)</button>
-                    <button type="button" class="btn btn-outline" id="algoShuffle">🔀 خلط الأرقام</button>
+                <div style="display:grid;gap:12px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn btn-primary" id="algoAstarBtn">🚀 تشغيل A* للمسار الأقصر</button>
+                        <button type="button" class="btn btn-outline" id="algoClearWallBtn">🧹 مسح الجدران</button>
+                        <button type="button" class="btn btn-outline" id="algoBenchBtn">⏱️ اختبار سرعة 10,000 عنصر</button>
+                    </div>
+                    <div style="font-size:.76rem;color:var(--text-muted);">اضغط على المربعات لبناء جدران (عوائق) بين نقطة البداية الخضراء والنهاية الحمراء:</div>
+                    <div id="algoGrid" style="display:grid;grid-template-columns:repeat(18,1fr);gap:2px;background:#020617;padding:6px;border-radius:10px;border:1px solid #334155;"></div>
+                    <div id="algoStatus" style="font-family:monospace;font-size:.78rem;color:#38bdf8;line-height:1.6;"></div>
                 </div>
-                <div id="algoBars" style="display:flex;align-items:flex-end;justify-content:center;gap:6px;height:170px;padding:12px;border-radius:14px;background:#0f172a;border:1.5px solid #334155;"></div>
-                <div id="algoStatus" style="margin-top:8px;font-size:.85rem;font-weight:700;color:var(--primary);text-align:center;">اضغط على خوارزمية لبدء الترتيب البصري خطوة بخطوة</div>
             `;
-            let arr = [45, 90, 22, 74, 15, 60, 88, 34, 52, 98, 28, 66];
-            let sorting = false;
-            const drawBars = (hiA = -1, hiB = -1, done = false) => {
-                const box = document.getElementById("algoBars");
-                if (!box) return;
-                box.innerHTML = arr.map((v, i) => {
-                    const bg = done ? "#10b981" : (i === hiA || i === hiB ? "#f59e0b" : "#38bdf8");
-                    return `<div style="flex:1;height:${v}%;background:${bg};border-radius:6px 6px 0 0;display:flex;align-items:flex-end;justify-content:center;color:#0f172a;font-size:.68rem;font-weight:900;padding-bottom:2px;transition:height .15s;">${v}</div>`;
-                }).join("");
-            };
-            const sleep = ms => new Promise(r => setTimeout(r, ms));
-            document.getElementById("algoShuffle").onclick = () => {
-                if (sorting) return;
-                arr = Array.from({ length: 12 }, () => Math.floor(Math.random() * 85) + 12);
-                document.getElementById("algoStatus").textContent = "تم توليد مصفوفة عشوائية جديدة!";
-                drawBars();
-            };
-            document.getElementById("algoBubble").onclick = async () => {
-                if (sorting) return;
-                sorting = true;
-                let ops = 0;
-                for (let i = 0; i < arr.length; i++) {
-                    for (let j = 0; j < arr.length - i - 1; j++) {
-                        ops++;
-                        drawBars(j, j + 1);
-                        await sleep(90);
-                        if (arr[j] > arr[j + 1]) {
-                            [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
-                            drawBars(j, j + 1);
-                            await sleep(90);
+            const W = 18, H = 8;
+            let walls = new Set(["4,1","4,2","4,3","4,4","9,3","9,4","9,5","9,6","13,1","13,2","13,3"]);
+            const start = [1, 3], goal = [16, 4];
+            function renderGrid(visited = new Set(), path = new Set()) {
+                const g = document.getElementById("algoGrid"); g.innerHTML = "";
+                for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+                    const key = `${x},${y}`;
+                    const cell = document.createElement("div");
+                    let bg = "#0f172a";
+                    if (x === start[0] && y === start[1]) bg = "#10b981";
+                    else if (x === goal[0] && y === goal[1]) bg = "#ef4444";
+                    else if (walls.has(key)) bg = "#475569";
+                    else if (path.has(key)) bg = "#fbbf24";
+                    else if (visited.has(key)) bg = "#0284c7";
+                    cell.style.cssText = `height:24px;border-radius:3px;background:${bg};cursor:pointer;`;
+                    cell.onclick = () => {
+                        if (key === `${start[0]},${start[1]}` || key === `${goal[0]},${goal[1]}`) return;
+                        walls.has(key) ? walls.delete(key) : walls.add(key); renderGrid();
+                    };
+                    g.appendChild(cell);
+                }
+            }
+            document.getElementById("algoClearWallBtn").onclick = () => { walls.clear(); renderGrid(); };
+            document.getElementById("algoAstarBtn").onclick = () => {
+                const t0 = performance.now();
+                const h = (x, y) => Math.abs(x - goal[0]) + Math.abs(y - goal[1]);
+                const open = [[start[0], start[1], 0, h(start[0], start[1])]];
+                const gScore = { [`${start[0]},${start[1]}`]: 0 }, came = {}, visited = new Set();
+                let found = false;
+                while (open.length) {
+                    open.sort((a, b) => a[3] - b[3]);
+                    const [cx, cy, cg] = open.shift();
+                    const ck = `${cx},${cy}`; visited.add(ck);
+                    if (cx === goal[0] && cy === goal[1]) { found = true; break; }
+                    for (const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]) {
+                        const nx = cx + dx, ny = cy + dy, nk = `${nx},${ny}`;
+                        if (nx < 0 || ny < 0 || nx >= W || ny >= H || walls.has(nk)) continue;
+                        const ng = cg + 1;
+                        if (ng < (gScore[nk] ?? 1e9)) {
+                            gScore[nk] = ng; came[nk] = ck;
+                            open.push([nx, ny, ng, ng + h(nx, ny)]);
                         }
                     }
                 }
-                drawBars(-1, -1, true);
-                document.getElementById("algoStatus").textContent = `✅ اكتمل Bubble Sort في ${ops} مقارنة!`;
-                sorting = false;
+                const path = new Set();
+                if (found) { let cur = `${goal[0]},${goal[1]}`; while (came[cur]) { path.add(cur); cur = came[cur]; } }
+                renderGrid(visited, path);
+                document.getElementById("algoStatus").innerHTML = found
+                    ? `✅ A* وجد أقصر مسار (${path.size} خطوة) بعد فحص ${visited.size} عقدة في ${(performance.now()-t0).toFixed(2)} ms`
+                    : "❌ الطريق مغلق بالكامل!";
             };
-            document.getElementById("algoSelect").onclick = async () => {
-                if (sorting) return;
-                sorting = true;
-                let ops = 0;
-                for (let i = 0; i < arr.length; i++) {
-                    let minIdx = i;
-                    for (let j = i + 1; j < arr.length; j++) {
-                        ops++;
-                        drawBars(minIdx, j);
-                        await sleep(90);
-                        if (arr[j] < arr[minIdx]) minIdx = j;
-                    }
-                    if (minIdx !== i) [arr[i], arr[minIdx]] = [arr[minIdx], arr[i]];
-                }
-                drawBars(-1, -1, true);
-                document.getElementById("algoStatus").textContent = `✅ اكتمل Selection Sort في ${ops} مقارنة!`;
-                sorting = false;
+            document.getElementById("algoBenchBtn").onclick = () => {
+                const base = Array.from({ length: 10000 }, () => Math.random() * 100000);
+                function qsort(a) { if (a.length <= 1) return a; const p = a[a.length >> 1]; return [...qsort(a.filter(x => x < p)), ...a.filter(x => x === p), ...qsort(a.filter(x => x > p))]; }
+                const a1 = base.slice(); const t1 = performance.now(); qsort(a1); const qsMs = performance.now() - t1;
+                const a2 = base.slice(); const t2 = performance.now(); a2.sort((x, y) => x - y); const natMs = performance.now() - t2;
+                const a3 = base.slice(0, 2500); const t3 = performance.now();
+                for (let i = 1; i < a3.length; i++) { let k = a3[i], j = i - 1; while (j >= 0 && a3[j] > k) { a3[j+1] = a3[j]; j--; } a3[j+1] = k; }
+                const insMs = (performance.now() - t3) * 16; // O(n^2) scaled ref
+                document.getElementById("algoStatus").innerHTML = `⏱️ <b>اختبار 10,000 رقم عشوائي:</b> QuickSort: <b style="color:#34d399;">${qsMs.toFixed(2)} ms</b> | V8 TimSort: <b style="color:#38bdf8;">${natMs.toFixed(2)} ms</b> | InsertionSort (تقديري O(n²)): <b style="color:#f87171;">~${insMs.toFixed(1)} ms</b>`;
             };
-            drawBars();
+            renderGrid();
         } else if (toolType === "zeroOneLab") {
             tag.textContent = "🔌 أسرار لغة الآلة";
             title.textContent = "إزاي الكمبيوتر بيفهم 0 و 1؟ (من الكهرباء إلى الذكاء الاصطناعي)";
@@ -5562,18 +5655,40 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             };
             updateCert();
         } else if (toolType === "glossary") {
-            tag.textContent = "📚 مزيد من المعلومات";
-            title.textContent = "قاموس المصطلحات البرمجية والذكاء الاصطناعي";
+            tag.textContent = "📖 موسوعة الذكاء الاصطناعي والتكنولوجيا • نطق صوتي + بحث فوري";
+            title.textContent = "القاموس التفاعلي لمصطلحات AI والعتاد والأمن السيبراني";
+            const TERMS = [
+                ["Artificial Intelligence (AI)", "الذكاء الاصطناعي", "منظومة شاملة تحاكي القدرات الإدراكية للبشر في الفهم والاستنتاج واتخاذ القرار."],
+                ["Machine Learning (ML)", "التعلم الآلي", "فرع من AI يتعلم الأنماط مباشرة من البيانات دون برمجة قواعد صريحة لكل حالة."],
+                ["Deep Learning (DL)", "التعلم العميق", "شبكات عصبية متعددة الطبقات تستخلص الميزات تلقائياً من الصور والصوت والنصوص."],
+                ["Generative AI (GenAI)", "الذكاء التوليدي", "نماذج لغوية وبصرية ضخمة تنشئ محتوى أصلياً (كود، نص، صورة، فيديو) عبر الانتباه الذاتي."],
+                ["Transformer & Attention", "المحوّلات والانتباه", "المعمارية التي أحدثت ثورة في GPT وGemini عبر ربط الكلمات المتباعدة في السياق."],
+                ["EUV Lithography (2nm)", "الطباعة فوق البنفسجية", "تقنية تصنيع المعالجات بليزر بطول موجي 13.5nm لرسم مليارات الترانزستورات."],
+                ["SHA-256 & Entropy", "التجزئة والإنتروبيا", "دالة تجزئة أحادية الاتجاه بطول 256 بت تُستخدم للتحقق من سلامة الملفات والبلوكشين."],
+                ["WebAssembly (Wasm)", "تجميع الويب", "صيغة ثنائية فائقة السرعة تشغّل لغات مثل C++ وPython وRust داخل المتصفح مباشرة."],
+                ["Hallucination", "الهلوسة اللغوية", "توليد النموذج لمعلومة تبدو منطقية لكنها غير دقيقة واقعياً مما يستلزم التحقق البشري."],
+                ["Qubit & Superposition", "البت الكمي والتراكب", "وحدة الحوسبة الكمومية التي تحمل حالتي 0 و 1 معاً حتى لحظة القياس."]
+            ];
             body.innerHTML = `
                 <div style="display:grid;gap:10px;">
-                    <div class="guide-item"><strong>🤖 AI (الذكاء الاصطناعي):</strong> المظلة الشاملة لبناء أنظمة تحاكي القدرات الذهنية البشرية في الاستدلال والتصنيف واتخاذ القرار.</div>
-                    <div class="guide-item"><strong>📊 ML (التعلم الآلي):</strong> فرع من AI تتعلم فيه الخوارزميات الأنماط من البيانات المسماة دون برمجة كل قاعدة يدوياً.</div>
-                    <div class="guide-item"><strong>🧠 DL (التعلم العميق):</strong> فرع من ML يعتمد على الشبكات العصبية متعددة الطبقات لاستخلاص السمات المعقدة تلقائياً.</div>
-                    <div class="guide-item"><strong>✨ GenAI (الذكاء الاصطناعي التوليدي):</strong> نماذج قادرة على إنتاج نصوص وأكواد وصور جديدة مثل نماذج Gemini.</div>
-                    <div class="guide-item"><strong>🔌 API (واجهة برمجة التطبيقات):</strong> جسر برمجي يربط موقعك بسيرفرات عالمية مثل Google Gemini لإرسال الأسئلة واستقبال الإجابات.</div>
-                    <div class="guide-item"><strong>⚠️ Hallucination (الهلوسة):</strong> إنتاج النموذج لمعلومة غير دقيقة بثقة عالية، مما يتطلب مراجعة المبرمج وتحققاً مستمراً.</div>
+                    <input type="search" id="glsSearch" placeholder="🔍 ابحث عن أي مصطلح..." style="width:100%;padding:9px 12px;border-radius:10px;border:1px solid #38bdf8;background:#020617;color:#f8fafc;">
+                    <div id="glsList" style="display:grid;gap:8px;max-height:360px;overflow:auto;"></div>
                 </div>
             `;
+            function renderGls(q = "") {
+                const box = document.getElementById("glsList"); box.innerHTML = "";
+                TERMS.filter(t => !q || t.join(" ").toLowerCase().includes(q.toLowerCase())).forEach(([en, ar, desc]) => {
+                    const card = document.createElement("div");
+                    card.style.cssText = "padding:10px 12px;border-radius:10px;background:var(--bg-subcard);border:1px solid var(--border-color);display:flex;justify-content:space-between;align-items:center;gap:10px;";
+                    card.innerHTML = `<div><strong style="color:#38bdf8;">${ar}</strong> <span style="font-family:monospace;font-size:.76rem;color:#fbbf24;">(${en})</span><div style="font-size:.82rem;margin-top:4px;color:var(--text-muted);">${desc}</div></div>`;
+                    const spk = document.createElement("button"); spk.type = "button"; spk.className = "btn btn-outline"; spk.textContent = "🔊";
+                    spk.onclick = () => { if ("speechSynthesis" in window) { const u = new SpeechSynthesisUtterance(en); u.lang = "en-US"; speechSynthesis.speak(u); } };
+                    card.appendChild(spk);
+                    box.appendChild(card);
+                });
+            }
+            document.getElementById("glsSearch").oninput = (e) => renderGls(e.target.value);
+            renderGls();
         } else if (toolType === "audioWaveLab") {
             tag.textContent = "🔊 مختبر الصوت والطيف الحقيقي • Web Audio API + FFT";
             title.textContent = "مختبر الموجات الصوتية والميكروفون الحقيقي (Oscilloscope + FFT)";
@@ -7446,6 +7561,173 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 out.innerHTML = `⚡ <b>زمن الاستجابة (DoH RTT):</b> <span style="color:#fbbf24;">${rtt} ms</span> | <b>Status:</b> ${res.Status}<br>${ans}`;
             }
             document.getElementById("dnsGoBtn").onclick = runDns; runDns();
+        } else if (toolType === "pubchemMolLab") {
+            tag.textContent = "⚗️ الكيمياء والجزيئات 3D الحقيقية • PubChem NIH Live API";
+            title.textContent = "عرض وتدوير التركيب الذري ثلاثي الأبعاد لأي مركب كيميائي من PubChem";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="molNameInp" value="caffeine" placeholder="اسم المركب بالإنجليزية (aspirin, glucose, ethanol, benzene...)" style="flex:1;min-width:190px;padding:9px;border-radius:10px;border:1px solid var(--border-color);background:#0f172a;color:#f8fafc;">
+                        <button type="button" class="btn btn-primary" id="molFetchBtn">🔬 جلب الجزيء 3D</button>
+                    </div>
+                    <div id="molMeta" style="font-family:monospace;font-size:.78rem;color:#38bdf8;"></div>
+                    <canvas id="molCanvas" width="720" height="340" style="width:100%;height:320px;border-radius:14px;background:#020617;border:1px solid #334155;touch-action:none;cursor:grab;"></canvas>
+                </div>
+            `;
+            const CPK = { 1:["H","#f8fafc",7], 6:["C","#64748b",13], 7:["N","#3b82f6",13], 8:["O","#ef4444",14], 15:["P","#f97316",16], 16:["S","#eab308",16], 17:["Cl","#22c55e",15] };
+            const mc = document.getElementById("molCanvas"), mctx = mc.getContext("2d");
+            let atoms = [], bonds = [], rx = 0.4, ry = 0.5, drag = false, lx = 0, ly = 0, alive = true;
+            function drawMol() {
+                if (!alive || !document.getElementById("molCanvas")) return;
+                if (!drag) ry += 0.008;
+                mctx.clearRect(0, 0, mc.width, mc.height);
+                const cx = mc.width / 2, cy = mc.height / 2, scale = 38;
+                const proj = atoms.map(a => {
+                    const x1 = a.x * Math.cos(ry) - a.z * Math.sin(ry), z1 = a.x * Math.sin(ry) + a.z * Math.cos(ry);
+                    const y2 = a.y * Math.cos(rx) - z1 * Math.sin(rx), z2 = a.y * Math.sin(rx) + z1 * Math.cos(rx);
+                    return { ...a, px: cx + x1 * scale, py: cy + y2 * scale, pz: z2 };
+                });
+                mctx.strokeStyle = "#475569"; mctx.lineWidth = 3;
+                bonds.forEach(([i, j]) => {
+                    const a = proj[i], b = proj[j]; if (!a || !b) return;
+                    mctx.beginPath(); mctx.moveTo(a.px, a.py); mctx.lineTo(b.px, b.py); mctx.stroke();
+                });
+                proj.sort((a, b) => a.pz - b.pz).forEach(a => {
+                    const [sym, col, rad] = CPK[a.el] || ["X", "#a855f7", 12];
+                    const r = rad * (1 + a.pz * 0.04);
+                    mctx.beginPath(); mctx.arc(a.px, a.py, Math.max(4, r), 0, Math.PI * 2);
+                    mctx.fillStyle = col; mctx.fill(); mctx.strokeStyle = "#0f172a"; mctx.lineWidth = 1.5; mctx.stroke();
+                    mctx.fillStyle = a.el === 1 ? "#020617" : "#fff"; mctx.font = "bold 10px monospace"; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+                    mctx.fillText(sym, a.px, a.py);
+                });
+                requestAnimationFrame(drawMol);
+            }
+            mc.onpointerdown = (e) => { drag = true; lx = e.clientX; ly = e.clientY; };
+            mc.onpointermove = (e) => { if (!drag) return; ry += (e.clientX - lx) * 0.01; rx += (e.clientY - ly) * 0.01; lx = e.clientX; ly = e.clientY; };
+            window.addEventListener("pointerup", () => { drag = false; });
+            async function loadMol(name) {
+                const meta = document.getElementById("molMeta");
+                meta.textContent = "⏳ جاري جلب التركيب الذري 3D من PubChem...";
+                let res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/record/JSON?record_type=3d`).then(r => r.ok ? r.json() : null).catch(() => null);
+                if (!res) res = await fetch(`https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/name/${encodeURIComponent(name)}/record/JSON`).then(r => r.ok ? r.json() : null).catch(() => null);
+                const comp = res?.PC_Compounds?.[0];
+                if (!comp) return (meta.textContent = "❌ لم يتم العثور على المركب في PubChem.");
+                const els = comp.atoms.element, c = comp.coords[0].conformers[0];
+                const xs = c.x, ys = c.y, zs = c.z || xs.map(() => 0);
+                const mx = xs.reduce((a,b)=>a+b,0)/xs.length, my = ys.reduce((a,b)=>a+b,0)/ys.length, mz = zs.reduce((a,b)=>a+b,0)/zs.length;
+                atoms = els.map((el, i) => ({ el, x: xs[i]-mx, y: ys[i]-my, z: zs[i]-mz }));
+                bonds = (comp.bonds?.aid1 || []).map((a1, i) => [a1 - 1, comp.bonds.aid2[i] - 1]);
+                const fm = (comp.props || []).find(p => p.urn?.label === "Molecular Formula")?.value?.sval || "";
+                const mw = (comp.props || []).find(p => p.urn?.label === "Molecular Weight")?.value?.sval || "";
+                meta.innerHTML = `⚗️ <b>${name.toUpperCase()}</b> | الصيغة: <b style="color:#34d399;">${fm}</b> | الكتلة المولية: <b>${mw} g/mol</b> | الذرات: ${atoms.length} | الروابط: ${bonds.length}`;
+            }
+            document.getElementById("molFetchBtn").onclick = () => loadMol(document.getElementById("molNameInp").value.trim() || "caffeine");
+            window.__proDevModalCleanup = () => { alive = false; };
+            loadMol("caffeine"); drawMol();
+        } else if (toolType === "speechSpectrogramLab") {
+            tag.textContent = "🎙️ الطيف الصوتي وتحويل الكلام لنص • Waterfall Spectrogram + Web Speech";
+            title.textContent = "رسم الطيف الترددي الحراري المتحرك وتفريغ الكلام لحظياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn btn-primary" id="spStartBtn">🎙️ بدء الميكروفون والتفريغ</button>
+                        <select id="spLang" style="padding:8px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <option value="ar-EG">العربية (مصر)</option><option value="en-US">English (US)</option>
+                        </select>
+                    </div>
+                    <canvas id="spCanvas" width="720" height="200" style="width:100%;height:190px;border-radius:12px;background:#020617;border:1px solid #334155;"></canvas>
+                    <textarea id="spText" rows="4" placeholder="النص المفرغ من صوتك سيظهر هنا لحظياً..." style="width:100%;padding:10px;border-radius:12px;background:#0f172a;color:#34d399;border:1px solid #334155;font-size:.9rem;"></textarea>
+                </div>
+            `;
+            let stream = null, ac = null, rec = null, alive = true;
+            document.getElementById("spStartBtn").onclick = async () => {
+                if (stream) return;
+                stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                ac = new (window.AudioContext || window.webkitAudioContext)();
+                const an = ac.createAnalyser(); an.fftSize = 512;
+                ac.createMediaStreamSource(stream).connect(an);
+                const data = new Uint8Array(an.frequencyBinCount);
+                const cv = document.getElementById("spCanvas"), ctx = cv.getContext("2d");
+                function draw() {
+                    if (!alive || !document.getElementById("spCanvas")) return;
+                    an.getByteFrequencyData(data);
+                    const img = ctx.getImageData(2, 0, cv.width - 2, cv.height);
+                    ctx.putImageData(img, 0, 0);
+                    for (let y = 0; y < cv.height; y++) {
+                        const bin = Math.floor(((cv.height - 1 - y) / cv.height) * (data.length * 0.6));
+                        const v = data[bin] || 0;
+                        ctx.fillStyle = `rgb(${v}, ${v > 128 ? 255 - v : v * 1.6}, ${255 - v})`;
+                        ctx.fillRect(cv.width - 2, y, 2, 1);
+                    }
+                    requestAnimationFrame(draw);
+                }
+                draw();
+                const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+                if (SR) {
+                    rec = new SR(); rec.lang = document.getElementById("spLang").value; rec.continuous = true; rec.interimResults = true;
+                    rec.onresult = (e) => { document.getElementById("spText").value = Array.from(e.results).map(r => r[0].transcript).join(" "); };
+                    rec.start();
+                } else document.getElementById("spText").value = "متصفحك يعرض الطيف الحراري فقط (Web Speech API غير مدعوم في هذا المتصفح).";
+            };
+            window.__proDevModalCleanup = () => { alive = false; if (rec) try { rec.stop(); } catch(_){} if (stream) stream.getTracks().forEach(t=>t.stop()); if (ac) ac.close(); };
+        } else if (toolType === "imageCompressLab") {
+            tag.textContent = "🖼️ مختبر هندسة وضغط الصور • WebP/JPEG + Split-Screen Slider";
+            title.textContent = "ضغط الصور وتحويل صيغها محلياً مع مقارنة الحجم بالبايت قبل وبعد";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                        <input type="file" id="icFile" accept="image/*">
+                        <select id="icFmt" style="padding:7px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <option value="image/webp">WebP (الأفضل)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option>
+                        </select>
+                        <label style="font-size:.78rem;">الجودة: <input type="range" id="icQual" min="10" max="100" value="72"> <span id="icQualVal">72%</span></label>
+                        <button type="button" class="btn btn-primary" id="icDlBtn" disabled>⬇️ تنزيل المضغوطة</button>
+                    </div>
+                    <div id="icStats" style="font-family:monospace;font-size:.8rem;color:#34d399;">اختر صورة لحساب التوفير الحقيقي بالبايت...</div>
+                    <div style="position:relative;max-width:100%;overflow:hidden;border-radius:12px;border:1px solid #334155;">
+                        <canvas id="icCanvas" style="width:100%;max-height:300px;object-fit:contain;display:block;background:#020617;"></canvas>
+                        <input type="range" id="icSplit" min="0" max="100" value="50" style="width:100%;margin-top:6px;">
+                    </div>
+                </div>
+            `;
+            let origImg = null, origSize = 0, outBlob = null, compImg = null;
+            const cv = document.getElementById("icCanvas"), ctx = cv.getContext("2d");
+            function drawSplit() {
+                if (!origImg || !compImg) return;
+                cv.width = origImg.width; cv.height = origImg.height;
+                const splitX = (cv.width * (+document.getElementById("icSplit").value)) / 100;
+                ctx.drawImage(origImg, 0, 0);
+                ctx.save(); ctx.beginPath(); ctx.rect(splitX, 0, cv.width - splitX, cv.height); ctx.clip();
+                ctx.drawImage(compImg, 0, 0); ctx.restore();
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = Math.max(3, cv.width / 250);
+                ctx.beginPath(); ctx.moveTo(splitX, 0); ctx.lineTo(splitX, cv.height); ctx.stroke();
+            }
+            function recompress() {
+                if (!origImg) return;
+                const fmt = document.getElementById("icFmt").value, q = (+document.getElementById("icQual").value) / 100;
+                document.getElementById("icQualVal").textContent = Math.round(q * 100) + "%";
+                const tmp = document.createElement("canvas"); tmp.width = origImg.width; tmp.height = origImg.height;
+                tmp.getContext("2d").drawImage(origImg, 0, 0);
+                tmp.toBlob((blob) => {
+                    if (!blob) return; outBlob = blob;
+                    const save = (((origSize - blob.size) / origSize) * 100).toFixed(1);
+                    document.getElementById("icStats").innerHTML = `📦 الأصلي: <b>${(origSize/1024).toFixed(1)} KB</b> → المضغوط: <b style="color:#38bdf8;">${(blob.size/1024).toFixed(1)} KB</b> | التوفير: <b style="color:#fbbf24;">${save}%</b>`;
+                    document.getElementById("icDlBtn").disabled = false;
+                    compImg = new Image(); compImg.onload = drawSplit; compImg.src = URL.createObjectURL(blob);
+                }, fmt, q);
+            }
+            document.getElementById("icFile").onchange = (e) => {
+                const f = e.target.files?.[0]; if (!f) return; origSize = f.size;
+                origImg = new Image(); origImg.onload = recompress; origImg.src = URL.createObjectURL(f);
+            };
+            document.getElementById("icFmt").onchange = recompress;
+            document.getElementById("icQual").oninput = recompress;
+            document.getElementById("icSplit").oninput = drawSplit;
+            document.getElementById("icDlBtn").onclick = () => {
+                if (!outBlob) return;
+                const a = document.createElement("a"); a.href = URL.createObjectURL(outBlob);
+                a.download = "compressed." + document.getElementById("icFmt").value.split("/")[1]; a.click();
+            };
         }
 
         const HW_ORIGINS_DB = {
@@ -7707,8 +7989,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             </div>
 
             <div class="j-opt-stat-bar">
-                <div><strong>50+</strong>أداة حية</div>
-                <div><strong>24</strong>مختبر تقني</div>
+                <div><strong>60+</strong>أداة حية</div>
+                <div><strong>40+</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
             <div id="jDrawerLiveHw" style="font-family:monospace;font-size:.69rem;color:#38bdf8;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:6px 8px;margin-top:6px;text-align:center;"></div>
@@ -7717,7 +7999,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
 
-            <button type="button" class="j-acc-btn" data-acc="accFlagship" style="border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(124,58,237,0.14));"><span>🛰️ مختبرات الذروة 3D والبث الحي (4)</span><span>▲</span></button>
+            <button type="button" class="j-acc-btn" data-acc="accFlagship" style="border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(124,58,237,0.14));"><span>🛰️ مختبرات الذروة 3D والبث الحي (12)</span><span>▲</span></button>
             <div class="j-acc-panel open" id="accFlagship">
                 <div class="j-opt-grid">
                     <button type="button" class="j-opt-btn" id="jFlagIss3d">🌍 مدار ISS 3D الحي</button>
@@ -7728,7 +8010,10 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="j-opt-btn" id="jFlagWeather">🌤️ الطقس الحي GPS</button>
                     <button type="button" class="j-opt-btn" id="jFlagFinance">📈 العملات والبيتكوين</button>
                     <button type="button" class="j-opt-btn" id="jFlagGlsl">🎨 محرر GLSL 60FPS</button>
-                    <button type="button" class="j-opt-btn" id="jFlagEntropy" style="grid-column:1 / -1;">🔬 فاحص الملفات (SHA-256 + Entropy)</button>
+                    <button type="button" class="j-opt-btn" id="jFlagEntropy">🔬 فاحص الملفات SHA-256</button>
+                    <button type="button" class="j-opt-btn" id="jFlagPubChem">⚗️ جزيئات PubChem 3D</button>
+                    <button type="button" class="j-opt-btn" id="jFlagSpectro">🎙️ الطيف والكلام لنص</button>
+                    <button type="button" class="j-opt-btn" id="jFlagImgComp">🖼️ ضغط الصور والمقارنة</button>
                 </div>
                 <button type="button" class="j-opt-btn" id="jPwaInstallBtn" style="margin-top:6px;border-color:#34d399;color:#34d399;"><span>📲 تثبيت المنصة كتطبيق (PWA)</span><span>⬇️</span></button>
             </div>
@@ -7911,6 +8196,9 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jUltDna").addEventListener("click", () => { closeDrawer(); openDevToolModal("dnaBioLab"); });
         drawer.querySelector("#jUltUsgs").addEventListener("click", () => { closeDrawer(); openDevToolModal("usgsEarthquakeLab"); });
         drawer.querySelector("#jUltDns").addEventListener("click", () => { closeDrawer(); openDevToolModal("dnsLatencyLab"); });
+        drawer.querySelector("#jFlagPubChem").addEventListener("click", () => { closeDrawer(); openDevToolModal("pubchemMolLab"); });
+        drawer.querySelector("#jFlagSpectro").addEventListener("click", () => { closeDrawer(); openDevToolModal("speechSpectrogramLab"); });
+        drawer.querySelector("#jFlagImgComp").addEventListener("click", () => { closeDrawer(); openDevToolModal("imageCompressLab"); });
         let _deferredPwaPrompt = null;
         window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; });
         drawer.querySelector("#jPwaInstallBtn").addEventListener("click", async () => {
@@ -10871,6 +11159,9 @@ window.startSmartVoiceTour = async function () {
     }
 
     const COMMAND_ITEMS = [
+        { title: "⚗️ مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", cat: "العلوم والـ 3D", run: () => openDevToolModal("pubchemMolLab") },
+        { title: "🎙️ مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", cat: "الصوت والذكاء", run: () => openDevToolModal("speechSpectrogramLab") },
+        { title: "🖼️ مختبر ضغط وهندسة الصور WebP/JPEG بالمقارنة المباشرة", cat: "الوسائط", run: () => openDevToolModal("imageCompressLab") },
         { title: "🕵️ مختبر إخفاء البيانات داخل الصور وقراءة EXIF", cat: "الأمن والـ Forensics", run: () => openDevToolModal("stegoExifLab") },
         { title: "🌊 مختبر ديناميكا الموائع Navier-Stokes على GPU", cat: "الجرافيكس والفيزياء", run: () => openDevToolModal("fluidGpuLab") },
         { title: "📑 مختبر فحص بنية ملفات PDF واستخراج النصوص محلياً", cat: "التحقيق الرقمي", run: () => openDevToolModal("pdfForensicsLab") },
