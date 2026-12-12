@@ -11997,4 +11997,426 @@ window.startSmartVoiceTour = async function () {
         }
     })();
 
+    // === v100 FINAL GOLD EDITION: Smart Drawer Organization, AI Lab Copilot, AI Video Summary, Auto-Save & Jury Showcase ===
+    (function initPlatformV100() {
+        const FAV_KEY = "bac2027_fav_labs_v100";
+        const REC_KEY = "bac2027_recent_labs_v100";
+        const STATE_PREFIX = "bac2027_lab_state_";
+
+        function getJsonLS(key, fallback) {
+            try { return JSON.parse(localStorage.getItem(key) || "null") ?? fallback; } catch (_) { return fallback; }
+        }
+        function setJsonLS(key, val) {
+            try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
+        }
+        function escapeHtmlV100(s) {
+            return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+        }
+
+        async function askGeminiV100(promptText) {
+            const customKey = localStorage.getItem(USER_OPENAI_KEY_STORAGE) || "";
+            const apiKey = isGeminiApiKey(customKey) ? customKey : getDefaultCloudKey();
+            if (!apiKey) throw new Error("مفتاح Gemini غير متوفر حالياً.");
+            const res = await fetchWithTimeout(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "X-goog-api-key": apiKey },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: promptText }] }],
+                        generationConfig: { temperature: 0.55, maxOutputTokens: 650 }
+                    })
+                },
+                18000
+            );
+            if (!res.ok) throw new Error("تعذر الاتصال بـ Gemini (" + res.status + ")");
+            const data = await res.json();
+            const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!txt) throw new Error("لم يرجع النموذج نصاً.");
+            return txt;
+        }
+
+        function formatAiTextV100(txt) {
+            return escapeHtmlV100(txt)
+                .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#38bdf8;">$1</strong>')
+                .replace(/\n/g, "<br>");
+        }
+
+        // 1. Smart Side-Drawer Search, Category Filters, Favorites & Recent History
+        function enhanceSideDrawerV100() {
+            const drawer = document.getElementById("jaafariaOptionalSidebar");
+            if (!drawer || drawer.dataset.v100Enhanced === "1") return;
+            drawer.dataset.v100Enhanced = "1";
+
+            const styleV100 = document.createElement("style");
+            styleV100.textContent = `
+                .v100-drawer-tools { position: sticky; top: 0; z-index: 5; background: rgba(15,23,42,0.97); backdrop-filter: blur(10px); padding: 10px 8px; margin: -4px -4px 10px; border-bottom: 1px solid rgba(56,189,248,0.28); border-radius: 12px; display: grid; gap: 8px; }
+                .v100-search-input { width: 100%; box-sizing: border-box; padding: 8px 12px; border-radius: 10px; border: 1.5px solid rgba(56,189,248,0.45); background: #020617; color: #f8fafc; font-size: .82rem; font-family: inherit; outline: none; }
+                .v100-search-input:focus { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.2); }
+                .v100-cat-row { display: flex; flex-wrap: wrap; gap: 5px; }
+                .v100-cat-chip { padding: 4px 8px; border-radius: 999px; border: 1px solid rgba(148,163,184,0.35); background: rgba(30,41,59,0.7); color: #cbd5e1; font-size: .7rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: .15s; }
+                .v100-cat-chip.active { background: linear-gradient(135deg,#0284c7,#2563eb); color: #fff; border-color: #38bdf8; }
+                .v100-quick-strip { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+                .v100-quick-pill { padding: 3px 8px; border-radius: 8px; background: rgba(251,191,36,0.12); border: 1px solid rgba(251,191,36,0.38); color: #fde68a; font-size: .69rem; font-weight: 700; cursor: pointer; font-family: inherit; }
+                .j-opt-btn { position: relative; }
+                .v100-star-pin { position: absolute; left: 6px; top: 50%; transform: translateY(-50%); font-size: .78rem; opacity: .55; cursor: pointer; z-index: 2; padding: 2px 4px; border-radius: 6px; }
+                .v100-star-pin:hover, .v100-star-pin.pinned { opacity: 1; color: #fbbf24; }
+                .v100-empty-msg { display: none; text-align: center; padding: 14px; font-size: .8rem; color: #94a3b8; border: 1px dashed rgba(148,163,184,0.3); border-radius: 10px; margin: 6px 0; }
+                .v100-copilot-box { margin-top: 12px; padding: 12px; border-radius: 14px; background: linear-gradient(135deg, rgba(15,23,42,0.92), rgba(30,41,59,0.9)); border: 1.5px solid #a855f7; display: grid; gap: 8px; }
+                .v100-ai-reply { font-size: .81rem; line-height: 1.65; color: #e2e8f0; background: rgba(2,6,23,0.72); padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(168,85,247,0.32); display: none; }
+                #proShowcaseOverlay { position: fixed; inset: 0; z-index: 99999; background: radial-gradient(circle at top right, #0f172a, #020617 75%); color: #f8fafc; display: none; flex-direction: column; padding: 20px; overflow-y: auto; }
+                #proShowcaseOverlay.open { display: flex; }
+            `;
+            document.head.appendChild(styleV100);
+
+            const toolsBox = document.createElement("div");
+            toolsBox.className = "v100-drawer-tools";
+            toolsBox.innerHTML = `
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="search" id="v100DrawerSearch" class="v100-search-input" placeholder="🔍 ابحث في المعامل والأدوات (83+)..." autocomplete="off">
+                    <button type="button" id="v100LaunchShowcaseBtn" title="وضع العرض التقديمي للّجنة" style="padding:7px 10px;border-radius:10px;border:1px solid #fbbf24;background:rgba(251,191,36,0.14);color:#fde68a;font-size:.76rem;font-weight:800;cursor:pointer;white-space:nowrap;font-family:inherit;">🏛️ العرض</button>
+                </div>
+                <div class="v100-cat-row" id="v100CatRow">
+                    <button type="button" class="v100-cat-chip active" data-cat="all">الكل</button>
+                    <button type="button" class="v100-cat-chip" data-cat="fav">⭐ المفضلة</button>
+                    <button type="button" class="v100-cat-chip" data-cat="ai">🤖 ذكاء وكموم</button>
+                    <button type="button" class="v100-cat-chip" data-cat="vision">🛰️ رؤية وفضاء</button>
+                    <button type="button" class="v100-cat-chip" data-cat="code">💻 برمجة وأمن</button>
+                </div>
+                <div class="v100-quick-strip" id="v100QuickStrip"></div>
+            `;
+
+            const firstAcc = drawer.querySelector(".j-acc-btn") || drawer.firstElementChild;
+            drawer.insertBefore(toolsBox, firstAcc);
+
+            const emptyMsg = document.createElement("div");
+            emptyMsg.className = "v100-empty-msg";
+            emptyMsg.textContent = "لا توجد أداة مطابقة لبحثك — جرّب كلمة أخرى أو اضغط «الكل».";
+            toolsBox.insertAdjacentElement("afterend", emptyMsg);
+
+            function classifyBtn(btn) {
+                const txt = (btn.textContent || "") + " " + (btn.id || "");
+                if (/ذكاء|كموم|gemini|quantum|cnn|شبك|neural|ai|copilot|prompt|majorana/i.test(txt)) return "ai";
+                if (/ناسا|فضاء|jwst|gibs|وجه|يد|mediapipe|ocr|raytrace|موائع|صوت|طيف|صورة|جزيئات|زلزال|dna/i.test(txt)) return "vision";
+                return "code";
+            }
+
+            const allToolBtns = Array.from(drawer.querySelectorAll(".j-opt-btn"));
+            allToolBtns.forEach(btn => {
+                if (!btn.id || btn.id === "jPwaInstallBtn") return;
+                btn.dataset.v100Cat = classifyBtn(btn);
+                const star = document.createElement("span");
+                star.className = "v100-star-pin";
+                star.title = "تثبيت في المفضلة";
+                star.textContent = "☆";
+                star.addEventListener("click", (ev) => {
+                    ev.stopPropagation();
+                    const favs = getJsonLS(FAV_KEY, []);
+                    const idx = favs.indexOf(btn.id);
+                    if (idx === -1) favs.unshift(btn.id);
+                    else favs.splice(idx, 1);
+                    setJsonLS(FAV_KEY, favs.slice(0, 16));
+                    refreshStarsAndQuick();
+                    applyDrawerFilter();
+                });
+                btn.appendChild(star);
+
+                btn.addEventListener("click", () => {
+                    const rec = getJsonLS(REC_KEY, []).filter(x => x !== btn.id);
+                    rec.unshift(btn.id);
+                    setJsonLS(REC_KEY, rec.slice(0, 4));
+                    refreshStarsAndQuick();
+                });
+            });
+
+            function refreshStarsAndQuick() {
+                const favs = getJsonLS(FAV_KEY, []);
+                const rec = getJsonLS(REC_KEY, []);
+                allToolBtns.forEach(btn => {
+                    const st = btn.querySelector(".v100-star-pin");
+                    if (!st) return;
+                    const isFav = favs.includes(btn.id);
+                    st.textContent = isFav ? "★" : "☆";
+                    st.classList.toggle("pinned", isFav);
+                });
+                const strip = document.getElementById("v100QuickStrip");
+                if (!strip) return;
+                const combined = [...new Set([...favs.slice(0, 3), ...rec.slice(0, 3)])].slice(0, 4);
+                if (!combined.length) {
+                    strip.innerHTML = `<span style="font-size:.69rem;color:#94a3b8;">💡 اضغط ☆ على أي معمل لتثبيته هنا</span>`;
+                    return;
+                }
+                strip.innerHTML = `<span style="font-size:.69rem;color:#94a3b8;">سريع:</span>`;
+                combined.forEach(id => {
+                    const target = document.getElementById(id);
+                    if (!target) return;
+                    const label = target.textContent.replace(/[★☆]/g, "").trim().slice(0, 20);
+                    const p = document.createElement("button");
+                    p.type = "button";
+                    p.className = "v100-quick-pill";
+                    p.textContent = (favs.includes(id) ? "★ " : "🕒 ") + label;
+                    p.onclick = () => target.click();
+                    strip.appendChild(p);
+                });
+            }
+
+            let activeCat = "all";
+            function applyDrawerFilter() {
+                const q = (document.getElementById("v100DrawerSearch")?.value || "").trim().toLowerCase();
+                const favs = getJsonLS(FAV_KEY, []);
+                let visibleCount = 0;
+
+                drawer.querySelectorAll(".j-acc-panel").forEach(panel => {
+                    let panelHasMatch = false;
+                    panel.querySelectorAll(".j-opt-btn").forEach(btn => {
+                        const txt = (btn.textContent || "").toLowerCase();
+                        const matchQ = !q || txt.includes(q);
+                        const matchCat = activeCat === "all"
+                            || (activeCat === "fav" && favs.includes(btn.id))
+                            || btn.dataset.v100Cat === activeCat;
+                        const show = matchQ && matchCat;
+                        btn.style.display = show ? "" : "none";
+                        if (show) { panelHasMatch = true; visibleCount++; }
+                    });
+                    const accBtn = drawer.querySelector(`.j-acc-btn[data-acc="${panel.id}"]`);
+                    if (q || activeCat !== "all") {
+                        panel.style.display = panelHasMatch ? "" : "none";
+                        if (panelHasMatch) panel.classList.add("open");
+                        if (accBtn) accBtn.style.display = panelHasMatch ? "" : "none";
+                    } else {
+                        panel.style.display = "";
+                        if (accBtn) accBtn.style.display = "";
+                    }
+                });
+                emptyMsg.style.display = visibleCount === 0 ? "block" : "none";
+            }
+
+            document.getElementById("v100DrawerSearch")?.addEventListener("input", applyDrawerFilter);
+            document.getElementById("v100CatRow")?.addEventListener("click", (ev) => {
+                const chip = ev.target.closest(".v100-cat-chip");
+                if (!chip) return;
+                document.querySelectorAll(".v100-cat-chip").forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+                activeCat = chip.dataset.cat || "all";
+                applyDrawerFilter();
+            });
+            document.getElementById("v100LaunchShowcaseBtn")?.addEventListener("click", () => {
+                if (typeof window.openProShowcaseV100 === "function") window.openProShowcaseV100();
+            });
+            refreshStarsAndQuick();
+        }
+
+        // 2. AI Video Summary Button on Every Video Card (.pro-section-vid-box & #devToolBody video cards)
+        function attachVideoSummaryBtnV100(cardEl, titleText) {
+            if (!cardEl || cardEl.querySelector(".v100-vid-sum-btn")) return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "btn btn-outline v100-vid-sum-btn";
+            btn.style.cssText = "font-size:.76rem;padding:6px 10px;border-color:#a855f7;color:#e9d5ff;justify-self:start;";
+            btn.textContent = "✨ لخّص موضوع هذا الفيديو بالعربية (Gemini)";
+            const box = document.createElement("div");
+            box.className = "v100-ai-reply";
+            btn.onclick = async () => {
+                btn.disabled = true;
+                btn.textContent = "⏳ جارٍ تلخيص الموضوع بالذكاء الاصطناعي...";
+                box.style.display = "block";
+                box.innerHTML = "🔄 يتم الآن إعداد ملخص علمي منظم باللغة العربية...";
+                try {
+                    const reply = await askGeminiV100(
+                        `أنت مساعد تعليمي ذكي لطلاب البكالوريا المصرية 2027. لخّص موضوع الفيديو التالي باللغة العربية في 4 نقاط واضحة ومباشرة مع ذكر 3 مصطلحات علمية مترجمة:\nالعنوان: ${titleText}`
+                    );
+                    box.innerHTML = formatAiTextV100(reply);
+                } catch (err) {
+                    box.innerHTML = `<span style="color:#fca5a5;">⚠️ ${escapeHtmlV100(err.message)}</span>`;
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = "✨ إعادة تلخيص الفيديو بالعربية";
+                }
+            };
+            cardEl.appendChild(btn);
+            cardEl.appendChild(box);
+        }
+
+        // 3. Auto-Save Inputs + AI Lab Copilot inside #devToolBody
+        let currentLabSignature = "";
+        function enhanceDevModalV100() {
+            const body = document.getElementById("devToolBody");
+            const titleEl = document.getElementById("devToolTitle");
+            if (!body || !titleEl) return;
+
+            const labTitle = (titleEl.textContent || "معمل").trim();
+            const sig = labTitle + "::" + body.children.length;
+            if (body.querySelector(".v100-copilot-box") && currentLabSignature === sig) return;
+            currentLabSignature = sig;
+
+            // Attach AI summary to lab video card if present
+            const vidSlot = body.querySelector(".lab-vid-slot");
+            if (vidSlot && vidSlot.parentElement) {
+                const vidTitle = vidSlot.querySelector("img")?.alt || labTitle;
+                attachVideoSummaryBtnV100(vidSlot.parentElement, vidTitle);
+            }
+
+            // Auto-save & restore textareas / text inputs inside #devToolBody
+            const stateKey = STATE_PREFIX + encodeURIComponent(labTitle).slice(0, 60);
+            const inputs = Array.from(body.querySelectorAll("textarea, input[type='text'], input[type='search'], select"));
+            if (inputs.length) {
+                const saved = getJsonLS(stateKey, {});
+                inputs.forEach((inp, i) => {
+                    const k = inp.id || ("f" + i);
+                    if (saved[k] !== undefined && inp.value !== saved[k] && !inp.dataset.v100NoRestore) {
+                        inp.value = saved[k];
+                    }
+                    inp.addEventListener("input", () => {
+                        const cur = getJsonLS(stateKey, {});
+                        cur[k] = inp.value;
+                        setJsonLS(stateKey, cur);
+                    });
+                });
+            }
+
+            // Inject AI Lab Copilot right before video card (or at bottom)
+            if (!body.querySelector(".v100-copilot-box")) {
+                const copilot = document.createElement("div");
+                copilot.className = "v100-copilot-box";
+                copilot.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                        <span style="font-size:.82rem;font-weight:800;color:#c084fc;">🤖 مساعد Gemini التفاعلي لهذا المعمل</span>
+                        <button type="button" class="btn btn-primary v100-cop-explain" style="font-size:.74rem;padding:5px 10px;">✨ اشرح المعمل والنتيجة</button>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <input type="text" class="v100-cop-q" data-v100-no-restore="1" placeholder="اسأل أي سؤال حول هذا المعمل أو الكود..." style="flex:1;min-width:190px;padding:7px 10px;border-radius:9px;border:1px solid rgba(168,85,247,0.4);background:#020617;color:#f8fafc;font-size:.78rem;font-family:inherit;">
+                        <button type="button" class="btn btn-outline v100-cop-ask" style="font-size:.76rem;padding:6px 12px;border-color:#a855f7;color:#e9d5ff;">إرسال</button>
+                    </div>
+                    <div class="v100-ai-reply v100-cop-out"></div>
+                `;
+                const vidCard = vidSlot ? vidSlot.parentElement : null;
+                if (vidCard) body.insertBefore(copilot, vidCard);
+                else body.appendChild(copilot);
+
+                const outBox = copilot.querySelector(".v100-cop-out");
+                const qInput = copilot.querySelector(".v100-cop-q");
+
+                async function runCopilot(customQ) {
+                    outBox.style.display = "block";
+                    outBox.innerHTML = "⏳ جارٍ تحليل المعمل مع Gemini...";
+                    const sampleSnippet = (body.innerText || "").replace(/\s+/g, " ").slice(0, 700);
+                    const prompt = customQ
+                        ? `أنت مساعد ذكي في منصة أبحاث البكالوريا 2027. المعمل الحالي: "${labTitle}".\nمقتطف من شاشة المعمل: ${sampleSnippet}\nسؤال الطالب: ${customQ}\nأجب بالعربية بوضوح وإيجاز.`
+                        : `أنت مساعد ذكي في منصة أبحاث البكالوريا 2027. المعمل الحالي: "${labTitle}".\nمقتطف من المعمل: ${sampleSnippet}\nاشرح فكرة هذا المعمل العلمية في 3 نقاط واضحة بالعربية، وقدّم نصيحة عملية لتجربته الآن.`;
+                    try {
+                        const ans = await askGeminiV100(prompt);
+                        outBox.innerHTML = formatAiTextV100(ans);
+                    } catch (err) {
+                        outBox.innerHTML = `<span style="color:#fca5a5;">⚠️ ${escapeHtmlV100(err.message)}</span>`;
+                    }
+                }
+                copilot.querySelector(".v100-cop-explain").onclick = () => runCopilot("");
+                copilot.querySelector(".v100-cop-ask").onclick = () => { if (qInput.value.trim()) runCopilot(qInput.value.trim()); };
+                qInput.addEventListener("keydown", (e) => { if (e.key === "Enter" && qInput.value.trim()) runCopilot(qInput.value.trim()); });
+            }
+        }
+
+        // 4. Jury Showcase / Presentation Mode Overlay
+        const SHOWCASE_SLIDES = [
+            { tag: "١ / ٧ • الغلاف", title: "بوابة أبحاث البكالوريا 2027", desc: "منصة علمية وتطبيقية متكاملة من تطوير طلاب مدرسة الجعفرية الثانوية المشتركة — تجمع بين البحث الأكاديمي وأكثر من 83 معملاً هندسياً حياً.", actionLabel: "استعراض البحث الرئيسي", action: () => document.getElementById("home")?.scrollIntoView({ behavior: "smooth" }) },
+            { tag: "٢ / ٧ • المحاور الخمسة", title: "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي", desc: "رحلة علمية منظمة تبدأ من البرمجة التقليدية، مروراً بالتعلم الآلي والتعلم العميق، وصولاً إلى الذكاء التوليدي والمقارنة المعيارية.", actionLabel: "فتح المحور الأول", action: () => typeof window.openResearchModal === "function" && window.openResearchModal(0) },
+            { tag: "٣ / ٧ • Google Gemini", title: "استوديو الذكاء الاصطناعي والبحث الحي", desc: "تكامل مباشر مع نماذج Google Gemini 2.5 Pro و Flash مع دعم التأسيس عبر بحث Google (Search Grounding) ومساعد ذكي داخل كل معمل.", actionLabel: "فتح استوديو Google AI", action: () => document.getElementById("jFlagGoogleAi")?.click() },
+            { tag: "٤ / ٧ • الحوسبة الكمومية", title: "Microsoft Majorana 1 & Google Willow", desc: "محاكاة للبوابات الكمومية (Hadamard, CNOT) مع فيديوهات رسمية مترجمة لأحدث شرائح الحوسبة الكمومية في العالم.", actionLabel: "فتح معمل الكموم", action: () => document.getElementById("jFlagQuantum")?.click() },
+            { tag: "٥ / ٧ • الرؤية والفضاء", title: "MediaPipe 468 & NASA GIBS / JWST", desc: "تتبع حقيقي للوجه واليد بالكاميرا على المتصفح، وخرائط أقمار ناسا الصناعية الحية، وأرشيف تلسكوب جيمس ويب الفضائي، وقراءة النصوص OCR.", actionLabel: "فتح خرائط ناسا الحية", action: () => document.getElementById("jFlagGibs")?.click() },
+            { tag: "٦ / ٧ • الأمن والهندسة", title: "WebCrypto & Raytracing GPU & 10 محررات", desc: "تشفير PBKDF2/HMAC وSHA-256، وتتبع الأشعة ثلاثي الأبعاد عبر WebGL بـ 60 إطاراً، و10 بيئات برمجة حية (Python, C++, Rust, TS, ASM).", actionLabel: "فتح معمل تتبع الأشعة", action: () => document.getElementById("jFlagRaytrace")?.click() },
+            { tag: "٧ / ٧ • الجاهزية التقنية", title: "تطبيق ويب تقدمي (PWA) + ترجمة عربية تلقائية", desc: "يعمل أوفلاين عبر Service Worker v100، مع بحث فوري في القائمة الجانبية، مفضلة محفوظة، وترجمة عربية تلقائية لجميع الفيديوهات التعليمية.", actionLabel: "العودة للمنصة", action: () => {} }
+        ];
+        let showcaseIdx = 0;
+
+        window.openProShowcaseV100 = function (startIdx = 0) {
+            let ov = document.getElementById("proShowcaseOverlay");
+            if (!ov) {
+                ov = document.createElement("div");
+                ov.id = "proShowcaseOverlay";
+                ov.innerHTML = `
+                    <div style="max-width:920px;width:100%;margin:auto;display:grid;gap:18px;">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span id="v100ScTag" style="padding:5px 12px;border-radius:999px;background:rgba(56,189,248,0.16);border:1px solid #38bdf8;color:#38bdf8;font-size:.82rem;font-weight:800;"></span>
+                            <button type="button" id="v100ScClose" class="btn btn-outline" style="border-color:#ef4444;color:#fca5a5;">✕ إنهاء العرض (Esc)</button>
+                        </div>
+                        <div style="padding:28px;border-radius:20px;background:rgba(15,23,42,0.88);border:1.5px solid rgba(56,189,248,0.35);box-shadow:0 20px 50px rgba(0,0,0,0.55);display:grid;gap:14px;">
+                            <h2 id="v100ScTitle" style="margin:0;font-size:clamp(1.4rem,3vw,2.1rem);color:#fff;"></h2>
+                            <p id="v100ScDesc" style="margin:0;font-size:1.05rem;line-height:1.8;color:#cbd5e1;"></p>
+                            <div><button type="button" id="v100ScAction" class="btn btn-primary" style="font-size:.9rem;">🚀 تجربة هذا القسم</button></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+                            <button type="button" id="v100ScPrev" class="btn btn-outline">→ السابق</button>
+                            <div id="v100ScDots" style="display:flex;gap:6px;"></div>
+                            <button type="button" id="v100ScNext" class="btn btn-primary">التالي ←</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(ov);
+                ov.querySelector("#v100ScClose").onclick = () => ov.classList.remove("open");
+                ov.querySelector("#v100ScPrev").onclick = () => { showcaseIdx = (showcaseIdx - 1 + SHOWCASE_SLIDES.length) % SHOWCASE_SLIDES.length; renderSlide(); };
+                ov.querySelector("#v100ScNext").onclick = () => { showcaseIdx = (showcaseIdx + 1) % SHOWCASE_SLIDES.length; renderSlide(); };
+                document.addEventListener("keydown", (e) => {
+                    if (!ov.classList.contains("open")) return;
+                    if (e.key === "Escape") ov.classList.remove("open");
+                    else if (e.key === "ArrowLeft") { showcaseIdx = (showcaseIdx + 1) % SHOWCASE_SLIDES.length; renderSlide(); }
+                    else if (e.key === "ArrowRight") { showcaseIdx = (showcaseIdx - 1 + SHOWCASE_SLIDES.length) % SHOWCASE_SLIDES.length; renderSlide(); }
+                });
+            }
+            function renderSlide() {
+                const s = SHOWCASE_SLIDES[showcaseIdx];
+                document.getElementById("v100ScTag").textContent = s.tag;
+                document.getElementById("v100ScTitle").textContent = s.title;
+                document.getElementById("v100ScDesc").textContent = s.desc;
+                const actBtn = document.getElementById("v100ScAction");
+                actBtn.textContent = "🚀 " + s.actionLabel;
+                actBtn.onclick = () => { ov.classList.remove("open"); s.action(); };
+                const dots = document.getElementById("v100ScDots");
+                dots.innerHTML = SHOWCASE_SLIDES.map((_, i) => `<span style="width:10px;height:10px;border-radius:50%;cursor:pointer;background:${i === showcaseIdx ? '#38bdf8' : 'rgba(148,163,184,0.35)'};" data-i="${i}"></span>`).join("");
+                dots.querySelectorAll("span").forEach(sp => sp.onclick = () => { showcaseIdx = Number(sp.dataset.i); renderSlide(); });
+            }
+            showcaseIdx = startIdx;
+            renderSlide();
+            ov.classList.add("open");
+        };
+
+        // Add Showcase button to main header nav if present
+        function mountHeaderShowcaseBtn() {
+            const nav = document.getElementById("navLinks");
+            if (!nav || document.getElementById("navShowcaseBtnV100")) return;
+            const li = document.createElement("li");
+            li.innerHTML = `<button type="button" id="navShowcaseBtnV100" class="btn btn-outline" style="padding:6px 12px;font-size:.82rem;border-color:#fbbf24;color:#fde68a;">🏛️ العرض التقديمي</button>`;
+            li.querySelector("button").onclick = () => window.openProShowcaseV100(0);
+            nav.appendChild(li);
+        }
+
+        function bootV100() {
+            enhanceSideDrawerV100();
+            mountHeaderShowcaseBtn();
+            document.querySelectorAll(".pro-section-vid-box").forEach(box => {
+                const t = box.querySelector("img")?.alt || box.textContent.slice(0, 80);
+                attachVideoSummaryBtnV100(box, t);
+            });
+            const devBody = document.getElementById("devToolBody");
+            if (devBody && !devBody.dataset.v100Obs) {
+                devBody.dataset.v100Obs = "1";
+                new MutationObserver(() => enhanceDevModalV100()).observe(devBody, { childList: true });
+            } else {
+                const bodyObs = new MutationObserver(() => {
+                    const db = document.getElementById("devToolBody");
+                    if (db && !db.dataset.v100Obs) {
+                        db.dataset.v100Obs = "1";
+                        enhanceDevModalV100();
+                        new MutationObserver(() => enhanceDevModalV100()).observe(db, { childList: true });
+                    }
+                    enhanceSideDrawerV100();
+                });
+                bodyObs.observe(document.body, { childList: true, subtree: true });
+            }
+        }
+
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootV100);
+        else bootV100();
+        window.addEventListener("load", () => setTimeout(bootV100, 400));
+    })();
+
 })();
