@@ -5203,7 +5203,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;align-items:center;">
                     <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
-                        <iframe id="qOfficialVidFrame" src="https://www.youtube-nocookie.com/embed/wSHmygPQukQ?rel=0" title="Microsoft Majorana 1 Official Quantum Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                        <iframe id="qOfficialVidFrame" src="https://www.youtube-nocookie.com/embed/wSHmygPQukQ?hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="Microsoft Majorana 1 Official Quantum Video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
                     </div>
                     <div style="display:grid;gap:8px;">
                         <img src="https://news.microsoft.com/source/wp-content/uploads/2025/02/Majorana-1-001-Hero.jpg" alt="Microsoft Majorana 1 Quantum Chip" style="width:100%;max-height:175px;object-fit:contain;border-radius:10px;background:#0f172a;border:1px solid #334155;">
@@ -5222,7 +5222,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                 btn.onclick = () => {
                     qBox.querySelectorAll(".qVidBtn").forEach(b => { b.className = "btn btn-outline qVidBtn"; });
                     btn.className = "btn btn-primary qVidBtn";
-                    document.getElementById("qOfficialVidFrame").src = `https://www.youtube-nocookie.com/embed/${btn.dataset.vid}?rel=0`;
+                    document.getElementById("qOfficialVidFrame").src = `https://www.youtube-nocookie.com/embed/${btn.dataset.vid}?hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0`;
                 };
             });
         } else if (toolType === "roboticsIkLab") {
@@ -7788,10 +7788,10 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     </div>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;">
                         <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
-                            <iframe src="https://www.youtube-nocookie.com/embed/KUyRq7szZsM?rel=0" title="Introducing Gemini Omni - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                            <iframe src="https://www.youtube-nocookie.com/embed/KUyRq7szZsM?hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="Introducing Gemini Omni - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
                         </div>
                         <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;border:1px solid #334155;">
-                            <iframe src="https://www.youtube-nocookie.com/embed/_fuimO6ErKI?rel=0" title="Welcome to the Gemini era - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
+                            <iframe src="https://www.youtube-nocookie.com/embed/_fuimO6ErKI?hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="Welcome to the Gemini era - Google" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>
                         </div>
                     </div>
                 </div>
@@ -8413,7 +8413,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             vCard.querySelector(".lab-vid-slot").onclick = function () {
                 this.style.paddingBottom = "56.25%";
                 this.style.height = "0";
-                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${vidTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="${vidTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
             };
             body.appendChild(vCard);
         }
@@ -11430,7 +11430,7 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                 mvCard.querySelector(".mega-vid-slot").onclick = function () {
                     this.style.paddingBottom = "56.25%";
                     this.style.height = "0";
-                    this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mvId}?autoplay=1&rel=0" title="${mvTtl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                    this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mvId}?autoplay=1&hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="${mvTtl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
                 };
                 megaStageEl.appendChild(mvCard);
             }
@@ -11963,7 +11963,7 @@ window.startSmartVoiceTour = async function () {
             wrap.querySelector(".sec-vid-slot").onclick = function () {
                 this.style.paddingBottom = "56.25%";
                 this.style.height = "0";
-                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
             };
             return wrap;
         }
