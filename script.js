@@ -2907,6 +2907,7 @@ function selectReviewKeyword(kwKey, btn) {
 // ============== 13. القائمة الجانبية الإضافية السريعة + أدوات المبرمجين (برمجتهالك) ==============
 (function () {
     function openDevToolModal(toolType) {
+        if (window.__proDevModalCleanup) { try { window.__proDevModalCleanup(); } catch (_) {} window.__proDevModalCleanup = null; }
         let modal = document.getElementById("proDevToolModal");
         if (!modal) {
             modal = document.createElement("div");
@@ -7819,6 +7820,368 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     else out.textContent = "❌ " + (data?.error?.message || "لم يصل رد من Gemini.");
                 } catch (e) { out.textContent = "❌ خطأ في الاتصال: " + e.message; }
             };
+        } else if (toolType === "nasaGibsEarthLab") {
+            tag.textContent = "🛰️ أقمار ناسا الصناعية الحية • NASA GIBS + OpenStreetMap + GPS";
+            title.textContent = "خريطة الأرض الحية بطبقات أقمار ناسا (الضوء الحقيقي + أضواء الليل + الخرائط)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <select id="gibsLayerSel" style="padding:8px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <option value="osm">🗺️ خريطة العالم التفصيلية (OpenStreetMap)</option>
+                            <option value="modis">🛰️ قمر ناسا Terra (صورة فضائية حقيقية)</option>
+                            <option value="night">🌃 أضواء المدن ليلاً (NASA VIIRS Night)</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="gibsEgyptBtn">🇪🇬 مصر والدلتا</button>
+                        <button type="button" class="btn btn-outline" id="gibsGpsBtn">📍 موقعي الحالي (GPS)</button>
+                    </div>
+                    <div id="gibsMapBox" style="width:100%;height:370px;border-radius:14px;border:1px solid #334155;background:#020617;overflow:hidden;"></div>
+                    <div id="gibsInfo" style="font-family:monospace;font-size:.76rem;color:#38bdf8;">جاري تحميل محرك الخرائط الفضائية الحية...</div>
+                </div>
+            `;
+            let map = null, activeLayer = null;
+            async function initMap() {
+                if (!document.querySelector('link[data-leaflet]')) {
+                    const lk = document.createElement("link"); lk.rel = "stylesheet"; lk.dataset.leaflet = "1";
+                    lk.href = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(lk);
+                }
+                if (!window.L) {
+                    await new Promise((res, rej) => {
+                        const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js";
+                        sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+                    });
+                }
+                const box = document.getElementById("gibsMapBox"); if (!box) return;
+                map = window.L.map(box).setView([30.58, 31.50], 7);
+                const d = new Date(Date.now() - 86400000 * 2).toISOString().slice(0, 10);
+                const layers = {
+                    osm: () => window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, attribution: "© OpenStreetMap" }),
+                    modis: () => window.L.tileLayer(`https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/MODIS_Terra_CorrectedReflectance_TrueColor/default/${d}/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpg`, { maxZoom: 9, attribution: "NASA GIBS" }),
+                    night: () => window.L.tileLayer("https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png", { maxZoom: 8, attribution: "NASA Black Marble" })
+                };
+                function setLayer(k) {
+                    if (activeLayer) map.removeLayer(activeLayer);
+                    activeLayer = layers[k]().addTo(map);
+                    if (k !== "osm" && map.getZoom() > 8) map.setZoom(7);
+                    document.getElementById("gibsInfo").textContent = `🛰️ الطبقة النشطة: ${k.toUpperCase()} | الإحداثيات: ${map.getCenter().lat.toFixed(3)}, ${map.getCenter().lng.toFixed(3)} | التكبير: ${map.getZoom()}x`;
+                }
+                setLayer("osm");
+                map.on("moveend", () => {
+                    const el = document.getElementById("gibsInfo");
+                    if (el) el.textContent = `🛰️ المركز: ${map.getCenter().lat.toFixed(4)}, ${map.getCenter().lng.toFixed(4)} | التكبير: ${map.getZoom()}x`;
+                });
+                document.getElementById("gibsLayerSel").onchange = (e) => setLayer(e.target.value);
+                document.getElementById("gibsEgyptBtn").onclick = () => map.setView([30.58, 31.50], 7);
+                document.getElementById("gibsGpsBtn").onclick = () => {
+                    navigator.geolocation?.getCurrentPosition((p) => {
+                        map.setView([p.coords.latitude, p.coords.longitude], 13);
+                        window.L.marker([p.coords.latitude, p.coords.longitude]).addTo(map).bindPopup("موقعك الحالي").openPopup();
+                    }, () => alert("يرجى السماح بصلاحية الموقع GPS."));
+                };
+            }
+            window.__proDevModalCleanup = () => { if (map) { try { map.remove(); } catch (_) {} } };
+            initMap().catch(() => { const el = document.getElementById("gibsInfo"); if (el) el.textContent = "❌ تعذر تحميل Leaflet/NASA GIBS (تحقق من الاتصال بالإنترنت)."; });
+        } else if (toolType === "mediaPipeVisionLab") {
+            tag.textContent = "🖐️ تتبع اليد بالذكاء الاصطناعي • Google MediaPipe 21-Landmark 3D";
+            title.textContent = "كشف مفاصل اليد الـ 21 لحظياً عبر الكاميرا باستخدام Google MediaPipe";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn btn-primary" id="mpStartBtn">📷 تشغيل الكاميرا وتتبع اليد 21-Point</button>
+                        <span id="mpStatus" style="font-family:monospace;font-size:.78rem;color:#38bdf8;">جاهز لتحميل نموذج Google MediaPipe HandLandmarker...</span>
+                    </div>
+                    <div style="position:relative;max-width:680px;margin:0 auto;width:100%;">
+                        <video id="mpVideo" autoplay playsinline muted style="width:100%;max-height:340px;border-radius:12px;background:#020617;object-fit:contain;display:block;"></video>
+                        <canvas id="mpCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;border-radius:12px;"></canvas>
+                    </div>
+                </div>
+            `;
+            let stream = null, alive = true, handLandmarker = null;
+            const CONNECTIONS = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+            document.getElementById("mpStartBtn").onclick = async () => {
+                const st = document.getElementById("mpStatus");
+                try {
+                    st.textContent = "⏳ جاري تحميل Google MediaPipe Vision WASM + نموذج اليد...";
+                    const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+                    const vision = await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+                    handLandmarker = await mod.HandLandmarker.createFromOptions(vision, {
+                        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate: "GPU" },
+                        runningMode: "VIDEO", numHands: 2
+                    });
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 } } });
+                    const vid = document.getElementById("mpVideo"), cv = document.getElementById("mpCanvas"), ctx = cv.getContext("2d");
+                    vid.srcObject = stream;
+                    await vid.play();
+                    let lastT = -1;
+                    function loop() {
+                        if (!alive || !document.getElementById("mpVideo")) return;
+                        if (vid.videoWidth && vid.currentTime !== lastT) {
+                            lastT = vid.currentTime;
+                            cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+                            const res = handLandmarker.detectForVideo(vid, performance.now());
+                            ctx.clearRect(0, 0, cv.width, cv.height);
+                            (res.landmarks || []).forEach(lm => {
+                                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3;
+                                CONNECTIONS.forEach(([a, b]) => {
+                                    ctx.beginPath(); ctx.moveTo(lm[a].x * cv.width, lm[a].y * cv.height); ctx.lineTo(lm[b].x * cv.width, lm[b].y * cv.height); ctx.stroke();
+                                });
+                                lm.forEach((p, idx) => {
+                                    ctx.beginPath(); ctx.arc(p.x * cv.width, p.y * cv.height, idx % 4 === 0 ? 5 : 3.5, 0, Math.PI * 2);
+                                    ctx.fillStyle = idx % 4 === 0 ? "#fbbf24" : "#34d399"; ctx.fill();
+                                });
+                            });
+                            st.textContent = `✅ الأيدي المكتشفة: ${(res.landmarks || []).length} | 21 مفصل 3D لكل يد`;
+                        }
+                        requestAnimationFrame(loop);
+                    }
+                    loop();
+                } catch (e) { st.textContent = "❌ تعذر التشغيل: " + e.message; }
+            };
+            window.__proDevModalCleanup = () => { alive = false; if (stream) stream.getTracks().forEach(t => t.stop()); if (handLandmarker) try { handLandmarker.close(); } catch (_) {} };
+        } else if (toolType === "nasaJwstArchiveLab") {
+            tag.textContent = "🔭 أرشيف ناسا للصور والفيديو HD • NASA Images & Video Live API";
+            title.textContent = "البحث المباشر في أرشيف وكالة ناسا الرسمي (جيمس ويب، هابل، المريخ، الثقوب السوداء)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <input type="text" id="nasaQ" value="James Webb Nebula" style="flex:1;min-width:190px;padding:9px;border-radius:10px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                        <button type="button" class="btn btn-primary" id="nasaGoBtn">🔭 بحث في ناسا</button>
+                    </div>
+                    <div id="nasaGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-height:390px;overflow:auto;"></div>
+                </div>
+            `;
+            async function searchNasa(q) {
+                const grid = document.getElementById("nasaGrid");
+                grid.innerHTML = "<div style='color:#38bdf8;'>⏳ جاري الاتصال بخوادم وكالة ناسا...</div>";
+                const res = await fetch(`https://images-api.nasa.gov/search?q=${encodeURIComponent(q)}&media_type=image`).then(r => r.json()).catch(() => null);
+                const items = res?.collection?.items?.slice(0, 8) || [];
+                if (!items.length) return (grid.innerHTML = "لم يتم العثور على نتائج من أرشيف ناسا.");
+                grid.innerHTML = items.map(it => {
+                    const d = it.data?.[0] || {}, img = it.links?.[0]?.href || "";
+                    return `<div style="background:#020617;border:1px solid #334155;border-radius:12px;overflow:hidden;display:grid;">
+                        <img src="${img}" loading="lazy" alt="${(d.title||"").replace(/"/g,"")}" style="width:100%;height:150px;object-fit:contain;background:#000;">
+                        <div style="padding:8px;font-size:.74rem;color:#e2e8f0;"><b style="color:#38bdf8;">${(d.title||"").slice(0,65)}</b><div style="color:#94a3b8;margin-top:3px;">📅 ${(d.date_created||"").slice(0,10)}</div></div>
+                    </div>`;
+                }).join("");
+            }
+            document.getElementById("nasaGoBtn").onclick = () => searchNasa(document.getElementById("nasaQ").value.trim() || "James Webb");
+            searchNasa("James Webb Nebula");
+        } else if (toolType === "audioDspFilterLab") {
+            tag.textContent = "🎛️ هندسة الإشارات الصوتية DSP • BiquadFilter + Frequency Response";
+            title.textContent = "تطبيق مرشحات الصوت الرقمية ورسم منحنى الاستجابة الترددية (dB)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                        <select id="dspType" style="padding:7px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <option value="lowpass">Low-Pass (تمرير الترددات المنخفضة)</option>
+                            <option value="highpass">High-Pass (تمرير الترددات العالية)</option>
+                            <option value="bandpass">Band-Pass (تمرير نطاق محدد)</option>
+                            <option value="peaking">Peaking EQ (تعزيز/تخفيض)</option>
+                            <option value="notch">Notch (حذف تردد)</option>
+                        </select>
+                        <label style="font-size:.76rem;">التردد: <input type="range" id="dspFreq" min="60" max="12000" value="1200"> <b id="dspFreqVal">1200 Hz</b></label>
+                        <label style="font-size:.76rem;">Q: <input type="range" id="dspQ" min="0.5" max="15" step="0.5" value="2"> <b id="dspQVal">2</b></label>
+                        <label style="font-size:.76rem;">Gain: <input type="range" id="dspGain" min="-20" max="20" value="8"> <b id="dspGainVal">8 dB</b></label>
+                        <button type="button" class="btn btn-primary" id="dspPlayBtn">🔊 تشغيل نغمة اختبار مفلترة</button>
+                    </div>
+                    <canvas id="dspCanvas" width="720" height="240" style="width:100%;height:230px;border-radius:12px;background:#020617;border:1px solid #334155;"></canvas>
+                </div>
+            `;
+            const ac = new (window.AudioContext || window.webkitAudioContext)();
+            const filter = ac.createBiquadFilter();
+            const freqs = new Float32Array(256);
+            for (let i = 0; i < 256; i++) freqs[i] = 20 * Math.pow(1000, i / 255);
+            const mag = new Float32Array(256), phase = new Float32Array(256);
+            const cv = document.getElementById("dspCanvas"), ctx = cv.getContext("2d");
+            function drawCurve() {
+                filter.type = document.getElementById("dspType").value;
+                filter.frequency.value = +document.getElementById("dspFreq").value;
+                filter.Q.value = +document.getElementById("dspQ").value;
+                filter.gain.value = +document.getElementById("dspGain").value;
+                document.getElementById("dspFreqVal").textContent = filter.frequency.value + " Hz";
+                document.getElementById("dspQVal").textContent = filter.Q.value;
+                document.getElementById("dspGainVal").textContent = filter.gain.value + " dB";
+                filter.getFrequencyResponse(freqs, mag, phase);
+                ctx.clearRect(0, 0, cv.width, cv.height);
+                ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(0, cv.height / 2); ctx.lineTo(cv.width, cv.height / 2); ctx.stroke();
+                ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.beginPath();
+                for (let i = 0; i < 256; i++) {
+                    const db = 20 * Math.log10(Math.max(1e-4, mag[i]));
+                    const x = (i / 255) * cv.width, y = cv.height / 2 - db * 4.2;
+                    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+            }
+            ["dspType", "dspFreq", "dspQ", "dspGain"].forEach(id => document.getElementById(id).oninput = drawCurve);
+            let osc = null;
+            document.getElementById("dspPlayBtn").onclick = () => {
+                if (ac.state === "suspended") ac.resume();
+                if (osc) { osc.stop(); osc = null; document.getElementById("dspPlayBtn").textContent = "🔊 تشغيل نغمة اختبار مفلترة"; return; }
+                osc = ac.createOscillator(); osc.type = "sawtooth"; osc.frequency.value = 220;
+                const g = ac.createGain(); g.gain.value = 0.12;
+                osc.connect(filter); filter.connect(g); g.connect(ac.destination); osc.start();
+                document.getElementById("dspPlayBtn").textContent = "⏹️ إيقاف الصوت";
+            };
+            window.__proDevModalCleanup = () => { if (osc) try { osc.stop(); } catch (_) {} ac.close(); };
+            drawCurve();
+        } else if (toolType === "faceMesh468Lab") {
+            tag.textContent = "🎭 تتبع الوجه 468 نقطة بالذكاء الاصطناعي • Google MediaPipe FaceLandmarker";
+            title.textContent = "رسم شبكة الوجه الـ 468 نقطة ثلاثية الأبعاد وتحليل تعبيرات الوجه لحظياً";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <button type="button" class="btn btn-primary" id="fmStartBtn">📷 تشغيل شبكة الوجه 468-Point</button>
+                        <span id="fmStatus" style="font-family:monospace;font-size:.76rem;color:#38bdf8;">جاهز لتحميل Google MediaPipe FaceLandmarker...</span>
+                    </div>
+                    <div style="position:relative;max-width:680px;margin:0 auto;width:100%;">
+                        <video id="fmVideo" autoplay playsinline muted style="width:100%;max-height:330px;border-radius:12px;background:#020617;object-fit:contain;display:block;"></video>
+                        <canvas id="fmCanvas" style="position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;border-radius:12px;"></canvas>
+                    </div>
+                    <div id="fmBlends" style="font-family:monospace;font-size:.76rem;color:#34d399;background:#020617;padding:8px 12px;border-radius:10px;border:1px solid #334155;">تعبيرات الوجه الحية (Blendshapes) ستظهر هنا...</div>
+                </div>
+            `;
+            let stream = null, alive = true, landmarker = null;
+            document.getElementById("fmStartBtn").onclick = async () => {
+                const st = document.getElementById("fmStatus");
+                try {
+                    st.textContent = "⏳ جاري تحميل نموذج 468 نقطة + Blendshapes من Google...";
+                    const mod = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/+esm");
+                    const vision = await mod.FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+                    landmarker = await mod.FaceLandmarker.createFromOptions(vision, {
+                        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task", delegate: "GPU" },
+                        outputFaceBlendshapes: true, runningMode: "VIDEO", numFaces: 1
+                    });
+                    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 } } });
+                    const vid = document.getElementById("fmVideo"), cv = document.getElementById("fmCanvas"), ctx = cv.getContext("2d");
+                    vid.srcObject = stream; await vid.play();
+                    let lastT = -1;
+                    function loop() {
+                        if (!alive || !document.getElementById("fmVideo")) return;
+                        if (vid.videoWidth && vid.currentTime !== lastT) {
+                            lastT = vid.currentTime; cv.width = vid.videoWidth; cv.height = vid.videoHeight;
+                            const res = landmarker.detectForVideo(vid, performance.now());
+                            ctx.clearRect(0, 0, cv.width, cv.height);
+                            (res.faceLandmarks || []).forEach(lm => {
+                                ctx.fillStyle = "#38bdf8";
+                                for (let i = 0; i < lm.length; i++) {
+                                    ctx.fillRect(lm[i].x * cv.width - 1, lm[i].y * cv.height - 1, 2.2, 2.2);
+                                }
+                            });
+                            const cats = res.faceBlendshapes?.[0]?.categories || [];
+                            const getB = (n) => ((cats.find(c => c.categoryName === n)?.score || 0) * 100).toFixed(0);
+                            if (cats.length) {
+                                document.getElementById("fmBlends").innerHTML = `😊 ابتسامة: <b>${getB("mouthSmileLeft")}%</b> | 😮 فتح الفم: <b>${getB("jawOpen")}%</b> | 😉 رمش يسار/يمين: <b>${getB("eyeBlinkLeft")}% / ${getB("eyeBlinkRight")}%</b> | 🤨 رفع الحاجب: <b>${getB("browOuterUpLeft")}%</b>`;
+                                st.textContent = "✅ تم رصد 468 نقطة ثلاثية الأبعاد للوجه";
+                            }
+                        }
+                        requestAnimationFrame(loop);
+                    }
+                    loop();
+                } catch (e) { st.textContent = "❌ تعذر التشغيل: " + e.message; }
+            };
+            window.__proDevModalCleanup = () => { alive = false; if (stream) stream.getTracks().forEach(t => t.stop()); if (landmarker) try { landmarker.close(); } catch (_) {} };
+        } else if (toolType === "gpuRaytracingLab") {
+            tag.textContent = "💎 تتبع الأشعة الحقيقي على GPU • WebGL Raymarching + Soft Shadows";
+            title.textContent = "محرك تتبع الأشعة والانعكاسات والظلال الفيزيائية بالزمن الحقيقي (60 FPS)";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+                        <span style="font-size:.8rem;color:var(--text-muted);">اسحب على المشهد لتغيير زاوية الكاميرا — كل بكسل يحسب تقاطع الأشعة والانعكاسات والظلال لحظياً على الـ GPU.</span>
+                        <span id="rtFps" style="font-family:monospace;font-size:.8rem;color:#34d399;font-weight:800;">60 FPS (GPU Raymarcher)</span>
+                    </div>
+                    <canvas id="rtCanvas" width="760" height="380" style="width:100%;height:350px;border-radius:14px;border:1px solid #334155;background:#020617;touch-action:none;cursor:grab;"></canvas>
+                </div>
+            `;
+            const cv = document.getElementById("rtCanvas"), gl = cv.getContext("webgl");
+            if (!gl) { body.innerHTML = "<p>متصفحك لا يدعم WebGL.</p>"; return; }
+            const vs = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+            const fs = `precision highp float;uniform vec2 r;uniform float t;uniform vec2 m;
+            float sdS(vec3 p,float s){return length(p)-s;}
+            float map(vec3 p){
+                float d1=sdS(p-vec3(sin(t)*1.2,0.2+abs(cos(t*1.5))*0.4,0.),0.75);
+                float d2=sdS(p-vec3(-1.3,0.0,cos(t)*0.9),0.55);
+                float pl=p.y+0.75;
+                return min(min(d1,d2),pl);
+            }
+            vec3 nrm(vec3 p){vec2 e=vec2(.002,0.);return normalize(vec3(map(p+e.xyy)-map(p-e.xyy),map(p+e.yxy)-map(p-e.yxy),map(p+e.yyx)-map(p-e.yyx)));}
+            float shd(vec3 ro,vec3 rd){float res=1.;float t0=.02;for(int i=0;i<24;i++){float h=map(ro+rd*t0);if(h<.001)return 0.;res=min(res,8.*h/t0);t0+=h;if(t0>8.)break;}return clamp(res,0.,1.);}
+            void main(){
+                vec2 uv=(gl_FragCoord.xy-.5*r)/r.y;
+                float ang=m.x*3.14;
+                vec3 ro=vec3(sin(ang)*4.2,1.1+m.y*1.2,cos(ang)*4.2);
+                vec3 fw=normalize(-ro),rt=normalize(cross(vec3(0.,1.,0.),fw)),up=cross(fw,rt);
+                vec3 rd=normalize(fw+uv.x*rt+uv.y*up);
+                vec3 col=mix(vec3(.02,.05,.12),vec3(.08,.22,.42),clamp(rd.y+.4,0.,1.));
+                float d=0.;bool hit=false;
+                for(int i=0;i<64;i++){float h=map(ro+rd*d);if(h<.002){hit=true;break;}d+=h;if(d>16.)break;}
+                if(hit){
+                    vec3 p=ro+rd*d,n=nrm(p),l=normalize(vec3(2.5,4.,2.));
+                    float diff=max(dot(n,l),0.)*shd(p+n*.01,l);
+                    float fres=pow(1.-max(dot(n,-rd),0.),3.);
+                    vec3 base=p.y<-.74?vec3(.12,.16,.24)*(0.6+0.4*mod(floor(p.x)+floor(p.z),2.)):vec3(.15,.65,.95);
+                    col=base*(0.2+0.85*diff)+vec3(.4,.8,1.)*fres*0.7;
+                }
+                gl_FragColor=vec4(pow(col,vec3(.4545)),1.);
+            }`;
+            function mk(tp, sr) { const sh = gl.createShader(tp); gl.shaderSource(sh, sr); gl.compileShader(sh); return sh; }
+            const prg = gl.createProgram(); gl.attachShader(prg, mk(gl.VERTEX_SHADER, vs)); gl.attachShader(prg, mk(gl.FRAGMENT_SHADER, fs));
+            gl.linkProgram(prg); gl.useProgram(prg);
+            const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1,1,-1,-1,1,1,1]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prg, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+            let mx = 0.2, my = 0.1, drag = false, alive = true, f = 0, lt = performance.now(), t0 = performance.now();
+            cv.onpointerdown = () => { drag = true; }; window.addEventListener("pointerup", () => { drag = false; });
+            cv.onpointermove = (e) => { if (!drag) return; const rc = cv.getBoundingClientRect(); mx = ((e.clientX - rc.left) / rc.width - 0.5) * 2; my = ((e.clientY - rc.top) / rc.height - 0.5) * 1.5; };
+            function loop() {
+                if (!alive || !document.getElementById("rtCanvas")) return;
+                gl.viewport(0, 0, cv.width, cv.height);
+                gl.uniform2f(gl.getUniformLocation(prg, "r"), cv.width, cv.height);
+                gl.uniform1f(gl.getUniformLocation(prg, "t"), (performance.now() - t0) / 1000);
+                gl.uniform2f(gl.getUniformLocation(prg, "m"), mx, my);
+                gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+                f++; const now = performance.now();
+                if (now - lt >= 500) { const el = document.getElementById("rtFps"); if (el) el.textContent = `${Math.round((f*1000)/(now-lt))} FPS (GPU Raytracing)`; f = 0; lt = now; }
+                requestAnimationFrame(loop);
+            }
+            window.__proDevModalCleanup = () => { alive = false; };
+            requestAnimationFrame(loop);
+        } else if (toolType === "ocrTesseractLab") {
+            tag.textContent = "🔎 قراءة النصوص من الصور بالذكاء الاصطناعي • Client-Side Tesseract OCR";
+            title.textContent = "استخراج النصوص العربية والإنجليزية من أي صورة محلياً داخل المتصفح";
+            body.innerHTML = `
+                <div style="display:grid;gap:10px;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;background:var(--bg-subcard);padding:10px;border-radius:12px;border:1px solid var(--border-color);">
+                        <input type="file" id="ocrFile" accept="image/*">
+                        <select id="ocrLang" style="padding:7px;border-radius:8px;background:#0f172a;color:#f8fafc;border:1px solid #334155;">
+                            <option value="ara+eng">العربية + الإنجليزية</option>
+                            <option value="ara">العربية فقط</option>
+                            <option value="eng">English Only</option>
+                        </select>
+                        <button type="button" class="btn btn-primary" id="ocrRunBtn">🔎 استخراج النص الآن</button>
+                    </div>
+                    <div id="ocrStatus" style="font-family:monospace;font-size:.78rem;color:#38bdf8;">اختر صورة ورقة أو شاشة لاستخراج نصها محلياً بدون إرسالها لأي خادم.</div>
+                    <textarea id="ocrOut" rows="8" placeholder="النص المستخرج سيظهر هنا..." style="width:100%;padding:10px;border-radius:12px;background:#020617;color:#34d399;border:1px solid #334155;font-size:.86rem;line-height:1.7;"></textarea>
+                </div>
+            `;
+            document.getElementById("ocrRunBtn").onclick = async () => {
+                const f = document.getElementById("ocrFile").files?.[0];
+                const st = document.getElementById("ocrStatus"), out = document.getElementById("ocrOut");
+                if (!f) return (st.textContent = "اختر صورة أولاً.");
+                st.textContent = "⏳ جاري تحميل محرك Tesseract OCR...";
+                if (!window.Tesseract) {
+                    await new Promise((res, rej) => {
+                        const sc = document.createElement("script"); sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+                        sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+                    }).catch(() => {});
+                }
+                if (!window.Tesseract) return (st.textContent = "❌ تعذر تحميل Tesseract.js.");
+                const lang = document.getElementById("ocrLang").value;
+                const res = await window.Tesseract.recognize(f, lang, {
+                    logger: m => { if (m.status) st.textContent = `⏳ ${m.status} (${Math.round((m.progress||0)*100)}%)`; }
+                });
+                out.value = res.data.text || "";
+                st.textContent = `✅ تم الاستخراج بنجاح (ثقة الذكاء الاصطناعي: ${res.data.confidence?.toFixed(0) || 0}%)`;
+            };
         }
 
         const HW_ORIGINS_DB = {
@@ -7959,6 +8322,102 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             body.appendChild(extra);
         }
 
+        if (toolType !== "quantumGateLab" && toolType !== "googleAiStudioLab") {
+            const LAB_VIDEOS_DB = {
+                htmlEditor: ["ok-plXXHlWw", "HTML in 100 Seconds — لغة هيكلة الويب", "Fireship"],
+                cssEditor: ["Tn6-PIqc4UM", "تصميم الواجهات الحديثة (UI & CSS)", "Fireship"],
+                jsEditor: ["DHjqpvDnNGE", "JavaScript in 100 Seconds — لغة الويب التفاعلية", "Fireship"],
+                sandbox: ["DHjqpvDnNGE", "تشغيل HTML/CSS/JS في المتصفح مباشرة", "Fireship"],
+                pythonEditor: ["x7X9w_GIm1s", "Python in 100 Seconds — لغة الذكاء الاصطناعي", "Fireship"],
+                cppEditor: ["MNeX4EGtR5Y", "C++ in 100 Seconds — لغة الأداء الفائق", "Fireship"],
+                rustEditor: ["5C_HPTJg5ek", "Rust in 100 Seconds — أمان الذاكرة والأداء", "Fireship"],
+                tsEditor: ["zQnBQ4tB3ZA", "TypeScript in 100 Seconds — جافاسكريبت بالأنواع", "Fireship"],
+                sqlEditor: ["zsjvFFKOm3c", "SQL in 100 Seconds — قواعد البيانات العلائقية", "Fireship"],
+                goEditor: ["446E-r0rXHI", "Go in 100 Seconds — لغة الخوادم السحابية من Google", "Fireship"],
+                asmEditor: ["U3aXWizDbQ4", "البرمجة منخفضة المستوى والأنظمة (C / Assembly)", "Fireship"],
+                json: ["DHjqpvDnNGE", "هيكلة بيانات JSON وواجهات البرمجة", "Fireship"],
+                regexLab: ["I4EWvMFj37g", "التعبيرات القياسية ومعالجة النصوص (Shell & Regex)", "Fireship"],
+                algoLab: ["IHZwWFHWa-w", "الخوارزميات والتحسين الرياضي (Optimization)", "3Blue1Brown"],
+                colors: ["KCrXgy8qtjM", "أدوات الواجهات الحديثة والألوان", "Fireship"],
+                imageCompressLab: ["KCrXgy8qtjM", "تحسين وضغط أصول الويب الحديثة", "Fireship"],
+                pdfForensicsLab: ["hwP7WQkmECE", "إدارة الملفات وبنيتها الرقمية", "Fireship"],
+                techDomains: ["dX9CGRZwD-w", "كيف تُصنع الرقائق والمعالجات الحديثة؟", "Branch Education"],
+                techInventions: ["B2482h_TNwg", "آلة EUV بقيمة 200 مليون دولار لطباعة الشرائح", "Branch Education"],
+                neuralSim: ["aircAruvnKk", "ما هي الشبكة العصبية؟ (Deep Learning Ch.1)", "3Blue1Brown"],
+                nnPlaygroundLab: ["IHZwWFHWa-w", "كيف تتعلم الشبكات العصبية؟ (Gradient Descent)", "3Blue1Brown"],
+                promptLab: ["wjZofJX0v4M", "معمارية Transformers خلف نماذج الذكاء الاصطناعي", "3Blue1Brown"],
+                spamBattleLab: ["eMlx5fFNoYc", "آلية الانتباه (Attention) في الذكاء الاصطناعي", "3Blue1Brown"],
+                flashcardsLab: ["9-Jl0dxWQs8", "كيف تخزن النماذج اللغوية الحقائق؟", "3Blue1Brown"],
+                glossary: ["wjZofJX0v4M", "أساسيات نماذج الذكاء الاصطناعي الحديثة", "3Blue1Brown"],
+                visionAiLab: ["aircAruvnKk", "اكتشاف الحواف والرؤية الحاسوبية في الشبكات العصبية", "3Blue1Brown"],
+                liveCamVisionLab: ["aircAruvnKk", "كيف ترى الشبكات العصبية الصور والفيديو؟", "3Blue1Brown"],
+                edgeAiCamLab: ["KUyRq7szZsM", "الذكاء الاصطناعي متعدد الوسائط من Google", "Google"],
+                mediaPipeVisionLab: ["KUyRq7szZsM", "تقنيات الرؤية والتفاعل من Google AI", "Google"],
+                faceMesh468Lab: ["_fuimO6ErKI", "عصر Google Gemini والرؤية الذكية", "Google"],
+                ocrTesseractLab: ["aircAruvnKk", "التعرف على الحروف والأنماط بالشبكات العصبية", "3Blue1Brown"],
+                cpuArchLab: ["16zrEPOsIcI", "الهندسة الداخلية للمعالج ودورة Fetch-Decode-Execute", "Branch Education"],
+                asmCpuLab: ["16zrEPOsIcI", "كيف ينفذ المعالج تعليمات لغة التجميع Assembly؟", "Branch Education"],
+                cpuBenchLab: ["16zrEPOsIcI", "معمارية الأنوية المتعددة وأداء المعالج", "Branch Education"],
+                siliconTransistorLab: ["_Pqfjer8-O4", "كيف تُبنى الترانزستورات داخل المعالج؟", "Branch Education"],
+                logicGates: ["_Pqfjer8-O4", "البوابات المنطقية من الترانزستور إلى المعالج", "Branch Education"],
+                zeroOneLab: ["_Pqfjer8-O4", "كيف تصنع الإشارات الثنائية 0 و 1 الحسابات؟", "Branch Education"],
+                binaryLab: ["_Pqfjer8-O4", "لغة الآلة والبتات داخل الدوائر الرقمية", "Branch Education"],
+                chipFab: ["dX9CGRZwD-w", "كيف تُصنع الرقائق السيليكونية خطوة بخطوة؟", "Branch Education"],
+                pcBuilder: ["B2482h_TNwg", "آلة الطباعة الضوئية EUV بقيمة 200 مليون دولار", "Branch Education"],
+                roboticsIkLab: ["_Pqfjer8-O4", "الدوائر الحاكمة والأنظمة المدمجة في الروبوتات", "Branch Education"],
+                cryptoHashLab: ["S9JGmA5_unY", "ما مدى أمان تشفير 256-bit SHA؟", "3Blue1Brown"],
+                security: ["O4xNJsjtN6E", "شرح معيار التشفير المتقدم AES-256", "Computerphile"],
+                cyberGpuLab: ["GSIDS_lvRv4", "التشفير بالمفتاح العام والتوقيع الرقمي ECDSA", "Computerphile"],
+                blockchainPowLab: ["bBC-nXj3Ng4", "كيف يعمل البلوكشين وإثبات العمل SHA-256؟", "3Blue1Brown"],
+                fileEntropyLab: ["1rQEGKjcVEM", "أمن التشفير وبصمات التحقق الرقمية", "Computerphile"],
+                stegoExifLab: ["jkV1KEJGKRA", "التشفير وإخفاء البيانات والأمن الرقمي", "Computerphile"],
+                opticsLaserLab: ["G1Ke-H8I1uk", "كيف ينقل الضوء البيانات عبر الألياف الضوئية؟", "Techquickie"],
+                rf5gRadarLab: ["qs2QcycggWU", "هندسة الموجات والأقمار الصناعية وتوجيه الشعاع", "Branch Education"],
+                internetLab: ["qs2QcycggWU", "كيف يعمل الإنترنت الفضائي Starlink؟", "Branch Education"],
+                dnsLatencyLab: ["jZOg39v73c4", "كابلات الألياف الضوئية العابرة للمحيطات", "Sabin Civil Engineering"],
+                edgeCloud: ["qs2QcycggWU", "نقل البيانات فائق السرعة بين الحافة والسحابة", "Branch Education"],
+                issEarth3dLab: ["W7ppd_RY-UE", "جولة تقنية في علوم الفضاء والحوسبة المتقدمة", "Google Quantum AI"],
+                nasaGibsEarthLab: ["qs2QcycggWU", "مراقبة الأرض عبر الأقمار الصناعية", "Branch Education"],
+                nasaJwstArchiveLab: ["W7ppd_RY-UE", "استكشاف الكون والفيزياء الكمية المتقدمة", "Google Quantum AI"],
+                usgsEarthquakeLab: ["XKSjCOKDtpk", "فيزياء الأرض والمجالات المغناطيسية", "Veritasium"],
+                weatherSatLab: ["qs2QcycggWU", "أقمار الطقس والاتصالات الفضائية", "Branch Education"],
+                gravityOrbitLab: ["uj4plcsfc6k", "فيزياء المدارات والجاذبية والدخول الجوي", "OutwardAnimates"],
+                cernParticleLab: ["UmLXLWBJAdg", "ما هي الكواركات والجسيمات الأولية؟", "The World Of Science"],
+                fluidGpuLab: ["XKSjCOKDtpk", "معادلات المجالات والفيزياء الحاسوبية", "Veritasium"],
+                gpuRaytracingLab: ["B2482h_TNwg", "فيزياء الضوء والبصريات الدقيقة", "Branch Education"],
+                glslShaderLab: ["B2482h_TNwg", "برمجة الرسوميات ومعالجات GPU", "Branch Education"],
+                dnaBioLab: ["W7ppd_RY-UE", "المحاكاة الجزيئية واكتشاف الأدوية بالكمبيوتر", "Google Quantum AI"],
+                pubchemMolLab: ["W7ppd_RY-UE", "تمثيل الجزيئات الكيميائية بالحوسبة المتقدمة", "Google Quantum AI"],
+                audioWaveLab: ["jZOg39v73c4", "الموجات ونقل الإشارات الترددية", "Sabin Civil Engineering"],
+                speechSpectrogramLab: ["wjZofJX0v4M", "معالجة الصوت واللغة بالذكاء الاصطناعي", "3Blue1Brown"],
+                audioDspFilterLab: ["jZOg39v73c4", "تحليل الترددات ومعالجة الإشارات الرقمية", "Sabin Civil Engineering"],
+                morseDtmfLab: ["G1Ke-H8I1uk", "ترميز الإشارات ونقلها عبر الترددات والضوء", "Techquickie"],
+                financeLiveLab: ["bBC-nXj3Ng4", "كيف تعمل العملات الرقمية والأنظمة المالية المشفرة؟", "3Blue1Brown"],
+                certificateLab: ["KUyRq7szZsM", "بناء مشاريع الذكاء الاصطناعي التفاعلية", "Google"]
+            };
+            const vInfo = LAB_VIDEOS_DB[toolType] || ["dX9CGRZwD-w", "كيف تعمل التكنولوجيا الحديثة والمعالجات؟", "Branch Education"];
+            const [vidId, vidTitle, vidChan] = vInfo;
+            const vCard = document.createElement("div");
+            vCard.style.cssText = "margin-top:14px;padding:12px;border-radius:14px;background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;display:grid;gap:8px;";
+            vCard.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 الفيديو العلمي الخاص بهذا القسم — ${vidChan}</span>
+                    <a href="https://www.youtube.com/watch?v=${vidId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ فتح على YouTube</a>
+                </div>
+                <div style="font-size:.78rem;color:#e2e8f0;font-weight:700;">${vidTitle}</div>
+                <div class="lab-vid-slot" style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#020617;cursor:pointer;">
+                    <img src="https://i.ytimg.com/vi/${vidId}/hqdefault.jpg" alt="${vidTitle}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block;opacity:.88;">
+                    <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ تشغيل الفيديو الآن</button>
+                </div>
+            `;
+            vCard.querySelector(".lab-vid-slot").onclick = function () {
+                this.style.paddingBottom = "56.25%";
+                this.style.height = "0";
+                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${vidTitle}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+            };
+            body.appendChild(vCard);
+        }
+
         if (document.documentElement.lang === "en" && typeof window.translateAllPageNodes === "function") window.translateAllPageNodes("en");
         modal.classList.add("open");
     }
@@ -8080,8 +8539,8 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             </div>
 
             <div class="j-opt-stat-bar">
-                <div><strong>60+</strong>أداة حية</div>
-                <div><strong>40+</strong>مختبر تقني</div>
+                <div><strong>65+</strong>أداة حية</div>
+                <div><strong>45+</strong>مختبر تقني</div>
                 <div><strong>2027</strong>البكالوريا</div>
             </div>
             <div id="jDrawerLiveHw" style="font-family:monospace;font-size:.69rem;color:#38bdf8;background:rgba(15,23,42,0.85);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:6px 8px;margin-top:6px;text-align:center;"></div>
@@ -8090,7 +8549,7 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
             <span class="j-opt-label">🏛️ مركز القيادة السريع</span>
             <button type="button" class="j-opt-btn" id="jMegaLabBtn" style="background:linear-gradient(135deg,#0284c7,#7c3aed);color:#fff;border-color:#38bdf8;box-shadow:0 6px 18px rgba(56,189,248,0.3);font-weight:900;"><span>🏛️ المختبر الفائق الشامل (3D + Labs)</span><span>🚀</span></button>
 
-            <button type="button" class="j-acc-btn" data-acc="accFlagship" style="border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(124,58,237,0.14));"><span>🛰️ مختبرات الذروة 3D والبث الحي (12)</span><span>▲</span></button>
+            <button type="button" class="j-acc-btn" data-acc="accFlagship" style="border-color:#38bdf8;background:linear-gradient(135deg,rgba(14,165,233,0.14),rgba(124,58,237,0.14));"><span>🛰️ مختبرات الذروة 3D والبث الحي (19)</span><span>▲</span></button>
             <div class="j-acc-panel open" id="accFlagship">
                 <div class="j-opt-grid">
                     <button type="button" class="j-opt-btn" id="jFlagIss3d">🌍 مدار ISS 3D الحي</button>
@@ -8105,6 +8564,13 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
                     <button type="button" class="j-opt-btn" id="jFlagPubChem">⚗️ جزيئات PubChem 3D</button>
                     <button type="button" class="j-opt-btn" id="jFlagSpectro">🎙️ الطيف والكلام لنص</button>
                     <button type="button" class="j-opt-btn" id="jFlagImgComp">🖼️ ضغط الصور والمقارنة</button>
+                    <button type="button" class="j-opt-btn" id="jFlagGibs">🛰️ أقمار ناسا الحية GIBS</button>
+                    <button type="button" class="j-opt-btn" id="jFlagMediaPipe">🖐️ تتبع اليد MediaPipe</button>
+                    <button type="button" class="j-opt-btn" id="jFlagNasaApi">🔭 أرشيف ناسا JWST</button>
+                    <button type="button" class="j-opt-btn" id="jFlagDsp">🎛️ مرشحات الصوت DSP</button>
+                    <button type="button" class="j-opt-btn" id="jFlagFace468">🎭 شبكة الوجه 468 نقطة</button>
+                    <button type="button" class="j-opt-btn" id="jFlagRaytrace">💎 تتبع الأشعة GPU</button>
+                    <button type="button" class="j-opt-btn" id="jFlagOcr">🔎 قراءة النصوص OCR</button>
                 </div>
                 <button type="button" class="j-opt-btn" id="jPwaInstallBtn" style="margin-top:6px;border-color:#34d399;color:#34d399;"><span>📲 تثبيت المنصة كتطبيق (PWA)</span><span>⬇️</span></button>
             </div>
@@ -8291,6 +8757,13 @@ SELECT l.name AS Layer, p.title AS Project FROM projects p JOIN layers l ON p.la
         drawer.querySelector("#jFlagPubChem").addEventListener("click", () => { closeDrawer(); openDevToolModal("pubchemMolLab"); });
         drawer.querySelector("#jFlagSpectro").addEventListener("click", () => { closeDrawer(); openDevToolModal("speechSpectrogramLab"); });
         drawer.querySelector("#jFlagImgComp").addEventListener("click", () => { closeDrawer(); openDevToolModal("imageCompressLab"); });
+        drawer.querySelector("#jFlagGibs").addEventListener("click", () => { closeDrawer(); openDevToolModal("nasaGibsEarthLab"); });
+        drawer.querySelector("#jFlagMediaPipe").addEventListener("click", () => { closeDrawer(); openDevToolModal("mediaPipeVisionLab"); });
+        drawer.querySelector("#jFlagNasaApi").addEventListener("click", () => { closeDrawer(); openDevToolModal("nasaJwstArchiveLab"); });
+        drawer.querySelector("#jFlagDsp").addEventListener("click", () => { closeDrawer(); openDevToolModal("audioDspFilterLab"); });
+        drawer.querySelector("#jFlagFace468").addEventListener("click", () => { closeDrawer(); openDevToolModal("faceMesh468Lab"); });
+        drawer.querySelector("#jFlagRaytrace").addEventListener("click", () => { closeDrawer(); openDevToolModal("gpuRaytracingLab"); });
+        drawer.querySelector("#jFlagOcr").addEventListener("click", () => { closeDrawer(); openDevToolModal("ocrTesseractLab"); });
         let _deferredPwaPrompt = null;
         window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); _deferredPwaPrompt = e; });
         drawer.querySelector("#jPwaInstallBtn").addEventListener("click", async () => {
@@ -10924,6 +11397,43 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     </div>
                 `;
             }
+            const megaStageEl = document.getElementById("megaStageBody");
+            if (megaStageEl) {
+                const MEGA_VIDS = {
+                    pc: ["B2482h_TNwg", "كيف تُصنع معالجات الحاسوب بتقنية EUV؟", "Branch Education"],
+                    cnn: ["aircAruvnKk", "الشبكات العصبية والرؤية الحاسوبية CNN", "3Blue1Brown"],
+                    robotics: ["_Pqfjer8-O4", "الدوائر الحاكمة والأنظمة الروبوتية", "Branch Education"],
+                    quantum: ["wSHmygPQukQ", "Microsoft Majorana 1 — الحوسبة الكمومية الطوبولوجية", "Microsoft"],
+                    guide: ["dX9CGRZwD-w", "جولة شاملة داخل مصنع الرقائق الحديثة", "Branch Education"],
+                    code: ({
+                        cpp: ["MNeX4EGtR5Y", "C++ in 100 Seconds — لغة الأداء الفائق", "Fireship"],
+                        rust: ["5C_HPTJg5ek", "Rust in 100 Seconds — أمان الذاكرة", "Fireship"],
+                        ts: ["zQnBQ4tB3ZA", "TypeScript in 100 Seconds", "Fireship"],
+                        go: ["446E-r0rXHI", "Go in 100 Seconds — لغة الخوادم من Google", "Fireship"],
+                        asm: ["U3aXWizDbQ4", "البرمجة منخفضة المستوى (C & Assembly)", "Fireship"]
+                    })[window.__megaInitLang || "cpp"] || ["MNeX4EGtR5Y", "C++ in 100 Seconds", "Fireship"]
+                };
+                const [mvId, mvTtl, mvCh] = MEGA_VIDS[tab] || MEGA_VIDS.pc;
+                const mvCard = document.createElement("div");
+                mvCard.style.cssText = "margin-top:8px;padding:12px;border-radius:14px;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;display:grid;gap:8px;";
+                mvCard.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                        <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 الفيديو الخاص بهذا القسم — ${mvCh}</span>
+                        <a href="https://www.youtube.com/watch?v=${mvId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ فتح على YouTube</a>
+                    </div>
+                    <div style="font-size:.78rem;color:#e2e8f0;font-weight:700;">${mvTtl}</div>
+                    <div class="mega-vid-slot" style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#020617;cursor:pointer;">
+                        <img src="https://i.ytimg.com/vi/${mvId}/hqdefault.jpg" alt="${mvTtl}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block;opacity:.88;">
+                        <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ تشغيل الفيديو الآن</button>
+                    </div>
+                `;
+                mvCard.querySelector(".mega-vid-slot").onclick = function () {
+                    this.style.paddingBottom = "56.25%";
+                    this.style.height = "0";
+                    this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mvId}?autoplay=1&rel=0" title="${mvTtl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                };
+                megaStageEl.appendChild(mvCard);
+            }
         };
 
         document.querySelectorAll("#megaTabs button").forEach(b => {
@@ -11252,6 +11762,13 @@ window.startSmartVoiceTour = async function () {
     }
 
     const COMMAND_ITEMS = [
+        { title: "🎭 تتبع الوجه 468 نقطة + Blendshapes (Google MediaPipe)", cat: "الرؤية الحاسوبية", run: () => openDevToolModal("faceMesh468Lab") },
+        { title: "💎 محرك تتبع الأشعة الحقيقي GPU Raytracing (60 FPS)", cat: "الجرافيكس", run: () => openDevToolModal("gpuRaytracingLab") },
+        { title: "🔎 استخراج النصوص العربية والإنجليزية من الصور (OCR)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("ocrTesseractLab") },
+        { title: "🛰️ خريطة أقمار ناسا الصناعية الحية (NASA GIBS + GPS)", cat: "الفضاء والخرائط", run: () => openDevToolModal("nasaGibsEarthLab") },
+        { title: "🖐️ تتبع مفاصل اليد الـ 21 بالذكاء الاصطناعي (Google MediaPipe)", cat: "الرؤية الحاسوبية", run: () => openDevToolModal("mediaPipeVisionLab") },
+        { title: "🔭 أرشيف صور وفيديو وكالة ناسا الرسمي (James Webb / Mars)", cat: "الفضاء", run: () => openDevToolModal("nasaJwstArchiveLab") },
+        { title: "🎛️ مختبر معالجة الإشارات الصوتية DSP (BiquadFilter)", cat: "الصوتيات", run: () => openDevToolModal("audioDspFilterLab") },
         { title: "✨ مركز Google AI & Gemini الرسمي (2.5 Pro + Search)", cat: "الذكاء الاصطناعي", run: () => openDevToolModal("googleAiStudioLab") },
         { title: "⚗️ مختبر الكيمياء والجزيئات 3D الحقيقي (PubChem API)", cat: "العلوم والـ 3D", run: () => openDevToolModal("pubchemMolLab") },
         { title: "🎙️ مختبر الطيف الصوتي الحراري وتحويل الكلام لنص", cat: "الصوت والذكاء", run: () => openDevToolModal("speechSpectrogramLab") },
@@ -11425,4 +11942,59 @@ window.startSmartVoiceTour = async function () {
     window.addEventListener("load", () => {
         setTimeout(() => window.showVisitorDeviceSpecsCard(false), 1600);
     });
+
+    // === v97: Dedicated Video Card for Every Main Page Section & Research Axis ===
+    (function mountAllSectionVideos() {
+        function makeVidBox(vidId, title, chan) {
+            const wrap = document.createElement("div");
+            wrap.className = "pro-section-vid-box";
+            wrap.style.cssText = "margin:14px auto 0;padding:12px;border-radius:14px;background:rgba(15,23,42,0.88);border:1.5px solid #38bdf8;display:grid;gap:8px;max-width:720px;";
+            wrap.innerHTML = `
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
+                    <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 فيديو القسم التوضيحي — ${chan}</span>
+                    <a href="https://www.youtube.com/watch?v=${vidId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ فتح على YouTube</a>
+                </div>
+                <div style="font-size:.78rem;color:#e2e8f0;font-weight:700;">${title}</div>
+                <div class="sec-vid-slot" style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#020617;cursor:pointer;">
+                    <img src="https://i.ytimg.com/vi/${vidId}/hqdefault.jpg" alt="${title}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block;opacity:.88;">
+                    <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ تشغيل الفيديو الآن</button>
+                </div>
+            `;
+            wrap.querySelector(".sec-vid-slot").onclick = function () {
+                this.style.paddingBottom = "56.25%";
+                this.style.height = "0";
+                this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${vidId}?autoplay=1&rel=0" title="${title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+            };
+            return wrap;
+        }
+        const secMap = [
+            ["analytics", "IHZwWFHWa-w", "تقييم النماذج وتحليل الأداء الرياضي (Gradient Descent)", "3Blue1Brown"],
+            ["conclusion", "_fuimO6ErKI", "الخلاصة: عصر الذكاء الاصطناعي التوليدي Google Gemini", "Google"],
+            ["about", "KUyRq7szZsM", "بوابة الأبحاث والتقنيات الحديثة (Google Gemini Omni)", "Google"]
+        ];
+        secMap.forEach(([id, vid, ttl, ch]) => {
+            const el = document.getElementById(id);
+            if (el && !el.querySelector(".pro-section-vid-box")) el.appendChild(makeVidBox(vid, ttl, ch));
+        });
+        if (typeof window.openResearchModal === "function") {
+            const origOpen = window.openResearchModal;
+            const AXIS_VIDS = [
+                ["U3aXWizDbQ4", "المحور 1: البرمجة التقليدية والقواعد الصريحة (C / Logic)", "Fireship"],
+                ["aircAruvnKk", "المحور 2: التعلم الآلي والشبكات العصبية (ML)", "3Blue1Brown"],
+                ["IHZwWFHWa-w", "المحور 3: التعلم العميق وتدرج الانحدار (Deep Learning)", "3Blue1Brown"],
+                ["wjZofJX0v4M", "المحور 4: الذكاء الاصطناعي التوليدي والمحوّلات (GenAI)", "3Blue1Brown"],
+                ["eMlx5fFNoYc", "المحور 5: التحليل المقارن وآلية الانتباه (Attention)", "3Blue1Brown"]
+            ];
+            window.openResearchModal = function (idx) {
+                origOpen.apply(this, arguments);
+                const mb = document.getElementById("modalBody");
+                if (mb) {
+                    const old = mb.querySelector(".pro-section-vid-box"); if (old) old.remove();
+                    const [vid, ttl, ch] = AXIS_VIDS[idx] || AXIS_VIDS[0];
+                    mb.appendChild(makeVidBox(vid, ttl, ch));
+                }
+            };
+        }
+    })();
+
 })();

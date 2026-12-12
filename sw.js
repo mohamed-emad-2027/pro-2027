@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jaafaria-bac-2027-v92';
+const CACHE_NAME = 'jaafaria-bac-2027-v98';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -24,23 +24,37 @@ self.addEventListener('activate', (event) => {
   self.clients.claim();
 });
 
+const BYPASS_HOSTS = [
+  'firebasedatabase.app', 'api.openai.com', 'api.groq.com',
+  'generativelanguage.googleapis.com', 'aiplatform.googleapis.com',
+  'workers.dev', 'pollinations.ai', 'ai.hackclub.com', 'api.llm7.io',
+  'api.openalex.org', 'api.stackexchange.com', 'api.duckduckgo.com',
+  'api.wheretheiss.at', 'api.open-meteo.com', 'open.er-api.com',
+  'api.coingecko.com', 'earthquake.usgs.gov', 'services.swpc.noaa.gov',
+  'cloudflare-dns.com', 'pubchem.ncbi.nlm.nih.gov', 'gibs.earthdata.nasa.gov', 'images-api.nasa.gov', 'tile.openstreetmap.org'
+];
+
 self.addEventListener('fetch', (event) => {
   const url = event.request.url || '';
-  if (
-    event.request.method !== 'GET' ||
-    url.includes('firebasedatabase.app') ||
-    url.includes('api.openai.com') ||
-    url.includes('api.groq.com') ||
-    url.includes('generativelanguage.googleapis.com') ||
-    url.includes('aiplatform.googleapis.com') ||
-    url.includes('workers.dev') ||
-    url.includes('pollinations.ai') ||
-    url.includes('ai.hackclub.com') ||
-    url.includes('api.llm7.io') ||
-    url.includes('api.openalex.org') ||
-    url.includes('api.stackexchange.com') ||
-    url.includes('api.duckduckgo.com')
-  ) {
+  if (event.request.method !== 'GET' || BYPASS_HOSTS.some((h) => url.includes(h))) {
+    return;
+  }
+
+  const isStatic = /\.(?:css|js|png|jpe?g|webp|svg|woff2?)(\?.*)?$/i.test(url);
+  if (isStatic && url.startsWith(self.location.origin)) {
+    event.respondWith(
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.match(event.request).then((cached) => {
+          const netFetch = fetch(event.request).then((res) => {
+            if (res && res.status === 200 && res.type === 'basic') {
+              cache.put(event.request, res.clone());
+            }
+            return res;
+          }).catch(() => cached);
+          return cached || netFetch;
+        })
+      )
+    );
     return;
   }
 

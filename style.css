@@ -2916,3 +2916,7 @@ body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
 .gemini-spot-send:hover {
     filter: brightness(1.1);
 }
+
+/* === v93 Performance & Accessibility Optimization === */
+.research-card, .section-card { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; } }

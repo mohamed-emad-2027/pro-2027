@@ -34,8 +34,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="style.css?v=202792">
+    <script defer src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css?v=202798">
         <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0f2942">
     <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1143,7 +1143,7 @@
     <!-- إشعار تثبيت التطبيق التلقائي (بدلاً من أيقونة الشريط العلوي) -->
     <div id="pwaInstallBanner" class="pwa-install-banner" role="dialog" aria-label="تثبيت منصة أبحاث البكالوريا" style="display:none;">
         <div class="pwa-banner-content">
-            <img src="./icon-192.jpeg" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
+            <img src="./icon-192.jpeg" loading="lazy" decoding="async" alt="أيقونة المنصة" class="pwa-banner-icon" onerror="this.style.display='none'">
             <div class="pwa-banner-text">
                 <strong>📲 ثبّت منصة أبحاث البكالوريا 2027</strong>
                 <span>احصل على وصول سريع وتجربة تطبيق متكاملة على جهازك</span>
@@ -1155,7 +1155,7 @@
         </div>
     </div>
 
-    <script src="script.js?v=202792"></script>
+    <script defer src="script.js?v=202798"></script>
 
     <script>
     (function () {
@@ -1443,7 +1443,7 @@
             <button type="button" class="jp-paper-badge jp-paper-1" data-msg="تجهيز التسلسل الهيكلي (AI, ML, DL, GenAI)...">📄 أوراق الأبحاث</button>
             <button type="button" class="jp-paper-badge jp-paper-2" data-msg="مراجعة المصادر والمراجع...">📚 المراجع العلمية</button>
             <button type="button" class="jp-paper-badge jp-paper-3" data-msg="تشغيل المحرك الذكي للمنصة...">⚡ فهرسة المحتوى</button>
-            <img class="jp-hero-art" src="images/7795.jpeg" alt="جاري تحميل منصة الأبحاث" />
+            <img class="jp-hero-art" fetchpriority="high" decoding="async" src="images/7795.jpeg" alt="جاري تحميل منصة الأبحاث" />
           </div>
           <div class="jp-hud-box">
             <div class="jp-status-row">
