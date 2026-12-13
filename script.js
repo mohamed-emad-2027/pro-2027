@@ -12141,8 +12141,8 @@ window.startSmartVoiceTour = async function () {
             document.getElementById("v102GuideTour")?.addEventListener("click", () => {
                 if (typeof window.openProShowcaseV100 === "function") window.openProShowcaseV100(0);
             });
-            document.getElementById("v102QuickAi")?.addEventListener("click", () => document.getElementById("jFlagGoogleAi")?.click());
-            document.getElementById("v102QuickQuantum")?.addEventListener("click", () => document.getElementById("jFlagQuantum")?.click());
+            document.getElementById("v102QuickAi")?.addEventListener("click", () => document.getElementById("jOptGoogleAi")?.click());
+            document.getElementById("v102QuickQuantum")?.addEventListener("click", () => document.getElementById("jTechQuantum")?.click());
             document.getElementById("v102QuickNasa")?.addEventListener("click", () => document.getElementById("jFlagGibs")?.click());
 
             function classifyBtn(btn) {
@@ -12310,8 +12310,8 @@ window.startSmartVoiceTour = async function () {
         const SHOWCASE_SLIDES = [
             { tag: "١ / ٧ • الغلاف", title: "بوابة أبحاث البكالوريا 2027", desc: "منصة علمية وتطبيقية متكاملة من تطوير طلاب مدرسة الجعفرية الثانوية المشتركة — تجمع بين البحث الأكاديمي وأكثر من 83 معملاً هندسياً حياً.", actionLabel: "استعراض البحث الرئيسي", action: () => document.getElementById("home")?.scrollIntoView({ behavior: "smooth" }) },
             { tag: "٢ / ٧ • المحاور الخمسة", title: "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي", desc: "رحلة علمية منظمة تبدأ من البرمجة التقليدية، مروراً بالتعلم الآلي والتعلم العميق، وصولاً إلى الذكاء التوليدي والمقارنة المعيارية.", actionLabel: "فتح المحور الأول", action: () => typeof window.openResearchModal === "function" && window.openResearchModal(0) },
-            { tag: "٣ / ٧ • Google Gemini", title: "استوديو الذكاء الاصطناعي والبحث الحي", desc: "تكامل مباشر مع نماذج Google Gemini 2.5 Pro و Flash مع دعم التأسيس عبر بحث Google (Search Grounding) ومساعد ذكي داخل كل معمل.", actionLabel: "فتح استوديو Google AI", action: () => document.getElementById("jFlagGoogleAi")?.click() },
-            { tag: "٤ / ٧ • الحوسبة الكمومية", title: "Microsoft Majorana 1 & Google Willow", desc: "محاكاة للبوابات الكمومية (Hadamard, CNOT) مع فيديوهات رسمية مترجمة لأحدث شرائح الحوسبة الكمومية في العالم.", actionLabel: "فتح معمل الكموم", action: () => document.getElementById("jFlagQuantum")?.click() },
+            { tag: "٣ / ٧ • Google Gemini", title: "استوديو الذكاء الاصطناعي والبحث الحي", desc: "تكامل مباشر مع نماذج Google Gemini 2.5 Pro و Flash مع دعم التأسيس عبر بحث Google (Search Grounding) ومساعد ذكي داخل كل معمل.", actionLabel: "فتح استوديو Google AI", action: () => document.getElementById("jOptGoogleAi")?.click() },
+            { tag: "٤ / ٧ • الحوسبة الكمومية", title: "Microsoft Majorana 1 & Google Willow", desc: "محاكاة للبوابات الكمومية (Hadamard, CNOT) مع فيديوهات رسمية مترجمة لأحدث شرائح الحوسبة الكمومية في العالم.", actionLabel: "فتح معمل الكموم", action: () => document.getElementById("jTechQuantum")?.click() },
             { tag: "٥ / ٧ • الرؤية والفضاء", title: "MediaPipe 468 & NASA GIBS / JWST", desc: "تتبع حقيقي للوجه واليد بالكاميرا على المتصفح، وخرائط أقمار ناسا الصناعية الحية، وأرشيف تلسكوب جيمس ويب الفضائي، وقراءة النصوص OCR.", actionLabel: "فتح خرائط ناسا الحية", action: () => document.getElementById("jFlagGibs")?.click() },
             { tag: "٦ / ٧ • الأمن والهندسة", title: "WebCrypto & Raytracing GPU & 10 محررات", desc: "تشفير PBKDF2/HMAC وSHA-256، وتتبع الأشعة ثلاثي الأبعاد عبر WebGL بـ 60 إطاراً، و10 بيئات برمجة حية (Python, C++, Rust, TS, ASM).", actionLabel: "فتح معمل تتبع الأشعة", action: () => document.getElementById("jFlagRaytrace")?.click() },
             { tag: "٧ / ٧ • الجاهزية التقنية", title: "تطبيق ويب تقدمي (PWA) + ترجمة عربية تلقائية", desc: "يعمل أوفلاين عبر Service Worker v100، مع بحث فوري في القائمة الجانبية، مفضلة محفوظة، وترجمة عربية تلقائية لجميع الفيديوهات التعليمية.", actionLabel: "العودة للمنصة", action: () => {} }
@@ -12411,8 +12411,8 @@ window.startSmartVoiceTour = async function () {
     })();
 
 
-    // === v104: FULL BILINGUAL ENGINE (AR / EN) FOR UAE, USA & GLOBAL VISITORS ===
-    (function initBilingualEngineV104() {
+    // === v106: COMPLETE BILINGUAL ENGINE (AR / EN) FOR EGYPT, UAE, USA & EUROPE ===
+    (function initBilingualEngineV106() {
         const LANG_KEY = "bac2027_lang_v104";
         function getActiveLang() {
             try {
@@ -12423,7 +12423,6 @@ window.startSmartVoiceTour = async function () {
                 }
                 const saved = localStorage.getItem(LANG_KEY);
                 if (saved === "en" || saved === "ar") return saved;
-                // Auto-detect: Egypt, UAE & Gulf -> Arabic; USA & Europe -> English
                 const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").toLowerCase();
                 const navLang = (navigator.language || "").toLowerCase();
                 const isArabRegion = navLang.startsWith("ar") || /cairo|dubai|riyadh|qatar|kuwait|bahrain|muscat|amman|beirut|baghdad|casablanca|tunis|algiers/.test(tz);
@@ -12443,7 +12442,6 @@ window.startSmartVoiceTour = async function () {
             window.location.href = u.toString();
         };
 
-        // Always mount a sleek EN / عربي switch button in the top navbar
         function mountLangSwitchBtn() {
             const nav = document.getElementById("navLinks");
             if (!nav || document.getElementById("v104LangToggle")) return;
@@ -12477,44 +12475,125 @@ window.startSmartVoiceTour = async function () {
         ];
 
         const EN_DRAWER_MAP = {
-            jFlagGoogleAi: "🤖 Google Gemini AI Studio",
-            jFlagQuantum: "⚛️ Quantum Lab (Majorana & Willow)",
-            jFlagOcr: "🔎 Arabic & English OCR",
-            jFlagFace468: "🎭 468-Point 3D Face Mesh",
-            jFlagMediaPipe: "🖐️ MediaPipe Hand Tracking",
-            jFlagGibs: "🛰️ NASA GIBS Live Satellites",
-            jFlagNasaApi: "🔭 NASA JWST Space Archive",
-            jFlagRaytrace: "💎 GPU 60FPS Raytracing",
-            jFlagEntropy: "🔬 File Inspector & SHA-256",
+            jMegaLabBtn: "🏛️ Super Mega Lab (3D + Labs) 🚀",
+            jFlagIss3d: "🌍 Live ISS 3D Orbit",
+            jFlagLiveCam: "👁️ Live AI Camera",
+            jFlagCyberGpu: "🛡️ GPU & ECDSA Security",
+            jFlagCern: "⚛️ CERN 3D Collider",
+            jFlagEdgeMn: "🧠 MobileNet Classifier",
+            jFlagWeather: "🌤️ Live GPS Weather",
+            jFlagFinance: "📈 Crypto & Markets Live",
+            jFlagGlsl: "🎨 GLSL Shader 60FPS",
+            jFlagEntropy: "🔬 File Inspector SHA-256",
             jFlagPubChem: "⚗️ PubChem 3D Molecules",
-            jFlagSpectro: "🎙️ Audio Spectrogram & STT",
+            jFlagSpectro: "🎙️ Spectrogram & Speech-to-Text",
             jFlagImgComp: "🖼️ Image Compressor & Diff",
+            jFlagGibs: "🛰️ NASA GIBS Live Satellites",
+            jFlagMediaPipe: "🖐️ MediaPipe Hand Tracking",
+            jFlagNasaApi: "🔭 NASA JWST Space Archive",
             jFlagDsp: "🎛️ Audio DSP Filters",
+            jFlagFace468: "🎭 468-Point 3D Face Mesh",
+            jFlagRaytrace: "💎 GPU 60FPS Raytracing",
+            jFlagOcr: "🔎 Arabic & English OCR",
+            jPwaInstallBtn: "📲 Install as PWA App ⬇️",
             jUltStego: "🕵️ Steganography & EXIF",
             jUltFluid: "🌊 GPU Fluid Physics 60FPS",
             jUltPdfFor: "📑 Local PDF Forensics",
             jUltMorse: "📡 Morse & DTMF FFT",
             jUltCpuBench: "⚡ Multi-Core CPU Benchmark",
-            jUltAsm: "🔩 Assembly CPU Simulator",
-            jUltPow: "⛓️ Blockchain PoW Lab",
-            jUltDna: "🧬 DNA & Bioinformatics Lab",
-            jUltQuake: "🌋 USGS Live Earthquakes",
+            jUltAsm: "💻 8-bit Assembly CPU Sim",
+            jUltChain: "⛓️ Blockchain & SHA Mining",
+            jUltDna: "🧬 DNA & Protein Analyzer",
+            jUltUsgs: "🌋 USGS Earthquakes & NOAA",
             jUltDns: "🌐 DNS & Latency Inspector",
-            jPwaInstallBtn: "📲 Install as PWA App"
+            jSupAudio: "🔊 Audio & FFT Spectrum",
+            jSupCrypto: "🔐 AES / SHA Cryptography",
+            jSupOptics: "🔦 Laser & Fiber Optics",
+            jSup5gRadar: "📶 5G & Radar Signals",
+            jSupOrbit: "🪐 Orbital Gravity (Verlet)",
+            jOptAiChat: "🤖 AI Research Assistant",
+            jOptNnPlay: "🧬 Neural Net Playground",
+            jOptSpamBattle: "🛡️ If-Else vs ML Battle",
+            jOptFlashcards: "🃏 3D Study Flashcards",
+            jOptPromptLab: "🧠 Prompt Engineering Lab",
+            jOptCert: "🎓 Certificate Generator PDF",
+            jOptGoogleAi: "✨ Google AI & Gemini Studio",
+            jTechPc: "🖥️ PC Hardware 3D Lab",
+            jTechDomains: "🌍 Tech Domains Explorer",
+            jTechQuantum: "⚛️ Quantum Computer Lab",
+            jTechRobotics: "🦾 Robotic Arm Kinematics",
+            jTechSilicon: "🔋 2nm Transistor Physics",
+            jTechFab: "🏭 300mm Wafer Fab",
+            jTechEdge: "📡 Edge vs Cloud Latency",
+            jTechGates: "⚡ Logic Gates Simulator",
+            jTechZeroOne: "🔌 Binary 0 & 1 Language",
+            jTechNeural: "🧠 Perceptron Neuron",
+            jTechCpuArch: "⚙️ CPU Architecture",
+            jTechVision: "👁️ CNN Image Filters",
+            jTechInternet: "🌐 GeoIP & DNS Network",
+            jTechBinary: "🔢 Binary / Hex / Float32",
+            jTechInv: "🚀 Global Tech Inventions",
+            jTechMega2: "🧠 CNN 3D Vision Lab",
+            jDevHtml: "🌐 HTML5 Sandbox",
+            jDevCss: "🎨 CSS3 Sandbox",
+            jDevJs: "⚡ JavaScript ES2025",
+            jDevPy: "🐍 Python Sandbox",
+            jDevCpp: "⚙️ C++23 Sandbox",
+            jDevRust: "🦀 Rust Sandbox",
+            jDevTs: "📘 TypeScript Sandbox",
+            jDevSql: "🗄️ SQL Sandbox",
+            jDevGo: "🐹 Go Sandbox",
+            jDevAsm: "🔌 Assembly Sandbox",
+            jDevSandbox: "🧪 Live HTML/JS Studio",
+            jDevJson: "📦 JSON / JWT / CSV Tool",
+            jDevSec: "🔐 Password & WebCrypto",
+            jDevColors: "🎨 HEX / RGB / WCAG Colors",
+            jDevRegex: "🔍 Regex Tester",
+            jDevAlgo: "⚡ A* & Sorting Algorithms",
+            jDevCodeLab: "🔬 Spam Classifier (If-Else vs ML) ⚡",
+            jOptPdf: "📄 Research Paper (PDF)",
+            jOptPres: "🎬 12-Slide Presentation",
+            jOptGlossary: "📖 AI Glossary",
+            jOptVoiceTour: "🎙️ Full Voice Tour"
         };
 
         const EN_ACC_MAP = {
+            accFlagship: "🛰️ Flagship 3D & Live AI Labs (19)",
             accUltraTechLabs: "🧬 Tech, Forensics & Science Labs (10)",
-            accFlagshipLabs: "🚀 Flagship AI, Quantum & NASA Labs",
-            accCodeLabs: "💻 Live Code Sandboxes (10 Languages)",
-            accDevTools: "🛠️ Developer, Crypto & Regex Tools",
-            accSiteNav: "🧭 Platform Sections & Research"
+            accSuperLabs: "⚡ Super Physics & Signal Labs (5)",
+            accAi: "🤖 AI, Gemini & Mastery Tools (7)",
+            accHw: "🔬 Hardware, Quantum & Chips (16)",
+            accEditors: "💻 Code Sandboxes + VS Code (11)",
+            accLabs: "🛠️ Interactive Developer Tools (7)",
+            accMedia: "📚 Research & Media Resources (4)"
         };
 
-        function applyEnglishTranslationsV104() {
+        const EN_HEADINGS_MAP = {
+            "مقدمة البحث وسؤال البحث الرئيس": "Research Introduction & Core Question",
+            "المنهجية العلمية": "Scientific Methodology",
+            "الأبعاد الأربعة للتسلسل الهيكلي": "The Four Dimensions of the AI Hierarchy",
+            "تكامل رحلة الفريق (المحاور الخمسة) — مدرسة الجعفرية الثانوية المشتركة": "Integrated 5-Axis Research Journey — Pro-2027 Portal",
+            "مركز الأدوات والمختبرات المنظم (35+ أداة)": "Organized Tools & Engineering Labs Hub (83+ Labs)",
+            "المستكشف التفاعلي للتسلسل الهيكلي (AI ← ML ← DL ← GenAI)": "Interactive AI Hierarchy Explorer (AI → ML → DL → GenAI)",
+            "مختبر مقارنة الكود الحي: تصنيف البريد المزعج (Spam)": "Live Code Comparison Lab: Spam Classification",
+            "الأبحاث الفردية لأعضاء الفريق (5 محاور متكاملة)": "Five Integrated Research Axes",
+            "التحليل الإحصائي التفاعلي ( عينة 100 طالب )": "Interactive Statistical Analysis (N = 100 Sample)",
+            "خلاصة البحث وأبرز التوصيات": "Research Conclusion & Key Recommendations",
+            "قائمة المراجع والمصادر التفاعلية": "Interactive References & Scientific Sources",
+            "بوابة تقييم لجنة التحكيم وإصدار شهادة الاعتماد الرسمية": "Evaluation Portal & Official Certificate Generator",
+            "اختبار الفهم السريع (تحدي البكالوريا 2027)": "Quick Knowledge Check (Pro-2027 Challenge)",
+            "دليل المنصة الذكية وفيديو الشرح": "Smart Platform Guide & Video Walkthrough",
+            "من نحن — فريق العمل": "About Us — Research & Engineering Team",
+            "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI)": "Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)",
+            "دليل الأقسام والأدوات والأزرار الذكية": "Guide to Smart Sections, Tools & Interactive Labs"
+        };
+
+        function applyEnglishTranslationsV106() {
             mountLangSwitchBtn();
 
-            // 1. Navbar tabs
+            const fab = document.getElementById("jOptSidebarFab");
+            if (fab) fab.innerHTML = `<span>💻</span><span>Labs &amp; Tools (83+)</span>`;
+
             const navMap = {
                 home: "Overview & Plan",
                 team: "Research Axes (5)",
@@ -12530,7 +12609,6 @@ window.startSmartVoiceTour = async function () {
             const voiceBtn = document.getElementById("navVoiceTourBtn");
             if (voiceBtn) voiceBtn.innerHTML = "🎙️ Voice Tour";
 
-            // 2. Hero
             const hBadge = document.querySelector(".hero-badge span:last-child");
             if (hBadge) hBadge.textContent = "Pro-2027 AI & Tech Research Portal • UAE, USA & Global Edition";
             const hTitle = document.querySelector(".hero-title");
@@ -12538,15 +12616,24 @@ window.startSmartVoiceTour = async function () {
             const hDesc = document.querySelector(".hero-desc");
             if (hDesc) hDesc.textContent = "An interactive research portal & 83+ real client-side engineering labs comparing Traditional Programming, Machine Learning, Deep Learning, and Generative AI—featuring Google Gemini 2.5, Microsoft Majorana 1 & Google Willow Quantum labs, and live NASA tools.";
 
-            // Translate buttons opening PDF / Research
+            document.querySelectorAll("h2, h3").forEach(el => {
+                if (el.id === "devToolTitle" || el.id === "modalTitle") return;
+                const txt = (el.textContent || "").trim();
+                if (EN_HEADINGS_MAP[txt]) el.textContent = EN_HEADINGS_MAP[txt];
+            });
+
             document.querySelectorAll("button, a").forEach(el => {
                 const oc = el.getAttribute("onclick") || "";
-                if (oc.includes("openResearchPdfModal")) {
-                    if (el.tagName === "BUTTON") el.textContent = "📄 Official Research Summary (PDF)";
+                if (oc.includes("openResearchPdfModal") && el.tagName === "BUTTON") {
+                    el.textContent = "📄 Official Research Summary (PDF)";
                 }
             });
 
-            // 3. Research PDF Modal -> research-en.pdf
+            const adSlot = document.getElementById("proAdBannerSlot");
+            if (adSlot) {
+                adSlot.innerHTML = `📢 AdSense &amp; Direct Sponsor Banner Ready (UAE • USA • Global) — <a href="contact.html" style="color:#fbbf24;text-decoration:none;font-weight:700;">Advertise with us</a>`;
+            }
+
             const pdfModal = document.getElementById("researchPdfModal");
             if (pdfModal) {
                 const tag = pdfModal.querySelector(".axis-tag");
@@ -12555,13 +12642,12 @@ window.startSmartVoiceTour = async function () {
                 if (h2) h2.textContent = "Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)";
                 const auth = pdfModal.querySelector(".modal-author");
                 if (auth) auth.textContent = "View, Print & Download Certified English Research Paper — Pro-2027 Portal";
-                pdfModal.querySelectorAll("a[href*='research.pdf']").forEach(a => {
+                pdfModal.querySelectorAll("a[href*='research']").forEach(a => {
                     a.href = "research-en.pdf";
                     a.textContent = "⬇️ Download English PDF";
                 });
             }
 
-            // 4. Override openResearchPdfModal to load research-en.pdf
             if (typeof window.openResearchPdfModal === "function" && !window.__v104PdfWrapped) {
                 window.__v104PdfWrapped = true;
                 const origPdf = window.openResearchPdfModal;
@@ -12572,7 +12658,6 @@ window.startSmartVoiceTour = async function () {
                 };
             }
 
-            // 5. Override openResearchModal to display English Axes when lang === 'en'
             if (typeof window.openResearchModal === "function" && !window.__v104ResWrapped) {
                 window.__v104ResWrapped = true;
                 const origRes = window.openResearchModal;
@@ -12594,7 +12679,6 @@ window.startSmartVoiceTour = async function () {
                 };
             }
 
-            // 6. Side Drawer English Translation
             const drawer = document.getElementById("jaafariaOptionalSidebar");
             if (drawer) {
                 const wt = drawer.querySelector(".v102-welcome-title span:first-child");
@@ -12619,7 +12703,10 @@ window.startSmartVoiceTour = async function () {
 
                 drawer.querySelectorAll(".j-acc-btn").forEach(b => {
                     const id = b.dataset.acc;
-                    if (EN_ACC_MAP[id]) b.querySelector("span:first-child").textContent = EN_ACC_MAP[id];
+                    if (EN_ACC_MAP[id]) {
+                        const sp = b.querySelector("span:first-child");
+                        if (sp) sp.textContent = EN_ACC_MAP[id];
+                    }
                 });
                 Object.entries(EN_DRAWER_MAP).forEach(([id, label]) => {
                     const el = document.getElementById(id);
@@ -12627,7 +12714,6 @@ window.startSmartVoiceTour = async function () {
                 });
             }
 
-            // 7. Legal footer links in English
             const legal = document.querySelector(".v103-legal-links");
             if (legal) {
                 legal.innerHTML = `
@@ -12638,7 +12724,16 @@ window.startSmartVoiceTour = async function () {
                 `;
             }
 
-            // 8. Translate Copilot & Video Summary inside modals if active
+            // Translate video boxes & copilot
+            document.querySelectorAll(".pro-section-vid-box").forEach(box => {
+                const sp = box.querySelector("span");
+                if (sp && sp.textContent.includes("فيديو")) sp.textContent = sp.textContent.replace("🎬 فيديو القسم التوضيحي", "🎬 Section Explainer Video");
+                const lnk = box.querySelector("a[href*='youtube.com']");
+                if (lnk) lnk.textContent = "↗ Open on YouTube";
+                const playB = box.querySelector(".sec-vid-slot button");
+                if (playB) playB.textContent = "▶️ Play Video Now";
+            });
+
             document.querySelectorAll(".v100-copilot-box").forEach(box => {
                 const sp = box.querySelector("span");
                 if (sp) sp.textContent = "🤖 Gemini AI Lab Copilot";
@@ -12654,12 +12749,12 @@ window.startSmartVoiceTour = async function () {
             });
         }
 
-        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyEnglishTranslationsV104, 150));
-        else setTimeout(applyEnglishTranslationsV104, 150);
-        window.addEventListener("load", () => setTimeout(applyEnglishTranslationsV104, 500));
-        new MutationObserver(() => applyEnglishTranslationsV104()).observe(document.body, { childList: true, subtree: false });
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyEnglishTranslationsV106, 150));
+        else setTimeout(applyEnglishTranslationsV106, 150);
+        window.addEventListener("load", () => setTimeout(applyEnglishTranslationsV106, 500));
+        new MutationObserver(() => applyEnglishTranslationsV106()).observe(document.body, { childList: true, subtree: false });
         const db = document.getElementById("devToolBody");
-        if (db) new MutationObserver(() => setTimeout(applyEnglishTranslationsV104, 60)).observe(db, { childList: true });
+        if (db) new MutationObserver(() => setTimeout(applyEnglishTranslationsV106, 60)).observe(db, { childList: true });
     })();
 
 })();
