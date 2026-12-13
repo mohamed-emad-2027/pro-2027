@@ -12397,7 +12397,269 @@ window.startSmartVoiceTour = async function () {
 
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootV100);
         else bootV100();
-        window.addEventListener("load", () => setTimeout(bootV100, 400));
+                function handleDeepLinkToolV103() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const t = params.get("tool");
+                if (t) {
+                    const btn = document.getElementById(t);
+                    if (btn) setTimeout(() => btn.click(), 650);
+                }
+            } catch (_) {}
+        }
+        window.addEventListener("load", () => { setTimeout(bootV100, 400); handleDeepLinkToolV103(); });
+    })();
+
+
+    // === v104: FULL BILINGUAL ENGINE (AR / EN) FOR UAE, USA & GLOBAL VISITORS ===
+    (function initBilingualEngineV104() {
+        const LANG_KEY = "bac2027_lang_v104";
+        function getActiveLang() {
+            try {
+                const p = new URLSearchParams(window.location.search).get("lang");
+                if (p === "en" || p === "ar") {
+                    localStorage.setItem(LANG_KEY, p);
+                    return p;
+                }
+                const saved = localStorage.getItem(LANG_KEY);
+                if (saved === "en" || saved === "ar") return saved;
+                // Auto-detect: Egypt, UAE & Gulf -> Arabic; USA & Europe -> English
+                const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || "").toLowerCase();
+                const navLang = (navigator.language || "").toLowerCase();
+                const isArabRegion = navLang.startsWith("ar") || /cairo|dubai|riyadh|qatar|kuwait|bahrain|muscat|amman|beirut|baghdad|casablanca|tunis|algiers/.test(tz);
+                if (!isArabRegion && (/america|europe|london|berlin|paris|new_york|chicago|los_angeles|toronto|sydney/.test(tz) || navLang.startsWith("en"))) {
+                    return "en";
+                }
+                return "ar";
+            } catch (_) { return "ar"; }
+        }
+        window.__proActiveLang = getActiveLang();
+
+        window.toggleProLangV104 = function (targetLang) {
+            const next = targetLang || (window.__proActiveLang === "en" ? "ar" : "en");
+            try { localStorage.setItem(LANG_KEY, next); } catch (_) {}
+            const u = new URL(window.location.href);
+            u.searchParams.set("lang", next);
+            window.location.href = u.toString();
+        };
+
+        // Always mount a sleek EN / عربي switch button in the top navbar
+        function mountLangSwitchBtn() {
+            const nav = document.getElementById("navLinks");
+            if (!nav || document.getElementById("v104LangToggle")) return;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.id = "v104LangToggle";
+            btn.className = "nav-btn";
+            btn.style.cssText = "border:1px solid #38bdf8;color:#38bdf8;font-weight:800;";
+            btn.textContent = window.__proActiveLang === "en" ? "🌐 العربية" : "🌐 EN";
+            btn.onclick = () => window.toggleProLangV104();
+            nav.appendChild(btn);
+        }
+
+        if (window.__proActiveLang !== "en") {
+            if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mountLangSwitchBtn);
+            else mountLangSwitchBtn();
+            return;
+        }
+
+        // === ENGLISH MODE ACTIVE (dir="ltr", lang="en") ===
+        document.documentElement.lang = "en";
+        document.documentElement.dir = "ltr";
+        document.title = "AI Hierarchy Research & 83+ Developer Labs (AI, ML, DL, GenAI) | Pro-2027";
+
+        const EN_AXES = [
+            { tag: "Axis 1 • Traditional Code", title: "Traditional Programming & Explicit Rule-Based Logic", body: "In traditional programming, engineers write explicit rules and deterministic conditional logic (C, Assembly, SQL). Given fixed inputs and rules, the system produces predictable outputs—ideal for operating systems, compilers, and high-precision control, but brittle when facing unstructured data like images or natural language." },
+            { tag: "Axis 2 • Machine Learning (ML)", title: "Machine Learning: Statistical Pattern Discovery", body: "Machine Learning shifts from hand-coded rules to data-driven statistical learning. Algorithms (Linear/Logistic Regression, Decision Trees, Random Forests, SVM) learn mathematical boundaries from labeled or unlabeled datasets to predict outcomes on unseen data." },
+            { tag: "Axis 3 • Deep Learning (DL)", title: "Deep Learning: Multi-Layer Neural Networks", body: "Deep Learning stacks multiple hidden neural layers (CNNs for vision, RNNs/LSTMs for sequences) trained via Backpropagation and Gradient Descent. It automatically extracts hierarchical features directly from raw pixels, audio waveforms, and sensor streams." },
+            { tag: "Axis 4 • Generative AI (GenAI)", title: "Generative AI, Transformers & Google Gemini", body: "Built on the Transformer architecture and Self-Attention mechanisms, Foundation Models (like Google Gemini 2.5 Pro/Flash) understand context across billions of parameters to generate code, synthesize research, reason step-by-step, and ground answers with live search." },
+            { tag: "Axis 5 • Comparative Benchmark", title: "Comparative Evaluation: Accuracy, Compute & Latency", body: "This axis benchmarks all four paradigms across data requirements, GPU/TPU compute cost, interpretability, and real-world deployment—showing when lightweight ML outperforms heavy LLMs and how hybrid architectures combine deterministic code with GenAI." }
+        ];
+
+        const EN_DRAWER_MAP = {
+            jFlagGoogleAi: "🤖 Google Gemini AI Studio",
+            jFlagQuantum: "⚛️ Quantum Lab (Majorana & Willow)",
+            jFlagOcr: "🔎 Arabic & English OCR",
+            jFlagFace468: "🎭 468-Point 3D Face Mesh",
+            jFlagMediaPipe: "🖐️ MediaPipe Hand Tracking",
+            jFlagGibs: "🛰️ NASA GIBS Live Satellites",
+            jFlagNasaApi: "🔭 NASA JWST Space Archive",
+            jFlagRaytrace: "💎 GPU 60FPS Raytracing",
+            jFlagEntropy: "🔬 File Inspector & SHA-256",
+            jFlagPubChem: "⚗️ PubChem 3D Molecules",
+            jFlagSpectro: "🎙️ Audio Spectrogram & STT",
+            jFlagImgComp: "🖼️ Image Compressor & Diff",
+            jFlagDsp: "🎛️ Audio DSP Filters",
+            jUltStego: "🕵️ Steganography & EXIF",
+            jUltFluid: "🌊 GPU Fluid Physics 60FPS",
+            jUltPdfFor: "📑 Local PDF Forensics",
+            jUltMorse: "📡 Morse & DTMF FFT",
+            jUltCpuBench: "⚡ Multi-Core CPU Benchmark",
+            jUltAsm: "🔩 Assembly CPU Simulator",
+            jUltPow: "⛓️ Blockchain PoW Lab",
+            jUltDna: "🧬 DNA & Bioinformatics Lab",
+            jUltQuake: "🌋 USGS Live Earthquakes",
+            jUltDns: "🌐 DNS & Latency Inspector",
+            jPwaInstallBtn: "📲 Install as PWA App"
+        };
+
+        const EN_ACC_MAP = {
+            accUltraTechLabs: "🧬 Tech, Forensics & Science Labs (10)",
+            accFlagshipLabs: "🚀 Flagship AI, Quantum & NASA Labs",
+            accCodeLabs: "💻 Live Code Sandboxes (10 Languages)",
+            accDevTools: "🛠️ Developer, Crypto & Regex Tools",
+            accSiteNav: "🧭 Platform Sections & Research"
+        };
+
+        function applyEnglishTranslationsV104() {
+            mountLangSwitchBtn();
+
+            // 1. Navbar tabs
+            const navMap = {
+                home: "Overview & Plan",
+                team: "Research Axes (5)",
+                analytics: "Analytics & Sim",
+                conclusion: "Conclusion",
+                about: "About"
+            };
+            document.querySelectorAll("#navLinks .nav-btn[data-target]").forEach(b => {
+                if (navMap[b.dataset.target]) b.textContent = navMap[b.dataset.target];
+            });
+            const cmdBtn = document.getElementById("navCmdPaletteBtn");
+            if (cmdBtn) cmdBtn.innerHTML = "🔍 Quick Search (Ctrl+K)";
+            const voiceBtn = document.getElementById("navVoiceTourBtn");
+            if (voiceBtn) voiceBtn.innerHTML = "🎙️ Voice Tour";
+
+            // 2. Hero
+            const hBadge = document.querySelector(".hero-badge span:last-child");
+            if (hBadge) hBadge.textContent = "Pro-2027 AI & Tech Research Portal • UAE, USA & Global Edition";
+            const hTitle = document.querySelector(".hero-title");
+            if (hTitle) hTitle.innerHTML = '<span class="gradient-text">Hierarchical Evolution of AI Technologies</span> (AI, ML, DL, GenAI)';
+            const hDesc = document.querySelector(".hero-desc");
+            if (hDesc) hDesc.textContent = "An interactive research portal & 83+ real client-side engineering labs comparing Traditional Programming, Machine Learning, Deep Learning, and Generative AI—featuring Google Gemini 2.5, Microsoft Majorana 1 & Google Willow Quantum labs, and live NASA tools.";
+
+            // Translate buttons opening PDF / Research
+            document.querySelectorAll("button, a").forEach(el => {
+                const oc = el.getAttribute("onclick") || "";
+                if (oc.includes("openResearchPdfModal")) {
+                    if (el.tagName === "BUTTON") el.textContent = "📄 Official Research Summary (PDF)";
+                }
+            });
+
+            // 3. Research PDF Modal -> research-en.pdf
+            const pdfModal = document.getElementById("researchPdfModal");
+            if (pdfModal) {
+                const tag = pdfModal.querySelector(".axis-tag");
+                if (tag) tag.textContent = "📄 Official English Research Summary (research-en.pdf)";
+                const h2 = pdfModal.querySelector("h2");
+                if (h2) h2.textContent = "Hierarchical Evolution of AI Technologies (AI, ML, DL, GenAI)";
+                const auth = pdfModal.querySelector(".modal-author");
+                if (auth) auth.textContent = "View, Print & Download Certified English Research Paper — Pro-2027 Portal";
+                pdfModal.querySelectorAll("a[href*='research.pdf']").forEach(a => {
+                    a.href = "research-en.pdf";
+                    a.textContent = "⬇️ Download English PDF";
+                });
+            }
+
+            // 4. Override openResearchPdfModal to load research-en.pdf
+            if (typeof window.openResearchPdfModal === "function" && !window.__v104PdfWrapped) {
+                window.__v104PdfWrapped = true;
+                const origPdf = window.openResearchPdfModal;
+                window.openResearchPdfModal = function () {
+                    origPdf.apply(this, arguments);
+                    const frame = document.getElementById("researchPdfFrame");
+                    if (frame) frame.src = "research-en.pdf?v=" + Date.now();
+                };
+            }
+
+            // 5. Override openResearchModal to display English Axes when lang === 'en'
+            if (typeof window.openResearchModal === "function" && !window.__v104ResWrapped) {
+                window.__v104ResWrapped = true;
+                const origRes = window.openResearchModal;
+                window.openResearchModal = function (idx) {
+                    origRes.apply(this, arguments);
+                    const ax = EN_AXES[idx] || EN_AXES[0];
+                    const t = document.getElementById("modalTitle");
+                    const tg = document.getElementById("modalAxis");
+                    const au = document.getElementById("modalAuthor");
+                    const mb = document.getElementById("modalBody");
+                    if (tg) tg.textContent = ax.tag;
+                    if (t) t.textContent = ax.title;
+                    if (au) au.textContent = "Pro-2027 Research Portal • English Edition";
+                    if (mb) {
+                        const vidBox = mb.querySelector(".pro-section-vid-box");
+                        mb.innerHTML = `<p style="font-size:1.02rem;line-height:1.8;color:#e2e8f0;">${ax.body}</p>`;
+                        if (vidBox) mb.appendChild(vidBox);
+                    }
+                };
+            }
+
+            // 6. Side Drawer English Translation
+            const drawer = document.getElementById("jaafariaOptionalSidebar");
+            if (drawer) {
+                const wt = drawer.querySelector(".v102-welcome-title span:first-child");
+                if (wt) wt.textContent = "👋 Welcome to Pro-2027 Labs";
+                const wt2 = drawer.querySelector(".v102-welcome-title span:last-child");
+                if (wt2) wt2.textContent = "Pick a category";
+                const ws = drawer.querySelector(".v102-welcome-sub");
+                if (ws) ws.textContent = "Categories are neatly collapsed for clarity. Click any section or start right here:";
+                const bTour = document.getElementById("v102GuideTour"); if (bTour) bTour.textContent = "🏛️ Quick Tour";
+                const bAi = document.getElementById("v102QuickAi"); if (bAi) bAi.textContent = "🤖 Gemini Studio";
+                const bQ = document.getElementById("v102QuickQuantum"); if (bQ) bQ.textContent = "⚛️ Quantum Lab";
+                const bN = document.getElementById("v102QuickNasa"); if (bN) bN.textContent = "🛰️ NASA Maps";
+
+                const dSearch = document.getElementById("v102DrawerSearch");
+                if (dSearch) dSearch.placeholder = "🔍 Search 83+ labs & developer tools...";
+                const catMap = { all: "All", ai: "🤖 AI & Quantum", vision: "🛰️ Vision & Space", code: "💻 Code & Security" };
+                drawer.querySelectorAll(".v102-cat-chip").forEach(c => {
+                    if (catMap[c.dataset.cat]) c.textContent = catMap[c.dataset.cat];
+                });
+                const emp = drawer.querySelector(".v102-empty-msg");
+                if (emp) emp.textContent = "No matching tool found — try another keyword or click «All».";
+
+                drawer.querySelectorAll(".j-acc-btn").forEach(b => {
+                    const id = b.dataset.acc;
+                    if (EN_ACC_MAP[id]) b.querySelector("span:first-child").textContent = EN_ACC_MAP[id];
+                });
+                Object.entries(EN_DRAWER_MAP).forEach(([id, label]) => {
+                    const el = document.getElementById(id);
+                    if (el) el.textContent = label;
+                });
+            }
+
+            // 7. Legal footer links in English
+            const legal = document.querySelector(".v103-legal-links");
+            if (legal) {
+                legal.innerHTML = `
+                    <a href="uae-en.html" style="color:#38bdf8;text-decoration:none;font-weight:700;">🌐 UAE &amp; Global English Hub</a>
+                    <a href="privacy.html" style="color:#cbd5e1;text-decoration:none;">Privacy Policy</a>
+                    <a href="terms.html" style="color:#cbd5e1;text-decoration:none;">Terms of Use</a>
+                    <a href="contact.html" style="color:#fbbf24;text-decoration:none;font-weight:700;">Contact &amp; Sponsorships</a>
+                `;
+            }
+
+            // 8. Translate Copilot & Video Summary inside modals if active
+            document.querySelectorAll(".v100-copilot-box").forEach(box => {
+                const sp = box.querySelector("span");
+                if (sp) sp.textContent = "🤖 Gemini AI Lab Copilot";
+                const eb = box.querySelector(".v100-cop-explain");
+                if (eb) eb.textContent = "✨ Explain Lab & Result";
+                const qi = box.querySelector(".v100-cop-q");
+                if (qi) qi.placeholder = "Ask any question about this lab or code...";
+                const ab = box.querySelector(".v100-cop-ask");
+                if (ab) ab.textContent = "Ask";
+            });
+            document.querySelectorAll(".v100-vid-sum-btn").forEach(btn => {
+                if (!btn.disabled) btn.textContent = "✨ Summarize Video with Gemini AI";
+            });
+        }
+
+        if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(applyEnglishTranslationsV104, 150));
+        else setTimeout(applyEnglishTranslationsV104, 150);
+        window.addEventListener("load", () => setTimeout(applyEnglishTranslationsV104, 500));
+        new MutationObserver(() => applyEnglishTranslationsV104()).observe(document.body, { childList: true, subtree: false });
+        const db = document.getElementById("devToolBody");
+        if (db) new MutationObserver(() => setTimeout(applyEnglishTranslationsV104, 60)).observe(db, { childList: true });
     })();
 
 })();
