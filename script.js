@@ -1625,8 +1625,8 @@ function trySolveMath(q) {
     if (op === '+') res = a + b;
     else if (op === '-') res = a - b;
     else if (op === '*' || op === '×') res = a * b;
-    else if (op === '/' || op === '÷') res = b !== 0 ? a / b : 'لا يمكن القسمة على صفر';
-    return '🧮 ناتج العملية الحسابية:\n' + a + ' ' + op + ' ' + b + ' = ' + res;
+    else if (op === '/' || op === '÷') res = b !== 0 ? a / b : 'Cannot divide by zero';
+    return '🧮 Calculation Result:\n' + a + ' ' + op + ' ' + b + ' = ' + res;
 }
 
 function getUniversalKnowledgeReply(q) {
@@ -1650,7 +1650,7 @@ function getUniversalKnowledgeReply(q) {
     const mathAns = trySolveMath(q);
     if (mathAns) return mathAns;
 
-    return 'بخصوص سؤالك عن «' + q.trim() + '» ضمن المشروع الثالث (التسلسل الهيكلي لتقنيات الذكاء الاصطناعي: AI, ML, DL, GenAI):\n• يختلف دور المبرمج في حل مشكلة مثل تصنيف البريد المزعج بين كتابة القواعد الصريحة وتحديثها يدوياً في البرمجة التقليدية، وبين جمع البيانات وتسميتها وتدريب النموذج واختباره في التعلم الآلي، ويتسع مع GenAI لفحص المخرجات ومواجهة الهلوسة.\n• يمكنك استعراض وطباعة البحث كاملاً من زر «📄 استكشاف البحث وطباعته» بالأعلى.';
+    return 'Regarding your question about "' + q.trim() + '" in NexusLab AI (AI, ML, DL, GenAI):\n• In traditional programming, developers write and maintain explicit If-Else rules manually; in Machine Learning (ML), they curate labeled data to train and evaluate predictive models; and with GenAI, the developer acts as an architect verifying outputs against hallucinations.\n• You can explore and print the full research paper from the "Explore Full Research" button above.';
 }
 
 async function fetchWithTimeout(url, options, timeoutMs) {
@@ -1696,13 +1696,13 @@ function cleanAIOutput(raw) {
 
 function getSuggestedFollowups(q) {
     const t = q.toLowerCase();
-    if (t.includes('هلوسة') || t.includes('تحقق') || t.includes('genai')) {
-        return ['الفرق بين النهجين', 'التعلم الآلي والبيانات المسماة', 'المحاور الخمسة'];
+    if (t.includes('hallucinat') || t.includes('verify') || t.includes('genai')) {
+        return ['Rules vs. ML', 'Labeled Data Quality', '5 Research Pillars'];
     }
-    if (t.includes('تعلم') || t.includes('تقليدية') || t.includes('بريد')) {
-        return ['الهلوسة والتحقق', 'الشبكات العصبية والتعلم العميق', 'المحاور الخمسة'];
+    if (t.includes('machine') || t.includes('traditional') || t.includes('spam')) {
+        return ['Hallucinations & Verification', 'Neural Networks & Deep Learning', '5 Research Pillars'];
     }
-    return ['الفرق بين النهجين 📊', 'الهلوسة والتحقق 🧠', 'المحاور الخمسة ⚡'];
+    return ['Rules vs. ML 📊', 'Hallucinations & Verification 🧠', '5 Research Pillars ⚡'];
 }
 
 function formatProBotHtml(text) {
@@ -2273,7 +2273,7 @@ async function queryGlobalCloudRace(systemPrompt, question, historyMessages, ima
 
     const fetchPollinationsGet = async (modelId, label) => {
         if (question.length > 900) throw new Error('Question too long for GET');
-        const shortSys = 'أجب بالعربية بوضوح وإيجاز مفيد كمساعد بحثي ذكي.';
+        const shortSys = 'Always answer clearly and concisely in English as a smart AI research assistant.';
         const url = 'https://text.pollinations.ai/' +
             encodeURIComponent(question) +
             '?model=' + encodeURIComponent(modelId) +
@@ -2354,14 +2354,14 @@ async function askBot(question, imageAttachment) {
 
     aiChatHistory.push({
         role: 'user',
-        text: imageAttachment ? `[صورة مرفقة: ${imageAttachment.name}] ${effectiveQuestion}` : effectiveQuestion
+        text: imageAttachment ? `[Attached Image: ${imageAttachment.name}] ${effectiveQuestion}` : effectiveQuestion
     });
     saveChatHistoryToStorage();
 
     const { row: botRow, bubble: botDiv } = createBotMessageRow();
     botDiv.innerHTML = imageAttachment
-        ? '<span style="opacity:0.8;">🖼️ جاري تحليل الصورة والرد فوراً...</span>'
-        : '<span style="opacity:0.8;">☁️ جاري الاتصال بـ Cloud AI...</span>';
+        ? '<span style="opacity:0.8;">🖼️ Analyzing image with AI Vision...</span>'
+        : '<span style="opacity:0.8;">☁️ Connecting to Cloud AI...</span>';
     box.appendChild(botRow);
     box.scrollTop = box.scrollHeight;
 
@@ -2376,7 +2376,7 @@ async function askBot(question, imageAttachment) {
 
     if (isInstantLocal) {
         setTimeout(() => {
-            renderStreamedBotResponse(botDiv, getUniversalKnowledgeReply(effectiveQuestion), '⚡ استجابة فورية', effectiveQuestion);
+            renderStreamedBotResponse(botDiv, getUniversalKnowledgeReply(effectiveQuestion), '⚡ Instant Reply', effectiveQuestion);
         }, 80);
         return;
     }
@@ -2384,7 +2384,7 @@ async function askBot(question, imageAttachment) {
     if (!imageAttachment && aiResponseCache.has(qNorm)) {
         const cached = aiResponseCache.get(qNorm);
         setTimeout(() => {
-            renderStreamedBotResponse(botDiv, cached.text, cached.source + ' (ذاكرة فورية)', effectiveQuestion);
+            renderStreamedBotResponse(botDiv, cached.text, cached.source + ' (Cached)', effectiveQuestion);
         }, 70);
         return;
     }
@@ -2399,7 +2399,7 @@ async function askBot(question, imageAttachment) {
         .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
 
     const systemPrompt =
-        'You are NexusLab AI, the smart assistant for the 2027 AI Hierarchy Portal (AI, ML, DL, GenAI) engineered by Mohamed Emad Abbas. Answer clearly, accurately, and concisely in English using Markdown headings, comparison tables, and runnable code blocks.';
+        'You are NexusLab AI, the smart assistant for the 2027 AI Hierarchy Portal (AI, ML, DL, GenAI) engineered by Mohamed Emad Abbas. IMPORTANT: Always respond strictly in English only (never Arabic), using clear Markdown headings, comparison tables, and runnable code blocks.';
 
     try {
         const pSel = document.getElementById('proPersonaSelect');
@@ -12685,7 +12685,7 @@ window.startSmartVoiceTour = async function () {
                 box.innerHTML = "🔄 Generating structured AI summary...";
                 try {
                     const reply = await askGeminiV100(
-                        `أنت مساعد تعليمي ذكي لطلاب البكالوريا المصرية 2027. لخّص موضوع الفيديو التالي باللغة العربية في 4 نقاط واضحة ومباشرة مع ذكر 3 مصطلحات علمية مترجمة:\nالعنوان: ${titleText}`
+                        `You are an expert STEM & AI tutor for NexusLab AI. Summarize the following video topic in English in 4 clear bullet points and include 3 key technical terms:\nTitle: ${titleText}`
                     );
                     box.innerHTML = formatAiTextV100(reply);
                 } catch (err) {
@@ -12786,13 +12786,13 @@ window.startSmartVoiceTour = async function () {
 
         // 4. Jury Showcase / Presentation Mode Overlay
         const SHOWCASE_SLIDES = [
-            { tag: "١ / ٧ • الغلاف", title: "بوابة أبحاث البكالوريا 2027", desc: "منصة علمية وتطبيقية متكاملة من تطوير طلاب مدرسة الجعفرية الثانوية المشتركة — تجمع بين البحث الأكاديمي وأكثر من 83 معملاً هندسياً حياً.", actionLabel: "استعراض البحث الرئيسي", action: () => document.getElementById("home")?.scrollIntoView({ behavior: "smooth" }) },
-            { tag: "٢ / ٧ • المحاور الخمسة", title: "التسلسل الهيكلي لتقنيات الذكاء الاصطناعي", desc: "رحلة علمية منظمة تبدأ من البرمجة التقليدية، مروراً بالتعلم الآلي والتعلم العميق، وصولاً إلى الذكاء التوليدي والمقارنة المعيارية.", actionLabel: "فتح المحور الأول", action: () => typeof window.openResearchModal === "function" && window.openResearchModal(0) },
-            { tag: "٣ / ٧ • Google Gemini", title: "استوديو الذكاء الاصطناعي والبحث الحي", desc: "تكامل مباشر مع نماذج Google Gemini 2.5 Pro و Flash مع دعم التأسيس عبر بحث Google (Search Grounding) ومساعد ذكي داخل كل معمل.", actionLabel: "فتح استوديو Google AI", action: () => document.getElementById("jOptGoogleAi")?.click() },
-            { tag: "٤ / ٧ • الحوسبة الكمومية", title: "Microsoft Majorana 1 & Google Willow", desc: "محاكاة للبوابات الكمومية (Hadamard, CNOT) مع فيديوهات رسمية مترجمة لأحدث شرائح الحوسبة الكمومية في العالم.", actionLabel: "فتح معمل الكموم", action: () => document.getElementById("jTechQuantum")?.click() },
-            { tag: "٥ / ٧ • الرؤية والفضاء", title: "MediaPipe 468 & NASA GIBS / JWST", desc: "تتبع حقيقي للوجه واليد بالكاميرا على المتصفح، وخرائط أقمار ناسا الصناعية الحية، وأرشيف تلسكوب جيمس ويب الفضائي، وقراءة النصوص OCR.", actionLabel: "فتح خرائط ناسا الحية", action: () => document.getElementById("jFlagGibs")?.click() },
-            { tag: "٦ / ٧ • الأمن والهندسة", title: "WebCrypto & Raytracing GPU & 10 محررات", desc: "تشفير PBKDF2/HMAC وSHA-256، وتتبع الأشعة ثلاثي الأبعاد عبر WebGL بـ 60 إطاراً، و10 بيئات برمجة حية (Python, C++, Rust, TS, ASM).", actionLabel: "فتح معمل تتبع الأشعة", action: () => document.getElementById("jFlagRaytrace")?.click() },
-            { tag: "٧ / ٧ • الجاهزية التقنية", title: "تطبيق ويب تقدمي (PWA) + ترجمة عربية تلقائية", desc: "يعمل أوفلاين عبر Service Worker v100، مع بحث فوري في القائمة الجانبية، مفضلة محفوظة، وترجمة عربية تلقائية لجميع الفيديوهات التعليمية.", actionLabel: "العودة للمنصة", action: () => {} }
+            { tag: "1 / 7 • Overview", title: "NexusLab AI 2027 Portal", desc: "An integrated scientific & engineering platform combining academic AI research with 83+ live interactive browser labs.", actionLabel: "Explore Research", action: () => document.getElementById("home")?.scrollIntoView({ behavior: "smooth" }) },
+            { tag: "2 / 7 • 5 Pillars", title: "AI Hierarchy (AI, ML, DL, GenAI)", desc: "A structured journey from rule-based programming to Machine Learning, Deep Learning neural nets, and Generative AI.", actionLabel: "Open Paper 1", action: () => typeof window.openResearchModal === "function" && window.openResearchModal(0) },
+            { tag: "3 / 7 • Google Gemini", title: "AI Studio & Live Search", desc: "Direct integration with Google Gemini 2.5 Pro & Flash with live Search Grounding and an AI Copilot in every lab.", actionLabel: "Open Google AI Lab", action: () => document.getElementById("jOptGoogleAi")?.click() },
+            { tag: "4 / 7 • Quantum", title: "Microsoft Majorana 1 & Google Willow", desc: "Interactive quantum gate simulation (Hadamard, CNOT) alongside official quantum computing explainers.", actionLabel: "Open Quantum Lab", action: () => document.getElementById("jTechQuantum")?.click() },
+            { tag: "5 / 7 • Vision & Space", title: "MediaPipe 468 & NASA GIBS / JWST", desc: "Real-time 468-point face & hand tracking, live NASA satellite maps, James Webb archive, and local OCR.", actionLabel: "Open NASA Maps", action: () => document.getElementById("jFlagGibs")?.click() },
+            { tag: "6 / 7 • Security & GPU", title: "WebCrypto, GPU Raytracing & 10 Editors", desc: "PBKDF2/HMAC & SHA-256 cryptography, 60 FPS WebGL raytracing, and 10 live coding environments (Python, C++, Rust, TS, ASM).", actionLabel: "Open Raytracing Lab", action: () => document.getElementById("jFlagRaytrace")?.click() },
+            { tag: "7 / 7 • PWA Ready", title: "Progressive Web App (PWA)", desc: "Works offline with Service Worker caching, instant sidebar tool search, and 100% client-side execution.", actionLabel: "Back to Portal", action: () => {} }
         ];
         let showcaseIdx = 0;
 
