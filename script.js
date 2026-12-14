@@ -12603,7 +12603,7 @@ window.startSmartVoiceTour = async function () {
 
             const emptyMsg = document.createElement("div");
             emptyMsg.className = "v102-empty-msg";
-            emptyMsg.textContent = "No matching tools — try another keyword or select "All".";
+            emptyMsg.textContent = 'No matching tools — try another keyword or select "All".';
 
             const firstAcc = drawer.querySelector(".j-acc-btn") || drawer.firstElementChild;
             drawer.insertBefore(headerGuide, firstAcc);
@@ -12860,14 +12860,19 @@ window.startSmartVoiceTour = async function () {
                 devBody.dataset.v100Obs = "1";
                 new MutationObserver(() => enhanceDevModalV100()).observe(devBody, { childList: true });
             } else {
+                let bTimer = null;
                 const bodyObs = new MutationObserver(() => {
-                    const db = document.getElementById("devToolBody");
-                    if (db && !db.dataset.v100Obs) {
-                        db.dataset.v100Obs = "1";
-                        enhanceDevModalV100();
-                        new MutationObserver(() => enhanceDevModalV100()).observe(db, { childList: true });
-                    }
-                    enhanceSideDrawerV100();
+                    if (bTimer) return;
+                    bTimer = setTimeout(() => {
+                        bTimer = null;
+                        const db = document.getElementById("devToolBody");
+                        if (db && !db.dataset.v100Obs) {
+                            db.dataset.v100Obs = "1";
+                            enhanceDevModalV100();
+                            new MutationObserver(() => enhanceDevModalV100()).observe(db, { childList: true });
+                        }
+                        enhanceSideDrawerV100();
+                    }, 150);
                 });
                 bodyObs.observe(document.body, { childList: true, subtree: true });
             }
@@ -13204,7 +13209,8 @@ window.startSmartVoiceTour = async function () {
             }
 
             const legal = document.querySelector(".v103-legal-links");
-            if (legal) {
+            if (legal && !legal.dataset.enDone) {
+                legal.dataset.enDone = "1";
                 legal.innerHTML = `
                     <a href="uae-en.html" style="color:#38bdf8;text-decoration:none;font-weight:700;">🌐 UAE &amp; Global English Hub</a>
                     <a href="privacy.html" style="color:#cbd5e1;text-decoration:none;">Privacy Policy</a>
@@ -13234,7 +13240,7 @@ window.startSmartVoiceTour = async function () {
                 if (ab) ab.textContent = "Ask";
             });
             document.querySelectorAll(".v100-vid-sum-btn").forEach(btn => {
-                if (!btn.disabled) btn.textContent = "✨ Summarize Video with Gemini AI";
+                if (!btn.disabled && btn.textContent !== "✨ Summarize Video with Gemini AI") btn.textContent = "✨ Summarize Video with Gemini AI";
             });
         }
 
@@ -13874,7 +13880,11 @@ window.startSmartVoiceTour = async function () {
         window.__proEnMutationObs = new MutationObserver(() => {
             if (window.__proActiveLang !== "en" && document.documentElement.lang !== "en") return;
             clearTimeout(sweepDebounce);
-            sweepDebounce = setTimeout(runFullEnSweepV110, 90);
+            sweepDebounce = setTimeout(() => {
+                try { window.__proEnMutationObs.disconnect(); } catch (_) {}
+                try { runFullEnSweepV110(); } catch (_) {}
+                try { if (document.body) window.__proEnMutationObs.observe(document.body, { childList: true, subtree: true }); } catch (_) {}
+            }, 120);
         });
         const attachObs = () => {
             if (document.body) {
