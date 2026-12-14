@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nexuslab-ai-pro2027-v4';
+const CACHE_NAME = 'nexuslab-ai-pro2027-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
