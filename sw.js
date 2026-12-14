@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jaafaria-bac-2027-v133';
+const CACHE_NAME = 'nexuslab-ai-pro2027-v10';
 const CORE_ASSETS = [
   './',
   './index.html',
