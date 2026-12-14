@@ -1,12 +1,13 @@
 {
-  "name": "NexusLab AI — Free Online AI Tools & Developer Labs",
-  "short_name": "NexusLab AI",
-  "description": "83+ free browser-based AI, OCR, Python, 3D MediaPipe, and space telemetry tools.",
-  "start_url": "./",
+  "name": "Pro-2027 AI Research & Tools Portal",
+  "short_name": "Pro-2027 AI",
+  "description": "AI Hierarchy Research (AI, ML, DL, GenAI) & 83+ Developer Labs",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#020617",
-  "theme_color": "#020617",
+  "orientation": "any",
+  "theme_color": "#0f2942",
+  "background_color": "#050c17",
   "icons": [
     {
       "src": "./icon-192.png",
