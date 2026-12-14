@@ -990,10 +990,10 @@ function injectProChatbotUI() {
         avatarPanel.id = 'proAvatarPanel';
         avatarPanel.className = 'pro-avatar-panel';
         avatarPanel.innerHTML = `
-            <input type="text" id="proAvatarUrlInput" placeholder="رابط صورة خارجية للمساعد (https://...)">
-            <button type="button" onclick="saveProAvatarUrl()">حفظ</button>
-            <button type="button" onclick="document.getElementById('proAvatarFileInput').click()" title="رفع صورة من جهازك">📁 من الجهاز</button>
-            <button type="button" onclick="resetProAvatar()" style="background:#64748b;" title="استعادة الصورة الافتراضية">↺</button>
+            <input type="text" id="proAvatarUrlInput" placeholder="External avatar image URL (https://...)">
+            <button type="button" onclick="saveProAvatarUrl()">Save</button>
+            <button type="button" onclick="document.getElementById('proAvatarFileInput').click()" title="Upload image from device">📁 Upload</button>
+            <button type="button" onclick="resetProAvatar()" style="background:#64748b;" title="Reset default avatar">↺</button>
             <input type="file" id="proAvatarFileInput" accept="image/*" style="display:none" onchange="handleAvatarFileUpload(event)">
         `;
         chatWin.insertBefore(avatarPanel, messagesBox);
@@ -1002,10 +1002,10 @@ function injectProChatbotUI() {
         apiPanel.id = 'proApiPanel';
         apiPanel.className = 'pro-api-panel';
         apiPanel.innerHTML = `
-            <input type="password" id="proApiKeyInput" placeholder="الصق مفتاح Gemini (AIza أو AQ.) أو Groq (gsk_) أو OpenAI (sk-)">
-            <button type="button" onclick="saveProApiKey()">حفظ وتفعيل</button>
-            <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="فحص اتصال المفتاح بسيرفر Gemini أو OpenAI أو البروكسي">🔍 فحص</button>
-            <button type="button" onclick="lockApiPanel()" title="قفل الـ API">🔒</button>
+            <input type="password" id="proApiKeyInput" placeholder="Paste Gemini (AIza/AQ.), Groq (gsk_), or OpenAI (sk-) key">
+            <button type="button" onclick="saveProApiKey()">Save & Activate</button>
+            <button type="button" onclick="testOpenAiApiKey()" style="background:#0ea5e9;" title="Test API connection">🔍 Test</button>
+            <button type="button" onclick="lockApiPanel()" title="Lock API Panel">🔒</button>
         `;
         chatWin.insertBefore(apiPanel, messagesBox);
 
@@ -1043,8 +1043,8 @@ function injectProChatbotUI() {
             previewBar.className = 'pro-chat-img-preview-bar';
             previewBar.innerHTML = `
                 <div style="display:flex;align-items:center;gap:8px;overflow:hidden;">
-                    <img id="proChatImgThumb" class="pro-chat-img-thumb" src="" alt="معاينة الصورة">
-                    <span id="proChatImgName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;font-weight:700;">صورة جاهزة للإرسال</span>
+                    <img id="proChatImgThumb" class="pro-chat-img-thumb" src="" alt="Image preview">
+                    <span id="proChatImgName" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;font-weight:700;">Image ready to send</span>
                 </div>
                 <button type="button" onclick="clearPendingChatImage()" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:4px 8px;cursor:pointer;font-weight:700;">✕</button>
             `;
@@ -1064,7 +1064,7 @@ function injectProChatbotUI() {
             imgBtn.type = 'button';
             imgBtn.id = 'proImgAttachBtn';
             imgBtn.className = 'pro-img-btn';
-            imgBtn.title = 'إرفاق صورة خارجية لتحليلها بالذكاء الاصطناعي';
+            imgBtn.title = 'Attach an image for AI Vision analysis';
             imgBtn.textContent = '🖼️';
             imgBtn.onclick = () => imgInput.click();
             inputWrap.insertBefore(imgBtn, botInput);
@@ -1075,7 +1075,7 @@ function injectProChatbotUI() {
             micBtn.type = 'button';
             micBtn.id = 'proMicBtn';
             micBtn.className = 'pro-mic-btn';
-            micBtn.title = 'تحدث بصوتك بالعربية';
+            micBtn.title = 'Voice Input';
             micBtn.textContent = '🎤';
             micBtn.onclick = startVoiceRecognition;
             inputWrap.insertBefore(micBtn, botInput);
@@ -1202,7 +1202,7 @@ function copyProCodeBlock(btn) {
         navigator.clipboard.writeText(raw);
     }
     const orig = btn.textContent;
-    btn.textContent = '✅ نُسخ';
+    btn.textContent = '✅ Copied';
     setTimeout(() => (btn.textContent = orig), 1500);
 }
 
@@ -1522,6 +1522,8 @@ function appendSystemNotice(msg) {
 
 function clearProChat() {
     stopActiveAiGeneration();
+    window.__lastGeminiGrounds = null;
+    window.__lastGeminiThoughts = '';
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     aiChatHistory = [];
     try { localStorage.removeItem(CHAT_HISTORY_STORAGE_KEY); } catch (_) {}
@@ -1575,17 +1577,17 @@ function speakArabicText(text, btnEl) {
     if (window.speechSynthesis.speaking) {
         window.speechSynthesis.cancel();
         isSpeaking = false;
-        if (btnEl) btnEl.textContent = '🔊 استماع';
+        if (btnEl) btnEl.textContent = '🔊 Listen';
         return;
     }
     const cleanText = text.replace(/[*#_`~]/g, '');
     const utter = new SpeechSynthesisUtterance(cleanText);
-    utter.lang = 'ar-EG';
+    utter.lang = /[\u0600-\u06FF]/.test(cleanText) ? 'ar-EG' : 'en-US';
     utter.rate = 1.02;
     isSpeaking = true;
-    if (btnEl) btnEl.textContent = '⏹️ إيقاف';
-    utter.onend = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 استماع'; };
-    utter.onerror = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 استماع'; };
+    if (btnEl) btnEl.textContent = '⏹️ Stop';
+    utter.onend = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 Listen'; };
+    utter.onerror = () => { isSpeaking = false; if (btnEl) btnEl.textContent = '🔊 Listen'; };
     window.speechSynthesis.speak(utter);
 }
 
@@ -1598,7 +1600,7 @@ function startVoiceRecognition() {
         return;
     }
     const rec = new SpeechRec();
-    rec.lang = 'ar-EG';
+    rec.lang = 'en-US';
     rec.interimResults = false;
     rec.maxAlternatives = 1;
     if (micBtn) micBtn.classList.add('listening');
@@ -1784,13 +1786,13 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     const speakBtn = document.createElement('button');
     speakBtn.type = 'button';
     speakBtn.className = 'pro-mini-action';
-    speakBtn.textContent = '🔊 استماع';
+    speakBtn.textContent = '🔊 Listen';
     speakBtn.onclick = () => speakArabicText(fullText, speakBtn);
 
     const copyBtn = document.createElement('button');
     copyBtn.type = 'button';
     copyBtn.className = 'pro-mini-action';
-    copyBtn.textContent = '📋 نسخ';
+    copyBtn.textContent = '📋 Copy';
     copyBtn.onclick = () => {
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(fullText);
@@ -1802,8 +1804,8 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
             try { document.execCommand('copy'); } catch (_) {}
             ta.remove();
         }
-        copyBtn.textContent = '✅ تم النسخ';
-        setTimeout(() => (copyBtn.textContent = '📋 نسخ'), 1500);
+        copyBtn.textContent = '✅ Copied';
+        setTimeout(() => (copyBtn.textContent = '📋 Copy'), 1500);
     };
 
     const badge = document.createElement('span');
@@ -1813,7 +1815,7 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     const regenBtn = document.createElement('button');
     regenBtn.type = 'button';
     regenBtn.className = 'pro-mini-action';
-    regenBtn.textContent = '🔄 إعادة';
+    regenBtn.textContent = '🔄 Regenerate';
     regenBtn.onclick = () => {
         aiResponseCache.delete(question.trim().toLowerCase());
         askBot(question);
@@ -1822,14 +1824,14 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     const simplifyBtn = document.createElement('button');
     simplifyBtn.type = 'button';
     simplifyBtn.className = 'pro-mini-action';
-    simplifyBtn.textContent = '✨ بسّط';
-    simplifyBtn.onclick = () => askBot('اشرح لي هذه الإجابة بأسلوب أبسط وأوضح لطلاب الثانوي:\n' + fullText.slice(0, 600));
+    simplifyBtn.textContent = '✨ Simplify';
+    simplifyBtn.onclick = () => askBot('Explain this answer in simpler, clearer terms:\n' + fullText.slice(0, 600));
 
     const sumBtn = document.createElement('button');
     sumBtn.type = 'button';
     sumBtn.className = 'pro-mini-action';
-    sumBtn.textContent = '📝 لخّص';
-    sumBtn.onclick = () => askBot('لخّص هذه الإجابة في 3 نقاط مركزة وسريعة:\n' + fullText.slice(0, 600));
+    sumBtn.textContent = '📝 Summarize';
+    sumBtn.onclick = () => askBot('Summarize this answer in 3 concise bullet points:\n' + fullText.slice(0, 600));
 
     actionsBar.appendChild(speakBtn);
     actionsBar.appendChild(copyBtn);
@@ -1837,6 +1839,31 @@ function finalizeBotMessageActions(botDiv, fullText, sourceLabel, question) {
     actionsBar.appendChild(sumBtn);
     actionsBar.appendChild(regenBtn);
     actionsBar.appendChild(badge);
+    if (window.__lastGeminiGrounds && Array.isArray(window.__lastGeminiGrounds) && window.__lastGeminiGrounds.length) {
+        const seen = new Set();
+        const pills = [];
+        window.__lastGeminiGrounds.forEach(c => {
+            const uri = c?.web?.uri || c?.uri;
+            const title = c?.web?.title || c?.title || 'Source';
+            if (uri && !seen.has(uri)) {
+                seen.add(uri);
+                pills.push('<a class="pro-ground-pill" href="' + String(uri).replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">🌐 ' + String(title).replace(/</g, '&lt;') + '</a>');
+            }
+        });
+        if (pills.length) {
+            const gw = document.createElement('div');
+            gw.className = 'pro-grounds-wrap';
+            gw.innerHTML = '<span class="pro-grounds-label">🔍 Sources:</span>' + pills.join('');
+            botDiv.appendChild(gw);
+        }
+    }
+    if (window.__lastGeminiThoughts && window.__lastGeminiThoughts.trim()) {
+        const det = document.createElement('details');
+        det.className = 'pro-think-details';
+        const safeT = String(window.__lastGeminiThoughts).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        det.innerHTML = '<summary>💭 Thinking Process</summary><div class="pro-think-body">' + safeT + '</div>';
+        botDiv.prepend(det);
+    }
     botDiv.appendChild(actionsBar);
 
     const chipsRow = document.createElement('div');
@@ -1904,12 +1931,25 @@ function buildOpenAiMessages(systemPrompt, historyMessages, userQuestion, imageA
 }
 
 function extractAiChunkText(parsed) {
-    return (
-        parsed?.choices?.[0]?.delta?.content ||
-        parsed?.choices?.[0]?.message?.content ||
-        parsed?.candidates?.[0]?.content?.parts?.[0]?.text ||
-        ''
-    );
+    if (parsed?.choices?.[0]?.delta?.content) return parsed.choices[0].delta.content;
+    if (parsed?.choices?.[0]?.message?.content) return parsed.choices[0].message.content;
+    const cand = parsed?.candidates?.[0];
+    if (cand?.groundingMetadata?.groundingChunks) {
+        window.__lastGeminiGrounds = cand.groundingMetadata.groundingChunks;
+    }
+    const parts = cand?.content?.parts;
+    if (Array.isArray(parts)) {
+        let out = '';
+        for (const pt of parts) {
+            if (pt?.thought && pt?.text) {
+                window.__lastGeminiThoughts = (window.__lastGeminiThoughts || '') + pt.text;
+            } else if (pt?.text) {
+                out += pt.text;
+            }
+        }
+        return out;
+    }
+    return '';
 }
 
 function buildDirectGeminiPayload(messages) {
@@ -1956,6 +1996,14 @@ async function sendOpenAiRequest(modelName, apiKey, payload, stream, signal) {
         };
         const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':' + action;
         let res = await fetch(url, { method: 'POST', signal, headers: gHeaders, body: gBody });
+        if (!res.ok && res.status === 400 && gBody.includes('google_search')) {
+            try {
+                const parsedBody = JSON.parse(gBody);
+                delete parsedBody.tools;
+                if (parsedBody.generationConfig) parsedBody.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+                res = await fetch(url, { method: 'POST', signal, headers: gHeaders, body: JSON.stringify(parsedBody) });
+            } catch (_) {}
+        }
         if (!res.ok && apiKey.startsWith('AQ.') && (res.status === 401 || res.status === 403 || res.status === 404)) {
             const vertexUrl = 'https://aiplatform.googleapis.com/v1beta1/publishers/google/models/' + encodeURIComponent(gModel) + ':' + action;
             res = await fetch(vertexUrl, { method: 'POST', signal, headers: gHeaders, body: gBody });
@@ -2299,7 +2347,7 @@ async function askBot(question, imageAttachment) {
 
     const effectiveQuestion = (question && question.trim())
         ? question.trim()
-        : (imageAttachment ? 'اشرح هذه الصورة وحلل محتواها بدقة ووضوح بالعربية.' : '');
+        : (imageAttachment ? 'Analyze and explain this image clearly and accurately in English.' : '');
     if (!effectiveQuestion) return;
 
     appendUserMessageRow(effectiveQuestion, imageAttachment?.dataUrl || null);
@@ -2359,13 +2407,21 @@ async function askBot(question, imageAttachment) {
         'والمبرمج محمد عماد (المحور الخامس: تغير دور المبرمج مع GenAI والهلوسة والتحقق والخلاصة). ' +
         'أجب بإجابات نموذجية عالمية المستوى: ابدأ بالإجابة المباشرة فوراً، ونظّم الشرح بعناوين فرعية (###) ونقاط مركزة، واستخدم جداول Markdown (| ... |) عند المقارنة بين المفاهيم، واكتب أكواداً كاملة مشروحة داخل ``` عند طلب البرمجة، مع الالتزام باللغة العربية الواضحة (أو المصرية المهذبة إذا سُئلت بالعامية) وذكر الروابط الموثوقة إن وجدت.';
 
+    try {
+        const pSel = document.getElementById('proPersonaSelect');
+        const pVal = pSel ? pSel.value : (JSON.parse(localStorage.getItem(document.documentElement.lang === 'en' ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1') || '{}').persona || 'general');
+        if (pVal === 'coder') systemPrompt = 'ROLE: Senior Staff Software Architect. Write clean, complete, runnable code with edge-case handling. ' + systemPrompt;
+        else if (pVal === 'tutor') systemPrompt = 'ROLE: Patient Academic Tutor. Explain step-by-step with clear analogies and a quick check question. ' + systemPrompt;
+        else if (pVal === 'researcher') systemPrompt = 'ROLE: Deep Research Analyst. Provide thorough synthesis with trade-offs and verified mechanisms. ' + systemPrompt;
+        else if (pVal === 'concise') systemPrompt = 'ROLE: Ultra-concise assistant. Answer directly in tight bullet points with zero fluff. ' + systemPrompt;
+    } catch (_) {}
     const toolbar = document.getElementById('proAiToolbar');
     if (toolbar && !document.getElementById('proStopAiBtn')) {
         const stopBtn = document.createElement('button');
         stopBtn.type = 'button';
         stopBtn.id = 'proStopAiBtn';
         stopBtn.className = 'pro-tool-btn';
-        stopBtn.textContent = '⏹ إيقاف';
+        stopBtn.textContent = '⏹ Stop';
         stopBtn.onclick = stopActiveAiGeneration;
         const btnsWrap = toolbar.querySelector('.pro-ai-tools-btns');
         if (btnsWrap) btnsWrap.prepend(stopBtn);
@@ -2382,7 +2438,14 @@ async function askBot(question, imageAttachment) {
     // 1) Try Gemini / OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
         const streamTextEl = document.createElement('div');
-        const activeModels = (isGeminiApiKey(activeApiKey) || (!activeApiKey && AI_PROXY_URL)) ? GEMINI_MODELS : OPENAI_MODELS;
+        let activeModels = (isGeminiApiKey(activeApiKey) || (!activeApiKey && AI_PROXY_URL)) ? [...GEMINI_MODELS] : [...OPENAI_MODELS];
+        try {
+            const p = JSON.parse(localStorage.getItem(document.documentElement.lang === 'en' ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1') || '{}');
+            if (p.model && p.model !== 'auto' && isGeminiApiKey(activeApiKey)) {
+                const chosen = activeModels.find(m => m.id === p.model);
+                if (chosen) activeModels = [chosen, ...activeModels.filter(m => m.id !== p.model)];
+            }
+        } catch (_) {}
 
         for (const om of activeModels) {
             try {
@@ -2456,7 +2519,7 @@ async function askBot(question, imageAttachment) {
     clearTimeout(timeoutId);
     activeAiAbortController = null;
     const finalAnswer = liveReply || (imageAttachment
-        ? '⚠️ تعذر تحليل الصورة حالياً بسبب ضعف الاتصال بالإنترنت. حاول مرة أخرى خلال لحظات أو صغّر حجم الصورة.'
+        ? '⚠️ Unable to analyze image right now due to network conditions. Please retry in a moment.'
         : getUniversalKnowledgeReply(effectiveQuestion));
     renderStreamedBotResponse(botDiv, finalAnswer, sourceName, effectiveQuestion);
 }
@@ -11851,7 +11914,7 @@ window.startSmartVoiceTour = async function () {
     hud.innerHTML = `
         <span id="tourStepBadge" style="font-size:.78rem;font-weight:900;color:#fbbf24;white-space:nowrap;">🎙️ 1 / 14</span>
         <button type="button" id="tourNextBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #38bdf8;background:#0284c7;color:#fff;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">${isEnTour ? '⏭️ Next' : '⏭️ التالي'}</button>
-        <button type="button" id="tourStopBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">${isEnTour ? '⏹ Stop' : '⏹ إيقاف'}</button>
+        <button type="button" id="tourStopBtn" style="padding:4px 10px;border-radius:999px;border:1px solid #f43f5e;background:rgba(244,63,94,0.2);color:#fda4af;font-family:inherit;font-size:.74rem;font-weight:800;cursor:pointer;">${isEnTour ? '⏹ Stop' : '⏹ Stop'}</button>
     `;
     document.body.appendChild(hud);
     document.getElementById('tourStopBtn').onclick = () => window.stopSmartVoiceTour();
@@ -12621,9 +12684,9 @@ window.startSmartVoiceTour = async function () {
             box.className = "v100-ai-reply";
             btn.onclick = async () => {
                 btn.disabled = true;
-                btn.textContent = "⏳ جارٍ تلخيص الموضوع بالذكاء الاصطناعي...";
+                btn.textContent = "⏳ Summarizing with Gemini AI...";
                 box.style.display = "block";
-                box.innerHTML = "🔄 يتم الآن إعداد ملخص علمي منظم باللغة العربية...";
+                box.innerHTML = "🔄 Generating structured AI summary...";
                 try {
                     const reply = await askGeminiV100(
                         `أنت مساعد تعليمي ذكي لطلاب البكالوريا المصرية 2027. لخّص موضوع الفيديو التالي باللغة العربية في 4 نقاط واضحة ومباشرة مع ذكر 3 مصطلحات علمية مترجمة:\nالعنوان: ${titleText}`
@@ -12633,7 +12696,7 @@ window.startSmartVoiceTour = async function () {
                     box.innerHTML = `<span style="color:#fca5a5;">⚠️ ${escapeHtmlV100(err.message)}</span>`;
                 } finally {
                     btn.disabled = false;
-                    btn.textContent = "✨ إعادة تلخيص الفيديو بالعربية";
+                    btn.textContent = "✨ Re-summarize Video (Gemini)";
                 }
             };
             cardEl.appendChild(btn);
@@ -14018,3 +14081,690 @@ window.startSmartVoiceTour = async function () {
         }
     });
 })();
+
+// =========================================================================
+// ✨ GEMINI & CHATGPT ULTRA STUDIO UPGRADE (v10 / v133)
+// =========================================================================
+(function initProGeminiChatGptStudio() {
+    if (window.__proStudioLoaded) return;
+    window.__proStudioLoaded = true;
+
+    const FORCE_EN = true;
+    const SESSIONS_KEY = FORCE_EN ? 'nexuslab_ai_sessions_v1' : 'bac2027_ai_sessions_v1';
+    const PREFS_KEY = FORCE_EN ? 'nexuslab_ai_prefs_v1' : 'bac2027_ai_prefs_v1';
+
+    function isEn() {
+        if (FORCE_EN) return true;
+        try {
+            if (typeof isSiteEnMode === 'function') return isSiteEnMode();
+            return window.__proActiveLang === 'en' || document.documentElement.lang === 'en';
+        } catch (_) { return false; }
+    }
+
+    function t(en, ar) { return isEn() ? en : ar; }
+
+    function loadPrefs() {
+        try {
+            const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+            return {
+                model: p.model || 'gemini-2.5-flash',
+                webSearch: p.webSearch !== undefined ? Boolean(p.webSearch) : true,
+                deepThink: Boolean(p.deepThink),
+                persona: p.persona || 'general'
+            };
+        } catch (_) {
+            return { model: 'gemini-2.5-flash', webSearch: true, deepThink: false, persona: 'general' };
+        }
+    }
+    function savePrefs(p) {
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(p)); } catch (_) {}
+    }
+
+    let studioPrefs = loadPrefs();
+    let pendingTextFile = null; // { name, content, size }
+    let activeSessionId = null;
+
+    function loadSessions() {
+        try {
+            const arr = JSON.parse(localStorage.getItem(SESSIONS_KEY) || '[]');
+            return Array.isArray(arr) ? arr : [];
+        } catch (_) { return []; }
+    }
+    function saveSessions(list) {
+        try { localStorage.setItem(SESSIONS_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) {}
+    }
+
+    function syncCurrentSessionToStore() {
+        if (!Array.isArray(window.aiChatHistory) && typeof aiChatHistory === 'undefined') return;
+        const hist = (typeof aiChatHistory !== 'undefined' ? aiChatHistory : window.aiChatHistory) || [];
+        if (!hist.length) return;
+        const list = loadSessions();
+        const firstUser = hist.find(m => m && m.role === 'user');
+        const rawTitle = firstUser ? String(firstUser.text || '').replace(/\[.*?\]/g, '').trim() : t('New Chat', 'محادثة جديدة');
+        const title = (rawTitle || t('New Chat', 'محادثة جديدة')).slice(0, 42) + (rawTitle.length > 42 ? '…' : '');
+        if (!activeSessionId) activeSessionId = 's_' + Date.now();
+        const idx = list.findIndex(s => s.id === activeSessionId);
+        const entry = {
+            id: activeSessionId,
+            title,
+            updatedAt: Date.now(),
+            messages: hist.slice(-24).map(m => ({ role: m.role, text: m.text, source: m.source || '', grounds: m.grounds || null, thoughts: m.thoughts || '' }))
+        };
+        if (idx >= 0) list[idx] = entry;
+        else list.unshift(entry);
+        list.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        saveSessions(list);
+        renderSessionsSidebar();
+    }
+
+    function renderSessionsSidebar(filterText) {
+        const listEl = document.getElementById('proSessionsList');
+        if (!listEl) return;
+        const q = (filterText || document.getElementById('proSessionsSearch')?.value || '').trim().toLowerCase();
+        const list = loadSessions().filter(s => !q || (s.title || '').toLowerCase().includes(q));
+        if (!list.length) {
+            listEl.innerHTML = `<div class="pro-sess-empty">${t('No saved chats yet. Start a conversation!', 'لا توجد محادثات محفوظة بعد. ابدأ بسؤال!')}</div>`;
+            return;
+        }
+        listEl.innerHTML = '';
+        list.forEach(s => {
+            const item = document.createElement('div');
+            item.className = 'pro-sess-item' + (s.id === activeSessionId ? ' active' : '');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pro-sess-title';
+            btn.textContent = s.title || t('Untitled Chat', 'محادثة');
+            btn.onclick = () => switchToSession(s.id);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'pro-sess-del';
+            del.textContent = '✕';
+            del.title = t('Delete chat', 'حذف المحادثة');
+            del.onclick = (e) => {
+                e.stopPropagation();
+                const next = loadSessions().filter(x => x.id !== s.id);
+                saveSessions(next);
+                if (activeSessionId === s.id) {
+                    activeSessionId = null;
+                    if (typeof clearProChat === 'function') clearProChat();
+                }
+                renderSessionsSidebar();
+            };
+            item.appendChild(btn);
+            item.appendChild(del);
+            listEl.appendChild(item);
+        });
+    }
+
+    function switchToSession(sessionId) {
+        const list = loadSessions();
+        const found = list.find(s => s.id === sessionId);
+        if (!found) return;
+        activeSessionId = found.id;
+        if (typeof stopActiveAiGeneration === 'function') stopActiveAiGeneration();
+        const box = document.getElementById('aiChatMessages');
+        if (!box) return;
+        box.innerHTML = '';
+        if (typeof aiChatHistory !== 'undefined') {
+            aiChatHistory.length = 0;
+        }
+        (found.messages || []).forEach(m => {
+            if (!m || !m.text) return;
+            if (typeof aiChatHistory !== 'undefined') aiChatHistory.push({ ...m });
+            if (m.role === 'user') {
+                if (typeof appendUserMessageRow === 'function') appendUserMessageRow(m.text, null);
+            } else {
+                const { row, bubble } = createBotMessageRow();
+                bubble.innerHTML = (m.thoughts ? buildThoughtsHtml(m.thoughts) : '') +
+                    formatProBotHtml(m.text) +
+                    (m.grounds && m.grounds.length ? buildGroundsHtml(m.grounds) : '');
+                if (m.source) {
+                    const tag = document.createElement('div');
+                    tag.className = 'pro-msg-actions';
+                    tag.innerHTML = `<span class="pro-source-tag">${m.source}</span>`;
+                    bubble.appendChild(tag);
+                }
+                box.appendChild(row);
+            }
+        });
+        if (typeof saveChatHistoryToStorage === 'function') saveChatHistoryToStorage();
+        box.scrollTop = box.scrollHeight;
+        renderSessionsSidebar();
+        if (window.innerWidth < 768) {
+            document.getElementById('proChatSessionsSidebar')?.classList.remove('open');
+        }
+    }
+
+    function buildThoughtsHtml(thoughtsText) {
+        if (!thoughtsText || !thoughtsText.trim()) return '';
+        const safe = String(thoughtsText).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
+        return `<details class="pro-think-details"><summary>💭 ${t('Thinking Process', 'عملية التفكير العميق')}</summary><div class="pro-think-body">${safe}</div></details>`;
+    }
+
+    function buildGroundsHtml(chunks) {
+        if (!Array.isArray(chunks) || !chunks.length) return '';
+        const seen = new Set();
+        const pills = [];
+        chunks.forEach(c => {
+            const uri = c?.web?.uri || c?.uri;
+            const title = c?.web?.title || c?.title || 'Source';
+            if (uri && !seen.has(uri)) {
+                seen.add(uri);
+                const safeUri = String(uri).replace(/"/g, '&quot;');
+                const safeTitle = String(title).replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                pills.push(`<a class="pro-ground-pill" href="${safeUri}" target="_blank" rel="noopener noreferrer">🌐 ${safeTitle}</a>`);
+            }
+        });
+        if (!pills.length) return '';
+        return `<div class="pro-grounds-wrap"><span class="pro-grounds-label">🔍 ${t('Verified Web Sources:', 'مصادر ويب موثقة:')}</span>${pills.join('')}</div>`;
+    }
+
+    function getPersonaInstruction(persona) {
+        const en = isEn();
+        const map = {
+            general: en
+                ? 'You are NexusLab AI, a world-class assistant matching Google Gemini and ChatGPT. Answer directly, accurately, and clearly with structured Markdown headings, tables for comparisons, and complete runnable code inside ``` blocks.'
+                : 'أنت المساعد الذكي الفائق لمنصة البكالوريا 2027 بمستوى Google Gemini و ChatGPT. أجب مباشرة وبوضوح وتنظيم باستخدام عناوين Markdown وجداول المقارنة وأكواد كاملة قابلة للتشغيل داخل ```.',
+            coder: en
+                ? 'You are a Senior Staff Software Architect. Write clean, production-ready, well-commented code with edge-case handling, complexity notes, and complete runnable HTML/JS/Python examples.'
+                : 'أنت مهندس برمجيات خبير. اكتب أكواداً نظيفة واحترافية وجاهزة للتشغيل مع شرح موجز للتعقيد وحالات الحافة.',
+            tutor: en
+                ? 'You are a patient, crystal-clear Academic Tutor. Break down complex concepts step-by-step using intuitive analogies, formulas, and a quick self-check question at the end.'
+                : 'أنت معلم أكاديمي محترف. اشرح المفاهيم خطوة بخطوة بأسلوب مبسط وأمثلة واضحة واختم بسؤال سريع للفهم.',
+            researcher: en
+                ? 'You are a Deep Research Analyst. Provide thorough, evidence-based synthesis, highlight trade-offs, cite key mechanisms, and avoid unverified claims.'
+                : 'أنت باحث علمي متعمق. قدّم تحليلاً دقيقاً مدعوماً بالأدلة والمقارنات مع توضيح المزايا والقيود.',
+            concise: en
+                ? 'Be ultra-concise and high-signal. Give the exact answer in tight bullet points or a single short paragraph with zero fluff.'
+                : 'كن مختصراً للغاية ومركزاً. أعطِ الإجابة المباشرة في نقاط سريعة أو فقرة موجزة بدون إطالة.'
+        };
+        return map[persona] || map.general;
+    }
+
+    // Canvas Live Preview Modal for HTML/JS/SVG code blocks
+    window.openProCodeCanvas = function(btn) {
+        const wrap = btn?.closest('.pro-code-wrap');
+        const code = wrap?.querySelector('code')?.textContent || '';
+        const lang = (wrap?.querySelector('.pro-code-head span')?.textContent || 'HTML').toLowerCase();
+        if (!code) return;
+
+        let htmlDoc = code;
+        if (lang.includes('svg')) {
+            htmlDoc = `<!DOCTYPE html><html><body style="margin:0;display:grid;place-items:center;min-height:100vh;background:#0f172a;">${code}</body></html>`;
+        } else if (lang.includes('javascript') || lang === 'js') {
+            htmlDoc = `<!DOCTYPE html><html><body style="font-family:system-ui;padding:16px;background:#0f172a;color:#e2e8f0;"><pre id="out"></pre><script>const log=(...a)=>{document.getElementById('out').textContent+=a.join(' ')+'\\n';};console.log=log;try{${code}}catch(e){log('Error: '+e.message);}<\/script></body></html>`;
+        } else if (!/<html/i.test(code) && !/<!doctype/i.test(code)) {
+            htmlDoc = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{font-family:system-ui,sans-serif;padding:18px;background:#f8fafc;color:#0f172a;}</style></head><body>${code}</body></html>`;
+        }
+
+        let modal = document.getElementById('proCanvasModal');
+        if (!modal) {
+            modal = document.createElement('div');
+            modal.id = 'proCanvasModal';
+            modal.className = 'pro-canvas-modal';
+            modal.innerHTML = `
+                <div class="pro-canvas-card">
+                    <div class="pro-canvas-head">
+                        <span>✨ ${t('Interactive Code Canvas', 'معاينة الكود التفاعلية (Canvas)')}</span>
+                        <div style="display:flex;gap:8px;">
+                            <button type="button" id="proCanvasDownloadBtn" class="pro-tool-btn">⬇️ ${t('Download HTML', 'تحميل HTML')}</button>
+                            <button type="button" onclick="document.getElementById('proCanvasModal').classList.remove('open')" class="pro-tool-btn" style="background:#ef4444;color:#fff;border-color:#ef4444;">✕</button>
+                        </div>
+                    </div>
+                    <iframe id="proCanvasFrame" sandbox="allow-scripts allow-forms" class="pro-canvas-frame"></iframe>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+        const frame = document.getElementById('proCanvasFrame');
+        if (frame) frame.srcdoc = htmlDoc;
+        const dlBtn = document.getElementById('proCanvasDownloadBtn');
+        if (dlBtn) {
+            dlBtn.onclick = () => {
+                const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = 'nexuslab-canvas.html';
+                a.click();
+                URL.revokeObjectURL(a.href);
+            };
+        }
+        modal.classList.add('open');
+    };
+
+    window.launchAiStudioFullscreen = function(initialPrompt) {
+        if (typeof injectProChatbotUI === 'function') injectProChatbotUI();
+        const win = document.getElementById('aiChatWindow');
+        if (win) {
+            win.classList.add('open');
+            win.classList.add('pro-fullscreen');
+            document.getElementById('proChatSessionsSidebar')?.classList.add('open');
+        }
+        if (initialPrompt && typeof askBot === 'function') {
+            askBot(initialPrompt);
+        } else {
+            document.getElementById('botInput')?.focus();
+        }
+    };
+
+    function injectStudioStyles() {
+        if (document.getElementById('proGeminiStudioCss')) return;
+        const st = document.createElement('style');
+        st.id = 'proGeminiStudioCss';
+        st.textContent = `
+            .ai-chat-window { display: none; flex-direction: column; }
+            .ai-chat-window.open { display: flex; }
+            .ai-chat-window.pro-fullscreen {
+                position: fixed !important; inset: 10px !important; width: auto !important;
+                height: auto !important; max-width: none !important; max-height: none !important;
+                z-index: 99999 !important; border-radius: 18px !important;
+                box-shadow: 0 25px 70px rgba(2, 6, 23, 0.75) !important;
+            }
+            .pro-studio-body {
+                display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative;
+            }
+            .pro-sessions-sidebar {
+                width: 0; overflow: hidden; border-inline-end: 0 solid var(--border);
+                background: rgba(15, 23, 42, 0.04); display: flex; flex-direction: column;
+                transition: width 0.22s ease; flex-shrink: 0;
+            }
+            .pro-sessions-sidebar.open {
+                width: 245px; border-inline-end-width: 1px; padding: 10px; gap: 8px;
+            }
+            @media (max-width: 720px) {
+                .pro-sessions-sidebar.open {
+                    position: absolute; inset: 0 auto 0 0; z-index: 20; width: 250px;
+                    background: var(--bg-card, #0f172a); box-shadow: 8px 0 30px rgba(0,0,0,0.4);
+                }
+            }
+            .pro-new-chat-btn {
+                width: 100%; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--primary);
+                background: rgba(37, 99, 235, 0.1); color: var(--primary); font-weight: 800;
+                font-size: 0.8rem; cursor: pointer; font-family: inherit; text-align: center;
+            }
+            .pro-new-chat-btn:hover { background: var(--primary); color: #fff; }
+            .pro-sess-search {
+                width: 100%; box-sizing: border-box; padding: 6px 9px; border-radius: 8px;
+                border: 1px solid var(--border); background: var(--bg-main); color: var(--text-main);
+                font-size: 0.76rem; font-family: inherit;
+            }
+            .pro-persona-select, .pro-model-select {
+                padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border);
+                background: var(--bg-card); color: var(--text-main); font-size: 0.74rem;
+                font-weight: 700; font-family: inherit; cursor: pointer; max-width: 175px;
+            }
+            .pro-sessions-list {
+                flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 4px;
+            }
+            .pro-sess-empty { font-size: 0.74rem; color: var(--text-muted); text-align: center; padding: 14px 6px; }
+            .pro-sess-item {
+                display: flex; align-items: center; gap: 4px; border-radius: 8px;
+                padding: 4px 6px; border: 1px solid transparent; transition: 0.15s;
+            }
+            .pro-sess-item:hover, .pro-sess-item.active {
+                background: rgba(37, 99, 235, 0.12); border-color: rgba(56, 189, 248, 0.35);
+            }
+            .pro-sess-title {
+                flex: 1; background: none; border: none; color: var(--text-main); text-align: start;
+                font-size: 0.75rem; font-weight: 600; cursor: pointer; overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; font-family: inherit; padding: 3px 2px;
+            }
+            .pro-sess-del {
+                background: none; border: none; color: var(--text-muted); cursor: pointer;
+                font-size: 0.72rem; padding: 2px 5px; border-radius: 5px;
+            }
+            .pro-sess-del:hover { color: #ef4444; background: rgba(239,68,68,0.12); }
+            .pro-studio-main {
+                flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+            }
+            .pro-studio-main .ai-chat-messages { flex: 1; min-height: 0; }
+            .pro-toggle-pill {
+                display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px;
+                border-radius: 999px; border: 1px solid var(--border); background: var(--bg-card);
+                color: var(--text-muted); font-size: 0.71rem; font-weight: 700; cursor: pointer;
+                font-family: inherit; transition: 0.15s;
+            }
+            .pro-toggle-pill.active {
+                background: rgba(16, 185, 129, 0.16); color: #10b981; border-color: #10b981;
+            }
+            .pro-toggle-pill.think-active {
+                background: rgba(168, 85, 247, 0.18); color: #a855f7; border-color: #a855f7;
+            }
+            .pro-think-details {
+                margin-bottom: 8px; border-radius: 10px; border: 1px solid rgba(168, 85, 247, 0.35);
+                background: rgba(168, 85, 247, 0.08); padding: 6px 10px; font-size: 0.78rem;
+            }
+            .pro-think-details summary { cursor: pointer; font-weight: 800; color: #c084fc; }
+            .pro-think-body { margin-top: 6px; color: var(--text-muted); line-height: 1.5; max-height: 200px; overflow-y: auto; }
+            .pro-grounds-wrap {
+                display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 8px;
+                padding-top: 6px; border-top: 1px dashed rgba(56, 189, 248, 0.3);
+            }
+            .pro-grounds-label { font-size: 0.71rem; font-weight: 800; color: #38bdf8; }
+            .pro-ground-pill {
+                font-size: 0.7rem; padding: 2px 8px; border-radius: 999px;
+                background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.35);
+                color: #38bdf8; text-decoration: none; font-weight: 700; max-width: 190px;
+                overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            }
+            .pro-ground-pill:hover { background: #0284c7; color: #fff; }
+            .pro-canvas-modal {
+                position: fixed; inset: 0; z-index: 100005; background: rgba(2, 6, 23, 0.8);
+                display: none; align-items: center; justify-content: center; padding: 16px;
+            }
+            .pro-canvas-modal.open { display: flex; }
+            .pro-canvas-card {
+                width: min(1050px, 96vw); height: min(82vh, 760px); background: #0f172a;
+                border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 16px;
+                display: flex; flex-direction: column; overflow: hidden;
+            }
+            .pro-canvas-head {
+                display: flex; align-items: center; justify-content: space-between; padding: 10px 14px;
+                background: #1e293b; color: #f8fafc; font-weight: 800; font-size: 0.86rem;
+            }
+            .pro-canvas-frame { flex: 1; width: 100%; border: none; background: #fff; }
+            textarea#botInput {
+                flex: 1; resize: none; min-height: 38px; max-height: 120px; line-height: 1.4;
+                padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border);
+                background: var(--bg-main); color: var(--text-main); font-family: inherit; font-size: 0.85rem;
+            }
+            .pro-file-pill {
+                display: none; align-items: center; justify-content: space-between; gap: 8px;
+                padding: 6px 12px; background: rgba(16, 185, 129, 0.1); border-top: 1px solid var(--border);
+                font-size: 0.76rem; font-weight: 700; color: #10b981;
+            }
+            .pro-file-pill.show { display: flex; }
+            .pro-studio-launch-btn {
+                background: linear-gradient(135deg, #2563eb, #9333ea); color: #fff; border: none;
+                border-radius: 999px; padding: 6px 14px; font-size: 0.78rem; font-weight: 800;
+                cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px;
+                box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); transition: transform 0.15s;
+            }
+            .pro-studio-launch-btn:hover { transform: translateY(-1px); }
+        `;
+        document.head.appendChild(st);
+    }
+
+    // Wrap formatProBotHtml to add Live Preview button on HTML/SVG/JS code blocks
+    const origFormat = window.formatProBotHtml;
+    if (typeof origFormat === 'function') {
+        window.formatProBotHtml = function(text) {
+            let html = origFormat(text);
+            html = html.replace(
+                /(<div class="pro-code-head"><span>(HTML|HTM|SVG|JAVASCRIPT|JS)<\/span>)(<button type="button" class="pro-code-copy")/gi,
+                `$1<div style="display:flex;gap:5px;"><button type="button" class="pro-code-copy" style="background:rgba(56,189,248,0.22);color:#38bdf8;" onclick="openProCodeCanvas(this)">✨ ${t('Live Preview', 'معاينة حية')}</button>$3`
+            );
+            // Close the extra div before </div> of pro-code-head
+            html = html.replace(
+                /(openProCodeCanvas\(this\)[\s\S]*?<button type="button" class="pro-code-copy"[^>]*>.*?<\/button>)(<\/div>)/gi,
+                '$1</div>$2'
+            );
+            return html;
+        };
+    }
+
+    // Upgrade buildDirectGeminiPayload to support Google Search Grounding + Thinking Mode
+    const origBuildPayload = window.buildDirectGeminiPayload;
+    if (typeof origBuildPayload === 'function') {
+        window.buildDirectGeminiPayload = function(messages) {
+            const payload = origBuildPayload(messages);
+            if (!payload.generationConfig) payload.generationConfig = {};
+            if (studioPrefs.deepThink) {
+                payload.generationConfig.thinkingConfig = { thinkingBudget: 2048, includeThoughts: true };
+            } else {
+                payload.generationConfig.thinkingConfig = { thinkingBudget: 0 };
+            }
+            if (studioPrefs.webSearch) {
+                payload.tools = [{ google_search: {} }];
+            }
+            return payload;
+        };
+    }
+
+    // Upgrade injectProChatbotUI to build the Split-Pane Gemini/ChatGPT Studio
+    const origInject = window.injectProChatbotUI;
+    window.injectProChatbotUI = function() {
+        injectStudioStyles();
+        if (typeof origInject === 'function') origInject();
+
+        const win = document.getElementById('aiChatWindow');
+        if (!win || win.dataset.proStudioUpgraded === '1') return;
+        win.dataset.proStudioUpgraded = '1';
+
+        const toolbar = document.getElementById('proAiToolbar');
+        if (toolbar) {
+            toolbar.style.flexWrap = 'wrap';
+            toolbar.innerHTML = `
+                <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    <button type="button" class="pro-tool-btn" id="proToggleSidebarBtn" title="${t('Chat History', 'سجل المحادثات')}">☰</button>
+                    <select id="proModelSelect" class="pro-model-select" title="${t('Select AI Model', 'اختر نموذج الذكاء الاصطناعي')}">
+                        <option value="gemini-2.5-flash">⚡ Gemini 2.5 Flash</option>
+                        <option value="gemini-2.5-pro">🧠 Gemini 2.5 Pro</option>
+                        <option value="gemini-2.5-flash-lite">🪶 Gemini 2.5 Lite</option>
+                        <option value="auto">🌐 ${t('Auto / Cloud Race', 'تلقائي متعدد السيرفرات')}</option>
+                    </select>
+                    <button type="button" id="proWebSearchToggle" class="pro-toggle-pill ${studioPrefs.webSearch ? 'active' : ''}" title="${t('Ground answers with live Google Search', 'تفعيل البحث الحي في جوجل')}">🌐 ${t('Web', 'بحث حي')}</button>
+                    <button type="button" id="proThinkToggle" class="pro-toggle-pill ${studioPrefs.deepThink ? 'think-active' : ''}" title="${t('Enable Deep Thinking Mode', 'تفعيل التفكير العميق')}">🧠 ${t('Think', 'تفكير')}</button>
+                </div>
+                <div class="pro-ai-tools-btns">
+                    <button type="button" class="pro-tool-btn" onclick="clearProChat(); activeSessionId=null;" title="${t('New Chat', 'محادثة جديدة')}">➕</button>
+                    <button type="button" class="pro-tool-btn" onclick="toggleChatFullscreen()" title="${t('Fullscreen Studio', 'ملء الشاشة')}">⛶</button>
+                    <button type="button" class="pro-tool-btn" onclick="toggleProSettingsDrawer()" title="${t('Settings', 'الإعدادات')}">⚙️</button>
+                </div>
+            `;
+
+            const modelSel = document.getElementById('proModelSelect');
+            if (modelSel) {
+                modelSel.value = studioPrefs.model;
+                modelSel.onchange = () => {
+                    studioPrefs.model = modelSel.value;
+                    savePrefs(studioPrefs);
+                };
+            }
+            const webBtn = document.getElementById('proWebSearchToggle');
+            if (webBtn) {
+                webBtn.onclick = () => {
+                    studioPrefs.webSearch = !studioPrefs.webSearch;
+                    webBtn.classList.toggle('active', studioPrefs.webSearch);
+                    savePrefs(studioPrefs);
+                };
+            }
+            const thinkBtn = document.getElementById('proThinkToggle');
+            if (thinkBtn) {
+                thinkBtn.onclick = () => {
+                    studioPrefs.deepThink = !studioPrefs.deepThink;
+                    thinkBtn.classList.toggle('think-active', studioPrefs.deepThink);
+                    savePrefs(studioPrefs);
+                };
+            }
+        }
+
+        // Wrap messages + composer inside split-pane .pro-studio-body
+        const messagesBox = document.getElementById('aiChatMessages');
+        const quickChips = win.querySelector('.ai-quick-chips');
+        const imgBar = document.getElementById('proChatImgPreviewBar');
+        const inputRow = win.querySelector('.ai-chat-input');
+        if (messagesBox && !document.getElementById('proStudioBody')) {
+            const bodyWrap = document.createElement('div');
+            bodyWrap.id = 'proStudioBody';
+            bodyWrap.className = 'pro-studio-body';
+
+            const sidebar = document.createElement('aside');
+            sidebar.id = 'proChatSessionsSidebar';
+            sidebar.className = 'pro-sessions-sidebar';
+            sidebar.innerHTML = `
+                <button type="button" id="proNewChatSideBtn" class="pro-new-chat-btn">＋ ${t('New Chat', 'محادثة جديدة')}</button>
+                <select id="proPersonaSelect" class="pro-persona-select" style="max-width:100%;width:100%;" title="${t('AI Persona', 'شخصية المساعد')}">
+                    <option value="general">✨ ${t('General Assistant', 'مساعد عام شامل')}</option>
+                    <option value="coder">💻 ${t('Senior Code Architect', 'مهندس برمجيات محترف')}</option>
+                    <option value="tutor">🎓 ${t('Academic Tutor', 'معلم أكاديمي')}</option>
+                    <option value="researcher">🔬 ${t('Deep Researcher', 'باحث علمي متعمق')}</option>
+                    <option value="concise">⚡ ${t('Concise Pro', 'مختصر ومركز')}</option>
+                </select>
+                <input type="search" id="proSessionsSearch" class="pro-sess-search" placeholder="🔍 ${t('Search chats...', 'ابحث في المحادثات...')}">
+                <div id="proSessionsList" class="pro-sessions-list"></div>
+            `;
+
+            const mainPane = document.createElement('div');
+            mainPane.className = 'pro-studio-main';
+
+            win.insertBefore(bodyWrap, messagesBox);
+            bodyWrap.appendChild(sidebar);
+            bodyWrap.appendChild(mainPane);
+
+            mainPane.appendChild(messagesBox);
+            if (quickChips) mainPane.appendChild(quickChips);
+            if (imgBar) mainPane.appendChild(imgBar);
+
+            // File attachment preview bar
+            const filePill = document.createElement('div');
+            filePill.id = 'proFilePillBar';
+            filePill.className = 'pro-file-pill';
+            filePill.innerHTML = `
+                <span id="proFilePillName">📄 file.txt</span>
+                <button type="button" id="proFilePillClear" style="background:#ef4444;color:#fff;border:none;border-radius:6px;padding:2px 7px;cursor:pointer;font-weight:700;">✕</button>
+            `;
+            mainPane.appendChild(filePill);
+
+            if (inputRow) mainPane.appendChild(inputRow);
+
+            document.getElementById('proToggleSidebarBtn')?.addEventListener('click', () => {
+                sidebar.classList.toggle('open');
+                renderSessionsSidebar();
+            });
+            document.getElementById('proNewChatSideBtn')?.addEventListener('click', () => {
+                activeSessionId = null;
+                if (typeof clearProChat === 'function') clearProChat();
+                renderSessionsSidebar();
+            });
+            const pSel = document.getElementById('proPersonaSelect');
+            if (pSel) {
+                pSel.value = studioPrefs.persona;
+                pSel.onchange = () => {
+                    studioPrefs.persona = pSel.value;
+                    savePrefs(studioPrefs);
+                };
+            }
+            document.getElementById('proSessionsSearch')?.addEventListener('input', (e) => {
+                renderSessionsSidebar(e.target.value);
+            });
+            document.getElementById('proFilePillClear')?.addEventListener('click', () => {
+                pendingTextFile = null;
+                filePill.classList.remove('show');
+            });
+            renderSessionsSidebar();
+        }
+
+        // Upgrade input#botInput -> auto-expanding textarea#botInput + File Attach button
+        const oldInp = document.getElementById('botInput');
+        if (oldInp && oldInp.tagName === 'INPUT') {
+            const ta = document.createElement('textarea');
+            ta.id = 'botInput';
+            ta.rows = 1;
+            ta.placeholder = t('Message Gemini / ChatGPT Studio... (Shift+Enter for new line)', 'اكتب سؤالك هنا... (Shift+Enter لسطر جديد)');
+            ta.addEventListener('input', () => {
+                ta.style.height = 'auto';
+                ta.style.height = Math.min(120, ta.scrollHeight) + 'px';
+            });
+            ta.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if (typeof sendBotMessage === 'function') sendBotMessage();
+                }
+            });
+            ta.addEventListener('paste', (e) => {
+                const items = e.clipboardData?.items;
+                if (!items) return;
+                for (const it of items) {
+                    if (it.type && it.type.startsWith('image/')) {
+                        const file = it.getAsFile();
+                        if (file && typeof processExternalChatImageFile === 'function') processExternalChatImageFile(file);
+                        break;
+                    }
+                }
+            });
+            oldInp.replaceWith(ta);
+
+            // Add text/code file attachment button
+            const wrap = ta.parentElement;
+            if (wrap && !document.getElementById('proCodeFileBtn')) {
+                const fileInp = document.createElement('input');
+                fileInp.type = 'file';
+                fileInp.id = 'proCodeFileInput';
+                fileInp.accept = '.txt,.md,.csv,.json,.py,.js,.ts,.html,.css,.sql,.xml,.yaml,.yml';
+                fileInp.style.display = 'none';
+                fileInp.onchange = (ev) => {
+                    const f = ev.target?.files?.[0];
+                    if (!f) return;
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        pendingTextFile = {
+                            name: f.name,
+                            content: String(reader.result || '').slice(0, 24000)
+                        };
+                        const pill = document.getElementById('proFilePillBar');
+                        const lbl = document.getElementById('proFilePillName');
+                        if (lbl) lbl.textContent = `📄 ${f.name} (${Math.ceil(f.size / 1024)} KB)`;
+                        if (pill) pill.classList.add('show');
+                    };
+                    reader.readAsText(f);
+                    ev.target.value = '';
+                };
+                wrap.appendChild(fileInp);
+
+                const fBtn = document.createElement('button');
+                fBtn.type = 'button';
+                fBtn.id = 'proCodeFileBtn';
+                fBtn.className = 'pro-img-btn';
+                fBtn.title = t('Attach code or text file (.py, .js, .txt, .csv, .json)', 'إرفاق ملف نصي أو برمجي');
+                fBtn.textContent = '📎';
+                fBtn.onclick = () => fileInp.click();
+                wrap.insertBefore(fBtn, ta);
+            }
+        }
+    };
+
+    // Hook finalizeBotMessageActions to save multi-session history
+    const origFinalize = window.finalizeBotMessageActions;
+    if (typeof origFinalize === 'function') {
+        window.finalizeBotMessageActions = function(botDiv, fullText, sourceLabel, question) {
+            origFinalize(botDiv, fullText, sourceLabel, question);
+            syncCurrentSessionToStore();
+        };
+    }
+
+    // Hook sendBotMessage to attach pendingTextFile if present
+    const origSend = window.sendBotMessage;
+    window.sendBotMessage = function() {
+        const inp = document.getElementById('botInput');
+        if (pendingTextFile && inp) {
+            const userTxt = inp.value.trim() || t('Analyze this attached file:', 'حلل هذا الملف المرفق:');
+            inp.value = `${userTxt}\n\n\`\`\`${pendingTextFile.name}\n${pendingTextFile.content}\n\`\`\``;
+            pendingTextFile = null;
+            document.getElementById('proFilePillBar')?.classList.remove('show');
+        }
+        if (typeof origSend === 'function') origSend();
+        if (inp && inp.tagName === 'TEXTAREA') inp.style.height = 'auto';
+    };
+
+    // Inject "✨ AI Studio" launch button in hero spotlight bar if present
+    function attachHeroStudioBtn() {
+        const form = document.querySelector('.gemini-spotlight-bar');
+        if (!form || document.getElementById('proHeroStudioBtn')) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'proHeroStudioBtn';
+        btn.className = 'pro-studio-launch-btn';
+        btn.textContent = t('✨ AI Studio', '✨ استوديو AI');
+        btn.onclick = () => window.launchAiStudioFullscreen();
+        form.appendChild(btn);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', attachHeroStudioBtn);
+    } else {
+        attachHeroStudioBtn();
+    }
+})();
+
