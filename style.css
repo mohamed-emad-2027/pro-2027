@@ -2884,3 +2884,54 @@ body.pro-focus-mode .j-opt-fab, body.pro-focus-mode .ambient-bg {
         max-height: calc(100dvh - 96px) !important;
     }
 }
+
+/* ===== Fix: Global .btn-outline & Dark Modal Buttons (v2027402) ===== */
+.btn-outline {
+    background: rgba(15, 23, 42, 0.88);
+    color: #f1f5f9;
+    border: 1.5px solid #475569;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+.btn-outline:hover {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: #38bdf8;
+    color: #ffffff;
+}
+[data-theme="light"] .btn-outline {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1.5px solid #cbd5e1;
+}
+[data-theme="light"] .btn-outline:hover {
+    background: #f1f5f9;
+    border-color: #0284c7;
+    color: #0c4a6e;
+}
+#proMegaLabOverlay .btn-outline,
+#proGlobalSettingsBody .btn-outline,
+.modal-paper-section .btn-outline {
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #e2e8f0 !important;
+    border-color: #475569 !important;
+}
+#proMegaLabOverlay .btn-outline:hover,
+#proGlobalSettingsBody .btn-outline:hover,
+.modal-paper-section .btn-outline:hover {
+    background: rgba(30, 41, 59, 0.98) !important;
+    border-color: #38bdf8 !important;
+    color: #ffffff !important;
+}
+#proGlobalSettingsBody .btn-outline[style*="color:#ef4444"],
+#proGlobalSettingsBody .btn-outline[style*="color:#f87171"] {
+    color: #f87171 !important;
+    border-color: #ef4444 !important;
+}
+

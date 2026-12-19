@@ -11129,14 +11129,13 @@ document.addEventListener('keydown', (e) => {
             const sec = document.createElement('div');
             sec.id = 'gsSuperCloudSection';
             sec.className = 'modal-paper-section';
-            const curLang = document.documentElement.lang === 'en' ? 'en' : 'ar';
             sec.innerHTML = `
-                <strong>🌐 5. اللغة والمزامنة السحابية والإشعارات</strong>
+                <strong>🌐 5. Language, Cloud Sync &amp; Notifications</strong>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;">
-                    <button type="button" class="btn btn-outline" onclick="setPlatformLanguage('${curLang === 'en' ? 'ar' : 'en'}'); openGlobalSettingsModal();">${curLang === 'en' ? '🇸🇦 التبديل للعربية' : '🇺🇸 Switch to English'}</button>
-                    <button type="button" class="btn btn-primary" onclick="syncPlatformToCloud()">☁️ حفظ في السحابة</button>
-                    <button type="button" class="btn btn-outline" onclick="restorePlatformFromCloud()">📥 استرجاع من السحابة</button>
-                    <button type="button" class="btn btn-outline" onclick="enablePlatformNotifications()">🔔 تفعيل الإشعارات</button>
+                    <button type="button" class="btn btn-outline" onclick="window.location.href='https://mohamed-emad-2027.github.io/';">🌐 Arabic Edition</button>
+                    <button type="button" class="btn btn-primary" onclick="syncPlatformToCloud()">☁️ Save to Cloud</button>
+                    <button type="button" class="btn btn-outline" onclick="restorePlatformFromCloud()">📥 Restore from Cloud</button>
+                    <button type="button" class="btn btn-outline" onclick="enablePlatformNotifications()">🔔 Enable Notifications</button>
                 </div>
             `;
             body.appendChild(sec);
@@ -11224,10 +11223,12 @@ document.addEventListener('keydown', (e) => {
         if (!overlay) {
             overlay = document.createElement("div");
             overlay.id = "proMegaLabOverlay";
-            overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#020617;color:#f8fafc;display:flex;flex-direction:column;font-family:inherit;overflow:hidden;";
+            overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#020617;color:#f8fafc;display:flex;flex-direction:column;font-family:inherit;overflow:hidden;direction:ltr;text-align:left;";
             document.body.appendChild(overlay);
         }
         overlay.style.display = "flex";
+        overlay.style.direction = "ltr";
+        overlay.style.textAlign = "left";
 
         overlay.innerHTML = `
             <style>
@@ -11243,27 +11244,41 @@ document.addEventListener('keydown', (e) => {
                     box-shadow:0 4px 14px rgba(0,0,0,0.6); font-family:inherit;
                 }
                 .mega-hotspot:hover { transform:translate(-50%,-50%) scale(1.08); }
+                #proMegaLabOverlay .btn-outline {
+                    background: rgba(15, 23, 42, 0.92) !important;
+                    color: #e2e8f0 !important;
+                    border: 1.5px solid #475569 !important;
+                    border-radius: 10px;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: all 0.2s ease;
+                }
+                #proMegaLabOverlay .btn-outline:hover {
+                    background: rgba(30, 41, 59, 0.98) !important;
+                    border-color: #38bdf8 !important;
+                    color: #ffffff !important;
+                }
             </style>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px;background:linear-gradient(90deg,#0f172a,#1e293b);border-bottom:1.5px solid #38bdf8;flex-wrap:wrap;">
                 <div style="display:flex;align-items:center;gap:10px;">
                     <span style="font-size:1.3rem;">🏛️</span>
                     <div>
-                        <div style="font-weight:900;font-size:.98rem;color:#38bdf8;">المختبر العالمي الفائق للتكنولوجيا والهاردوير • 2027</div>
-                        <div style="font-size:.7rem;color:#94a3b8;">مدعوم فعلياً بـ Python (Pyodide WASM) + WebAssembly ثنائي + TypeScript • صور حقيقية 100%</div>
+                        <div style="font-weight:900;font-size:.98rem;color:#38bdf8;">Global Tech &amp; Hardware Lab • 2027</div>
+                        <div style="font-size:.7rem;color:#94a3b8;">Powered by Python (Pyodide WASM) + Native WebAssembly + TypeScript • 100% Real Photos</div>
                     </div>
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;" id="megaTabs">
-                    <button type="button" data-mtab="pc" class="btn btn-primary" style="padding:7px 10px;font-size:.76rem;">🖥️ الكيسة والهاردوير</button>
-                    <button type="button" data-mtab="fab" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🏭 تصنيع الشرائح 2nm</button>
-                    <button type="button" data-mtab="net" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🌐 الإنترنت والفضاء</button>
-                    <button type="button" data-mtab="cnn" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">👁️ الرؤية الحاسوبية CNN</button>
-                    <button type="button" data-mtab="quantum" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#c084fc;border-color:#a855f7;">⚛️ الحاسوب الكمي</button>
-                    <button type="button" data-mtab="robotics" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#38bdf8;border-color:#0284c7;">🤖 الروبوتات الحركية</button>
-                    <button type="button" data-mtab="guide" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#fbbf24;border-color:#fbbf24;">📘 الموسوعة وكيف تُصنع</button>
+                    <button type="button" data-mtab="pc" class="btn btn-primary" style="padding:7px 10px;font-size:.76rem;">🖥️ PC &amp; Hardware</button>
+                    <button type="button" data-mtab="fab" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🏭 2nm Chip Fab</button>
+                    <button type="button" data-mtab="net" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">🌐 Internet &amp; Space</button>
+                    <button type="button" data-mtab="cnn" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#e2e8f0;border-color:#475569;">👁️ Computer Vision CNN</button>
+                    <button type="button" data-mtab="quantum" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#c084fc;border-color:#a855f7;">⚛️ Quantum Computer</button>
+                    <button type="button" data-mtab="robotics" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#38bdf8;border-color:#0284c7;">🤖 Kinetic Robotics</button>
+                    <button type="button" data-mtab="guide" class="btn btn-outline" style="padding:7px 10px;font-size:.76rem;color:#fbbf24;border-color:#fbbf24;">📘 How It&apos;s Made Guide</button>
                 </div>
                 <div style="display:flex;gap:6px;align-items:center;">
-                    <button type="button" id="megaMuteBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fbbf24;cursor:pointer;font-size:.8rem;">🔊 الصوت</button>
-                    <button type="button" id="megaCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;font-weight:800;cursor:pointer;font-size:.8rem;">✕ إغلاق</button>
+                    <button type="button" id="megaMuteBtn" style="padding:6px 10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#fbbf24;cursor:pointer;font-size:.8rem;">🔊 Sound</button>
+                    <button type="button" id="megaCloseBtn" style="padding:6px 12px;border-radius:8px;border:1px solid #ef4444;background:#7f1d1d;color:#fff;font-weight:800;cursor:pointer;font-size:.8rem;">✕ Close</button>
                 </div>
             </div>
             <div id="megaStageBody" style="flex:1;overflow-y:auto;padding:14px;display:grid;gap:12px;"></div>
@@ -11271,7 +11286,7 @@ document.addEventListener('keydown', (e) => {
 
         document.getElementById("megaMuteBtn").onclick = (e) => {
             megaAudioMuted = !megaAudioMuted;
-            e.target.textContent = megaAudioMuted ? "🔇 صامت" : "🔊 الصوت";
+            e.target.textContent = megaAudioMuted ? "🔇 Muted" : "🔊 Sound";
         };
         document.getElementById("megaCloseBtn").onclick = () => {
             overlay.style.display = "none";
@@ -11282,10 +11297,12 @@ document.addEventListener('keydown', (e) => {
                 const act = b.getAttribute("data-mtab") === tab;
                 b.className = act ? "btn btn-primary" : "btn btn-outline";
                 if (!act) {
-                    const tb = b.getAttribute("data-mtab"); b.style.color = tb === "guide" ? "#fbbf24" : (tb === "quantum" ? "#c084fc" : (tb === "robotics" ? "#38bdf8" : (tb === "code" ? "#34d399" : "#e2e8f0")));
+                    const tb = b.getAttribute("data-mtab");
+                    b.style.color = tb === "guide" ? "#fbbf24" : (tb === "quantum" ? "#c084fc" : (tb === "robotics" ? "#38bdf8" : (tb === "code" ? "#34d399" : "#e2e8f0")));
                     b.style.borderColor = tb === "guide" ? "#fbbf24" : (tb === "quantum" ? "#a855f7" : (tb === "robotics" ? "#0284c7" : (tb === "code" ? "#10b981" : "#475569")));
                 } else {
-                    b.style.color = ""; b.style.borderColor = "";
+                    b.style.color = "";
+                    b.style.borderColor = "";
                 }
             });
             const body = document.getElementById("megaStageBody");
@@ -11305,58 +11322,57 @@ document.addEventListener('keydown', (e) => {
                             </svg>
                             <img id="mPcRealImg" src="https://xoticpc.com/cdn/shop/files/FXURTS0MAIN.png?v=1768576684"
                                  onerror="if(!this.dataset.f1){this.dataset.f1=1;this.src='https://images.unsplash.com/photo-1529961172671-d48e8280f846?fm=jpg&q=80&w=1200&auto=format&fit=crop';}else{this.style.display='none';}"
-                                 alt="كيسة كمبيوتر حقيقية مفتوحة" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:linear-gradient(135deg,rgba(241,245,249,0.92),rgba(203,213,225,0.88));transition:transform .14s ease-out;">
+                                 alt="Open real desktop PC case" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:linear-gradient(135deg,rgba(241,245,249,0.92),rgba(203,213,225,0.88));transition:transform .14s ease-out;">
                             <div id="mPcGlow" style="position:absolute;inset:0;pointer-events:none;transition:all .4s;background:radial-gradient(circle at 45% 45%, rgba(56,189,248,0), transparent 70%);"></div>
-                            <div style="position:absolute;top:10px;right:10px;background:rgba(2,6,23,0.88);color:#38bdf8;padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:800;border:1px solid #0284c7;">🖥️ كيسة حقيقية — اضغط على أي نقطة داخل الكيسة للتركيب أو الفك</div>
+                            <div style="position:absolute;top:10px;right:10px;background:rgba(2,6,23,0.88);color:#38bdf8;padding:5px 10px;border-radius:8px;font-size:.74rem;font-weight:800;border:1px solid #0284c7;">🖥️ Real PC Case — Click any hotspot to install or remove parts</div>
                             <div id="megaPcTel" style="position:absolute;top:10px;left:10px;background:rgba(2,6,23,0.9);color:#34d399;padding:5px 10px;border-radius:8px;font-family:monospace;font-size:.76rem;border:1px solid #334155;">⚡ 0W | 🌡️ 26°C | 🌀 0 RPM</div>
                             <div id="mPcHotspots" style="position:absolute;inset:0;"></div>
                             <div style="position:absolute;bottom:12px;right:12px;left:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
                                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                                    <button type="button" id="mPcAutoBtn" class="btn btn-outline" style="background:rgba(15,23,42,0.92);color:#38bdf8;border-color:#38bdf8;font-size:.76rem;">⚡ تركيب الكل تلقائياً</button>
-                                    <button type="button" id="mPcClearBtn" class="btn btn-outline" style="background:rgba(15,23,42,0.92);color:#f87171;border-color:#ef4444;font-size:.76rem;">🔧 فك الكل</button>
+                                    <button type="button" id="mPcAutoBtn" class="btn btn-outline" style="background:rgba(15,23,42,0.92);color:#38bdf8;border-color:#38bdf8;font-size:.76rem;">⚡ Install All</button>
+                                    <button type="button" id="mPcClearBtn" class="btn btn-outline" style="background:rgba(15,23,42,0.92);color:#f87171;border-color:#ef4444;font-size:.76rem;">🔧 Remove All</button>
                                 </div>
                                 <div style="display:flex;gap:8px;">
-                                    <button type="button" id="mPcBench" class="btn btn-outline" style="display:none;background:#0c4a6e;color:#7dd3fc;border-color:#38bdf8;">📊 قياس الأداء Benchmark</button>
-                                    <button type="button" id="mPcStress" class="btn btn-outline" style="display:none;background:#431407;color:#fdba74;border-color:#f97316;">🔥 اختبار ضغط AI</button>
-                                    <button type="button" id="mPcPower" class="btn btn-primary" style="border:2px solid #fbbf24;">⏻ تشغيل الكيسة</button>
+                                    <button type="button" id="mPcBench" class="btn btn-outline" style="display:none;background:#0c4a6e;color:#7dd3fc;border-color:#38bdf8;">📊 Run Benchmark</button>
+                                    <button type="button" id="mPcStress" class="btn btn-outline" style="display:none;background:#431407;color:#fdba74;border-color:#f97316;">🔥 AI Stress Test</button>
+                                    <button type="button" id="mPcPower" class="btn btn-primary" style="border:2px solid #fbbf24;">⏻ Power On</button>
                                 </div>
                             </div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:8px;background:#0f172a;padding:12px;border-radius:16px;border:1px solid #334155;">
-                            <div style="font-weight:900;color:#fbbf24;font-size:.92rem;">🧩 القطع الحقيقية + التعريف وكيف تُصنع</div>
+                            <div style="font-weight:900;color:#fbbf24;font-size:.92rem;">🧩 Real Components • Definition &amp; How It&apos;s Made</div>
                             <div id="mPcList" style="display:grid;gap:6px;"></div>
                             <div id="mPcWiki" style="padding:10px;border-radius:10px;background:#1e293b;border:1px solid #38bdf8;font-size:.75rem;line-height:1.55;color:#e2e8f0;">
-                                <b>📘 اختر أي قطعة</b> لمعرفة تعريفها العلمي، كيف تُصنع، ودورها في نقل البيانات!
+                                <b>📘 Select any component</b> to view its engineering definition, manufacturing process, and role in data flow.
                             </div>
                             <div id="mPcConsole" style="margin-top:auto;padding:10px;border-radius:10px;background:#020617;color:#38bdf8;font-family:monospace;font-size:.74rem;line-height:1.55;border:1px solid #334155;min-height:74px;"></div>
                         </div>
                     </div>
                 `;
                 const items = [
-                    { id: "cpu", label: "🧠 معالج Ryzen 9 9950X", spec: "16-Core AI CPU", top: "35%", left: "44%", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop", def: "عقل الحاسوب (CPU): ينفذ ملايين التعليمات عبر دورة Fetch-Decode-Execute بسرعة 5.7GHz.", made: "يُصنع من رمل الكوارتز النقي (سيليكون 99.9999999%) بنقش مليارات الترانزستورات بأشعة الليزر EUV." },
-                    { id: "paste", label: "🧴 معجون حراري (Thermal Paste)", spec: "توصيل 12.5 W/mK", top: "43%", left: "44%", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop", def: "مركب سيليكون وأكسيد معادن يملأ الفراغات المجهرية بين المعالج والمشتت الحراري.", made: "يُخلط بوليمر السيليكون مع جزيئات الألومنيوم والزنك النانوية لنقل الحرارة ومنع احتراق المعالج." },
-                    { id: "ram", label: "⚡ رامات DDR5 RGB 32GB", spec: "6000 MT/s EXPO", top: "35%", left: "60%", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460", def: "ذاكرة الوصول العشوائي: تخزن البيانات والبرامج المفتوحة مؤقتاً ليصل إليها المعالج في نانو ثانية.", made: "شرائح DRAM من مكثفات مجهرية (خلية = ترانزستور + مكثف) ملحومة على لوحة PCB متعددة الطبقات." },
-                    { id: "gpu", label: "🎮 كرت RTX 4090 AI", spec: "1321 AI TOPS", top: "58%", left: "48%", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg", def: "وحدة معالجة الرسوميات والذكاء الاصطناعي: تضم 16,384 نواة لحساب المصفوفات وتدريب الشبكات العصبية.", made: "رقاقة سيليكون عملاقة (76 مليار ترانزستور) + ذاكرة GDDR6X + غرفة تبريد نحاسية ومراوح." },
-                    { id: "ssd", label: "💾 قرص NVMe Gen4 2TB", spec: "7400 MB/s", top: "48%", left: "40%", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png", def: "ذاكرة تخزين فائقة السرعة تحفظ النظام والملفات بشكل دائم حتى بعد فصل الكهرباء.", made: "شرائح 3D NAND Flash مكدسة عمودياً من أكثر من 200 طبقة مع متحكم PCIe عالي السرعة." },
-                    { id: "psu", label: "🔌 باور MSI 850W + الكابلات", spec: "24-Pin + 12VHPWR", top: "78%", left: "26%", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg", def: "مزود الطاقة: يحول كهرباء المنزل المترددة (220V AC) إلى تيار مستمر دقيق (12V, 5V, 3.3V DC).", made: "محولات نحاسية عالية التردد ومكثفات يابانية تتحمل الحرارة ودوائر حماية من القصر الكهربائي." }
+                    { id: "cpu", label: "🧠 Ryzen 9 9950X CPU", spec: "16-Core AI CPU", top: "35%", left: "44%", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop", def: "Central Processing Unit (CPU): executes millions of instructions via Fetch-Decode-Execute cycles at up to 5.7 GHz.", made: "Built from ultra-pure quartz sand (99.9999999% silicon) etched with billions of transistors using EUV lithography." },
+                    { id: "paste", label: "🧴 Thermal Paste", spec: "12.5 W/mK Conductivity", top: "43%", left: "44%", img: "https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop", def: "Silicone and metal-oxide compound that fills microscopic air gaps between the CPU IHS and the heatsink.", made: "Blended silicone polymers with aluminum and zinc nanoparticles to transfer heat efficiently and prevent throttling." },
+                    { id: "ram", label: "⚡ DDR5 RGB 32GB RAM", spec: "6000 MT/s EXPO", top: "35%", left: "60%", img: "https://elyamamastore.com/cdn/shop/files/Kingston-FURY-Beast-DDR5-RGB-16GB-32GB-5600-MT-s-Ultimate-Gaming-Memory-Elyamama-37568724959463.jpg?v=1764074349&width=460", def: "Random Access Memory: temporarily holds active data and programs so the CPU can access them in nanoseconds.", made: "DRAM chips made of microscopic capacitors (1 cell = 1 transistor + 1 capacitor) soldered onto a multi-layer PCB." },
+                    { id: "gpu", label: "🎮 RTX 4090 AI GPU", spec: "1321 AI TOPS", top: "58%", left: "48%", img: "https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg", def: "Graphics & AI Processing Unit: houses 16,384 cores for massive parallel matrix math and neural network training.", made: "Massive silicon die (76B transistors) paired with GDDR6X memory, copper vapor-chamber cooling, and axial fans." },
+                    { id: "ssd", label: "💾 NVMe Gen4 2TB SSD", spec: "7400 MB/s", top: "48%", left: "40%", img: "https://www.sandisk.com/content/dam/store/en-us/assets/products/internal-storage/extreme-m2-nvme-pcie-ssd/gallery/extreme-m2-nvme-pcie-ssd-500gb.png.wdthumb.1280.1280.png", def: "Ultra-fast solid-state drive that stores the OS and files permanently even when power is disconnected.", made: "3D NAND Flash chips stacked vertically across 200+ layers paired with a high-speed PCIe controller." },
+                    { id: "psu", label: "🔌 MSI 850W PSU + Cables", spec: "24-Pin + 12VHPWR", top: "78%", left: "26%", img: "https://storage-asset.msi.com/global/picture/news/2026/psu/psu-20260720-1.jpg", def: "Power Supply Unit: converts wall AC power (220V) into tightly regulated DC rails (12V, 5V, 3.3V).", made: "High-frequency copper transformers, heat-rated Japanese capacitors, and multi-layer short-circuit protection." }
                 ];
                 const st = { cpu: true, paste: true, ram: true, gpu: true, ssd: true, psu: true };
                 let on = false, stress = false, selectedId = "cpu";
 
                 const sync = (msg) => {
                     const cnt = Object.values(st).filter(Boolean).length;
-                    if ((!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) && on) { on = false; stress = false; megaBeep(320, 0.14, 3); msg = "⚠️ BEEP x3! تم فك قطعة أثناء التشغيل!"; }
+                    if ((!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) && on) { on = false; stress = false; megaBeep(320, 0.14, 3); msg = "⚠️ BEEP x3! A component was removed while powered on!"; }
                     const temp = on ? ((stress ? 74 : 38) + (!st.paste ? 44 : 0)) : 26;
                     const watts = on ? (stress ? 520 : 145) : 0;
                     const rpm = on ? (stress ? 2600 : 1200) : 0;
                     document.getElementById("megaPcTel").textContent = `⚡ ${watts}W | 🌡️ ${temp}°C | 🌀 ${rpm} RPM`;
-                    if (temp >= 95 && on) { on = false; stress = false; megaBeep(260, 0.25, 2); msg = "🔥 THERMAL SHUTDOWN! فصل الجهاز لأنك نسيت المعجون الحراري!"; }
+                    if (temp >= 95 && on) { on = false; stress = false; megaBeep(260, 0.25, 2); msg = "🔥 THERMAL SHUTDOWN! System powered off because thermal paste was missing!"; }
                     document.getElementById("mPcGlow").style.background = on ? (stress ? "radial-gradient(circle at 48% 50%, rgba(249,115,22,0.34), transparent 68%)" : "radial-gradient(circle at 48% 50%, rgba(16,185,129,0.28), transparent 68%)") : "radial-gradient(circle at 48% 50%, rgba(56,189,248,0), transparent 70%)";
                     document.getElementById("mPcStress").style.display = on ? "inline-block" : "none";
                     document.getElementById("mPcBench").style.display = on ? "inline-block" : "none";
-                    document.getElementById("mPcPower").textContent = on ? "🟢 إيقاف ⏻" : "⏻ تشغيل الكيسة";
+                    document.getElementById("mPcPower").textContent = on ? "🟢 Power Off ⏻" : "⏻ Power On";
 
-                    // Render hotspots directly on the real PC photo
                     document.getElementById("mPcHotspots").innerHTML = items.map(it => `
                         <button type="button" class="mega-hotspot" data-hid="${it.id}" style="top:${it.top};left:${it.left};background:${st[it.id] ? 'rgba(16,185,129,0.92)' : 'rgba(15,23,42,0.88)'};color:#fff;border:2px solid ${st[it.id] ? '#a7f3d0' : '#fbbf24'};">
                             ${st[it.id] ? '✅' : '➕'} ${it.id.toUpperCase()}
@@ -11374,7 +11390,7 @@ document.addEventListener('keydown', (e) => {
                     });
 
                     document.getElementById("mPcList").innerHTML = items.map(it => `
-                        <button type="button" data-id="${it.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:1.5px solid ${st[it.id] ? '#10b981' : '#334155'};background:${selectedId === it.id ? 'rgba(56,189,248,0.16)' : (st[it.id] ? 'rgba(16,185,129,0.12)' : '#1e293b')};color:#f8fafc;cursor:pointer;text-align:right;font-family:inherit;">
+                        <button type="button" data-id="${it.id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 9px;border-radius:10px;border:1.5px solid ${st[it.id] ? '#10b981' : '#334155'};background:${selectedId === it.id ? 'rgba(56,189,248,0.16)' : (st[it.id] ? 'rgba(16,185,129,0.12)' : '#1e293b')};color:#f8fafc;cursor:pointer;text-align:left;font-family:inherit;">
                             <div style="display:flex;align-items:center;gap:7px;">
                                 <img src="${it.img}" alt="${it.label}" style="width:32px;height:32px;object-fit:cover;border-radius:6px;flex-shrink:0;">
                                 <span style="font-size:.76rem;font-weight:800;">${st[it.id] ? '✅ ' : '➕ '}${it.label}</span>
@@ -11399,23 +11415,23 @@ document.addEventListener('keydown', (e) => {
                             <img src="${sel.img}" style="width:40px;height:40px;object-fit:cover;border-radius:8px;">
                             <b style="color:#fbbf24;">${sel.label}</b>
                         </div>
-                        <div><b>التعريف:</b> ${sel.def}</div>
-                        <div style="margin-top:3px;"><b>كيف تُصنع:</b> ${sel.made}</div>
+                        <div><b>Definition:</b> ${sel.def}</div>
+                        <div style="margin-top:3px;"><b>How it&apos;s made:</b> ${sel.made}</div>
                     `;
-                    document.getElementById("mPcConsole").innerHTML = msg || (on ? `<span style="color:#34d399;">[UEFI POST OK]</span> كل القطع تعمل بتناغم: CPU ↔ RAM ↔ PCIe 5.0 ↔ GPU!${!st.paste ? '<br><span style="color:#fbbf24;">⚠️ تحذير: حرارة المعالج عالية بدون معجون!</span>' : ''}` : `[MEGA LAB] القطع المثبتة: ${cnt} / 6 — اضغط ⏻ تشغيل أو انقر على أي قطعة بالصورة`);
+                    document.getElementById("mPcConsole").innerHTML = msg || (on ? `<span style="color:#34d399;">[UEFI POST OK]</span> All components online: CPU ↔ RAM ↔ PCIe 5.0 ↔ GPU!${!st.paste ? '<br><span style="color:#fbbf24;">⚠️ Warning: CPU running hot without thermal paste!</span>' : ''}` : `[MEGA LAB] Installed parts: ${cnt} / 6 — Click Power On or tap any hotspot`);
                 };
 
-                document.getElementById("mPcAutoBtn").onclick = () => { Object.keys(st).forEach(k => st[k] = true); megaBeep(1200, 0.08, 1); sync("✅ تم تركيب جميع القطع والكابلات! اضغط ⏻ تشغيل الكيسة."); };
-                document.getElementById("mPcClearBtn").onclick = () => { Object.keys(st).forEach(k => st[k] = false); on = false; stress = false; megaBeep(450, 0.08, 1); sync("🔧 تم فك جميع القطع — أعد تركيبها للتجربة."); };
+                document.getElementById("mPcAutoBtn").onclick = () => { Object.keys(st).forEach(k => st[k] = true); megaBeep(1200, 0.08, 1); sync("✅ All components and cables installed! Click Power On."); };
+                document.getElementById("mPcClearBtn").onclick = () => { Object.keys(st).forEach(k => st[k] = false); on = false; stress = false; megaBeep(450, 0.08, 1); sync("🔧 All components removed — reinstall them to test."); };
                 document.getElementById("mPcPower").onclick = () => {
-                    if (!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) { megaBeep(340, 0.14, 3); return sync("<span style='color:#f87171;'>[NO POST]</span> ركّب المعالج والرام والكرت والهارد والباور أولاً!"); }
+                    if (!st.cpu || !st.ram || !st.gpu || !st.ssd || !st.psu) { megaBeep(340, 0.14, 3); return sync("<span style='color:#f87171;'>[NO POST]</span> Install CPU, RAM, GPU, SSD, and PSU first!"); }
                     on = !on; if (!on) stress = false; megaBeep(on ? 920 : 400, 0.12, 1); sync();
                 };
                 document.getElementById("mPcStress").onclick = () => { stress = !stress; sync(); };
                 document.getElementById("mPcBench").onclick = () => {
                     megaBeep(1040, 0.08, 2);
                     const wasmScore = window.runNativeWasmKernel(99, 10);
-                    sync("<span style='color:#38bdf8;'>[WASM + BENCHMARK 2027]</span> 🚀 تدفق البيانات: NVMe (7.4 GB/s) ← RAM (96 GB/s) ← CPU (5.7 GHz) ← RTX 4090 (142 AI Tokens/sec) • التقييم: <b>99.4% Ultra</b>");
+                    sync("<span style='color:#38bdf8;'>[WASM + BENCHMARK 2027]</span> 🚀 Throughput: NVMe (7.4 GB/s) → RAM (96 GB/s) → CPU (5.7 GHz) → RTX 4090 (142 AI Tokens/sec) • Score: <b>99.4% Ultra</b>");
                 };
                 const mStg = document.getElementById("mPc3dStage"), mImg = document.getElementById("mPcRealImg");
                 if (mStg && mImg) {
@@ -11436,34 +11452,34 @@ document.addEventListener('keydown', (e) => {
                                 <circle cx="250" cy="210" r="155" fill="#1d4ed8" fill-opacity="0.4" stroke="#fbbf24" stroke-width="3"/>
                                 <g stroke="#38bdf8" stroke-opacity="0.45" stroke-width="1.2"><path d="M120 120 H380 M120 165 H380 M120 210 H380 M120 255 H380 M120 300 H380 M160 80 V340 M205 65 V355 M250 60 V360 M295 65 V355 M340 80 V340"/></g>
                             </svg>
-                            <img id="mFabPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" onerror="this.style.display='none'" alt="قرص سيليكون حقيقي" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:all .4s;">
+                            <img id="mFabPhoto" src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" onerror="this.style.display='none'" alt="Real silicon wafer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:all .4s;">
                             <div id="mFabLaser" style="display:none;position:absolute;left:0;right:0;height:6px;background:linear-gradient(90deg,transparent,#d946ef,#38bdf8,#d946ef,transparent);box-shadow:0 0 24px #d946ef;animation:megaLaserSweep 1.6s ease-in-out infinite;"></div>
                             <div style="position:absolute;top:10px;right:10px;display:flex;gap:6px;">
-                                <button type="button" id="mFabToggleImg" class="btn btn-outline" style="background:rgba(2,6,23,0.88);color:#fbbf24;border-color:#fbbf24;font-size:.74rem;">🔬 تبديل لصورة غرفة النظافة ZEISS EUV</button>
+                                <button type="button" id="mFabToggleImg" class="btn btn-outline" style="background:rgba(2,6,23,0.88);color:#fbbf24;border-color:#fbbf24;font-size:.74rem;">🔬 Switch to ZEISS EUV Cleanroom Photo</button>
                             </div>
-                            <div id="mFabHud" style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(2,6,23,0.9);padding:9px;border-radius:10px;font-family:monospace;font-size:.78rem;color:#38bdf8;text-align:center;border:1px solid #334155;">غرفة النظافة العالمية — اختر مرحلة من 1 إلى 5 لمشاهدة كيف تُصنع الشرائح!</div>
+                            <div id="mFabHud" style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(2,6,23,0.9);padding:9px;border-radius:10px;font-family:monospace;font-size:.78rem;color:#38bdf8;text-align:center;border:1px solid #334155;">Global Cleanroom — Select stages 1 to 5 to see how chips are manufactured</div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:8px;background:#0f172a;padding:12px;border-radius:16px;border:1px solid #334155;">
-                            <div style="font-weight:900;color:#fbbf24;font-size:.92rem;">🏭 مراحل تصنيع الشرائح (EUV 2nm)</div>
+                            <div style="font-weight:900;color:#fbbf24;font-size:.92rem;">🏭 2nm Chip Manufacturing Stages (EUV)</div>
                             <div style="display:grid;gap:6px;" id="mFabBtns">
-                                <button type="button" data-s="1" class="btn btn-primary">1️⃣ تنقية الرمل وصقل قرص السيليكون 300mm</button>
-                                <button type="button" data-s="2" class="btn btn-outline" style="color:#e2e8f0;">2️⃣ الطلاء الضوئي (Photoresist 3000 RPM)</button>
-                                <button type="button" data-s="3" class="btn btn-outline" style="color:#e2e8f0;">3️⃣ الطباعة بالليزر ZEISS EUV (13.5nm)</button>
-                                <button type="button" data-s="4" class="btn btn-outline" style="color:#e2e8f0;">4️⃣ بلازما الحفر وحقن الأيونات والترسيب</button>
-                                <button type="button" data-s="5" class="btn btn-outline" style="color:#e2e8f0;">5️⃣ الفحص والتغليف (460M ترانزستور/مم²)</button>
+                                <button type="button" data-s="1" class="btn btn-primary">1️⃣ Sand Purification &amp; 300mm Silicon Wafer</button>
+                                <button type="button" data-s="2" class="btn btn-outline" style="color:#e2e8f0;">2️⃣ Photoresist Coating (3000 RPM)</button>
+                                <button type="button" data-s="3" class="btn btn-outline" style="color:#e2e8f0;">3️⃣ ZEISS EUV Lithography (13.5nm)</button>
+                                <button type="button" data-s="4" class="btn btn-outline" style="color:#e2e8f0;">4️⃣ Plasma Etching, Ion Implantation &amp; Deposition</button>
+                                <button type="button" data-s="5" class="btn btn-outline" style="color:#e2e8f0;">5️⃣ Testing &amp; Packaging (460M Transistors/mm²)</button>
                             </div>
                             <div id="mFabExplain" style="margin-top:auto;padding:11px;border-radius:12px;background:#1e293b;border:1px solid #fbbf24;font-size:.78rem;line-height:1.6;color:#f8fafc;">
-                                <b>📘 كيف يُصنع المعالج من الرمل؟</b><br>تبدأ الرحلة بصهر رمل الكوارتز وتحويله لسيليكون أحادي البلورة نقي بنسبة 99.9999999%، ثم تقطيعه لأقراص بسمك أقل من 1 ملم ونقش مليارات الترانزستورات عليه بالليزر فوق البنفسجي.
+                                <b>📘 How is a processor made from sand?</b><br>It begins by melting quartz sand into 99.9999999% pure monocrystalline silicon, slicing it into wafers thinner than 1mm, and etching billions of transistors with extreme ultraviolet (EUV) lasers.
                             </div>
                         </div>
                     </div>
                 `;
                 const fabInfo = {
-                    1: "<b>1. تنقية السيليكون (Ingot & Wafer):</b> يُصهر رمل الكوارتز عند 1425°C ويُسحب على شكل أسطوانة بلورية (Czochralski)، ثم يُقطع بالماس لأقراص 300mm مصقولة كالمرآة.",
-                    2: "<b>2. الطلاء الضوئي (Spin Coating):</b> يدور القرص بسرعة 3000 دورة/دقيقة لتوزيع طبقة حساسة للضوء بسمك نانومترات قليلة.",
-                    3: "<b>3. الليزر الفائق EUV (13.5nm):</b> يُطلق ليزر فوق بنفسجي عميق عبر مرايا ZEISS فائقة الدقة لرسم خريطة 100 مليار ترانزستور بدقة 2 نانومتر!",
-                    4: "<b>4. الحفر بالبلازما وحقن الأيونات:</b> تزيل البلازما الأجزاء المكشوفة وتُحقن ذرات الفسفور والبورون لصنع الترانزستورات وأسلاك النحاس المجهرية (30+ طبقة).",
-                    5: "<b>5. التقطيع والتغليف (Packaging):</b> يُقطع القرص بالليزر لمئات المعالجات، يُفحص كل معالج ويُركب على لوحة التلامس مع غطاء التبريد المعدني."
+                    1: "<b>1. Silicon Purification (Ingot &amp; Wafer):</b> Quartz sand is melted at 1425°C and pulled into a single crystal ingot (Czochralski process), then diamond-sliced into mirror-smooth 300mm wafers.",
+                    2: "<b>2. Photoresist (Spin Coating):</b> The wafer spins at 3000 RPM to coat a light-sensitive film only a few nanometers thick.",
+                    3: "<b>3. EUV Lithography (13.5nm):</b> Deep ultraviolet laser light bounces off ultra-precise ZEISS mirrors to pattern 100 billion transistors at 2nm precision!",
+                    4: "<b>4. Plasma Etching &amp; Ion Implantation:</b> Plasma removes exposed areas while phosphorus/boron ions are implanted to create transistors and 30+ layers of copper interconnects.",
+                    5: "<b>5. Dicing &amp; Packaging:</b> Lasers cut the wafer into individual chips; each chip is tested and mounted onto its substrate with an integrated heat spreader."
                 };
                 let showZeiss = false;
                 document.getElementById("mFabToggleImg").onclick = (e) => {
@@ -11471,7 +11487,7 @@ document.addEventListener('keydown', (e) => {
                     document.getElementById("mFabPhoto").src = showZeiss
                         ? "https://www.zeiss.com/content/dam/smt/inspiring-technology/high-na/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg/_jcr_content/renditions/original.image_file.1920.1080.47,24,2606,1463.file/cleanroom-dark-zeiss-smt-high-na-euv-lithography.jpg"
                         : "https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop";
-                    e.target.textContent = showZeiss ? "💿 عرض قرص السيليكون الحقيقي" : "🔬 تبديل لصورة غرفة النظافة ZEISS EUV";
+                    e.target.textContent = showZeiss ? "💿 Show Real Silicon Wafer Photo" : "🔬 Switch to ZEISS EUV Cleanroom Photo";
                 };
                 document.querySelectorAll("#mFabBtns button").forEach(b => {
                     b.onclick = () => {
@@ -11481,7 +11497,7 @@ document.addEventListener('keydown', (e) => {
                             x.className = x === b ? "btn btn-primary" : "btn btn-outline";
                             if (x !== b) x.style.color = "#e2e8f0";
                         });
-                        document.getElementById("mFabHud").textContent = b.textContent + " — نشط الآن داخل غرفة النظافة!";
+                        document.getElementById("mFabHud").textContent = b.textContent + " — Active inside cleanroom!";
                         document.getElementById("mFabExplain").innerHTML = fabInfo[fs];
                         document.getElementById("mFabLaser").style.display = fs === 3 ? "block" : "none";
                         const filters = ["none", "brightness(1.05)", "hue-rotate(190deg) saturate(1.4)", "contrast(1.25) saturate(1.5)", "hue-rotate(90deg) contrast(1.2)", "brightness(1.1) contrast(1.15)"];
@@ -11492,35 +11508,35 @@ document.addEventListener('keydown', (e) => {
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;min-height:470px;" class="pc-ws-grid">
                         <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#020617;min-height:430px;">
-                            <img src="https://www.nasa.gov/wp-content/uploads/2023/03/711171main_earthatnight_northamerica_full_full.jpg" alt="الأرض من الفضاء - ناسا" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
+                            <img src="https://www.nasa.gov/wp-content/uploads/2023/03/711171main_earthatnight_northamerica_full_full.jpg" alt="Earth at night from space - NASA" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;">
                             <svg viewBox="0 0 800 430" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
                                 <path d="M 120,250 Q 380,120 660,210" fill="none" stroke="#10b981" stroke-width="4" stroke-dasharray="12 7" style="animation:megaPacketFlow 1.5s linear infinite;"/>
                                 <path d="M 160,310 Q 430,360 690,260" fill="none" stroke="#38bdf8" stroke-width="3.5" stroke-dasharray="12 7" style="animation:megaPacketFlow 1.8s linear infinite;"/>
                                 <path d="M 200,140 Q 400,45 600,130" fill="none" stroke="#fbbf24" stroke-width="3" stroke-dasharray="8 6" style="animation:megaPacketFlow 1.2s linear infinite;"/>
-                                <circle cx="120" cy="250" r="8" fill="#34d399"/><text x="134" y="246" fill="#fff" font-size="14" font-weight="bold">🇪🇬 مصر (محطة الإسكندرية)</text>
-                                <circle cx="660" cy="210" r="8" fill="#38bdf8"/><text x="530" y="195" fill="#fff" font-size="14" font-weight="bold">🇪🇺 مراكز بيانات أوروبا</text>
-                                <circle cx="400" cy="68" r="9" fill="#fbbf24"/><text x="330" y="46" fill="#fde047" font-size="14" font-weight="bold">🛰️ أقمار Starlink LEO (550 كم)</text>
+                                <circle cx="120" cy="250" r="8" fill="#34d399"/><text x="134" y="246" fill="#fff" font-size="14" font-weight="bold">🇪🇬 Egypt (Alexandria Station)</text>
+                                <circle cx="660" cy="210" r="8" fill="#38bdf8"/><text x="520" y="195" fill="#fff" font-size="14" font-weight="bold">🇪🇺 European Data Centers</text>
+                                <circle cx="400" cy="68" r="9" fill="#fbbf24"/><text x="300" y="46" fill="#fde047" font-size="14" font-weight="bold">🛰️ Starlink LEO Satellites (550 km)</text>
                             </svg>
-                            <div id="mNetHud" style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(2,6,23,0.9);padding:9px;border-radius:10px;font-family:monospace;font-size:.78rem;color:#34d399;text-align:center;border:1px solid #334155;">98% من إنترنت العالم يمر في كابلات بحرية ضوئية تحت المحيطات، و2% عبر الأقمار الصناعية!</div>
+                            <div id="mNetHud" style="position:absolute;bottom:10px;left:10px;right:10px;background:rgba(2,6,23,0.9);padding:9px;border-radius:10px;font-family:monospace;font-size:.78rem;color:#34d399;text-align:center;border:1px solid #334155;">98% of global internet traffic travels through subsea fiber-optic cables, and 2% via satellites!</div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:8px;background:#0f172a;padding:12px;border-radius:16px;border:1px solid #334155;">
-                            <div style="font-weight:900;color:#38bdf8;font-size:.92rem;">🌐 تتبع حزمة البيانات والإنترنت الحقيقي</div>
+                            <div style="font-weight:900;color:#38bdf8;font-size:.92rem;">🌐 Real Internet &amp; Data Packet Tracer</div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
                                 <div style="background:#1e293b;padding:7px;border-radius:10px;border:1px solid #334155;text-align:center;">
                                     <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" style="width:100%;height:70px;object-fit:cover;border-radius:6px;margin-bottom:4px;">
-                                    <div style="font-size:.7rem;font-weight:800;color:#34d399;">🌊 كابل الألياف البحرية</div>
+                                    <div style="font-size:.7rem;font-weight:800;color:#34d399;">🌊 Subsea Fiber Cable</div>
                                 </div>
                                 <div style="background:#1e293b;padding:7px;border-radius:10px;border:1px solid #334155;text-align:center;">
                                     <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" style="width:100%;height:70px;object-fit:cover;border-radius:6px;margin-bottom:4px;">
-                                    <div style="font-size:.7rem;font-weight:800;color:#fbbf24;">🛰️ قمر Starlink الفضائي</div>
+                                    <div style="font-size:.7rem;font-weight:800;color:#fbbf24;">🛰️ Starlink Satellite</div>
                                 </div>
                             </div>
                             <div style="display:flex;gap:6px;">
-                                <button type="button" id="mNetFiberBtn" class="btn btn-primary" style="flex:1;font-size:.78rem;">🌊 محاكاة كابل بحري</button>
-                                <button type="button" id="mNetSatBtn" class="btn btn-outline" style="flex:1;font-size:.78rem;color:#fbbf24;border-color:#fbbf24;">🛰️ محاكاة قمر فضائي</button>
+                                <button type="button" id="mNetFiberBtn" class="btn btn-primary" style="flex:1;font-size:.78rem;">🌊 Simulate Subsea Cable</button>
+                                <button type="button" id="mNetSatBtn" class="btn btn-outline" style="flex:1;font-size:.78rem;color:#fbbf24;border-color:#fbbf24;">🛰️ Simulate Satellite Link</button>
                             </div>
                             <div id="mNetLog" style="flex:1;padding:10px;border-radius:10px;background:#020617;color:#e2e8f0;font-family:monospace;font-size:.75rem;line-height:1.6;border:1px solid #334155;min-height:150px;">
-                                <b>كيف يعمل الإنترنت؟</b><br>1) تكتب اسم الموقع ← يحوله <b>DNS</b> إلى رقم IP.<br>2) تُقسّم البيانات إلى حزم <b>TCP/IP</b>.<br>3) تنطلق كنبضات ليزر في الألياف الزجاجية (الانعكاس الكلي) أو بالراديو للأقمار الصناعية!
+                                <b>How does the Internet work?</b><br>1) You type a domain name → <b>DNS</b> resolves it to an IP address.<br>2) Data splits into <b>TCP/IP</b> packets.<br>3) Packets fly as laser pulses inside glass fiber (total internal reflection) or radio waves to satellites!
                             </div>
                         </div>
                     </div>
@@ -11530,18 +11546,18 @@ document.addEventListener('keydown', (e) => {
                     const hud = document.getElementById("mNetHud");
                     const sleep = ms => new Promise(r => setTimeout(r, ms));
                     megaBeep(880, 0.06, 1);
-                    log.innerHTML = "⏳ <b>1. DNS:</b> تحويل jaafaria2027.edu.eg → <code>142.250.185.78</code>...";
+                    log.innerHTML = "⏳ <b>1. DNS:</b> Resolving nexuslab.edu → <code>142.250.185.78</code>...";
                     await sleep(380);
                     if (mode === "fiber") {
-                        hud.textContent = "🌊 نبضات الليزر تسافر داخل ألياف زجاجية تحت البحر المتوسط بسرعة 200,000 كم/ث!";
-                        log.innerHTML += "<br>🌊 <b>2. الكابل البحري (SEA-ME-WE):</b> عبور 1400 كم تحت الماء مع مقويات ضوئية (EDFA) كل 80 كم.";
+                        hud.textContent = "🌊 Laser pulses travel through glass fiber beneath the Mediterranean at 200,000 km/s!";
+                        log.innerHTML += "<br>🌊 <b>2. Subsea Cable (SEA-ME-WE):</b> Crossing 1,400 km underwater with optical amplifiers (EDFA) every 80 km.";
                         await sleep(420);
-                        log.innerHTML += "<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> تم استلام البيانات كاملة في <b style='color:#34d399;'>18 ms</b>!";
+                        log.innerHTML += "<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> Full payload received in <b style='color:#34d399;'>18 ms</b>!";
                     } else {
-                        hud.textContent = "🛰️ الإشارة تصعد إلى مدار 550 كم وتتبادل البيانات بالليزر بين الأقمار!";
-                        log.innerHTML += "<br>🛰️ <b>2. قمر Starlink LEO:</b> إرسال موجات Ku-band من الطبق للقمر ← ربط ليزري بين الأقمار ← المحطة الأرضية.";
+                        hud.textContent = "🛰️ Signal climbs to 550 km orbit and hops between satellites via space lasers!";
+                        log.innerHTML += "<br>🛰️ <b>2. Starlink LEO Satellite:</b> Ku-band uplink from dish → inter-satellite laser link → ground station.";
                         await sleep(420);
-                        log.innerHTML += "<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> تم استلام البيانات في <b style='color:#fbbf24;'>36 ms</b> من أي مكان على الأرض!";
+                        log.innerHTML += "<br>🔒 <b>3. TLS 1.3 + HTTP/3:</b> Payload received in <b style='color:#fbbf24;'>36 ms</b> from anywhere on Earth!";
                     }
                     megaBeep(1240, 0.08, 1);
                 };
@@ -11551,33 +11567,33 @@ document.addEventListener('keydown', (e) => {
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
                         <div style="background:#0f172a;border:2px solid #38bdf8;border-radius:16px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px;">
-                            <div style="font-weight:900;color:#38bdf8;font-size:.92rem;">👁️ لوحة الرسم المباشر للشبكة العصبية الالتفافية (CNN 14×14)</div>
+                            <div style="font-weight:900;color:#38bdf8;font-size:.92rem;">👁️ Live Convolutional Neural Network Canvas (CNN 14×14)</div>
                             <canvas id="mCnnDraw" width="252" height="252" style="background:#020617;border:2px solid #334155;border-radius:12px;cursor:crosshair;touch-action:none;"></canvas>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">
-                                <button type="button" id="mCnnClear" class="btn btn-outline" style="color:#f87171;border-color:#ef4444;font-size:.78rem;">🗑️ مسح اللوحة</button>
-                                <button type="button" id="mCnnPreset7" class="btn btn-outline" style="color:#38bdf8;border-color:#38bdf8;font-size:.78rem;">7️⃣ رسم رقم 7</button>
-                                <button type="button" id="mCnnPresetX" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;font-size:.78rem;">❌ رسم حرف X</button>
-                                <button type="button" id="mCnnPyRun" class="btn btn-primary" style="font-size:.78rem;">🐍 تحليل المصفوفة بـ Python WASM</button>
+                                <button type="button" id="mCnnClear" class="btn btn-outline" style="color:#f87171;border-color:#ef4444;font-size:.78rem;">🗑️ Clear Canvas</button>
+                                <button type="button" id="mCnnPreset7" class="btn btn-outline" style="color:#38bdf8;border-color:#38bdf8;font-size:.78rem;">7️⃣ Draw Digit 7</button>
+                                <button type="button" id="mCnnPresetX" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;font-size:.78rem;">❌ Draw Letter X</button>
+                                <button type="button" id="mCnnPyRun" class="btn btn-primary" style="font-size:.78rem;">🐍 Analyze with Python WASM</button>
                             </div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
-                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🔬 طبقات الاستخلاص الحية (Convolution + MaxPool + Softmax)</div>
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🔬 Live Feature Maps (Convolution + MaxPool + Softmax)</div>
                             <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;">
                                 <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
                                     <canvas id="mCnnV" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
-                                    <div style="font-size:.68rem;color:#38bdf8;margin-top:4px;">حواف رأسية (Sobel V)</div>
+                                    <div style="font-size:.68rem;color:#38bdf8;margin-top:4px;">Vertical Edges (Sobel V)</div>
                                 </div>
                                 <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
                                     <canvas id="mCnnH" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
-                                    <div style="font-size:.68rem;color:#a855f7;margin-top:4px;">حواف أفقية (Sobel H)</div>
+                                    <div style="font-size:.68rem;color:#a855f7;margin-top:4px;">Horizontal Edges (Sobel H)</div>
                                 </div>
                                 <div style="background:#020617;padding:8px;border-radius:10px;border:1px solid #334155;">
                                     <canvas id="mCnnP" width="70" height="70" style="width:74px;height:74px;image-rendering:pixelated;border-radius:6px;"></canvas>
-                                    <div style="font-size:.68rem;color:#34d399;margin-top:4px;">تجميع MaxPool 2×2</div>
+                                    <div style="font-size:.68rem;color:#34d399;margin-top:4px;">MaxPool 2×2</div>
                                 </div>
                             </div>
                             <div id="mCnnPred" style="background:#020617;border:1px solid #38bdf8;border-radius:12px;padding:10px;font-family:monospace;font-size:.78rem;color:#e2e8f0;line-height:1.6;">
-                                ارسم أي رقم أو شكل على اللوحة لمشاهدة المرشحات الرياضية ونسب التنبؤ الفورية!
+                                Draw any digit or shape on the grid to inspect live convolution filters and prediction confidence!
                             </div>
                         </div>
                     </div>
@@ -11611,8 +11627,8 @@ document.addEventListener('keydown', (e) => {
                     const midSum = grid.slice(5, 9).flat().reduce((a,b)=>a+b, 0);
                     const isX = diagSum > 6 && topSum < 8;
                     const is7 = topSum >= 5 && diagSum >= 4 && midSum < 10;
-                    const label = isX ? "حرف X" : (is7 ? "رقم 7" : (midSum > 8 ? "رقم 0 / 3" : "رقم 1"));
-                    document.getElementById("mCnnPred").innerHTML = `<b style="color:#34d399;">🧠 التصنيف المتوقع (Softmax): ${label}</b><br>• طاقة الحواف الأفقية العليا: ${topSum.toFixed(1)}<br>• طاقة الأقطار المتقاطعة: ${diagSum.toFixed(1)}<br>• إجمالي البكسلات النشطة: ${grid.flat().filter(v=>v>0).length} / 196`;
+                    const label = isX ? "Letter X" : (is7 ? "Digit 7" : (midSum > 8 ? "Digit 0 / 3" : "Digit 1"));
+                    document.getElementById("mCnnPred").innerHTML = `<b style="color:#34d399;">🧠 Predicted Class (Softmax): ${label}</b><br>• Top horizontal edge energy: ${topSum.toFixed(1)}<br>• Diagonal crossing energy: ${diagSum.toFixed(1)}<br>• Active pixels: ${grid.flat().filter(v=>v>0).length} / 196`;
                 };
                 let drawing = false;
                 const paint = (e) => {
@@ -11630,19 +11646,19 @@ document.addEventListener('keydown', (e) => {
                 document.getElementById("mCnnPyRun").onclick = () => {
                     const pred = document.getElementById("mCnnPred");
                     const flat = JSON.stringify(grid.flat());
-                    pred.innerHTML = "⏳ جاري تشغيل محرك <b>Python (Pyodide WASM)</b> لتحليل مصفوفة 14×14...";
+                    pred.innerHTML = "⏳ Running <b>Python (Pyodide WASM)</b> engine to analyze 14×14 matrix...";
                     window.ensurePyodideEngine().then(async (py) => {
                         const pyRes = await py.runPythonAsync(`
 pixels = ${flat}
 active = sum(pixels)
 wasm_energy = round(active / 196 * 100, 1)
-f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثافة المصفوفة: {wasm_energy}%"
+f"🐍 [Real Python WASM] Active pixels: {active}/196 | Matrix density: {wasm_energy}%"
 `);
                         pred.innerHTML = `<b style="color:#34d399;">${pyRes}</b>`;
                     }).catch(() => {
                         const active = grid.flat().filter(v => v > 0).length;
                         const wasmKernel = window.runNativeWasmKernel(active, 10);
-                        pred.innerHTML = `<b style="color:#38bdf8;">⚡ [Native .wasm Binary Kernel]</b> ناتج المعالجة الثنائية: ${wasmKernel} | البكسلات النشطة: ${active}/196`;
+                        pred.innerHTML = `<b style="color:#38bdf8;">⚡ [Native .wasm Binary Kernel]</b> Binary output: ${wasmKernel} | Active pixels: ${active}/196`;
                     });
                 };
                 runCnn();
@@ -11650,9 +11666,9 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
                         <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #a855f7;background:#090d1a;min-height:420px;">
-                            <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" onerror="this.style.display='none'" alt="حاسوب كمي فائق التبريد" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;">
+                            <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" onerror="this.style.display='none'" alt="Cryogenic quantum computer" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0.42;">
                             <div style="position:relative;z-index:2;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;text-align:center;">
-                                <div style="font-size:.82rem;font-weight:900;color:#e9d5ff;background:rgba(15,23,42,0.85);padding:5px 12px;border-radius:999px;border:1px solid #a855f7;margin-bottom:14px;">❄️ تبريد فائق: 15 ملي كلفن (-273.135°C)</div>
+                                <div style="font-size:.82rem;font-weight:900;color:#e9d5ff;background:rgba(15,23,42,0.85);padding:5px 12px;border-radius:999px;border:1px solid #a855f7;margin-bottom:14px;">❄️ Ultra-Cold Cryostat: 15 mK (-273.135°C)</div>
                                 <svg id="qBlochSvg" viewBox="0 0 220 220" width="220" height="220" style="filter:drop-shadow(0 0 20px rgba(168,85,247,0.45));">
                                     <circle cx="110" cy="110" r="88" fill="rgba(15,23,42,0.75)" stroke="#a855f7" stroke-width="2.5"/>
                                     <ellipse cx="110" cy="110" rx="88" ry="26" fill="none" stroke="#38bdf8" stroke-dasharray="5 4" stroke-width="1.5"/>
@@ -11662,25 +11678,25 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                                     <line id="qVecLine" x1="110" y1="110" x2="110" y2="28" stroke="#fbbf24" stroke-width="4" stroke-linecap="round"/>
                                     <circle id="qVecTip" cx="110" cy="28" r="7" fill="#fbbf24"/>
                                 </svg>
-                                <div id="qStateTxt" style="margin-top:12px;font-family:monospace;font-size:.86rem;color:#fbbf24;background:rgba(2,6,23,0.9);padding:8px 14px;border-radius:10px;border:1px solid #a855f7;">الحالة الكمية: |ψ⟩ = 1.00|0⟩ + 0.00|1⟩</div>
+                                <div id="qStateTxt" style="margin-top:12px;font-family:monospace;font-size:.86rem;color:#fbbf24;background:rgba(2,6,23,0.9);padding:8px 14px;border-radius:10px;border:1px solid #a855f7;">Quantum State: |ψ⟩ = 1.00|0⟩ + 0.00|1⟩</div>
                             </div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
-                            <div style="font-weight:900;color:#c084fc;font-size:.94rem;">⚛️ بوابات الحوسبة الكمية (Quantum Gates)</div>
+                            <div style="font-weight:900;color:#c084fc;font-size:.94rem;">⚛️ Quantum Computing Gates</div>
                             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                                <button type="button" id="qGateH" class="btn btn-primary">🌀 بوابة Hadamard (H)<br><small>تراكب 50% |0⟩ و 50% |1⟩</small></button>
-                                <button type="button" id="qGateX" class="btn btn-outline" style="color:#f8fafc;border-color:#a855f7;">🔄 بوابة Pauli-X (NOT)<br><small>قلب الحالة الكمية</small></button>
-                                <button type="button" id="qGateMeas" class="btn btn-outline" style="color:#34d399;border-color:#10b981;">📏 قياس الكيوبت (Measure)<br><small>انهيار الدالة الموجية</small></button>
-                                <button type="button" id="qGateReset" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;">↺ إعادة للحالة |0⟩</button>
+                                <button type="button" id="qGateH" class="btn btn-primary">🌀 Hadamard (H)<br><small>50% |0⟩ &amp; 50% |1⟩</small></button>
+                                <button type="button" id="qGateX" class="btn btn-outline" style="color:#f8fafc;border-color:#a855f7;">🔄 Pauli-X (NOT)<br><small>Flip quantum state</small></button>
+                                <button type="button" id="qGateMeas" class="btn btn-outline" style="color:#34d399;border-color:#10b981;">📏 Measure Qubit<br><small>Collapse wavefunction</small></button>
+                                <button type="button" id="qGateReset" class="btn btn-outline" style="color:#fbbf24;border-color:#fbbf24;">↺ Reset to |0⟩</button>
                             </div>
                             <div id="qProbBars" style="background:#020617;padding:12px;border-radius:12px;border:1px solid #334155;font-size:.8rem;line-height:1.7;"></div>
                             <div style="margin-top:auto;background:#1e293b;padding:10px;border-radius:12px;border:1px solid #a855f7;font-size:.76rem;line-height:1.55;color:#e2e8f0;">
-                                <b>📘 كيف يعمل الحاسوب الكمي؟</b><br>بينما يأخذ البت التقليدي قيمة 0 أو 1 فقط، يستخدم <b>الكيوبت (Qubit)</b> التراكب الكمي لتمثيل 0 و 1 معاً، مما يمكّن 300 كيوبت فقط من تمثيل حالات أكثر من ذرات الكون!
+                                <b>📘 How does a Quantum Computer work?</b><br>While a classical bit is strictly 0 or 1, a <b>Qubit</b> uses superposition to represent 0 and 1 simultaneously — allowing just 300 qubits to encode more states than atoms in the observable universe!
                             </div>
                         </div>
                     </div>
                 `;
-                let theta = 0; // 0 => |0>, PI/2 => superposition, PI => |1>
+                let theta = 0;
                 const updateQ = (msg) => {
                     const p0 = Math.pow(Math.cos(theta / 2), 2);
                     const p1 = Math.pow(Math.sin(theta / 2), 2);
@@ -11690,11 +11706,11 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     document.getElementById("qVecLine").setAttribute("y2", tipY.toFixed(1));
                     document.getElementById("qVecTip").setAttribute("cx", tipX.toFixed(1));
                     document.getElementById("qVecTip").setAttribute("cy", tipY.toFixed(1));
-                    document.getElementById("qStateTxt").textContent = msg || `الحالة الكمية: |ψ⟩ = ${Math.sqrt(p0).toFixed(2)}|0⟩ + ${Math.sqrt(p1).toFixed(2)}|1⟩`;
+                    document.getElementById("qStateTxt").textContent = msg || `Quantum State: |ψ⟩ = ${Math.sqrt(p0).toFixed(2)}|0⟩ + ${Math.sqrt(p1).toFixed(2)}|1⟩`;
                     document.getElementById("qProbBars").innerHTML = `
-                        <div>احتمال انهيار الحالة إلى <b>|0⟩</b>: <b style="color:#34d399;">${(p0*100).toFixed(0)}%</b></div>
+                        <div>Collapse probability to <b>|0⟩</b>: <b style="color:#34d399;">${(p0*100).toFixed(0)}%</b></div>
                         <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:8px;"><div style="height:100%;width:${p0*100}%;background:#34d399;"></div></div>
-                        <div>احتمال انهيار الحالة إلى <b>|1⟩</b>: <b style="color:#f87171;">${(p1*100).toFixed(0)}%</b></div>
+                        <div>Collapse probability to <b>|1⟩</b>: <b style="color:#f87171;">${(p1*100).toFixed(0)}%</b></div>
                         <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;"><div style="height:100%;width:${p1*100}%;background:#f87171;"></div></div>
                     `;
                 };
@@ -11705,7 +11721,7 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     const collapsed = Math.random() < p1 ? 1 : 0;
                     theta = collapsed ? Math.PI : 0;
                     megaBeep(collapsed ? 520 : 1240, 0.1, 1);
-                    updateQ(`📏 تم القياس! انهارت الدالة الموجية إلى الحالة |${collapsed}⟩`);
+                    updateQ(`📏 Measured! Wavefunction collapsed to |${collapsed}⟩`);
                 };
                 document.getElementById("qGateReset").onclick = () => { theta = 0; megaBeep(880, 0.06, 1); updateQ(); };
                 updateQ();
@@ -11713,18 +11729,18 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                 body.innerHTML = `
                     <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;min-height:460px;" class="pc-ws-grid">
                         <div style="position:relative;border-radius:16px;overflow:hidden;border:2px solid #38bdf8;background:#0f172a;padding:12px;display:flex;flex-direction:column;">
-                            <div style="font-weight:900;color:#38bdf8;font-size:.86rem;margin-bottom:8px;">🦾 محاكي الذراع الروبوتية الذكية (Inverse Kinematics 2-DOF) — انقر أو اسحب لتحريك الذراع</div>
+                            <div style="font-weight:900;color:#38bdf8;font-size:.86rem;margin-bottom:8px;">🦾 Smart Robotic Arm Simulator (Inverse Kinematics 2-DOF) — Click or drag to move</div>
                             <canvas id="mRoboCanvas" width="540" height="350" style="width:100%;height:340px;background:#020617;border-radius:12px;border:1px solid #334155;cursor:crosshair;touch-action:none;"></canvas>
-                            <div id="mRoboTel" style="margin-top:8px;font-family:monospace;font-size:.76rem;color:#34d399;text-align:center;">θ1 = 45° | θ2 = 62° | الهدف: (320, 140)</div>
+                            <div id="mRoboTel" style="margin-top:8px;font-family:monospace;font-size:.76rem;color:#34d399;text-align:center;">θ1 = 45° | Distance = 184px | Target: (320, 140)</div>
                         </div>
                         <div style="display:flex;flex-direction:column;gap:10px;background:#0f172a;border:1px solid #334155;border-radius:16px;padding:14px;">
-                            <img src="https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg" onerror="this.style.display='none'" alt="روبوت صناعي" style="width:100%;height:clamp(150px,26vw,230px);object-fit:contain;background:#020617;border-radius:12px;border:1px solid #38bdf8;">
-                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🏭 كيف يعمل الذكاء الفيزيائي والروبوتات؟</div>
+                            <img src="https://robodk.com/blog/wp-content/uploads/2023/07/iStock-867944730.jpg" onerror="this.style.display='none'" alt="Industrial robot" style="width:100%;height:clamp(150px,26vw,230px);object-fit:contain;background:#020617;border-radius:12px;border:1px solid #38bdf8;">
+                            <div style="font-weight:900;color:#fbbf24;font-size:.9rem;">🏭 How does Physical AI &amp; Robotics work?</div>
                             <p style="font-size:.78rem;color:#cbd5e1;line-height:1.6;margin:0;">
-                                يحسب متحكم الروبوت (MCU + AI Vision) <b>الكينماتيكا العكسية (Inverse Kinematics)</b> لتحويل إحداثيات الهدف (X, Y) إلى زوايا دقيقة للمحركات المؤازرة (Servo Motors) بدقة 0.02 ملم في خطوط إنتاج السيارات والجراحة الدقيقة!
+                                The robot controller (MCU + AI Vision) computes <b>Inverse Kinematics</b> to convert target coordinates (X, Y) into exact servo motor angles with 0.02mm precision for automotive assembly and surgical robotics!
                             </p>
                             <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;">
-                                <button type="button" id="mRoboAuto" class="btn btn-primary" style="flex:1;">🤖 تشغيل مسار لحام آلي</button>
+                                <button type="button" id="mRoboAuto" class="btn btn-primary" style="flex:1;">🤖 Run Auto Welding Path</button>
                             </div>
                         </div>
                     </div>
@@ -11741,8 +11757,6 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     const b = Math.acos(Math.max(-1, Math.min(1, cosB)));
                     const t1 = a - b;
                     const jx = bx + L1 * Math.cos(t1), jy = by + L1 * Math.sin(t1);
-                    const ex = jx + L2 * Math.cos(t1 + Math.acos(Math.max(-1, Math.min(1, (L1*L1 + L2*L2 - d*d) / (2*L1*L2)))));
-                    const ey = jy + L2 * Math.sin(t1 + Math.acos(Math.max(-1, Math.min(1, (L1*L1 + L2*L2 - d*d) / (2*L1*L2)))));
 
                     rctx.fillStyle = "#020617"; rctx.fillRect(0, 0, 540, 350);
                     rctx.strokeStyle = "rgba(56,189,248,0.12)"; rctx.lineWidth = 1;
@@ -11758,7 +11772,7 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     [[bx, by, "#fbbf24"], [jx, jy, "#38bdf8"], [tx, ty, "#10b981"]].forEach(([px, py, col]) => {
                         rctx.fillStyle = col; rctx.beginPath(); rctx.arc(px, py, 9, 0, Math.PI * 2); rctx.fill();
                     });
-                    document.getElementById("mRoboTel").textContent = `θ1 = ${(t1 * 180 / Math.PI).toFixed(1)}° | المسافة = ${d.toFixed(0)}px | الهدف: (${Math.round(tx)}, ${Math.round(ty)})`;
+                    document.getElementById("mRoboTel").textContent = `θ1 = ${(t1 * 180 / Math.PI).toFixed(1)}° | Distance = ${d.toFixed(0)}px | Target: (${Math.round(tx)}, ${Math.round(ty)})`;
                 };
                 const setTgt = (e) => {
                     const r = rc.getBoundingClientRect();
@@ -11789,33 +11803,33 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;">
                         <div style="background:#0f172a;border:1.5px solid #38bdf8;border-radius:14px;padding:14px;">
                             <img src="https://images.unsplash.com/photo-1760539165482-c0c83b052065?fm=jpg&q=60&w=400&auto=format&fit=crop" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#38bdf8;font-size:.95rem;margin-bottom:6px;">🧠 1. المعالج (CPU) ومعماريته</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> وحدة المعالجة المركزية التي تدير كل حسابات ومنطق الجهاز.<br><b>كيف يعمل:</b> يجلب الأمر من الرام (Fetch) ← يفك شفرته (Decode) ← ينفذه في وحدة الحساب والمنطق ALU (Execute) باستخدام مليارات الترانزستورات التي تفتح وتغلق كـ 0 و 1.</p>
+                            <h3 style="color:#38bdf8;font-size:.95rem;margin-bottom:6px;">🧠 1. CPU &amp; Architecture</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> The central processing unit that coordinates all computation and logic.<br><b>How it works:</b> Fetches instructions from RAM → Decodes them → Executes inside the ALU using billions of transistors switching as 0s and 1s.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #fbbf24;border-radius:14px;padding:14px;">
                             <img src="https://images.unsplash.com/photo-1587845323226-bad89242c735?fm=jpg&q=80&w=1200&auto=format&fit=crop" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#fbbf24;font-size:.95rem;margin-bottom:6px;">🏭 2. تصنيع الرقائق (Semiconductors)</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> تحويل رمل الكوارتز إلى شرائح سيليكون نانوية.<br><b>كيف تُصنع:</b> صهر الرمل ← تنقية بلورية 99.9999999% ← تقطيع لأقراص 300mm ← طلاء ضوئي ← طباعة بليزر ZEISS EUV بدقة 2nm ← حفر بالبلازما وتغليف.</p>
+                            <h3 style="color:#fbbf24;font-size:.95rem;margin-bottom:6px;">🏭 2. Semiconductor Manufacturing</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> Turning quartz sand into nanometer-scale silicon chips.<br><b>How it&apos;s made:</b> Melting sand → 99.9999999% pure ingot → 300mm wafers → Photoresist spin coating → 2nm ZEISS EUV lithography → Plasma etching &amp; packaging.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #10b981;border-radius:14px;padding:14px;">
                             <img src="https://i.redd.it/cv2tecoad2kg1.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#34d399;font-size:.95rem;margin-bottom:6px;">🌊 3. الكابلات البحرية والألياف الضوئية</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> شعيرات زجاجية تنقل بيانات العالم عبر قاع المحيطات.<br><b>كيف تعمل:</b> تعتمد على ظاهرة <b>الانعكاس الكلي الداخلي</b> للضوء؛ حيث يرتد شعاع الليزر داخل الزجاج بسرعة 200,000 كم/ث محمياً بطبقات من النحاس والفولاذ.</p>
+                            <h3 style="color:#34d399;font-size:.95rem;margin-bottom:6px;">🌊 3. Subsea Fiber-Optic Cables</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> Hair-thin glass strands carrying global internet data across ocean floors.<br><b>How it works:</b> Uses <b>total internal reflection</b> so laser pulses bounce through glass at 200,000 km/s, armored in copper and steel.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #a855f7;border-radius:14px;padding:14px;">
                             <img src="https://cdn.prod.website-files.com/67e18d83609e79aa9322eb7a/6a1d515661859befddc4a4c0_AdobeStock_763923575.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#c084fc;font-size:.95rem;margin-bottom:6px;">🛰️ 4. الإنترنت الفضائي (Starlink LEO)</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> شبكة أقمار صناعية في مدار أرضي منخفض (550 كم).<br><b>كيف يعمل:</b> يتصل طبق المستخدم بالقمر عبر موجات الراديو عالية التردد، وتتبادل الأقمار البيانات في الفضاء بأشعة الليزر لتغطية كل بقعة في الكوكب.</p>
+                            <h3 style="color:#c084fc;font-size:.95rem;margin-bottom:6px;">🛰️ 4. Satellite Internet (Starlink LEO)</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> A constellation of low-Earth orbit satellites (550 km altitude).<br><b>How it works:</b> User dishes link via high-frequency radio waves while satellites relay data across space using laser inter-satellite links.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #f97316;border-radius:14px;padding:14px;">
                             <img src="https://www.nvidia.com/content/nvidiaGDC/us/en_US/geforce/graphics-cards/_jcr_content/root/responsivegrid/nv_container_1965276325/nv_teaser_copy_1362348342.coreimg.100.850.jpeg/1735901765888/geforce-rtx-40-series-new.jpeg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#fb923c;font-size:.95rem;margin-bottom:6px;">👁️ 5. الرؤية الحاسوبية والشبكات العصبية (CNN)</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> قدرة الذكاء الاصطناعي على فهم الصور والفيديو.<br><b>كيف تعمل:</b> تتحول الصورة إلى مصفوفة أرقام (0–255) ← تمر بمرشحات التفاف (Convolution) لاستخراج الحواف ← تجميع (MaxPool) ← تصنيف (Softmax).</p>
+                            <h3 style="color:#fb923c;font-size:.95rem;margin-bottom:6px;">👁️ 5. Computer Vision &amp; CNNs</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> Enabling AI to interpret images and video.<br><b>How it works:</b> Pixels convert into numeric matrices (0–255) → Convolution filters extract edges → MaxPool compresses features → Softmax classifies the image.</p>
                         </div>
                         <div style="background:#0f172a;border:1.5px solid #ec4899;border-radius:14px;padding:14px;">
                             <img src="https://postquantum.com/wp-content/uploads/2018/12/Superconducting-Quantum-Computer-scaled.jpg" style="width:100%;height:clamp(130px,22vw,190px);object-fit:cover;object-position:center;border-radius:10px;margin-bottom:8px;">
-                            <h3 style="color:#f472b6;font-size:.95rem;margin-bottom:6px;">⚛️ 6. الحوسبة الكمية (Quantum Computing)</h3>
-                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>التعريف:</b> حواسيب تستخدم الكيوبت (Qubit) بدلاً من البت التقليدي.<br><b>كيف تعمل:</b> يستغل التراكب الكمي (0 و 1 معاً) والتشابك الكمي داخل ثلاجات تبريد فائقة (قرب الصفر المطلق -273°C) لحل معادلات معقدة في ثوانٍ.</p>
+                            <h3 style="color:#f472b6;font-size:.95rem;margin-bottom:6px;">⚛️ 6. Quantum Computing</h3>
+                            <p style="font-size:.8rem;color:#cbd5e1;line-height:1.6;"><b>Definition:</b> Computers using qubits instead of classical binary bits.<br><b>How it works:</b> Leverages superposition (0 and 1 together) and entanglement inside cryogenic dilution refrigerators near absolute zero (-273°C).</p>
                         </div>
                     </div>
                 `;
@@ -11823,17 +11837,17 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
             const megaStageEl = document.getElementById("megaStageBody");
             if (megaStageEl) {
                 const MEGA_VIDS = {
-                    pc: ["B2482h_TNwg", "كيف تُصنع معالجات الحاسوب بتقنية EUV؟", "Branch Education"],
-                    cnn: ["aircAruvnKk", "الشبكات العصبية والرؤية الحاسوبية CNN", "3Blue1Brown"],
-                    robotics: ["_Pqfjer8-O4", "الدوائر الحاكمة والأنظمة الروبوتية", "Branch Education"],
-                    quantum: ["wSHmygPQukQ", "Microsoft Majorana 1 — الحوسبة الكمومية الطوبولوجية", "Microsoft"],
-                    guide: ["dX9CGRZwD-w", "جولة شاملة داخل مصنع الرقائق الحديثة", "Branch Education"],
+                    pc: ["B2482h_TNwg", "How EUV Computer Processors Are Made", "Branch Education"],
+                    cnn: ["aircAruvnKk", "Neural Networks & Computer Vision (CNN)", "3Blue1Brown"],
+                    robotics: ["_Pqfjer8-O4", "Control Circuits & Robotic Systems", "Branch Education"],
+                    quantum: ["wSHmygPQukQ", "Microsoft Majorana 1 — Topological Quantum Computing", "Microsoft"],
+                    guide: ["dX9CGRZwD-w", "Inside a Modern Semiconductor Chip Factory", "Branch Education"],
                     code: ({
-                        cpp: ["MNeX4EGtR5Y", "C++ in 100 Seconds — لغة الأداء الفائق", "Fireship"],
-                        rust: ["5C_HPTJg5ek", "Rust in 100 Seconds — أمان الذاكرة", "Fireship"],
+                        cpp: ["MNeX4EGtR5Y", "C++ in 100 Seconds — High-Performance Language", "Fireship"],
+                        rust: ["5C_HPTJg5ek", "Rust in 100 Seconds — Memory Safety", "Fireship"],
                         ts: ["zQnBQ4tB3ZA", "TypeScript in 100 Seconds", "Fireship"],
-                        go: ["446E-r0rXHI", "Go in 100 Seconds — لغة الخوادم من Google", "Fireship"],
-                        asm: ["U3aXWizDbQ4", "البرمجة منخفضة المستوى (C & Assembly)", "Fireship"]
+                        go: ["446E-r0rXHI", "Go in 100 Seconds — Cloud Backend Language", "Fireship"],
+                        asm: ["U3aXWizDbQ4", "Low-Level Programming (C & Assembly)", "Fireship"]
                     })[window.__megaInitLang || "cpp"] || ["MNeX4EGtR5Y", "C++ in 100 Seconds", "Fireship"]
                 };
                 const [mvId, mvTtl, mvCh] = MEGA_VIDS[tab] || MEGA_VIDS.pc;
@@ -11841,19 +11855,19 @@ f"🐍 [Real Python WASM] البكسلات النشطة: {active}/196 | كثاف
                 mvCard.style.cssText = "margin-top:8px;padding:12px;border-radius:14px;background:rgba(15,23,42,0.9);border:1.5px solid #38bdf8;display:grid;gap:8px;";
                 mvCard.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
-                        <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 الفيديو الخاص بهذا القسم — ${mvCh}</span>
-                        <a href="https://www.youtube.com/watch?v=${mvId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ فتح على YouTube</a>
+                        <span style="font-size:.82rem;font-weight:800;color:#38bdf8;">🎬 Featured Video — ${mvCh}</span>
+                        <a href="https://www.youtube.com/watch?v=${mvId}" target="_blank" rel="noopener noreferrer" style="font-size:.74rem;color:#fbbf24;text-decoration:none;font-weight:700;">↗ Open on YouTube</a>
                     </div>
                     <div style="font-size:.78rem;color:#e2e8f0;font-weight:700;">${mvTtl}</div>
                     <div class="mega-vid-slot" style="position:relative;border-radius:12px;overflow:hidden;border:1px solid #334155;background:#020617;cursor:pointer;">
                         <img src="https://i.ytimg.com/vi/${mvId}/hqdefault.jpg" alt="${mvTtl}" loading="lazy" style="width:100%;max-height:220px;object-fit:cover;display:block;opacity:.88;">
-                        <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ تشغيل الفيديو الآن</button>
+                        <button type="button" class="btn btn-primary" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);box-shadow:0 8px 25px rgba(0,0,0,0.7);font-size:.86rem;">▶️ Play Video Now</button>
                     </div>
                 `;
                 mvCard.querySelector(".mega-vid-slot").onclick = function () {
                     this.style.paddingBottom = "56.25%";
                     this.style.height = "0";
-                    this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mvId}?autoplay=1&hl=ar&cc_load_policy=1&cc_lang_pref=ar&rel=0" title="${mvTtl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
+                    this.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${mvId}?autoplay=1&hl=en&cc_load_policy=1&rel=0" title="${mvTtl}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;"></iframe>`;
                 };
                 megaStageEl.appendChild(mvCard);
             }
@@ -11880,8 +11894,8 @@ window.switchUnifiedHub = function (tabId, btnEl) {
     const updateTel = () => {
         const netEl = document.getElementById("telNetStatus");
         const wasmEl = document.getElementById("telWasmStatus");
-        if (netEl) netEl.innerHTML = navigator.onLine ? '🌐 الشبكة: <b style="color:#34d399;">متصل</b>' : '🌐 الشبكة: <b style="color:#fbbf24;">وضع أوفلاين (PWA)</b>';
-        if (wasmEl) wasmEl.innerHTML = (typeof WebAssembly === "object") ? '⚙️ WebAssembly: <b style="color:#38bdf8;">مفعّل</b>' : '⚙️ WebAssembly: غير مدعوم';
+        if (netEl) netEl.innerHTML = navigator.onLine ? '🌐 Network: <b style="color:#34d399;">Online</b>' : '🌐 Network: <b style="color:#fbbf24;">Offline (PWA)</b>';
+        if (wasmEl) wasmEl.innerHTML = (typeof WebAssembly === "object") ? '⚙️ WebAssembly: <b style="color:#38bdf8;">Enabled</b>' : '⚙️ WebAssembly: Unsupported';
     };
     window.addEventListener("online", updateTel);
     window.addEventListener("offline", updateTel);
