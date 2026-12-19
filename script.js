@@ -14150,3 +14150,93 @@ window.startSmartVoiceTour = async function () {
     };
 })();
 
+
+/* __NEXUS_WELCOME_BUBBLE_10S__ */
+(function () {
+    function showNexusWelcomeBubble() {
+        try {
+            if (sessionStorage.getItem("nexus_welcome_shown_en_2027") === "1") return;
+            if (document.getElementById("nexusWelcomeBubble")) return;
+            const isEn = (window.__proActiveLang !== "ar" && document.documentElement.lang !== "ar");
+            const fab = document.getElementById("jOptSidebarFab") || document.querySelector(".jopt-sidebar-fab, [id*='SidebarFab']");
+
+            const bubble = document.createElement("div");
+            bubble.id = "nexusWelcomeBubble";
+            bubble.setAttribute("role", "status");
+            bubble.style.cssText = [
+                "position:fixed",
+                "bottom:78px",
+                isEn ? "left:18px" : "right:18px",
+                "z-index:9999",
+                "max-width:300px",
+                "width:calc(100vw - 36px)",
+                "background:linear-gradient(135deg,#0f172a,#1e293b)",
+                "color:#f8fafc",
+                "border:1.5px solid rgba(251,191,36,0.75)",
+                "border-radius:14px",
+                "padding:14px 16px",
+                "box-shadow:0 16px 40px rgba(0,0,0,0.45)",
+                "direction:" + (isEn ? "ltr" : "rtl"),
+                "font-family:'Cairo',system-ui,sans-serif",
+                "font-size:.86rem",
+                "line-height:1.55",
+                "opacity:0",
+                "transform:translateY(14px) scale(0.96)",
+                "transition:opacity .35s ease,transform .35s ease"
+            ].join(";");
+
+            bubble.innerHTML = isEn ? `
+                <button type="button" id="nexusWelcomeClose" aria-label="Close" style="position:absolute;top:6px;right:8px;background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;line-height:1;">×</button>
+                <div style="font-weight:800;color:#fbbf24;margin-bottom:4px;">👋 Welcome to NexusLab AI</div>
+                <div style="color:#e2e8f0;margin-bottom:10px;">Let us welcome you and explore 83+ free AI &amp; coding tools right from the side menu!</div>
+                <button type="button" id="nexusWelcomeOpenBtn" style="width:100%;padding:8px 12px;border:none;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0e14;font-weight:800;font-size:.82rem;cursor:pointer;">🚀 Explore Tools Now</button>
+            ` : `
+                <button type="button" id="nexusWelcomeClose" aria-label="إغلاق" style="position:absolute;top:6px;left:8px;background:transparent;border:none;color:#94a3b8;font-size:16px;cursor:pointer;line-height:1;">×</button>
+                <div style="font-weight:800;color:#fbbf24;margin-bottom:4px;">👋 أهلاً بك في نيكسوس لاب</div>
+                <div style="color:#e2e8f0;margin-bottom:10px;">دعنا نرحّب بك ونكتشف معاً أكثر من 83 أداة ذكاء اصطناعي وبرمجة مميزة من القائمة الجانبية!</div>
+                <button type="button" id="nexusWelcomeOpenBtn" style="width:100%;padding:8px 12px;border:none;border-radius:9px;background:linear-gradient(135deg,#f59e0b,#d97706);color:#0b0e14;font-weight:800;font-size:.82rem;cursor:pointer;">🚀 اكتشف الأدوات الآن</button>
+            `;
+
+            document.body.appendChild(bubble);
+            sessionStorage.setItem("nexus_welcome_shown_en_2027", "1");
+
+            if (fab) {
+                fab.style.transition = "box-shadow .3s ease";
+                fab.style.boxShadow = "0 0 0 4px rgba(251,191,36,0.45), 0 8px 24px rgba(0,0,0,0.4)";
+            }
+
+            requestAnimationFrame(() => {
+                bubble.style.opacity = "1";
+                bubble.style.transform = "translateY(0) scale(1)";
+            });
+
+            const closeBubble = () => {
+                bubble.style.opacity = "0";
+                bubble.style.transform = "translateY(10px) scale(0.96)";
+                setTimeout(() => bubble.remove(), 350);
+                if (fab) fab.style.boxShadow = "";
+            };
+
+            document.getElementById("nexusWelcomeClose")?.addEventListener("click", closeBubble);
+            document.getElementById("nexusWelcomeOpenBtn")?.addEventListener("click", () => {
+                closeBubble();
+                if (fab && typeof fab.click === "function") {
+                    fab.click();
+                } else {
+                    const hub = document.getElementById("toolsHubSection") || document.querySelector("[id*='tools']");
+                    if (hub) hub.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+            });
+        } catch (_) {}
+    }
+
+    function scheduleWelcome() {
+        setTimeout(showNexusWelcomeBubble, 10000);
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", scheduleWelcome);
+    } else {
+        scheduleWelcome();
+    }
+})();
