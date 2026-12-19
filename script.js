@@ -12,7 +12,7 @@ window.addEventListener('beforeinstallprompt', (e) => {
 // المشروع الثالث: التسلسل الهيكلي لتقنيات الذكاء الاصطناعي (AI, ML, DL, GenAI) | تطوير: المبرمج محمد عماد عباس
 // =========================================================================
 const API_PANEL_PASSCODE = "Mohmmed@2030#.";
-const AI_PROXY_URL = ""; // ضع رابط Cloudflare Worker هنا لتشغيل OpenAI/Gemini بأمان بدون كشف المفتاح
+const AI_PROXY_URL = "https://nexuslab-ai.mohammedtealp8.workers.dev"; // ضع رابط Cloudflare Worker هنا لتشغيل OpenAI/Gemini بأمان بدون كشف المفتاح
 const HOSTINGER_AFFILIATE_URL = "https://www.hostinger.com"; // استبدله برابط الإحالة الخاص بك فور قبول Hostinger Affiliate
 const USER_OPENAI_KEY_STORAGE = "custom_openai_key_2027";
 const _K_CHUNKS = [65, 111, 65, 85, 86, 100, 121, 48, 67, 111, 100, 116, 106, 115, 53, 99, 67, 57, 103, 79, 80, 103, 68, 106, 116, 99, 86, 66, 100, 111, 71, 85, 102, 49, 76, 48, 48, 88, 78, 81, 112, 71, 80, 76, 54, 78, 82, 56, 98, 65, 46, 81, 65];
@@ -665,7 +665,7 @@ let activeAiAbortController = null;
 let pendingChatImage = null; // { mimeType, base64, dataUrl, name }
 const aiResponseCache = new Map();
 let isSpeaking = false;
-const CHAT_HISTORY_STORAGE_KEY = 'pro_ai_chat_history_2027';
+const CHAT_HISTORY_STORAGE_KEY = 'pro_ai_chat_history_en_2027';
 const AI_AVATAR_STORAGE_KEY = 'pro_ai_avatar_2027';
 
 const DEFAULT_AI_AVATAR = "data:image/svg+xml;utf8," + encodeURIComponent(
@@ -1315,7 +1315,13 @@ function clearPendingChatImage() {
 function toggleChatBot() {
     injectProChatbotUI();
     const win = document.getElementById('aiChatWindow');
-    if (win) win.classList.toggle('open');
+    if (win) {
+        const wasOpen = win.classList.contains('open');
+        win.classList.toggle('open');
+        if (wasOpen && typeof clearProChat === 'function') {
+            clearProChat();
+        }
+    }
 }
 
 function toggleApiKeyPanel() {
@@ -2398,7 +2404,7 @@ async function askBot(question, imageAttachment) {
         .slice(-7, -1)
         .map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
 
-    const systemPrompt =
+    let systemPrompt =
         'You are NexusLab AI, the smart assistant for the 2027 AI Hierarchy Portal (AI, ML, DL, GenAI) engineered by Mohamed Emad Abbas. IMPORTANT: Always respond strictly in English only (never Arabic), using clear Markdown headings, comparison tables, and runnable code blocks.';
 
     try {
@@ -2424,10 +2430,11 @@ async function askBot(question, imageAttachment) {
     activeAiAbortController = new AbortController();
     const timeoutId = setTimeout(() => {
         if (activeAiAbortController) activeAiAbortController.abort();
-    }, imageAttachment ? 55000 : 45000);
+    }, imageAttachment ? 30000 : 22000);
 
     let liveReply = null;
     let sourceName = '☁️ Cloud AI';
+    let lastAiErrorStatus = null;
 
     // 1) Try Gemini / OpenAI Models (Direct Key or Cloudflare Worker Proxy - supports Text & External Images!)
     if (hasOpenAiAccess) {
@@ -2480,6 +2487,9 @@ async function askBot(question, imageAttachment) {
                     clearTimeout(timeoutId);
                     return;
                 }
+                if (err && err.status) {
+                    lastAiErrorStatus = err.status;
+                }
                 if (err && (err.status === 400 || err.status === 401 || err.status === 403)) {
                     break;
                 }
@@ -2491,7 +2501,7 @@ async function askBot(question, imageAttachment) {
     if (!liveReply && activeAiAbortController) {
         try {
             const cloudController = new AbortController();
-            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 45000 : 35000);
+            const cloudTimer = setTimeout(() => cloudController.abort(), imageAttachment ? 18000 : 10000);
             const raced = await queryGlobalCloudRace(
                 systemPrompt,
                 effectiveQuestion,
