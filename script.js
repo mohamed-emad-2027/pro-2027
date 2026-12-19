@@ -14166,7 +14166,7 @@ window.startSmartVoiceTour = async function () {
             bubble.style.cssText = [
                 "position:fixed",
                 "bottom:78px",
-                isEn ? "left:18px" : "right:18px",
+                "right:18px",
                 "z-index:9999",
                 "max-width:300px",
                 "width:calc(100vw - 36px)",
